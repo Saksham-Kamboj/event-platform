@@ -18,6 +18,7 @@ export default async function DashboardLayout({
   return (
     <SidebarProvider
       defaultOpen
+      className="h-svh overflow-hidden"
       style={
         {
           "--sidebar-width": "calc(var(--spacing) * 72)",
@@ -33,9 +34,11 @@ export default async function DashboardLayout({
         }}
         signOutAction={signOutAction}
       />
-      <SidebarInset>
+      <SidebarInset className="min-h-0 overflow-hidden">
         <SiteHeader title="Gatherly workspace" />
-        <main className="mx-auto w-full max-w-7xl p-5 sm:p-8">{children}</main>
+        <div className="mx-auto min-h-0 w-full max-w-7xl flex-1 overflow-y-auto p-3">
+          {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );
