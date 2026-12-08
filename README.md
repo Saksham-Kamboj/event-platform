@@ -18,27 +18,27 @@ MongoDB fits this product because event registration answers can vary by event a
 
 - Node.js 20.9 or newer
 - MongoDB Atlas database (or local MongoDB)
-- npm / pnpm
+- pnpm
 
 ## Setup
 
 ```bash
 cp .env.example .env.local
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Set `MONGODB_URI` and `AUTH_SECRET` in `.env.local`. Generate an auth secret with:
 
 ```bash
-npx auth secret
+pnpm dlx auth secret
 ```
 
 Open http://localhost:3000 and create an organization account. Then create an event, set its details, and publish it from Event Settings. The generated public URL is `/event/<event-slug>`.
 
 ## Code quality checks
 
-`npm run lint` runs ESLint followed by the strict TypeScript check, so TypeScript errors such as implicit `any` parameters fail the lint command too. Run `npm run typecheck` to run the TypeScript check by itself.
+`pnpm lint` runs ESLint followed by the strict TypeScript check, so TypeScript errors such as implicit `any` parameters fail the lint command too. Run `pnpm typecheck` to run the TypeScript check by itself.
 
 ## Environment variables
 

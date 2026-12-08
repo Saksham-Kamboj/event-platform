@@ -144,7 +144,7 @@ Target: submit by 9 PM so the last hours are buffer for deploy problems. Aim for
 
 **Block 1 (about 2 h): foundation**
 
-1. `npx create-next-app@latest` (TS, Tailwind, App Router, ESLint, `src/`), shadcn init, Mongoose + Atlas, `lib/env.ts`, `.env.example`.
+1. `pnpm create next-app@latest` (TS, Tailwind, App Router, ESLint, `src/`), shadcn init, Mongoose + Atlas, `lib/env.ts`, `.env.example`.
 2. Auth: register (logo upload can be a plain URL/Cloudinary upload), login, logout, route protection (`proxy.ts` + server check).
 3. Dashboard layout + stats cards + upcoming/past + recent registrations.
 
@@ -281,7 +281,7 @@ export async function registerParticipant(slug: string, input: unknown) {
 
 - `params` and `searchParams` are Promises: `const { slug } = await params`.
 - Route protection file is `proxy.ts` (not `middleware.ts`). Keep it light; real auth checks still happen in server code.
-- `next lint` is gone. Run ESLint directly (`pnpm lint` -> `eslint .`).
+- `next lint` is gone. Run ESLint and TypeScript checks with `pnpm lint` (`eslint . && tsc --noEmit`).
 - Turbopack is the default bundler; do not add webpack config.
 - Do not turn on Cache Components or `"use cache"` unless asked. Use plain server rendering and `revalidatePath` after mutations.
 - Node 20.9+ required.
@@ -289,7 +289,7 @@ export async function registerParticipant(slug: string, input: unknown) {
 ## Workflow
 
 - Make the smallest change that completes the task. Do not refactor unrelated files.
-- After each task run `pnpm lint`, `pnpm tsc --noEmit` and fix everything.
+- After each task run `pnpm lint`, `pnpm typecheck` and fix everything.
 - Suggest a commit message per task (`feat:`, `fix:`, `refactor:`, `chore:`).
 - If a requirement is unclear, choose the simplest reasonable option and list the assumption so it can go in the README.
 - Do not add dependencies without saying why.
@@ -307,7 +307,7 @@ Works end to end, validated on server, ownership-checked, client components kept
 MONGODB_URI=
 
 # Auth.js
-AUTH_SECRET=            # generate: npx auth secret
+AUTH_SECRET=            # generate: pnpm dlx auth secret
 AUTH_URL=http://localhost:3000
 
 # App
