@@ -1,0 +1,262 @@
+# Event Platform Assignment Tracker
+
+Last checked: 9 December 2026
+
+Source documents:
+
+- [Event Platform Hiring Assignment PDF](/c:/Users/navne/Downloads/Event%20Platform%20Hiring%20Assignment.pdf)
+- [PLAN.md](/c:/Users/navne/Downloads/PLAN.md)
+
+## Status legend
+
+- **Completed**: implemented and wired through the relevant UI/action.
+- **Partial**: some implementation exists, but the requirement is incomplete.
+- **Pending**: no working implementation found in the current code.
+- **Verify externally**: cannot be confirmed from the repository alone.
+
+## Executive summary
+
+| Area                              | Status                    |
+| --------------------------------- | ------------------------- |
+| Organization auth                 | Partial                   |
+| Organization dashboard            | Partial                   |
+| Event creation                    | Partial                   |
+| Landing page builder              | Partial                   |
+| Dynamic registration form builder | Pending                   |
+| Ticket categories and capacity    | Partial                   |
+| Publishing and public link        | Partial                   |
+| Participant registration          | Partial                   |
+| Event management dashboard        | Partial                   |
+| Admin panel                       | Pending                   |
+| UI/UX                             | Partial                   |
+| Deliverables and deployment       | Pending/verify externally |
+
+## 1. Organization registration and authentication
+
+| Requirement                                        | Status    | Current evidence                                                                                                                                 |
+| -------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Organization sign-up: name, email, phone, password | Completed | [register-form.tsx](./src/components/forms/register-form.tsx), [auth.ts](./src/server/actions/auth.ts), [auth.ts](./src/lib/validations/auth.ts) |
+| Optional organization description                  | Completed | Registration action stores the description                                                                                                       |
+| Organization logo in sign-up                       | Partial   | `logoUrl` is accepted as a plain URL field/schema, but no upload UI or file storage is wired                                                     |
+| Password hashing                                   | Completed | bcrypt with 12 rounds in [auth.ts](./src/server/actions/auth.ts)                                                                                 |
+| Duplicate organization email check                 | Completed | Registration action checks for an existing organization                                                                                          |
+| Login                                              | Completed | Credentials login through Auth.js in [auth.ts](./src/auth.ts)                                                                                    |
+| Logout                                             | Completed | Sign-out form in [layout.tsx](<./src/app/(dashboard)/dashboard/layout.tsx>)                                                                      |
+| Route protection                                   | Completed | Dashboard proxy in [proxy.ts](./src/proxy.ts) and layout session check                                                                           |
+| Organization-only dashboard and event access       | Completed | Dashboard queries filter by `organizationId`; [events.ts](./src/server/queries/events.ts) loads only owned events                                |
+| Organization account activation/deactivation       | Pending   | `isActive` exists in the organization model, but no admin or activation UI/action exists                                                         |
+
+## 2. Organization dashboard
+
+| Requirement               | Status    | Current evidence                                                                                  |
+| ------------------------- | --------- | ------------------------------------------------------------------------------------------------- |
+| Total events created      | Completed | Counted on [dashboard/page.tsx](<./src/app/(dashboard)/dashboard/page.tsx>)                       |
+| Active/published events   | Completed | Counted using `PUBLISHED` status                                                                  |
+| Total registrations       | Completed | Counted across event IDs owned by the organization                                                |
+| Upcoming events           | Pending   | Events are shown in a general recent list, but they are not split/filtered into upcoming and past |
+| Past events               | Pending   | No upcoming/past split is implemented                                                             |
+| Recent registrations      | Completed | Last five registrations are shown on the dashboard                                                |
+| Quick create-event action | Completed | Header and empty-state links open the create-event page                                           |
+
+## 3. Event creation
+
+| Requirement                               | Status    | Current evidence                                                                                       |
+| ----------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| Event name, description and category      | Completed | [event-form.tsx](./src/components/forms/event-form.tsx) and [event.ts](./src/lib/validations/event.ts) |
+| Date and start/end time                   | Completed | Event form and event model                                                                             |
+| Venue/location and online/offline mode    | Completed | Form fields and event model                                                                            |
+| Organizer details and contact information | Completed | Organizer name, email and phone are collected                                                          |
+| Maximum registration limit                | Completed | Stored and enforced during registration                                                                |
+| Registration start/end dates              | Partial   | Fields exist in the event model and registration action checks them, but no event UI sets these dates  |
+| Event banner and logo                     | Pending   | Model fields exist, but the create form and upload flow do not populate them                           |
+| Multiple event images                     | Pending   | Bonus item; no implementation found                                                                    |
+| Promotional video link                    | Partial   | `meetingLink` validation exists, but it is not a complete promotional-video flow                       |
+| Event edit action                         | Pending   | No event update action or edit form found                                                              |
+| Step-by-step event creation flow          | Pending   | The create page is one form with basic setup text, not a full stepper                                  |
+
+## 4. Landing page builder
+
+| Requirement                                                   | Status  | Current evidence                                                                                                                   |
+| ------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| At least one layout/template                                  | Partial | A classic template default exists; no template selection UI is implemented                                                         |
+| Add or edit page headings and description                     | Partial | Headline/subheading are stored in the model and public page reads them, but the builder has no edit controls                       |
+| Custom banners and images                                     | Pending | No upload or image editing implementation found                                                                                    |
+| About section                                                 | Partial | Default about section and public rendering exist                                                                                   |
+| Schedule, speakers, sponsors, venue, FAQ and contact sections | Pending | Section types exist in the model, but only outline/placeholders are visible in the builder; public rendering is not section-driven |
+| Reorder sections                                              | Pending | Section order is supported by document structure, but no add/remove/up/down controls or persistence exist                          |
+| Basic colors and fonts                                        | Pending | Default theme fields exist, but no customization UI or public theme application exists                                             |
+| Preview before publishing                                     | Partial | Builder includes a static preview mock, but it is not driven from saved landing-page data                                          |
+| Two or more templates                                         | Pending | Bonus item                                                                                                                         |
+| Drag-and-drop reorder                                         | Pending | Bonus item                                                                                                                         |
+
+## 5. Dynamic registration form builder
+
+| Requirement                          | Status    | Current evidence                                                                         |
+| ------------------------------------ | --------- | ---------------------------------------------------------------------------------------- |
+| Default name, email and phone fields | Completed | Created automatically in [events.ts](./src/server/actions/events.ts)                     |
+| Add/remove custom fields             | Pending   | Form page is a placeholder; no action or UI exists                                       |
+| Required/optional fields             | Partial   | Schema/model supports `required`, but custom fields cannot be managed                    |
+| Short and long text fields           | Partial   | Model types exist for `text` and `textarea`, but no builder/rendering exists             |
+| Email, phone and number fields       | Partial   | Model types exist, but no builder/runtime public form exists                             |
+| Dropdown, radio and checkbox fields  | Partial   | Model types/options exist, but no builder/runtime public form exists                     |
+| Date fields                          | Partial   | Model type exists, but no builder/runtime public form exists                             |
+| Custom field options                 | Partial   | `options[]` exists in the model, but no editor exists                                    |
+| Basic server validation              | Partial   | Base name/email/phone/ticket validation exists; dynamic fields are not runtime-validated |
+| Custom validation rules              | Pending   | Validation fields exist in the model, but no UI or runtime implementation exists         |
+| Public form appears dynamically      | Pending   | Public registration form is still fixed to name, email and phone                         |
+| File upload fields                   | Pending   | Bonus item                                                                               |
+
+## 6. Ticket categories and capacity
+
+| Requirement                      | Status    | Current evidence                                                                                        |
+| -------------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
+| Multiple ticket categories       | Partial   | Model supports categories; event creation creates one General Admission category, but CRUD is not wired |
+| Category quantity                | Partial   | Category quantity is stored and initialized                                                             |
+| Event-wide maximum registrations | Completed | Stored and enforced with an atomic event update                                                         |
+| Registration start/end dates     | Partial   | Model/action support exists, but no settings UI                                                         |
+| Remaining seats on public page   | Completed | Ticket and event remaining seats are calculated                                                         |
+| Stop when tickets are sold out   | Completed | Category reservation uses a conditional atomic update                                                   |
+| Stop after registration end date | Completed | Server action checks `registrationEnd`                                                                  |
+| Add/edit ticket categories       | Pending   | Tickets page explicitly shows the editor as unwired                                                     |
+
+## 7. Publishing and public link
+
+| Requirement                 | Status    | Current evidence                                                                                   |
+| --------------------------- | --------- | -------------------------------------------------------------------------------------------------- |
+| Unique readable public slug | Completed | Slug generation and collision suffixing in [events.ts](./src/server/actions/events.ts)             |
+| Public page without login   | Completed | Public route reads only published events                                                           |
+| Full public landing page    | Partial   | Basic hero, description, event details and fixed About section; flexible sections are not rendered |
+| Fill registration form      | Completed | Fixed base form is public                                                                          |
+| Pick ticket category        | Completed | Public form submits a ticket category                                                              |
+| Publish event               | Completed | [publish-button.tsx](./src/components/forms/publish-button.tsx) calls the publish action           |
+| Unpublish event             | Pending   | No action/UI found                                                                                 |
+| Close registrations         | Pending   | No action/UI found                                                                                 |
+
+## 8. Participant registration
+
+| Requirement                            | Status    | Current evidence                                                                                   |
+| -------------------------------------- | --------- | -------------------------------------------------------------------------------------------------- |
+| Save submitted fields                  | Partial   | Name, email, phone and base `answers` are saved; dynamic fields are not collected                  |
+| Unique registration ID                 | Completed | Registration code is generated and stored                                                          |
+| Store selected ticket category         | Completed | Registration stores `ticketCategoryId`                                                             |
+| Confirmation page                      | Completed | [success page](./src/app/event/[slug]/success/[code]/page.tsx) reads and displays the registration |
+| Confirmation email                     | Pending   | No email service or send call found                                                                |
+| Duplicate email per event              | Completed | Unique DB index plus an application-level check                                                    |
+| Atomic category/event seat reservation | Completed | Conditional updates reserve seats and failed registrations roll counters back                      |
+| Downloadable QR ticket                 | Pending   | Bonus item; QR dependency exists but no UI or ticket generation found                              |
+
+## 9. Event management dashboard
+
+| Requirement                                     | Status    | Current evidence                                                              |
+| ----------------------------------------------- | --------- | ----------------------------------------------------------------------------- |
+| Total registrations per event                   | Completed | Overview page counts registrations                                            |
+| Registrations per ticket category               | Pending   | Ticket category UI shows sold/quantity, but no category registration grouping |
+| Seats remaining                                 | Completed | Public and overview ticket data expose remaining capacity                     |
+| Registration chart                              | Pending   | Bonus item                                                                    |
+| View all participants                           | Completed | Participants page loads the latest 100 registrations                          |
+| View each participant's full details            | Pending   | Table lists base fields; no detail view and custom answers are not displayed  |
+| Search by name/email/phone                      | Pending   | No search controls or query logic found                                       |
+| Filter by ticket category                       | Pending   | No filter logic found                                                         |
+| Filter by registration date                     | Pending   | No date filter logic found                                                    |
+| Export participants to CSV                      | Completed | Organization-checked CSV route with formula escaping                          |
+| CSV includes ticket category and custom answers | Pending   | CSV currently exports name, email, phone, registration ID and date only       |
+| Edit event details                              | Pending   | No update action/UI found                                                     |
+| Edit landing page                               | Pending   | Placeholder builder only                                                      |
+| Edit ticket categories                          | Pending   | Placeholder only                                                              |
+| Close registrations                             | Pending   | No action/UI found                                                            |
+| Publish/unpublish                               | Partial   | Publish exists; unpublish is missing                                          |
+| Delete or cancel event                          | Pending   | No delete/cancel action or UI found                                           |
+
+## 10. Admin panel
+
+| Requirement                       | Status  | Current evidence                                                              |
+| --------------------------------- | ------- | ----------------------------------------------------------------------------- |
+| Separate admin login              | Pending | Organization model has `role: ADMIN`, but no admin login/dashboard separation |
+| View all organizations            | Pending | No admin query/UI                                                             |
+| View all events                   | Pending | No admin query/UI                                                             |
+| View platform registration totals | Pending | No admin dashboard                                                            |
+| Activate/deactivate organizations | Pending | Model field exists, but no action/UI                                          |
+| Take down inappropriate events    | Pending | No admin action/UI                                                            |
+
+## 11. UI/UX
+
+| Requirement                    | Status  | Current evidence                                                                                      |
+| ------------------------------ | ------- | ----------------------------------------------------------------------------------------------------- |
+| Professional responsive layout | Partial | Tailwind responsive classes and mobile/desktop navigation exist                                       |
+| Client and server validation   | Partial | Zod and HTML validation exist on key forms; dynamic form validation is missing                        |
+| Loading states                 | Partial | Global and event loading files exist                                                                  |
+| Empty states                   | Partial | Dashboard, participants and ticket placeholders exist                                                 |
+| Clear error messages           | Partial | Key forms/actions show errors; some flows remain placeholder UI                                       |
+| Easy navigation                | Partial | Sidebar and event overview links exist, but several sidebar links route back to dashboard generically |
+| Mobile navigation              | Partial | Desktop sidebar is hidden on mobile, but a dedicated mobile menu is absent                            |
+
+## 12. Security and data handling
+
+| Requirement                                      | Status    | Current evidence                                                                                                                                 |
+| ------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Password hashing                                 | Completed | bcrypt                                                                                                                                           |
+| Server-side organization ownership checks        | Completed | Dashboard event lookup and CSV export verify `organizationId`                                                                                    |
+| Zod validation on server inputs                  | Partial   | Auth and event create/registration base inputs are validated; ticket/form/event editing actions are not yet implemented                          |
+| Secrets outside source code                      | Completed | `.env*` is ignored except `.env.example`; no live secret value should be committed                                                               |
+| Validated environment variables                  | Pending   | `.env.example` exists, but no Zod-based `lib/env.ts` validation was found                                                                        |
+| CSV formula escaping                             | Completed | [route.ts](./src/app/api/events/[eventId]/participants/export/route.ts) escapes `=`, `+`, `-` and `@`                                            |
+| Public page hides drafts/cancelled/closed events | Partial   | Public query requires `PUBLISHED`; it does not separately handle explicit `CLOSED` or `CANCELLED` because both are excluded by the status filter |
+| File upload type and size limits                 | Pending   | Upload route and validation are missing                                                                                                          |
+| Rate limiting                                    | Pending   | Known omission                                                                                                                                   |
+
+## 13. Database design
+
+| Requirement                           | Status    | Current evidence                                                      |
+| ------------------------------------- | --------- | --------------------------------------------------------------------- |
+| MongoDB/Mongoose setup                | Completed | Models for all core entities and cached DB connection                 |
+| Organization model                    | Completed | [organization.ts](./src/models/organization.ts)                       |
+| Event model                           | Completed | [event.ts](./src/models/event.ts)                                     |
+| Landing page model                    | Completed | [landing-page.ts](./src/models/landing-page.ts)                       |
+| Dynamic form field model              | Completed | [form-field.ts](./src/models/form-field.ts)                           |
+| Ticket category model                 | Completed | [ticket-category.ts](./src/models/ticket-category.ts)                 |
+| Registration model                    | Completed | [registration.ts](./src/models/registration.ts)                       |
+| Organization/event indexes            | Completed | Organization and event indexes exist; additional review may be needed |
+| Registration unique event/email index | Completed | Unique compound index in the registration model                       |
+| Registration event/date index         | Completed | Compound index exists                                                 |
+
+## 14. Documentation and deliverables
+
+| Requirement                             | Status            | Current evidence                                                         |
+| --------------------------------------- | ----------------- | ------------------------------------------------------------------------ |
+| README exists                           | Completed         | [README.md](./README.md)                                                 |
+| Project overview and stack              | Completed         | README documents stack and database rationale                            |
+| Setup steps                             | Completed         | README documents installation and local run steps                        |
+| `.env.example`                          | Completed         | [.env.example](./.env.example)                                           |
+| Database/ER diagram                     | Completed         | Mermaid diagram exists in README                                         |
+| Features completed/skipped/known issues | Completed         | README includes implemented and remaining sections                       |
+| Assumptions                             | Completed         | README includes core assumptions                                         |
+| Test credentials                        | Pending           | No organization or admin test credentials are documented                 |
+| Live deployment link                    | Verify externally | No deployment link is present in the repository                          |
+| Demo video                              | Verify externally | No demo video link is present                                            |
+| GitHub repository and commit history    | Verify externally | Repository metadata could not confirm this workspace as a Git repository |
+| Seed/demo organization and event        | Pending           | No seed script or seed directory implementation found                    |
+
+## Highest-priority pending items
+
+1. Implement dynamic registration form fields and runtime public validation.
+2. Implement landing-page section editing, reorder, theme controls and saved preview.
+3. Implement ticket category create/edit and registration date settings.
+4. Implement unpublish, close, cancel and event edit actions.
+5. Implement participant search, ticket/date filters and participant detail view.
+6. Include ticket category and custom answers in participant data/export.
+7. Add confirmation email integration.
+8. Add event/banner/logo and upload handling.
+9. Add test credentials, seed data and complete README submission details.
+10. Deploy and record the 3–5 minute demo.
+
+## Bonus items
+
+| Bonus                              | Status  |
+| ---------------------------------- | ------- |
+| Admin panel                        | Pending |
+| QR ticket                          | Pending |
+| Drag-and-drop landing-page reorder | Pending |
+| Multiple landing-page templates    | Pending |
+| Registration analytics/chart       | Pending |
+| File upload form fields            | Pending |
+| Automated tests                    | Pending |
