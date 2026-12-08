@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { registerOrganization } from "@/server/actions/auth";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 export function RegisterForm() {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   async function submit(form: FormData) {
@@ -19,7 +21,7 @@ export function RegisterForm() {
       setError(result.error);
       return;
     }
-    window.location.href = "/login?created=1";
+    router.push("/login?created=1");
   }
   return (
     <form action={submit} className="space-y-3">

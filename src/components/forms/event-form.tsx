@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createEvent } from "@/server/actions/events";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 export function EventForm() {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   async function submit(form: FormData) {
@@ -25,7 +27,7 @@ export function EventForm() {
       setError(result.error);
       return;
     }
-    window.location.href = `/dashboard/events/${result.data.id}/overview`;
+    router.push(`/dashboard/events/${result.data.id}/overview`);
   }
   return (
     <Card className="p-6">

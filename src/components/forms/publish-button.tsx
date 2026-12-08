@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { publishEvent } from "@/server/actions/events";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 export function PublishButton({ eventId }: { eventId: string }) {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   async function publish() {
@@ -14,7 +16,7 @@ export function PublishButton({ eventId }: { eventId: string }) {
       setError(result.error);
       return;
     }
-    window.location.reload();
+    router.refresh();
   }
   return (
     <div>

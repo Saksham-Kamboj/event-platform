@@ -2,11 +2,13 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 export function LoginForm() {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   async function submit(form: FormData) {
@@ -22,7 +24,7 @@ export function LoginForm() {
       setError("Email or password is incorrect");
       return;
     }
-    window.location.href = "/dashboard";
+    router.push("/dashboard");
   }
   return (
     <form action={submit} className="space-y-4">

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { registerParticipant } from "@/server/actions/registrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { Label } from "@/components/ui/label";
 type Ticket = { id: string; name: string; remaining: number };
 type Props = { slug: string; tickets: Ticket[] };
 export function RegistrationForm({ slug, tickets }: Props) {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   async function submit(form: FormData) {
@@ -19,7 +21,7 @@ export function RegistrationForm({ slug, tickets }: Props) {
       setError(result.error);
       return;
     }
-    window.location.href = `/event/${slug}/success/${result.data.code}`;
+    router.push(`/event/${slug}/success/${result.data.code}`);
   }
   return (
     <form action={submit} className="space-y-4">

@@ -6,7 +6,6 @@ import { EventModel } from "@/models/event";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { RegistrationModel } from "@/models/registration";
 import { FormFieldModel } from "@/models/form-field";
-import { redirect } from "next/navigation";
 
 const baseSchema = z.object({
   name: z.string().min(2),
