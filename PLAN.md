@@ -28,6 +28,13 @@ Do not add: Redux, tRPC, GraphQL, microservices, Docker, i18n. Extra tech reads 
 
 ## 2. Theme and UI
 
+- **Mandatory UI stack:** every screen and every reusable UI element must use Tailwind CSS v4 utilities and shadcn/ui components.
+- Build forms with shadcn `Button`, `Input`, `Textarea`, `Label`, `Select`, `Checkbox`, `RadioGroup`, `Table`, `Card`, `Badge`, `Alert`, and other appropriate primitives instead of plain HTML controls or custom reusable variants.
+- Use Tailwind classes for layout, spacing, typography, colors, responsive behavior and states.
+- Do not add plain CSS component rules or one-off style objects for UI. Keep custom CSS in `globals.css` only for global theme variables and framework-level Tailwind setup; do not use it to recreate buttons, inputs, cards or page components.
+- Do not use inline `style` except for a true dynamic value that cannot be expressed by Tailwind/theme tokens.
+- Use shadcn theme tokens such as `bg-primary`, `text-primary-foreground`, `bg-card`, `text-muted-foreground` and `border-border`.
+- Existing `.btn`, `.field`, `.label`, `.surface` and other plain CSS UI helpers must not be used in new work and should be replaced with shadcn components plus Tailwind as files are updated.
 - Base: shadcn `neutral` or `slate`, radius `0.625rem`.
 - Primary: indigo/violet (trustworthy, modern, not the default black).
 - Font: Geist or Inter through `next/font`.
@@ -190,6 +197,7 @@ You are helping build a production-quality event management platform with Next.j
 - User-facing text: plain, short, specific ("Registration closed on 12 Dec", not "An error has occurred").
 - Prefer server components; add `"use client"` only where state or events are needed.
 - Use shadcn components as they are. Do not restyle them with long one-off class lists; use theme tokens (`bg-primary`, `text-muted-foreground`), not hard-coded hex.
+- UI implementation rule: Tailwind CSS and shadcn/ui are mandatory on every screen. Plain CSS, ad-hoc HTML control styling and custom CSS helper classes are prohibited for new UI work.
 
 ## Architecture rules
 

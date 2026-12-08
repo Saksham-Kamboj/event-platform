@@ -14,6 +14,14 @@ Source documents:
 - **Pending**: no working implementation found in the current code.
 - **Verify externally**: cannot be confirmed from the repository alone.
 
+## Mandatory UI implementation rule
+
+- Every new screen, form, table, card, button and interactive element must use **Tailwind CSS v4** and **shadcn/ui**.
+- shadcn components must be used for standard primitives such as buttons, inputs, labels, textareas, selects, cards, alerts, tables and badges.
+- Layout, spacing, typography, colors and responsive behavior must use Tailwind utility classes.
+- Plain CSS component styling is prohibited for new UI work. Existing `.btn`, `.field`, `.label`, `.surface` helpers are legacy styles and should be removed as screens are migrated.
+- Inline `style` is prohibited unless it represents a genuinely dynamic theme value that cannot use Tailwind or shadcn tokens.
+
 ## Executive summary
 
 | Area                              | Status                    |
@@ -202,6 +210,7 @@ Source documents:
 | shadcn Alert                                           | Completed | Used for form error states                                                                                    |
 | shadcn Card                                            | Completed | Used by the event creation form                                                                               |
 | shadcn Select/Table/Badge                              | Available | Components are installed; they still need feature-specific integration where applicable                       |
+| Tailwind utilities used everywhere for layout/styling  | Partial   | Tailwind is used throughout, but legacy custom CSS helpers remain for some controls/cards                     |
 | Full application migrated away from plain CSS controls | Partial   | Core forms use shadcn; several dashboard/public screens still use existing custom classes and native elements |
 
 ## 13. Security and data handling
