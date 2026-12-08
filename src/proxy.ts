@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+
 export default auth((request) => {
   const isLoggedIn = !!request.auth;
   const path = request.nextUrl.pathname;
@@ -7,4 +8,5 @@ export default auth((request) => {
   if ((path === "/login" || path === "/register") && isLoggedIn)
     return Response.redirect(new URL("/dashboard", request.nextUrl));
 });
+
 export const config = { matcher: ["/dashboard/:path*", "/login", "/register"] };

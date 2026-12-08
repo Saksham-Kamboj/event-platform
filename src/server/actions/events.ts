@@ -1,4 +1,5 @@
 "use server";
+
 import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
 import { eventSchema } from "@/lib/validations/event";
@@ -8,6 +9,7 @@ import { FormFieldModel } from "@/models/form-field";
 import { LandingPageModel } from "@/models/landing-page";
 import { slugify } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
+
 export async function createEvent(input: unknown) {
   const session = await auth();
   const orgId = session?.user?.orgId;

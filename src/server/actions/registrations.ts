@@ -1,4 +1,5 @@
 "use server";
+
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { EventModel } from "@/models/event";
@@ -6,15 +7,18 @@ import { TicketCategoryModel } from "@/models/ticket-category";
 import { RegistrationModel } from "@/models/registration";
 import { FormFieldModel } from "@/models/form-field";
 import { redirect } from "next/navigation";
+
 const baseSchema = z.object({
   name: z.string().min(2),
   email: z.email(),
   phone: z.string().min(7),
   ticketCategoryId: z.string().min(1),
 });
+
 function makeCode() {
   return `GT${Date.now().toString().slice(-6)}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
 }
+
 export async function registerParticipant(slug: string, input: unknown) {
   await connectDB();
   const event = await EventModel.findOne({ slug, status: "PUBLISHED" });

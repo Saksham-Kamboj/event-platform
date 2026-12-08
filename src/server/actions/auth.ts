@@ -1,8 +1,10 @@
 "use server";
+
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import { OrganizationModel } from "@/models/organization";
 import { registerSchema } from "@/lib/validations/auth";
+
 export async function registerOrganization(input: unknown) {
   const parsed = registerSchema.safeParse(input);
   if (!parsed.success)
