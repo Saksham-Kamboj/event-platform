@@ -34,7 +34,7 @@ export default async function PublicEventPage({
       <header className="border-b border-slate-100 px-6 py-5">
         <div className="mx-auto max-w-6xl font-bold">{event.name}</div>
       </header>
-      <section className="bg-gradient-to-br from-indigo-800 via-violet-800 to-slate-900 px-6 py-20 text-white">
+      <section className="bg-linear-to-br from-indigo-800 via-violet-800 to-slate-900 px-6 py-20 text-white">
         <div className="mx-auto max-w-6xl">
           <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
             {event.category}
