@@ -202,18 +202,18 @@ Source documents:
 
 ## 12. shadcn/ui
 
-| Requirement                                            | Status    | Current evidence                                                                                              |
-| ------------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------- |
-| shadcn UI initialized                                  | Completed | [components.json](./components.json) configures Radix Nova and the `@/components` aliases                     |
-| shadcn UI primitives available                         | Completed | UI primitives exist under [src/components/ui/](./src/components/ui/)                                          |
-| shadcn Button                                          | Completed | Used by login, register, event, registration and publish forms                                                |
-| shadcn Input, Label and Textarea                       | Completed | Used across auth and event/registration forms                                                                 |
-| shadcn Alert                                           | Completed | Used for form error states                                                                                    |
-| shadcn Card                                            | Completed | Used by the event creation form                                                                               |
-| shadcn Select/Table/Badge                              | Available | Components are installed; they still need feature-specific integration where applicable                       |
-| shadcn dashboard-01 layout                             | Completed | The dashboard layout uses the block sidebar, mobile sheet, sidebar inset, trigger and user menu               |
-| Tailwind utilities used everywhere for layout/styling  | Partial   | Tailwind is used throughout, but legacy custom CSS helpers remain for some controls/cards                     |
-| Full application migrated away from plain CSS controls | Partial   | Core forms use shadcn; several dashboard/public screens still use existing custom classes and native elements |
+| Requirement                                            | Status    | Current evidence                                                                                                                                       |
+| ------------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| shadcn UI initialized                                  | Completed | [components.json](./components.json) configures Radix Nova and the `@/components` aliases                                                              |
+| shadcn UI primitives available                         | Completed | UI primitives exist under [src/components/ui/](./src/components/ui/)                                                                                   |
+| shadcn Button                                          | Completed | Used by login, register, event, registration and publish forms                                                                                         |
+| shadcn Input, Label and Textarea                       | Completed | Used across auth and event/registration forms                                                                                                          |
+| shadcn Alert                                           | Completed | Used for form error states                                                                                                                             |
+| shadcn Card                                            | Completed | Used by the event creation form                                                                                                                        |
+| shadcn Select/Table/Badge                              | Available | Components are installed; they still need feature-specific integration where applicable                                                                |
+| shadcn dashboard-01 layout                             | Completed | The dashboard layout uses the block sidebar, mobile sheet, sidebar inset, trigger and user menu in [dashboard components](./src/components/dashboard/) |
+| Tailwind utilities used everywhere for layout/styling  | Partial   | Tailwind is used throughout, but legacy custom CSS helpers remain for some controls/cards                                                              |
+| Full application migrated away from plain CSS controls | Partial   | Core forms use shadcn; several dashboard/public screens still use existing custom classes and native elements                                          |
 
 ## 13. Security and data handling
 

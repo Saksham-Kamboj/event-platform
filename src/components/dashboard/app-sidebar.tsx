@@ -11,7 +11,7 @@ import {
   Plus,
   Command,
 } from "lucide-react";
-import { NavUser } from "@/components/nav-user";
+import { NavUser } from "@/components/dashboard/nav-user";
 import {
   Sidebar,
   SidebarContent,
