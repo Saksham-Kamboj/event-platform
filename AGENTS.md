@@ -1,5 +1,22 @@
 Read README.md before changing the project. Keep the code small and readable. Prefer Server Components; add client components only for state and browser interaction. Validate every server input with Zod. Derive organization ownership only from the Auth.js session, never from client-supplied organization IDs. Every dashboard query must scope records by organizationId. Keep mutations in src/server/actions, reads in src/server/queries, and Mongoose models in src/models. Do not commit secrets. After each feature run `npm run lint` and `npm run typecheck`.
 
+## Required project references
+
+For every implementation or review task, treat these files as the single reference set:
+
+1. [PLAN.md](./PLAN.md) - architecture, build order, UI rules, security rules and definition of done.
+2. [tracker.md](./tracker.md) - current completed, partial and pending feature status. Do not mark an item completed unless the code fully implements and validates it.
+3. [Event Platform Hiring Assignment.pdf](./Event%20Platform%20Hiring%20Assignment.pdf) - original functional requirements, deliverables and evaluation criteria.
+4. [README.md](./README.md) - setup, assumptions and existing project documentation.
+
+Before starting a task:
+
+- Read the relevant sections of `PLAN.md`.
+- Check the matching status in `tracker.md`.
+- Verify requirements against the assignment PDF.
+- Use Tailwind CSS v4 and shadcn/ui for every new UI screen or component.
+- Update `tracker.md` status only when implementation is complete.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

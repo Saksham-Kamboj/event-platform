@@ -4,8 +4,9 @@ Last checked: 9 December 2026
 
 Source documents:
 
-- [Event Platform Hiring Assignment PDF](/c:/Users/navne/Downloads/Event%20Platform%20Hiring%20Assignment.pdf)
-- [PLAN.md](/c:/Users/navne/Downloads/PLAN.md)
+- [Event Platform Hiring Assignment PDF](./Event%20Platform%20Hiring%20Assignment.pdf)
+- [PLAN.md](./PLAN.md)
+- [AGENTS.md](./AGENTS.md)
 
 ## Status legend
 
