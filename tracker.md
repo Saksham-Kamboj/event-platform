@@ -50,7 +50,7 @@ Source documents:
 | Organization logo in sign-up                       | Partial   | `logoUrl` is accepted as a plain URL field/schema, but no upload UI or file storage is wired                                                     |
 | Password hashing                                   | Completed | bcrypt with 12 rounds in [auth.ts](./src/server/actions/auth.ts)                                                                                 |
 | Duplicate organization email check                 | Completed | Registration action checks for an existing organization                                                                                          |
-| Login                                              | Completed | Credentials login through Auth.js in [auth.ts](./src/auth.ts)                                                                                    |
+| Login                                              | Completed | Auth.js credentials flow in [auth.ts](./src/auth.ts), styled with the shadcn login-04 layout at [login page](<./src/app/(auth)/login/page.tsx>)  |
 | Logout                                             | Completed | Sign-out form in [layout.tsx](<./src/app/(dashboard)/dashboard/layout.tsx>)                                                                      |
 | Route protection                                   | Completed | Dashboard proxy in [proxy.ts](./src/proxy.ts) and layout session check                                                                           |
 | Organization-only dashboard and event access       | Completed | Dashboard queries filter by `organizationId`; [events.ts](./src/server/queries/events.ts) loads only owned events                                |

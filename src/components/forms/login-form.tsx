@@ -1,67 +1,106 @@
 "use client";
+
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-export function LoginForm() {
+
+type LoginFormProps = {
+  created?: boolean;
+};
+
+export function LoginForm({ created = false }: LoginFormProps) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+
   async function submit(form: FormData) {
     setPending(true);
     setError("");
-    const result = await signIn("credentials", {
-      email: form.get("email"),
-      password: form.get("password"),
-      redirect: false,
-    });
-    setPending(false);
+
+    let result;
+    try {
+      result = await signIn("credentials", {
+        email: form.get("email"),
+        password: form.get("password"),
+        redirect: false,
+      });
+    } catch {
+      setError("Unable to sign in right now. Please try again.");
+      return;
+    } finally {
+      setPending(false);
+    }
+
     if (result?.error) {
       setError("Email or password is incorrect");
       return;
     }
+
     router.push("/dashboard");
   }
+
   return (
-    <form action={submit} className="space-y-4">
-      <div>
-        <Label htmlFor="login-email">Work email</Label>
-        <Input
-          id="login-email"
-          name="email"
-          type="email"
-          required
-          placeholder="you@company.com"
-        />
-      </div>
-      <div>
-        <Label htmlFor="login-password">Password</Label>
-        <Input
-          id="login-password"
-          name="password"
-          type="password"
-          required
-          placeholder="Enter your password"
-        />
-      </div>
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-      <Button type="submit" disabled={pending} className="w-full">
-        {pending ? "Signing in…" : "Sign in"}
-      </Button>
-      <p className="text-center text-sm muted">
-        New to Gatherly?{" "}
-        <Link className="text-indigo-600 font-semibold" href="/register">
-          Create an account
-        </Link>
-      </p>
+    <form action={submit} className="w-full">
+      <FieldGroup>
+        <div className="flex flex-col items-center gap-2 text-center">
+          <h1 className="text-2xl font-bold">Welcome back</h1>
+          <p className="text-balance text-muted-foreground">
+            Sign in to your Gatherly organizer account.
+          </p>
+        </div>
+        {created && (
+          <Alert>
+            <AlertDescription>
+              Your organization is ready. Sign in to continue.
+            </AlertDescription>
+          </Alert>
+        )}
+        <Field>
+          <FieldLabel htmlFor="login-email">Work email</FieldLabel>
+          <Input
+            id="login-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@company.com"
+            required
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="login-password">Password</FieldLabel>
+          <Input
+            id="login-password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            required
+          />
+        </Field>
+        {error && <FieldError>{error}</FieldError>}
+        <Field>
+          <Button type="submit" size="lg" className="w-full" disabled={pending}>
+            {pending ? "Signing in…" : "Sign in"}
+          </Button>
+        </Field>
+        <FieldDescription className="text-center">
+          New to Gatherly?{" "}
+          <Link className="font-medium text-primary" href="/register">
+            Create an account
+          </Link>
+        </FieldDescription>
+      </FieldGroup>
     </form>
   );
 }
