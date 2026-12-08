@@ -211,6 +211,7 @@ Source documents:
 | shadcn Alert                                           | Completed | Used for form error states                                                                                    |
 | shadcn Card                                            | Completed | Used by the event creation form                                                                               |
 | shadcn Select/Table/Badge                              | Available | Components are installed; they still need feature-specific integration where applicable                       |
+| shadcn dashboard-01 layout                             | Completed | The dashboard layout uses the block sidebar, mobile sheet, sidebar inset, trigger and user menu               |
 | Tailwind utilities used everywhere for layout/styling  | Partial   | Tailwind is used throughout, but legacy custom CSS helpers remain for some controls/cards                     |
 | Full application migrated away from plain CSS controls | Partial   | Core forms use shadcn; several dashboard/public screens still use existing custom classes and native elements |
 
