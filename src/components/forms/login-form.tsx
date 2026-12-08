@@ -2,6 +2,10 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 export function LoginForm() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -23,9 +27,9 @@ export function LoginForm() {
   return (
     <form action={submit} className="space-y-4">
       <div>
-        <label className="label">Work email</label>
-        <input
-          className="field"
+        <Label htmlFor="login-email">Work email</Label>
+        <Input
+          id="login-email"
           name="email"
           type="email"
           required
@@ -33,19 +37,23 @@ export function LoginForm() {
         />
       </div>
       <div>
-        <label className="label">Password</label>
-        <input
-          className="field"
+        <Label htmlFor="login-password">Password</Label>
+        <Input
+          id="login-password"
           name="password"
           type="password"
           required
           placeholder="Enter your password"
         />
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <button disabled={pending} className="btn btn-primary w-full">
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Signing in…" : "Sign in"}
-      </button>
+      </Button>
       <p className="text-center text-sm muted">
         New to Gatherly?{" "}
         <Link className="text-indigo-600 font-semibold" href="/register">

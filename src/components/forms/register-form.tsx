@@ -2,6 +2,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { registerOrganization } from "@/server/actions/auth";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 export function RegisterForm() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -19,9 +24,9 @@ export function RegisterForm() {
   return (
     <form action={submit} className="space-y-3">
       <div>
-        <label className="label">Organization name</label>
-        <input
-          className="field"
+        <Label htmlFor="organization-name">Organization name</Label>
+        <Input
+          id="organization-name"
           name="organizationName"
           required
           minLength={2}
@@ -29,9 +34,9 @@ export function RegisterForm() {
         />
       </div>
       <div>
-        <label className="label">Work email</label>
-        <input
-          className="field"
+        <Label htmlFor="organization-email">Work email</Label>
+        <Input
+          id="organization-email"
           name="email"
           type="email"
           required
@@ -39,18 +44,18 @@ export function RegisterForm() {
         />
       </div>
       <div>
-        <label className="label">Phone</label>
-        <input
-          className="field"
+        <Label htmlFor="organization-phone">Phone</Label>
+        <Input
+          id="organization-phone"
           name="phone"
           required
           placeholder="+91 98765 43210"
         />
       </div>
       <div>
-        <label className="label">Password</label>
-        <input
-          className="field"
+        <Label htmlFor="organization-password">Password</Label>
+        <Input
+          id="organization-password"
           name="password"
           type="password"
           required
@@ -59,20 +64,24 @@ export function RegisterForm() {
         />
       </div>
       <div>
-        <label className="label">
+        <Label htmlFor="organization-description">
           Description <span className="muted font-normal">(optional)</span>
-        </label>
-        <textarea
-          className="field"
+        </Label>
+        <Textarea
+          id="organization-description"
           name="description"
           rows={2}
           placeholder="Tell attendees about your organization"
         />
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <button disabled={pending} className="btn btn-primary w-full">
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Creating account…" : "Create organization"}
-      </button>
+      </Button>
       <p className="text-center text-sm muted">
         Already registered?{" "}
         <Link className="text-indigo-600 font-semibold" href="/login">

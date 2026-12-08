@@ -7,22 +7,22 @@ Goal: a small, polished, working core (Modules 1-9) beats a big half-done app.
 
 ## 1. Final stack
 
-| Area | Choice | Why (use this in README) |
-|---|---|---|
-| Framework | Next.js 16 (latest stable, App Router, Turbopack) + TypeScript (strict) | Full-stack in one repo, server components, easy Vercel deploy. Needs Node 20.9+ |
-| Database | MongoDB (Atlas free tier) | Dynamic form answers and page sections are naturally documents; no migrations needed; fast to build |
-| ODM | Mongoose | Typed schemas, validation, indexes, unique constraints, widely known |
-| Auth | Auth.js v5 (Credentials) + bcryptjs | Session cookies, no custom JWT bugs |
-| Validation | Zod (shared client + server) | One schema, both sides |
-| Forms | react-hook-form + @hookform/resolvers | Standard, light |
-| UI | Tailwind CSS v4 + shadcn/ui + lucide-react | Fast, clean, accessible |
-| Server state | Server Actions for mutations, route handlers for CSV / file upload | Less boilerplate |
-| Email | Resend (or Nodemailer + Mailtrap sandbox) | Simple, free tier |
-| Files | Cloudinary (or UploadThing) | Works on Vercel (local disk does not) |
-| QR (bonus) | `qrcode` | Tiny |
-| Charts (bonus) | Recharts via shadcn chart | Already styled |
-| Reorder | up/down buttons first, `@dnd-kit` only if time remains | |
-| Deploy | Vercel + MongoDB Atlas | Free |
+| Area           | Choice                                                                  | Why (use this in README)                                                                            |
+| -------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Framework      | Next.js 16 (latest stable, App Router, Turbopack) + TypeScript (strict) | Full-stack in one repo, server components, easy Vercel deploy. Needs Node 20.9+                     |
+| Database       | MongoDB (Atlas free tier)                                               | Dynamic form answers and page sections are naturally documents; no migrations needed; fast to build |
+| ODM            | Mongoose                                                                | Typed schemas, validation, indexes, unique constraints, widely known                                |
+| Auth           | Auth.js v5 (Credentials) + bcryptjs                                     | Session cookies, no custom JWT bugs                                                                 |
+| Validation     | Zod (shared client + server)                                            | One schema, both sides                                                                              |
+| Forms          | react-hook-form + @hookform/resolvers                                   | Standard, light                                                                                     |
+| UI             | Tailwind CSS v4 + shadcn/ui + lucide-react                              | Fast, clean, accessible                                                                             |
+| Server state   | Server Actions for mutations, route handlers for CSV / file upload      | Less boilerplate                                                                                    |
+| Email          | Resend (or Nodemailer + Mailtrap sandbox)                               | Simple, free tier                                                                                   |
+| Files          | Cloudinary (or UploadThing)                                             | Works on Vercel (local disk does not)                                                               |
+| QR (bonus)     | `qrcode`                                                                | Tiny                                                                                                |
+| Charts (bonus) | Recharts via shadcn chart                                               | Already styled                                                                                      |
+| Reorder        | up/down buttons first, `@dnd-kit` only if time remains                  |                                                                                                     |
+| Deploy         | Vercel + MongoDB Atlas                                                  | Free                                                                                                |
 
 Do not add: Redux, tRPC, GraphQL, microservices, Docker, i18n. Extra tech reads as over-engineering.
 
@@ -48,6 +48,7 @@ Public landing page theme presets (the org picks one, plus optional custom color
 Indigo, Emerald, Rose, Amber, Slate. Fonts: Inter, Poppins, Playfair Display, JetBrains Mono (via CSS variables).
 
 UI rules:
+
 - Dashboard: sidebar on desktop, sheet on mobile.
 - Every list has a skeleton loader and an empty state with a CTA.
 - Every form shows field-level errors plus a toast on success or failure.
@@ -83,6 +84,7 @@ registrations   _id, eventId, ticketCategoryId, registrationCode(unique, e.g. TF
 ```
 
 Notes to write in README:
+
 - MongoDB chosen because registration answers differ per event (dynamic form) and landing page sections are an ordered list. Both fit documents better than many tables.
 - Related data is kept in separate collections (not embedded) for events, tickets, fields and registrations, because registrations grow large and are queried, filtered and exported on their own.
 - Sections are one ordered array inside `landingpages`: reorder is a single update.
@@ -134,25 +136,16 @@ Access control rule: every query and action for dashboard data takes `organizati
 Target: submit by 9 PM so the last hours are buffer for deploy problems. Aim for the core only; skip every bonus.
 
 **Block 1 (about 2 h): foundation**
+
 1. `npx create-next-app@latest` (TS, Tailwind, App Router, ESLint, `src/`), shadcn init, Mongoose + Atlas, `lib/env.ts`, `.env.example`.
 2. Auth: register (logo upload can be a plain URL/Cloudinary upload), login, logout, route protection (`proxy.ts` + server check).
 3. Dashboard layout + stats cards + upcoming/past + recent registrations.
 
-**Block 2 (about 3 h): event, tickets, form**
-4. Event create/edit (basic details, banner, logo), slug generation. Use one long form first; the stepper is polish.
-5. Ticket categories + limits + registration dates.
-6. Form builder: add/remove fields, types, options, required. Reorder with up/down buttons.
+**Block 2 (about 3 h): event, tickets, form** 4. Event create/edit (basic details, banner, logo), slug generation. Use one long form first; the stepper is polish. 5. Ticket categories + limits + registration dates. 6. Form builder: add/remove fields, types, options, required. Reorder with up/down buttons.
 
-**Block 3 (about 3 h): the heart of the project**
-7. Landing page builder: one template, section add/remove/up-down reorder, theme preset + font, preview.
-8. Public page `/event/[slug]`: renders sections, remaining seats, dynamic form from `FormField`, Zod schema built at runtime from the field list (same function on client and server).
-9. Registration action (atomic seat counters, code generation, closed/sold-out checks) + success page + email.
+**Block 3 (about 3 h): the heart of the project** 7. Landing page builder: one template, section add/remove/up-down reorder, theme preset + font, preview. 8. Public page `/event/[slug]`: renders sections, remaining seats, dynamic form from `FormField`, Zod schema built at runtime from the field list (same function on client and server). 9. Registration action (atomic seat counters, code generation, closed/sold-out checks) + success page + email.
 
-**Block 4 (about 2 h): management and shipping**
-10. Participants table: search, ticket filter, detail view, CSV export. Per-event stats.
-11. Event actions: publish/unpublish/close/cancel/delete.
-12. Deploy to Vercel first, then fix env/Atlas issues. Seed one demo org + one published event.
-13. README (use section 7), then the 3-5 min demo video. Submit the form.
+**Block 4 (about 2 h): management and shipping** 10. Participants table: search, ticket filter, detail view, CSV export. Per-event stats. 11. Event actions: publish/unpublish/close/cancel/delete. 12. Deploy to Vercel first, then fix env/Atlas issues. Seed one demo org + one published event. 13. README (use section 7), then the 3-5 min demo video. Submit the form.
 
 What to cut if you run late (in this order): stepper UI, date-range filter, delete event (keep cancel), logo upload on sign-up (accept URL), email (log to console and say so in README). Never cut: server-side ownership checks, server validation, seat limit, CSV export, README.
 
@@ -187,6 +180,7 @@ Overview, stack and reasons, setup steps, `.env.example`, ER diagram (use dbdiag
 You are helping build a production-quality event management platform with Next.js 16 (App Router), TypeScript strict, Tailwind v4, shadcn/ui, MongoDB + Mongoose, Auth.js, Zod and react-hook-form. Read PLAN.md before changing anything. The code must read like a careful junior-to-mid developer wrote it by hand.
 
 ## Style: write human code
+
 - Small, focused files and functions. One job each. Descriptive but short names (`getOwnedEvent`, not `fetchEventDataByIdAndValidateOwnership`).
 - Comments only for non-obvious "why". Never narrate what the code does. No section banners, no `// Step 1`, no JSDoc on obvious functions, no emojis in code, comments or commits.
 - No dead code, no commented-out code, no unused imports, no placeholder TODOs left behind.
@@ -198,6 +192,7 @@ You are helping build a production-quality event management platform with Next.j
 - Use shadcn components as they are. Do not restyle them with long one-off class lists; use theme tokens (`bg-primary`, `text-muted-foreground`), not hard-coded hex.
 
 ## Architecture rules
+
 - Types: no `any`, no `as` casts to silence errors, no `@ts-ignore`. Infer types from Zod (`z.infer`) and Mongoose (`InferSchemaType`).
 - Validation: every input is validated with a Zod schema from `lib/validations/*` on the server. Client reuses the same schema.
 - Access control: org id comes from the session only. Every dashboard query/action filters by `organizationId`. Use `requireOrg()` and `getOwnedEvent()`.
@@ -210,6 +205,7 @@ You are helping build a production-quality event management platform with Next.j
 - Accessibility basics: labels on inputs, button text or aria-label, visible focus.
 
 ## Component standards (frontend)
+
 - Pages, layouts and data-reading components are Server Components. Never put `"use client"` on a `page.tsx` or `layout.tsx`.
 - Anything that needs state, effects, event handlers, browser APIs or react-hook-form goes into its own small client component file, and the server component imports it as a leaf. Example: `page.tsx` (server, fetches data) -> `<RegisterForm fields={fields} />` (client, in `register-form.tsx`).
 - Keep the client boundary as low as possible. If only a button needs `onClick`, make only that button a client component, not the whole card or section.
@@ -222,20 +218,22 @@ You are helping build a production-quality event management platform with Next.j
 - Use `next/link`, `next/image`, `next/font`. No raw `<a>` for internal links, no raw `<img>` for uploaded images.
 
 ## Rendering strategy (use Next.js features where they fit)
-| Screen | Rendering | Notes |
-|---|---|---|
-| Landing, login, register | Server component shell + client form | Static where possible |
-| Dashboard, event pages (private) | Dynamic SSR (session cookies) | Data read in server components, streamed with `<Suspense>` + `loading.tsx` |
-| Participants table | SSR driven by `searchParams` (search, filter, page) | Only the search input is a client component (debounced `router.replace`) |
-| Public event page `/event/[slug]` | SSR (seats remaining must be fresh) | `generateMetadata` for title/description/OG image, `notFound()` for unpublished |
-| Registration form on public page | Client island | Submits to a server action, uses `useActionState` / `useTransition` |
-| Landing page builder (reorder, add/remove, live preview) | Client component with local state | Saves through a server action; preview reuses the same section renderer as the public page |
-| Success page | SSR | Reads registration by code |
-| CSV export | Route handler (`GET`) | Streams file, ownership-checked |
+
+| Screen                                                   | Rendering                                           | Notes                                                                                      |
+| -------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Landing, login, register                                 | Server component shell + client form                | Static where possible                                                                      |
+| Dashboard, event pages (private)                         | Dynamic SSR (session cookies)                       | Data read in server components, streamed with `<Suspense>` + `loading.tsx`                 |
+| Participants table                                       | SSR driven by `searchParams` (search, filter, page) | Only the search input is a client component (debounced `router.replace`)                   |
+| Public event page `/event/[slug]`                        | SSR (seats remaining must be fresh)                 | `generateMetadata` for title/description/OG image, `notFound()` for unpublished            |
+| Registration form on public page                         | Client island                                       | Submits to a server action, uses `useActionState` / `useTransition`                        |
+| Landing page builder (reorder, add/remove, live preview) | Client component with local state                   | Saves through a server action; preview reuses the same section renderer as the public page |
+| Success page                                             | SSR                                                 | Reads registration by code                                                                 |
+| CSV export                                               | Route handler (`GET`)                               | Streams file, ownership-checked                                                            |
 
 Also use: `loading.tsx` and `error.tsx` per route group, `not-found.tsx`, `revalidatePath` after mutations, `redirect()` after successful create, `useFormStatus`/`useTransition` for pending states.
 
 ## Backend standards (server actions and helpers)
+
 - A server action is a thin entry point. It must not hold the business logic. Fixed shape:
   1. `requireOrg()` (authz)
   2. parse input with the Zod schema
@@ -254,24 +252,25 @@ Example of the expected shape for registration:
 ```ts
 // server/actions/registrations.ts
 export async function registerParticipant(slug: string, input: unknown) {
-  const event = await getPublishedEventBySlug(slug)
-  assertEventIsOpen(event)
+  const event = await getPublishedEventBySlug(slug);
+  assertEventIsOpen(event);
 
-  const data = await parseRegistrationInput(event.id, input)
-  await reserveSeat(event.id, data.ticketCategoryId)
+  const data = await parseRegistrationInput(event.id, input);
+  await reserveSeat(event.id, data.ticketCategoryId);
 
   try {
-    const registration = await saveRegistration(event.id, data)
-    await sendConfirmationEmail(registration, event)
-    return { ok: true, data: { code: registration.registrationCode } }
+    const registration = await saveRegistration(event.id, data);
+    await sendConfirmationEmail(registration, event);
+    return { ok: true, data: { code: registration.registrationCode } };
   } catch (error) {
-    await releaseSeat(event.id, data.ticketCategoryId)
-    return toActionError(error)
+    await releaseSeat(event.id, data.ticketCategoryId);
+    return toActionError(error);
   }
 }
 ```
 
 ## Next.js 16 specifics
+
 - `params` and `searchParams` are Promises: `const { slug } = await params`.
 - Route protection file is `proxy.ts` (not `middleware.ts`). Keep it light; real auth checks still happen in server code.
 - `next lint` is gone. Run ESLint directly (`pnpm lint` -> `eslint .`).
@@ -280,6 +279,7 @@ export async function registerParticipant(slug: string, input: unknown) {
 - Node 20.9+ required.
 
 ## Workflow
+
 - Make the smallest change that completes the task. Do not refactor unrelated files.
 - After each task run `pnpm lint`, `pnpm tsc --noEmit` and fix everything.
 - Suggest a commit message per task (`feat:`, `fix:`, `refactor:`, `chore:`).
@@ -287,6 +287,7 @@ export async function registerParticipant(slug: string, input: unknown) {
 - Do not add dependencies without saying why.
 
 ## Definition of done for a feature
+
 Works end to end, validated on server, ownership-checked, client components kept small and separate, no function over about 30 lines, handles loading/empty/error, responsive, lint and types clean, no leftover logs.
 
 ---

@@ -1,6 +1,10 @@
 "use client";
 import { useState } from "react";
 import { registerParticipant } from "@/server/actions/registrations";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 type Ticket = { id: string; name: string; remaining: number };
 type Props = { slug: string; tickets: Ticket[] };
 export function RegistrationForm({ slug, tickets }: Props) {
@@ -20,19 +24,19 @@ export function RegistrationForm({ slug, tickets }: Props) {
   return (
     <form action={submit} className="space-y-4">
       <div>
-        <label className="label">Full name</label>
-        <input className="field" name="name" required minLength={2} />
+        <Label htmlFor="registration-name">Full name</Label>
+        <Input id="registration-name" name="name" required minLength={2} />
       </div>
       <div>
-        <label className="label">Email address</label>
-        <input className="field" name="email" type="email" required />
+        <Label htmlFor="registration-email">Email address</Label>
+        <Input id="registration-email" name="email" type="email" required />
       </div>
       <div>
-        <label className="label">Phone number</label>
-        <input className="field" name="phone" required minLength={7} />
+        <Label htmlFor="registration-phone">Phone number</Label>
+        <Input id="registration-phone" name="phone" required minLength={7} />
       </div>
       <div>
-        <label className="label">Ticket category</label>
+        <Label htmlFor="ticket-category">Ticket category</Label>
         <select className="field" name="ticketCategoryId" required>
           {tickets.map((ticket) => (
             <option key={ticket.id} value={ticket.id}>
@@ -41,13 +45,18 @@ export function RegistrationForm({ slug, tickets }: Props) {
           ))}
         </select>
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <button
-        className="btn btn-primary w-full"
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      <Button
+        type="submit"
+        className="w-full"
         disabled={pending || tickets.length === 0}
       >
         {pending ? "Registering…" : "Complete registration"}
-      </button>
+      </Button>
       <p className="text-center text-xs text-slate-400">
         Free registration · No payment required
       </p>

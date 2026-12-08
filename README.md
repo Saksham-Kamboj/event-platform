@@ -9,6 +9,7 @@ A full-stack event platform built for the Addon Shareware hiring assignment. Org
 - Auth.js v5 Credentials + bcryptjs
 - Zod validation
 - Tailwind CSS v4 + Lucide React
+- shadcn/ui with Radix UI
 - Server Actions for mutations and Route Handlers for CSV export
 
 MongoDB fits this product because event registration answers can vary by event and landing-page sections are naturally an ordered document array. Related entities (events, ticket categories, form fields and registrations) are kept in separate collections so they can be queried and exported independently. The event name, email and phone are stored as dedicated fields; custom answers are stored in a flexible `answers` object.

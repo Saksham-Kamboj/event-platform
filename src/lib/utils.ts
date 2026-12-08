@@ -1,6 +1,10 @@
-export function cn(...values: Array<string | false | null | undefined>) {
-  return values.filter(Boolean).join(" ");
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
 }
+
 export function slugify(value: string) {
   return value
     .toLowerCase()
@@ -8,6 +12,7 @@ export function slugify(value: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
+
 export function formatDate(value: string | Date) {
   return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(
     new Date(value),

@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { publishEvent } from "@/server/actions/events";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 export function PublishButton({ eventId }: { eventId: string }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -16,10 +18,14 @@ export function PublishButton({ eventId }: { eventId: string }) {
   }
   return (
     <div>
-      <button onClick={publish} disabled={pending} className="btn btn-primary">
+      <Button onClick={publish} disabled={pending}>
         {pending ? "Publishing…" : "Publish event"}
-      </button>
-      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+      </Button>
+      {error && (
+        <Alert variant="destructive" className="mt-2">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
     </div>
   );
 }

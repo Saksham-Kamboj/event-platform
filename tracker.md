@@ -29,6 +29,7 @@ Source documents:
 | Event management dashboard        | Partial                   |
 | Admin panel                       | Pending                   |
 | UI/UX                             | Partial                   |
+| shadcn/ui setup and usage         | Completed                 |
 | Deliverables and deployment       | Pending/verify externally |
 
 ## 1. Organization registration and authentication
@@ -190,7 +191,20 @@ Source documents:
 | Easy navigation                | Partial | Sidebar and event overview links exist, but several sidebar links route back to dashboard generically |
 | Mobile navigation              | Partial | Desktop sidebar is hidden on mobile, but a dedicated mobile menu is absent                            |
 
-## 12. Security and data handling
+## 12. shadcn/ui
+
+| Requirement                                            | Status    | Current evidence                                                                                              |
+| ------------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------- |
+| shadcn UI initialized                                  | Completed | [components.json](./components.json) configures Radix Nova and the `@/components` aliases                     |
+| shadcn UI primitives available                         | Completed | UI primitives exist under [src/components/ui/](./src/components/ui/)                                          |
+| shadcn Button                                          | Completed | Used by login, register, event, registration and publish forms                                                |
+| shadcn Input, Label and Textarea                       | Completed | Used across auth and event/registration forms                                                                 |
+| shadcn Alert                                           | Completed | Used for form error states                                                                                    |
+| shadcn Card                                            | Completed | Used by the event creation form                                                                               |
+| shadcn Select/Table/Badge                              | Available | Components are installed; they still need feature-specific integration where applicable                       |
+| Full application migrated away from plain CSS controls | Partial   | Core forms use shadcn; several dashboard/public screens still use existing custom classes and native elements |
+
+## 13. Security and data handling
 
 | Requirement                                      | Status    | Current evidence                                                                                                                                 |
 | ------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -204,7 +218,7 @@ Source documents:
 | File upload type and size limits                 | Pending   | Upload route and validation are missing                                                                                                          |
 | Rate limiting                                    | Pending   | Known omission                                                                                                                                   |
 
-## 13. Database design
+## 14. Database design
 
 | Requirement                           | Status    | Current evidence                                                      |
 | ------------------------------------- | --------- | --------------------------------------------------------------------- |
@@ -219,7 +233,7 @@ Source documents:
 | Registration unique event/email index | Completed | Unique compound index in the registration model                       |
 | Registration event/date index         | Completed | Compound index exists                                                 |
 
-## 14. Documentation and deliverables
+## 15. Documentation and deliverables
 
 | Requirement                             | Status            | Current evidence                                                         |
 | --------------------------------------- | ----------------- | ------------------------------------------------------------------------ |
