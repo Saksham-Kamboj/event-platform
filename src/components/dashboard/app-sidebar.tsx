@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   CalendarDays,
   LayoutDashboard,
@@ -27,15 +28,54 @@ type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
   signOutAction: () => Promise<void>;
 };
 
-const navItems = [
-  { title: "Overview", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Events", url: "/dashboard", icon: CalendarDays },
-  { title: "Participants", url: "/dashboard", icon: Users },
-  { title: "Tickets", url: "/dashboard", icon: Ticket },
-  { title: "Settings", url: "/dashboard", icon: Settings },
-];
-
 export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
+  const pathname = usePathname();
+  const [route, section, routeEventId, routeEventSection] = pathname
+    .split("/")
+    .filter(Boolean);
+  const eventId =
+    route === "dashboard" && section === "events" && routeEventId !== "new"
+      ? routeEventId
+      : undefined;
+  const eventSection = eventId ? (routeEventSection ?? "overview") : undefined;
+  const eventHref = eventId ? `/dashboard/events/${eventId}` : undefined;
+  const eventListHref = "/dashboard#events";
+  const navItems = [
+    {
+      title: "Dashboard",
+      url: "/dashboard",
+      icon: LayoutDashboard,
+      isActive: pathname === "/dashboard",
+    },
+    {
+      title: "Events",
+      url: eventHref ? `${eventHref}/overview` : eventListHref,
+      icon: CalendarDays,
+      isActive:
+        eventId !== undefined &&
+        eventSection !== undefined &&
+        ["overview", "builder", "form"].includes(eventSection),
+    },
+    {
+      title: "Participants",
+      url: eventHref ? `${eventHref}/participants` : eventListHref,
+      icon: Users,
+      isActive: eventSection === "participants",
+    },
+    {
+      title: "Tickets",
+      url: eventHref ? `${eventHref}/tickets` : eventListHref,
+      icon: Ticket,
+      isActive: eventSection === "tickets",
+    },
+    {
+      title: "Settings",
+      url: eventHref ? `${eventHref}/settings` : eventListHref,
+      icon: Settings,
+      isActive: eventSection === "settings",
+    },
+  ];
+
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -56,8 +96,16 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
       <SidebarContent>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-              <Link href="/dashboard/events/new">
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === "/dashboard/events/new"}
+            >
+              <Link
+                href="/dashboard/events/new"
+                aria-current={
+                  pathname === "/dashboard/events/new" ? "page" : undefined
+                }
+              >
                 <Plus />
                 <span>Create event</span>
               </Link>
@@ -68,8 +116,15 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
           {navItems.map((item) => (
             <SidebarMenu key={item.title}>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={item.title}>
-                  <Link href={item.url}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={item.isActive}
+                  tooltip={item.title}
+                >
+                  <Link
+                    href={item.url}
+                    aria-current={item.isActive ? "page" : undefined}
+                  >
                     <item.icon />
                     <span>{item.title}</span>
                   </Link>

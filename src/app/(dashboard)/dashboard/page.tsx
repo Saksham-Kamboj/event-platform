@@ -107,7 +107,7 @@ export default async function DashboardPage() {
         ))}
       </div>
       <div className="mt-6 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-        <Card>
+        <Card id="events">
           <CardHeader className="flex items-center justify-between gap-4">
             <div>
               <CardTitle>Your events</CardTitle>

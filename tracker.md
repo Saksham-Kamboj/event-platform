@@ -61,15 +61,16 @@ Source documents:
 
 ## 2. Organization dashboard
 
-| Requirement               | Status    | Current evidence                                                                                  |
-| ------------------------- | --------- | ------------------------------------------------------------------------------------------------- |
-| Total events created      | Completed | Counted on [dashboard/page.tsx](<./src/app/(dashboard)/dashboard/page.tsx>)                       |
-| Active/published events   | Completed | Counted using `PUBLISHED` status                                                                  |
-| Total registrations       | Completed | Counted across event IDs owned by the organization                                                |
-| Upcoming events           | Pending   | Events are shown in a general recent list, but they are not split/filtered into upcoming and past |
-| Past events               | Pending   | No upcoming/past split is implemented                                                             |
-| Recent registrations      | Completed | Last five registrations are shown on the dashboard                                                |
-| Quick create-event action | Completed | Header and empty-state links open the create-event page                                           |
+| Requirement               | Status    | Current evidence                                                                                                       |
+| ------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Total events created      | Completed | Counted on [dashboard/page.tsx](<./src/app/(dashboard)/dashboard/page.tsx>)                                            |
+| Active/published events   | Completed | Counted using `PUBLISHED` status                                                                                       |
+| Total registrations       | Completed | Counted across event IDs owned by the organization                                                                     |
+| Upcoming events           | Pending   | Events are shown in a general recent list, but they are not split/filtered into upcoming and past                      |
+| Past events               | Pending   | No upcoming/past split is implemented                                                                                  |
+| Recent registrations      | Completed | Last five registrations are shown on the dashboard                                                                     |
+| Quick create-event action | Completed | Header and empty-state links open the create-event page                                                                |
+| Route-aware sidebar       | Completed | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) shows Dashboard and highlights the current event section |
 
 ## 3. Event creation
 
@@ -193,15 +194,15 @@ Source documents:
 
 ## 11. UI/UX
 
-| Requirement                    | Status  | Current evidence                                                                                      |
-| ------------------------------ | ------- | ----------------------------------------------------------------------------------------------------- |
-| Professional responsive layout | Partial | Tailwind responsive classes and mobile/desktop navigation exist                                       |
-| Client and server validation   | Partial | Zod and HTML validation exist on key forms; dynamic form validation is missing                        |
-| Loading states                 | Partial | Global and event loading files exist                                                                  |
-| Empty states                   | Partial | Dashboard, participants and ticket placeholders exist                                                 |
-| Clear error messages           | Partial | Key forms/actions show errors; some flows remain placeholder UI                                       |
-| Easy navigation                | Partial | Sidebar and event overview links exist, but several sidebar links route back to dashboard generically |
-| Mobile navigation              | Partial | Desktop sidebar is hidden on mobile, but a dedicated mobile menu is absent                            |
+| Requirement                    | Status  | Current evidence                                                                                    |
+| ------------------------------ | ------- | --------------------------------------------------------------------------------------------------- |
+| Professional responsive layout | Partial | Tailwind responsive classes and mobile/desktop navigation exist                                     |
+| Client and server validation   | Partial | Zod and HTML validation exist on key forms; dynamic form validation is missing                      |
+| Loading states                 | Partial | Global and event loading files exist                                                                |
+| Empty states                   | Partial | Dashboard, participants and ticket placeholders exist                                               |
+| Clear error messages           | Partial | Key forms/actions show errors; some flows remain placeholder UI                                     |
+| Easy navigation                | Partial | Dashboard and event-section links follow the current route; remaining flows still need feature work |
+| Mobile navigation              | Partial | Desktop sidebar is hidden on mobile, but a dedicated mobile menu is absent                          |
 
 ## 12. shadcn/ui
 
