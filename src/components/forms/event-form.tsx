@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createEvent } from "@/server/actions/events";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -138,8 +139,8 @@ export function EventForm() {
           </Alert>
         )}
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline" asChild>
-            <a href="/dashboard">Cancel</a>
+          <Button variant="outline" asChild>
+            <Link href="/dashboard">Cancel</Link>
           </Button>
           <Button type="submit" disabled={pending}>
             {pending ? "Creating…" : "Create event"}
