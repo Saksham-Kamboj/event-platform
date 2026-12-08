@@ -1,0 +1,94 @@
+# Gatherly — Event Management & Registration Platform
+
+A full-stack event platform built for the Addon Shareware hiring assignment. Organizations can create events, publish public event pages, collect free registrations and manage participants.
+
+## Stack
+
+- Next.js 16 App Router + TypeScript
+- MongoDB Atlas + Mongoose
+- Auth.js v5 Credentials + bcryptjs
+- Zod validation
+- Tailwind CSS v4 + Lucide React
+- Server Actions for mutations and Route Handlers for CSV export
+
+MongoDB fits this product because event registration answers can vary by event and landing-page sections are naturally an ordered document array. Related entities (events, ticket categories, form fields and registrations) are kept in separate collections so they can be queried and exported independently. The event name, email and phone are stored as dedicated fields; custom answers are stored in a flexible `answers` object.
+
+## Requirements
+
+- Node.js 20.9 or newer
+- MongoDB Atlas database (or local MongoDB)
+- npm / pnpm
+
+## Setup
+
+```bash
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+Set `MONGODB_URI` and `AUTH_SECRET` in `.env.local`. Generate an auth secret with:
+
+```bash
+npx auth secret
+```
+
+Open http://localhost:3000 and create an organization account. Then create an event, set its details, and publish it from Event Settings. The generated public URL is `/event/<event-slug>`.
+
+## Environment variables
+
+See `.env.example`. Never commit `.env.local` or real API keys.
+
+## Data model
+
+```mermaid
+erDiagram
+  ORGANIZATION ||--o{ EVENT : owns
+  EVENT ||--|| LANDING_PAGE : configures
+  EVENT ||--o{ FORM_FIELD : defines
+  EVENT ||--o{ TICKET_CATEGORY : offers
+  EVENT ||--o{ REGISTRATION : receives
+  TICKET_CATEGORY ||--o{ REGISTRATION : selected_for
+```
+
+Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcategories`, `registrations`.
+
+## Implemented in this starter
+
+- Organization registration with bcrypt password hashing and duplicate-email check
+- Credentials login/logout and protected dashboard routes
+- Organization-scoped dashboard event queries
+- Event creation with generated unique slug and default General Admission ticket
+- Event overview and basic event setup screens
+- Draft-to-published action
+- Public page for published events only
+- Free registration with duplicate-email check, ticket capacity reservation, event-wide capacity reservation and rollback on failure
+- Registration success page with unique registration code
+- Organization-checked CSV export with spreadsheet formula escaping
+
+## Remaining work / known limitations
+
+- Landing page builder currently has a preview and section outline; editing, theme persistence and section reordering need to be wired.
+- Dynamic custom form-field CRUD and runtime validation need to be completed. The public registration currently collects name, email, phone and ticket category.
+- Ticket category create/edit, registration date windows, close/unpublish/cancel/delete actions and participant search/filter/detail are not yet complete.
+- Event banner/logo uploads are not wired. Cloudinary credentials are placeholders.
+- Confirmation email is not wired. Configure Resend and add a mail service before production use.
+- Admin panel, QR ticket, charts, rate limiting and automated tests are not included.
+- Registration seat counters are atomic, but ticket reservation and registration creation are not enclosed in a MongoDB transaction. The implementation rolls counters back on failure; production deployments should use a replica set transaction where available.
+
+## Security notes
+
+- Passwords are hashed with bcrypt.
+- Dashboard pages, queries and CSV export use the organization ID from the authenticated session.
+- Event creation validates input server-side with Zod.
+- Public pages only return events with `PUBLISHED` status.
+- CSV values beginning with `=`, `+`, `-` or `@` are escaped.
+- Add rate limiting, email verification and stronger operational monitoring before production use.
+
+## Assumptions
+
+- One organization owns an event.
+- Event times are entered in the organization's local timezone; the initial UI assumes IST.
+- Registrations are free.
+- Duplicate email is blocked per event.
+- Event cancellation/unpublishing should be a status change, not hard deletion, once those actions are added.
