@@ -35,7 +35,7 @@ Do not add: Redux, tRPC, GraphQL, microservices, Docker, i18n. Extra tech reads 
 - Do not use inline `style` except for a true dynamic value that cannot be expressed by Tailwind/theme tokens.
 - Use shadcn theme tokens such as `bg-primary`, `text-primary-foreground`, `bg-card`, `text-muted-foreground` and `border-border`.
 - Existing `.btn`, `.field`, `.label`, `.surface` and other plain CSS UI helpers must not be used in new work and should be replaced with shadcn components plus Tailwind as files are updated.
-- Base: shadcn `neutral` or `slate`, radius `0.625rem`.
+- Base: shadcn `neutral` or `slate`, subtle radius `0.25rem` (4px) for all component corners. Keep fully round shapes only for elements whose circular shape is meaningful, such as avatars and status dots.
 - Primary: indigo/violet (trustworthy, modern, not the default black).
 - Font: Geist or Inter through `next/font`.
 - Light mode first; dark mode only if time remains.

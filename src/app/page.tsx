@@ -24,7 +24,7 @@ export default function Home() {
       </header>
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-2 lg:py-28">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">
+          <div className="inline-flex items-center gap-2 rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">
             <span className="h-2 w-2 rounded-full bg-indigo-600" /> THE EVENT
             PLATFORM FOR TEAMS
           </div>
@@ -56,14 +56,14 @@ export default function Home() {
           </div>
         </div>
         <div className="relative">
-          <div className="absolute -inset-5 rounded-[2rem] bg-indigo-100/70 blur-2xl" />
+          <div className="absolute -inset-5 rounded-2xl bg-indigo-100/70 blur-2xl" />
           <div className="relative rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl shadow-indigo-100">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <p className="text-xs text-slate-500">EVENT OVERVIEW</p>
                 <p className="mt-1 font-semibold">Your workspace</p>
               </div>
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <span className="rounded-md bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                 Live preview
               </span>
             </div>

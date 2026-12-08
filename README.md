@@ -36,6 +36,10 @@ npx auth secret
 
 Open http://localhost:3000 and create an organization account. Then create an event, set its details, and publish it from Event Settings. The generated public URL is `/event/<event-slug>`.
 
+## Code quality checks
+
+`npm run lint` runs ESLint followed by the strict TypeScript check, so TypeScript errors such as implicit `any` parameters fail the lint command too. Run `npm run typecheck` to run the TypeScript check by itself.
+
 ## Environment variables
 
 See `.env.example`. Never commit `.env.local` or real API keys.

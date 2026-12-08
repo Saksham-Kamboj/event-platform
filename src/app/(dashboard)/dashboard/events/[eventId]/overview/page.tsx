@@ -34,7 +34,7 @@ export default async function EventOverview({
       </Link>
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+          <span className="rounded-md bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
             {event.status}
           </span>
           <h1 className="mt-3 text-3xl font-bold">{event.name}</h1>

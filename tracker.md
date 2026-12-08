@@ -20,6 +20,7 @@ Source documents:
 - Every new screen, form, table, card, button and interactive element must use **Tailwind CSS v4** and **shadcn/ui**.
 - shadcn components must be used for standard primitives such as buttons, inputs, labels, textareas, selects, cards, alerts, tables and badges.
 - Layout, spacing, typography, colors and responsive behavior must use Tailwind utility classes.
+- Use a global subtle corner radius of `0.25rem` (4px) for cards, buttons, inputs and badges. Reserve fully round shapes for meaningful circles such as avatars and status dots.
 - Plain CSS component styling is prohibited for new UI work. Existing `.btn`, `.field`, `.label`, `.surface` helpers are legacy styles and should be removed as screens are migrated.
 - Inline `style` is prohibited unless it represents a genuinely dynamic theme value that cannot use Tailwind or shadcn tokens.
 
@@ -212,6 +213,7 @@ Source documents:
 | shadcn Card                                            | Completed | Used by the event creation form                                                                                                                        |
 | shadcn Select/Table/Badge                              | Available | Components are installed; they still need feature-specific integration where applicable                                                                |
 | shadcn dashboard-01 layout                             | Completed | The dashboard layout uses the block sidebar, mobile sheet, sidebar inset, trigger and user menu in [dashboard components](./src/components/dashboard/) |
+| Minimal global corner radius                           | Completed | The `--radius` token in [globals.css](./src/app/globals.css) is 4px and component badges use the same subtle radius                                    |
 | Tailwind utilities used everywhere for layout/styling  | Partial   | Tailwind is used throughout, but legacy custom CSS helpers remain for some controls/cards                                                              |
 | Full application migrated away from plain CSS controls | Partial   | Core forms use shadcn; several dashboard/public screens still use existing custom classes and native elements                                          |
 

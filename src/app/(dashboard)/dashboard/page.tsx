@@ -115,7 +115,7 @@ export default async function DashboardPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${event.status === "PUBLISHED" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}
+                      className={`rounded-md px-2.5 py-1 text-xs font-semibold ${event.status === "PUBLISHED" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}
                     >
                       {event.status}
                     </span>
@@ -144,7 +144,7 @@ export default async function DashboardPage() {
             <div className="mt-5 space-y-4">
               {recent.map((item) => (
                 <div key={String(item._id)} className="flex items-start gap-3">
-                  <div className="rounded-full bg-indigo-50 p-2 text-indigo-600">
+                  <div className="rounded-md bg-indigo-50 p-2 text-indigo-600">
                     <Users size={16} />
                   </div>
                   <div className="min-w-0">
