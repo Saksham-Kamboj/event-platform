@@ -19,8 +19,10 @@ Source documents:
 
 - Every new screen, form, table, card, button and interactive element must use **Tailwind CSS v4** and **shadcn/ui**.
 - shadcn components must be used for standard primitives such as buttons, inputs, labels, textareas, selects, cards, alerts, tables and badges.
+- Reusable colors, surfaces, borders, shadows, radii and interaction states belong in shared shadcn component variants. Pages should choose variants and use `className` mainly for layout and composition.
 - Layout, spacing, typography, colors and responsive behavior must use Tailwind utility classes.
 - Use a global subtle corner radius of `0.25rem` (4px) for cards, buttons, inputs and badges. Reserve fully round shapes for meaningful circles such as avatars and status dots.
+- The light theme uses a soft lavender canvas, white card surfaces, an ink-violet sidebar, and violet/mint accents with clear hover and focus feedback.
 - Plain CSS component styling is prohibited for new UI work. Existing `.btn`, `.field`, `.label`, `.surface` helpers are legacy styles and should be removed as screens are migrated.
 - Inline `style` is prohibited unless it represents a genuinely dynamic theme value that cannot use Tailwind or shadcn tokens.
 
@@ -211,6 +213,7 @@ Source documents:
 | shadcn Input, Label and Textarea                       | Completed | Used across auth and event/registration forms                                                                                                               |
 | shadcn Alert                                           | Completed | Used for form error states                                                                                                                                  |
 | shadcn Card                                            | Completed | Used by the event creation form                                                                                                                             |
+| Shared component variants                              | Completed | Button, Card and Badge variants own reusable visual styles; dashboard pages select variants instead of repeating control styles                             |
 | shadcn Select/Table/Badge                              | Available | Components are installed; they still need feature-specific integration where applicable                                                                     |
 | shadcn dashboard-01 layout                             | Completed | Uses the block sidebar, mobile sheet, fixed header and independently scrollable content in [dashboard layout](<./src/app/(dashboard)/dashboard/layout.tsx>) |
 | Minimal global corner radius                           | Completed | The `--radius` token in [globals.css](./src/app/globals.css) is 4px and component badges use the same subtle radius                                         |

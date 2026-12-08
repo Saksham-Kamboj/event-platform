@@ -34,6 +34,7 @@ Do not add: Redux, tRPC, GraphQL, microservices, Docker, i18n. Extra tech reads 
 - Do not add plain CSS component rules or one-off style objects for UI. Keep custom CSS in `globals.css` only for global theme variables and framework-level Tailwind setup; do not use it to recreate buttons, inputs, cards or page components.
 - Do not use inline `style` except for a true dynamic value that cannot be expressed by Tailwind/theme tokens.
 - Use shadcn theme tokens such as `bg-primary`, `text-primary-foreground`, `bg-card`, `text-muted-foreground` and `border-border`.
+- Keep reusable colors, surfaces, borders, shadows, radii and interaction states in shared shadcn component variants. Pages should choose variants and use `className` mainly for layout and composition.
 - Existing `.btn`, `.field`, `.label`, `.surface` and other plain CSS UI helpers must not be used in new work and should be replaced with shadcn components plus Tailwind as files are updated.
 - Base: shadcn `neutral` or `slate`, subtle radius `0.25rem` (4px) for all component corners. Keep fully round shapes only for elements whose circular shape is meaningful, such as avatars and status dots.
 - Primary: indigo/violet (trustworthy, modern, not the default black).
@@ -197,6 +198,7 @@ You are helping build a production-quality event management platform with Next.j
 - User-facing text: plain, short, specific ("Registration closed on 12 Dec", not "An error has occurred").
 - Prefer server components; add `"use client"` only where state or events are needed.
 - Use shadcn components as they are. Do not restyle them with long one-off class lists; use theme tokens (`bg-primary`, `text-muted-foreground`), not hard-coded hex.
+- Keep reusable colors, surfaces, borders, shadows, radii and interaction states in shared shadcn component variants. Pages should choose variants and use `className` mainly for layout and composition.
 - UI implementation rule: Tailwind CSS and shadcn/ui are mandatory on every screen. Plain CSS, ad-hoc HTML control styling and custom CSS helper classes are prohibited for new UI work.
 
 ## Architecture rules
