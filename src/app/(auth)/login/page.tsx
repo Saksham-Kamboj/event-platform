@@ -3,7 +3,7 @@ import { LoginForm } from "@/components/forms/login-form";
 export default function LoginPage() {
   return (
     <main className="min-h-screen grid lg:grid-cols-2 bg-white">
-      <div className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-indigo-700 via-violet-700 to-slate-900 p-12 text-white">
+      <div className="hidden lg:flex flex-col justify-between bg-linear-to-br from-indigo-700 via-violet-700 to-slate-900 p-12 text-white">
         <Link href="/" className="text-2xl font-bold">
           Gatherly.
         </Link>
