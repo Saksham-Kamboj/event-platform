@@ -1,21 +1,25 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  CalendarDays,
   CheckCircle2,
-  Globe2,
-  Ticket,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import {
+  PublishedEventShowcase,
+  PublishedEventsSection,
+} from "@/components/landing/published-events";
 import { OrganizationIdentity } from "@/components/dashboard/organization-identity";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { auth } from "@/auth";
 import { getRoleHome, isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
+import { getPublishedEvents } from "@/server/queries/public-events";
 
 export default async function Home() {
-  const session = await auth();
+  const [session, publishedEvents] = await Promise.all([
+    auth(),
+    getPublishedEvents(),
+  ]);
   const user =
     session?.user?.orgId && isAppRole(session.user.role)
       ? {
@@ -103,70 +107,10 @@ export default async function Home() {
           </div>
         </div>
 
-        <Card
-          variant="interactive"
-          className="relative gap-0 overflow-hidden p-4 shadow-xl sm:p-4"
-        >
-          <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border p-0 pb-4">
-            <div>
-              <p className="text-xs text-muted-foreground">EVENT OVERVIEW</p>
-              <p className="mt-1 font-semibold">Your workspace</p>
-            </div>
-            <Badge variant="success">Live preview</Badge>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-3">
-              {[
-                ["Events", "12"],
-                ["Registrations", "1,284"],
-                ["Published", "08"],
-              ].map(([label, value]) => (
-                <Card key={label} variant="muted" className="gap-1 p-3">
-                  <p className="text-xs text-muted-foreground">{label}</p>
-                  <p className="text-2xl font-bold">{value}</p>
-                </Card>
-              ))}
-            </div>
-            <div className="overflow-hidden rounded-md bg-linear-to-br from-primary via-primary to-chart-5 p-4 text-primary-foreground sm:p-4">
-              <p className="text-xs font-semibold tracking-widest opacity-80">
-                FEATURED EVENT
-              </p>
-              <h2 className="mt-4 text-2xl font-bold sm:text-3xl">
-                Future of Work Summit 2027
-              </h2>
-              <p className="mt-3 text-sm opacity-85">
-                Ideas, people and possibilities — together.
-              </p>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <span className="flex items-center gap-2 text-sm">
-                  <CalendarDays aria-hidden="true" className="size-4" />
-                  18 Feb 2027
-                </span>
-                <span className="rounded-md bg-card px-3 py-2 text-xs font-bold text-primary">
-                  Register now
-                </span>
-              </div>
-            </div>
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-md border border-border p-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="rounded-md bg-accent p-2 text-accent-foreground">
-                  <Ticket aria-hidden="true" className="size-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold">Registration activity</p>
-                  <p className="text-xs text-muted-foreground">
-                    Live attendee management
-                  </p>
-                </div>
-              </div>
-              <Globe2
-                aria-hidden="true"
-                className="size-5 shrink-0 text-muted-foreground"
-              />
-            </div>
-          </CardContent>
-        </Card>
+        <PublishedEventShowcase events={publishedEvents} />
       </section>
+
+      <PublishedEventsSection events={publishedEvents} />
 
       <section className="border-t border-border bg-muted/50 py-6 sm:py-8">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-4">

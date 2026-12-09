@@ -144,6 +144,7 @@ Source documents:
 | --------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unique readable public slug | Completed | Slug generation and collision suffixing in [events.ts](./src/server/actions/events.ts)                                                                            |
 | Public page without login   | Completed | Public route serves `PUBLISHED` and `CLOSED` events; drafts and cancelled events are unavailable                                                                  |
+| Published event discovery   | Completed | Homepage lists every `PUBLISHED` event with its organizer and a direct link to the public registration page                                                       |
 | Full public landing page    | Completed | Public event pages render saved templates, visible sections and event media using [landing-page-renderer.tsx](./src/components/landing/landing-page-renderer.tsx) |
 | Fill registration form      | Completed | Public event pages render the saved dynamic registration fields                                                                                                   |
 | Pick ticket category        | Completed | Public form submits a ticket category                                                                                                                             |
