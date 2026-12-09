@@ -4,7 +4,7 @@ Last checked: 9 December 2026
 
 Source documents:
 
-- [Event Platform Hiring Assignment PDF](./Event%20Platform%20Hiring%20Assignment.pdf)
+- [Event Platform Hiring Assignment PDF](./Event_Management_Hiring_Assignment.docx)
 - [PLAN.md](./PLAN.md)
 - [AGENTS.md](./AGENTS.md)
 

@@ -6,7 +6,7 @@ For every implementation or review task, treat these files as the single referen
 
 1. [PLAN.md](./PLAN.md) - architecture, build order, UI rules, security rules and definition of done.
 2. [tracker.md](./tracker.md) - current completed, partial and pending feature status. Do not mark an item completed unless the code fully implements and validates it.
-3. [Event Platform Hiring Assignment.pdf](./Event%20Platform%20Hiring%20Assignment.pdf) - original functional requirements, deliverables and evaluation criteria.
+3. [Event Platform Hiring Assignment.pdf](./Event_Management_Hiring_Assignment.docx) - original functional requirements, deliverables and evaluation criteria.
 4. [README.md](./README.md) - setup, assumptions and existing project documentation.
 
 Before starting a task:
