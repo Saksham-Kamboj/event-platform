@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Clock3, Plus, Users } from "lucide-react";
 import type { DashboardRegistrationSummary } from "@/server/queries/dashboard";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
 import {
@@ -10,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { formatDate } from "@/lib/utils";
+import { formatDateTime } from "@/lib/utils";
 
 export function RecentRegistrationsCard({
   registrations,
@@ -43,24 +44,36 @@ export function RecentRegistrationsCard({
         ) : (
           <div className="mt-3 divide-y divide-border/70">
             {registrations.map((registration) => (
-              <div
+              <Link
                 key={registration.id}
-                className="flex items-start gap-3 py-4"
+                href={routes.dashboard.events.participant(
+                  registration.eventId,
+                  registration.id,
+                )}
+                className="flex items-start gap-3 py-3 transition-colors hover:bg-muted/40"
               >
                 <div className="rounded-md bg-accent p-2.5 text-accent-foreground">
                   <Users aria-hidden="true" className="size-4" />
                 </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold">{registration.name}</p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-semibold">{registration.name}</p>
+                    <Badge variant="secondary">
+                      {registration.ticketCategory}
+                    </Badge>
+                  </div>
                   <p className="truncate text-xs text-muted-foreground">
-                    {registration.email}
+                    {registration.eventName} ·{" "}
+                    <span className="font-mono">
+                      {registration.registrationCode}
+                    </span>
                   </p>
                   <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock3 aria-hidden="true" className="size-3" />
-                    {formatDate(registration.createdAt)}
+                    {formatDateTime(registration.createdAt)}
                   </p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}

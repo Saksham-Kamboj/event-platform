@@ -1,4 +1,8 @@
+import Image from "next/image";
 import { notFound } from "next/navigation";
+import { Download } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -6,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 import { getEventParticipantDetails } from "@/server/queries/event-management";
 import { routes } from "@/lib/routes";
 import { BackIconLink } from "@/components/dashboard/back-icon-link";
@@ -33,40 +37,89 @@ export default async function ParticipantDetailsPage({
         </div>
       </div>
 
-      <Card className="mt-4">
-        <CardHeader>
-          <CardTitle>{data.participant.name}</CardTitle>
-          <CardDescription>
-            Registered {formatDate(data.participant.createdAt)}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <dt className="text-sm text-muted-foreground">Email</dt>
-              <dd className="mt-1 break-all font-medium">
-                {data.participant.email}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">Phone</dt>
-              <dd className="mt-1 font-medium">{data.participant.phone}</dd>
-            </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">Registration ID</dt>
-              <dd className="mt-1 break-all font-mono font-medium">
-                {data.participant.registrationCode}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">Ticket category</dt>
-              <dd className="mt-1 font-medium">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <Card>
+          <CardHeader>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle>{data.participant.name}</CardTitle>
+                <CardDescription>
+                  Registered {formatDateTime(data.participant.createdAt)} IST
+                </CardDescription>
+              </div>
+              <Badge variant="secondary">
                 {data.participant.ticketCategory}
-              </dd>
+              </Badge>
             </div>
-          </dl>
-        </CardContent>
-      </Card>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <dt className="text-sm text-muted-foreground">Email</dt>
+                <dd className="mt-1 break-all font-medium">
+                  {data.participant.email}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm text-muted-foreground">Phone</dt>
+                <dd className="mt-1 font-medium">{data.participant.phone}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-muted-foreground">
+                  Ticket number / Registration ID
+                </dt>
+                <dd className="mt-1 break-all font-mono font-medium">
+                  {data.participant.registrationCode}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm text-muted-foreground">Event schedule</dt>
+                <dd className="mt-1 font-medium">
+                  {formatDate(data.event.date)} ·{" "}
+                  {formatTime(data.event.startTime)} –{" "}
+                  {formatTime(data.event.endTime)} IST
+                </dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="text-sm text-muted-foreground">Location</dt>
+                <dd className="mt-1 break-words font-medium">
+                  {data.event.location}
+                </dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>QR ticket</CardTitle>
+            <CardDescription>
+              Check-in pass for {data.participant.name}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col items-center gap-3 text-center">
+            <Image
+              src={data.participant.qrCode}
+              width={168}
+              height={168}
+              alt={`QR code for ${data.participant.registrationCode}`}
+              unoptimized
+            />
+            <p className="font-mono text-xs font-semibold">
+              {data.participant.registrationCode}
+            </p>
+            <Button asChild variant="outline" size="sm">
+              <a
+                href={data.participant.qrCode}
+                download={`ticket-${data.participant.registrationCode}.png`}
+              >
+                <Download aria-hidden="true" />
+                Download QR ticket
+              </a>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
 
       <Card className="mt-4">
         <CardHeader>

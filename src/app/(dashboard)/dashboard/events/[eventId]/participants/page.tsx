@@ -15,8 +15,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { CommonTable } from "@/components/shared/common-table";
 import { ExportParticipantsButton } from "@/components/dashboard/export-participants-button";
+import { QrTicketDialog } from "@/components/dashboard/qr-ticket-dialog";
 import { IstDateInput } from "@/components/forms/ist-date-time-inputs";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 import { participantFiltersSchema } from "@/lib/validations/participants";
 import { getEventParticipants } from "@/server/queries/event-management";
 import { routes } from "@/lib/routes";
@@ -216,9 +217,31 @@ export default async function ParticipantsPage({
                 cellClassName: "font-mono text-xs",
               },
               {
+                id: "qr",
+                header: "QR ticket",
+                cell: (participant) => (
+                  <QrTicketDialog
+                    registrationCode={participant.registrationCode}
+                    qrCode={participant.qrCode}
+                    attendeeName={participant.name}
+                    attendeeEmail={participant.email}
+                    attendeePhone={participant.phone}
+                    eventName={data.event.name}
+                    eventSchedule={`${formatDate(data.event.date)} · ${formatTime(data.event.startTime)}`}
+                    eventLocation={data.event.location}
+                    ticketCategory={participant.ticketCategory}
+                    registeredAt={formatDateTime(participant.createdAt)}
+                    detailsHref={routes.dashboard.events.participant(
+                      eventId,
+                      participant.id,
+                    )}
+                  />
+                ),
+              },
+              {
                 id: "date",
                 header: "Date",
-                cell: (participant) => formatDate(participant.createdAt),
+                cell: (participant) => formatDateTime(participant.createdAt),
                 cellClassName: "text-muted-foreground",
               },
               {
