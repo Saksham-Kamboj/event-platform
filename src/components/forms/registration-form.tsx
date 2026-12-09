@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, type FormEvent } from "react";
+import { useActionState, useState, type SubmitEvent } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -36,7 +36,7 @@ export function RegistrationForm({ slug, tickets, fields }: Props) {
   const [state, formAction, pending] = useActionState(action, { error: "" });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  function validateBeforeSubmit(event: FormEvent<HTMLFormElement>) {
+  function validateBeforeSubmit(event: SubmitEvent<HTMLFormElement>) {
     const formData = new FormData(event.currentTarget);
     const parsed = createRegistrationSchema(fields).safeParse(
       getRegistrationFormValues(formData, fields),

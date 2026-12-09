@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type SubmitEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -98,7 +98,7 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
     setStep("media");
   }
 
-  async function submit(form: FormEvent<HTMLFormElement>) {
+  async function submit(form: SubmitEvent<HTMLFormElement>) {
     form.preventDefault();
     setError("");
     if (mediaPending) {
