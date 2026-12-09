@@ -1,4 +1,4 @@
-# Gatherly — Event Management & Registration Platform 
+# Gatherly — Event Management & Registration Platform
 
 A full-stack event platform built for the Addon Shareware hiring assignment. Organizations can create events, publish public event pages, collect free registrations and manage participants.
 
