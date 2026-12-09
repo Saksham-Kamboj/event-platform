@@ -6,13 +6,7 @@ import { DeleteEventButton } from "@/components/forms/delete-event-button";
 import { EventPublishingControls } from "@/components/forms/event-publishing-controls";
 import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { getServerEnv } from "@/lib/env";
 import { routes } from "@/lib/routes";
 import { getOwnedEvent } from "@/server/queries/events";
@@ -71,32 +65,36 @@ export default async function SettingsPage({
 
         <div className="grid gap-4">
           <Card>
-            <CardHeader>
-              <CardTitle>Publishing &amp; registrations</CardTitle>
-              <CardDescription>
-                {event.status === "CLOSED"
-                  ? "The public page is live, but registrations are closed."
-                  : event.status === "PUBLISHED"
-                    ? "The public page is live and accepting registrations."
-                    : event.status === "DRAFT"
-                      ? "Publish this event to make its public page available."
-                      : "This event is cancelled and is not publicly available."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <EventPublishingControls
-                eventId={eventId}
-                status={event.status}
-              />
-              <p className="text-xs text-muted-foreground">
-                {event.status === "PUBLISHED"
-                  ? "Closing registrations keeps the event page visible without accepting new signups."
-                  : event.status === "CLOSED"
-                    ? "Reopen registrations anytime, or unpublish to return to draft."
-                    : event.status === "DRAFT"
-                      ? "Review your tickets, form, and landing page before publishing."
-                      : "Cancelled events remain visible only in your workspace."}
-              </p>
+            <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 space-y-1">
+                <h2 className="font-heading text-base font-semibold tracking-tight">
+                  Publishing &amp; registrations
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {event.status === "CLOSED"
+                    ? "The public page is live, but registrations are closed."
+                    : event.status === "PUBLISHED"
+                      ? "The public page is live and accepting registrations."
+                      : event.status === "DRAFT"
+                        ? "Publish this event to make its public page available."
+                        : "This event is cancelled and is not publicly available."}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {event.status === "PUBLISHED"
+                    ? "Closing registrations keeps the event page visible without accepting new signups."
+                    : event.status === "CLOSED"
+                      ? "Reopen registrations anytime, or unpublish to return to draft."
+                      : event.status === "DRAFT"
+                        ? "Review your tickets, form, and landing page before publishing."
+                        : "Cancelled events remain visible only in your workspace."}
+                </p>
+              </div>
+              <div className="shrink-0">
+                <EventPublishingControls
+                  eventId={eventId}
+                  status={event.status}
+                />
+              </div>
             </CardContent>
           </Card>
 
@@ -112,19 +110,23 @@ export default async function SettingsPage({
         {(event.status === "DRAFT" || event.status === "CANCELLED") &&
           (event.registrationCount ?? 0) === 0 && (
             <Card className="border-destructive/30">
-              <CardHeader>
-                <CardTitle>Delete event</CardTitle>
-                <CardDescription>
-                  Permanently delete this draft or cancelled event and its setup
-                  data. Events with registrations cannot be deleted.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <DeleteEventButton
-                  eventId={eventId}
-                  eventName={event.name}
-                  redirectToList
-                />
+              <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 space-y-1">
+                  <h2 className="font-heading text-base font-semibold tracking-tight">
+                    Delete event
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    Permanently delete this draft or cancelled event and its
+                    setup data. Events with registrations cannot be deleted.
+                  </p>
+                </div>
+                <div className="shrink-0">
+                  <DeleteEventButton
+                    eventId={eventId}
+                    eventName={event.name}
+                    redirectToList
+                  />
+                </div>
               </CardContent>
             </Card>
           )}

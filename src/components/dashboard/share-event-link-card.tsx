@@ -85,51 +85,53 @@ export function ShareEventLinkCard({
               : "This cancelled event link is no longer open to the public."}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3">
-        <Input
-          aria-label="Full public event URL"
-          value={fullUrl}
-          readOnly
-          className="font-mono text-xs"
-          onFocus={(event) => event.currentTarget.select()}
-        />
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={copyUrl}
-          >
-            {copied ? (
-              <Check aria-hidden="true" />
+      <CardContent>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Input
+            aria-label="Full public event URL"
+            value={fullUrl}
+            readOnly
+            className="min-w-0 flex-1 font-mono text-xs"
+            onFocus={(event) => event.currentTarget.select()}
+          />
+          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={copyUrl}
+            >
+              {copied ? (
+                <Check aria-hidden="true" />
+              ) : (
+                <Copy aria-hidden="true" />
+              )}
+              {copied ? "Copied" : "Copy link"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!isPublic}
+              onClick={shareUrl}
+            >
+              <Share2 aria-hidden="true" />
+              Share
+            </Button>
+            {isPublic ? (
+              <Button asChild size="sm">
+                <Link href={publicPath} target="_blank" rel="noreferrer">
+                  Open page
+                  <ExternalLink aria-hidden="true" />
+                </Link>
+              </Button>
             ) : (
-              <Copy aria-hidden="true" />
-            )}
-            {copied ? "Copied" : "Copy link"}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!isPublic}
-            onClick={shareUrl}
-          >
-            <Share2 aria-hidden="true" />
-            Share
-          </Button>
-          {isPublic ? (
-            <Button asChild size="sm">
-              <Link href={publicPath} target="_blank" rel="noreferrer">
+              <Button type="button" size="sm" disabled>
                 Open page
                 <ExternalLink aria-hidden="true" />
-              </Link>
-            </Button>
-          ) : (
-            <Button type="button" size="sm" disabled>
-              Open page
-              <ExternalLink aria-hidden="true" />
-            </Button>
-          )}
+              </Button>
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>
