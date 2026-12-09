@@ -143,7 +143,7 @@ export function PublishedEventsSection({
                     {event.description}
                   </p>
                 </CardHeader>
-                <CardContent className="grid gap-3 px-4 pb-4 pt-0">
+                <CardContent className="grid gap-3 px-4 pb-4 pt-0 mt-auto">
                   <div className="grid gap-1 text-sm text-muted-foreground">
                     <span className="flex items-center gap-2">
                       <CalendarDays aria-hidden="true" className="size-4" />
