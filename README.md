@@ -30,7 +30,7 @@ pnpm dev
 
 Set `MONGODB_URI` and `AUTH_SECRET` in `.env.local`. Set
 `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to
-enable event image and registration file uploads. Set `RESEND_API_KEY` and
+enable event, landing-page section image and registration file uploads. Set `RESEND_API_KEY` and
 `EMAIL_FROM` to send registration confirmations. Optional integrations can be
 left blank. Server environment variables are validated with Zod in
 `src/lib/env.ts` when the server configuration is accessed. Generate an auth

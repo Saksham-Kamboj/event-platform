@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { LandingSectionFields } from "@/components/landing/landing-section-fields";
+import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
 import {
   landingSectionLabels,
   type LandingSection,
@@ -20,6 +21,7 @@ type Props = {
   visibleCount: number;
   errors: Record<string, string>;
   onChange: (section: LandingSection) => void;
+  onUploadPending: (kind: CloudinaryMediaKind, pending: boolean) => void;
   onMove: (from: number, to: number) => void;
   onRemove: (id: string) => void;
 };
@@ -31,6 +33,7 @@ export function LandingSectionCard({
   visibleCount,
   errors,
   onChange,
+  onUploadPending,
   onMove,
   onRemove,
 }: Props) {
@@ -122,6 +125,7 @@ export function LandingSectionCard({
           index={index}
           errors={errors}
           onChange={onChange}
+          onUploadPending={onUploadPending}
         />
       </CardContent>
     </Card>

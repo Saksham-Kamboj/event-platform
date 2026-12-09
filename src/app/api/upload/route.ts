@@ -10,7 +10,7 @@ const maxImageSize = 5 * 1024 * 1024;
 const maxRequestSize = maxImageSize + 128 * 1024;
 const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
 const uploadSchema = z.object({
-  kind: z.enum(["banner", "logo", "gallery"]),
+  kind: z.enum(["banner", "logo", "gallery", "section"]),
   file: z
     .custom<File>(
       (value): value is File =>

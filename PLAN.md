@@ -149,7 +149,7 @@ Target: submit by 9 PM so the last hours are buffer for deploy problems. Aim for
 **Block 1 (about 2 h): foundation**
 
 1. `pnpm create next-app@latest` (TS, Tailwind, App Router, ESLint, `src/`), shadcn init, Mongoose + Atlas, `lib/env.ts`, `.env.example`.
-2. Auth: register (logo upload can be a plain URL/Cloudinary upload), login, logout, route protection (`proxy.ts` + server check).
+2. Auth: register (organization logo uploads to Cloudinary), login, logout, route protection (`proxy.ts` + server check).
 3. Dashboard layout + stats cards + upcoming/past + recent registrations.
 
 **Block 2 (about 3 h): event, tickets, form** 4. Event create/edit (basic details, banner, logo), slug generation. Use one long form first; the stepper is polish. 5. Ticket categories + limits + registration dates. 6. Form builder: add/remove fields, types, options, required. Reorder with up/down buttons.

@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { EventFieldError } from "@/components/forms/event-field-error";
 import { z } from "zod";
 
-export type CloudinaryMediaKind = "banner" | "logo" | "gallery";
+export type CloudinaryMediaKind = "banner" | "logo" | "gallery" | "section";
 
 const uploadResponseSchema = z.object({
   url: z
@@ -28,6 +28,7 @@ type Props = {
   initialUrl: string;
   fieldError?: string;
   fieldName?: string | null;
+  id?: string;
   showPreview?: boolean;
   disabled?: boolean;
   onUploaded?: (url: string) => void;
@@ -40,15 +41,18 @@ export function CloudinaryImageField({
   initialUrl,
   fieldError,
   fieldName,
+  id,
   showPreview = true,
   disabled = false,
   onUploaded,
   onPendingChange,
 }: Props) {
-  const [url, setUrl] = useState(initialUrl);
+  const [localValue, setLocalValue] = useState({ initialUrl, url: initialUrl });
+  const url =
+    localValue.initialUrl === initialUrl ? localValue.url : initialUrl;
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
-  const id = `event-${kind}-upload`;
+  const inputId = id ?? `event-${kind}-upload`;
   const defaultFieldName =
     kind === "banner" ? "bannerUrl" : kind === "logo" ? "logoUrl" : undefined;
   const inputName = fieldName === undefined ? defaultFieldName : fieldName;
@@ -84,8 +88,8 @@ export function CloudinaryImageField({
         return;
       }
 
-      if (onUploaded) onUploaded(parsed.data.url);
-      else setUrl(parsed.data.url);
+      setLocalValue({ initialUrl, url: parsed.data.url });
+      onUploaded?.(parsed.data.url);
       toast.success(`${label} uploaded`);
     } catch (error) {
       const message =
@@ -100,15 +104,15 @@ export function CloudinaryImageField({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={inputId}>{label}</Label>
       <Input
-        id={id}
+        id={inputId}
         type="file"
         accept="image/jpeg,image/png,image/webp"
         disabled={uploading || disabled}
         className="cursor-pointer"
         aria-invalid={Boolean(fieldError || uploadError)}
-        aria-describedby={`${id}-error`}
+        aria-describedby={`${inputId}-error`}
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
@@ -116,7 +120,7 @@ export function CloudinaryImageField({
         }}
       />
       {inputName && <input type="hidden" name={inputName} value={url} />}
-      <EventFieldError id={`${id}-error`} message={fieldError} />
+      <EventFieldError id={`${inputId}-error`} message={fieldError} />
       <p className="text-xs text-muted-foreground">
         JPG, PNG or WebP; up to 5 MB.
       </p>
@@ -152,7 +156,10 @@ export function CloudinaryImageField({
             size="sm"
             variant="outline"
             disabled={uploading}
-            onClick={() => setUrl("")}
+            onClick={() => {
+              setLocalValue({ initialUrl, url: "" });
+              onUploaded?.("");
+            }}
           >
             Remove image
           </Button>

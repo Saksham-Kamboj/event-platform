@@ -28,6 +28,7 @@ import {
   DropdownMenuPickerValue,
 } from "@/components/ui/dropdown-menu";
 import { LandingSectionCard } from "@/components/landing/landing-section-card";
+import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
 import { createDefaultLandingSection } from "@/lib/landing-page-defaults";
 import {
   landingSectionLabels,
@@ -41,12 +42,14 @@ type Props = {
   sections: LandingPageData["sections"];
   errors: Record<string, string>;
   onChange: (sections: LandingPageData["sections"]) => void;
+  onUploadPending: (kind: CloudinaryMediaKind, pending: boolean) => void;
 };
 
 export function LandingPageSectionEditor({
   sections,
   errors,
   onChange,
+  onUploadPending,
 }: Props) {
   const [selectedType, setSelectedType] = useState<LandingSectionType | "">("");
   const dndId = useId();
@@ -169,6 +172,7 @@ export function LandingPageSectionEditor({
                   visibleCount={sections.filter((item) => item.visible).length}
                   errors={errors}
                   onChange={updateSection}
+                  onUploadPending={onUploadPending}
                   onMove={moveSection}
                   onRemove={removeSection}
                 />

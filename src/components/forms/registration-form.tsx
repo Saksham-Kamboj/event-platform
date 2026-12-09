@@ -80,7 +80,11 @@ export function RegistrationForm({ slug, tickets, fields }: Props) {
           </DropdownMenuPickerTrigger>
           <DropdownMenuPickerContent>
             {tickets.map((ticket) => (
-              <DropdownMenuPickerItem key={ticket.id} value={ticket.id}>
+              <DropdownMenuPickerItem
+                key={ticket.id}
+                value={ticket.id}
+                label={ticket.name}
+              >
                 <span className="flex flex-col">
                   <span>{ticket.name}</span>
                   {ticket.description && (

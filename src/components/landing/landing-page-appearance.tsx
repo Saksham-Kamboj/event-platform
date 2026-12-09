@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { CloudinaryImageField } from "@/components/forms/cloudinary-image-field";
 import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -201,51 +200,15 @@ export function LandingPageAppearance({
             </p>
           )}
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="landing-hero-image-url">Banner image URL</Label>
-          <Input
-            id="landing-hero-image-url"
-            type="url"
-            value={page.heroImageUrl ?? ""}
-            placeholder="https://example.com/banner.jpg"
-            aria-invalid={Boolean(errors.heroImageUrl)}
-            aria-describedby="landing-hero-image-url-error"
-            onChange={(event) =>
-              onChange({ ...page, heroImageUrl: event.currentTarget.value })
-            }
-          />
-          {errors.heroImageUrl && (
-            <p
-              id="landing-hero-image-url-error"
-              role="alert"
-              className="text-sm text-destructive"
-            >
-              {errors.heroImageUrl}
-            </p>
-          )}
-        </div>
-        <div className="space-y-2">
-          <CloudinaryImageField
-            kind="banner"
-            label="Or upload a custom banner"
-            initialUrl=""
-            fieldName={null}
-            showPreview={false}
-            onUploaded={(url) => onChange({ ...page, heroImageUrl: url })}
-            onPendingChange={onUploadPending}
-          />
-          {page.heroImageUrl && (
-            <div className="relative aspect-video overflow-hidden rounded-md border border-border">
-              <Image
-                src={page.heroImageUrl}
-                alt="Landing page banner preview"
-                fill
-                unoptimized
-                className="object-cover"
-              />
-            </div>
-          )}
-        </div>
+        <CloudinaryImageField
+          kind="banner"
+          label="Banner image"
+          initialUrl={page.heroImageUrl ?? ""}
+          fieldName={null}
+          fieldError={errors.heroImageUrl}
+          onUploaded={(url) => onChange({ ...page, heroImageUrl: url })}
+          onPendingChange={onUploadPending}
+        />
       </CardContent>
     </Card>
   );

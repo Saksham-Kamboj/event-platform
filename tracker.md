@@ -99,7 +99,7 @@ Source documents:
 | ------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------- |
 | At least one layout/template                                  | Completed | Classic and editorial templates are selectable in the builder                                                 |
 | Add or edit page headings and description                     | Completed | Headline and subheading are edited, validated, saved and rendered from landing-page data                      |
-| Custom banners and images                                     | Completed | Banner URL and Cloudinary upload controls plus section, speaker and sponsor image URLs are supported          |
+| Custom banners and images                                     | Completed | Landing banners, section images, speaker images and sponsor logos upload to Cloudinary; image URLs are not entered manually |
 | About section                                                 | Completed | Editable about section is rendered by the shared public-page renderer                                         |
 | Schedule, speakers, sponsors, venue, FAQ and contact sections | Completed | All seven section types have type-specific fields and public rendering                                        |
 | Reorder sections                                              | Completed | Sections can be added, removed, hidden and reordered; changes are saved by an ownership-checked server action |

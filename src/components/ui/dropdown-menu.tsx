@@ -267,14 +267,21 @@ function collectPickerOptions(children: React.ReactNode): PickerOption[] {
   const options: PickerOption[] = [];
   React.Children.forEach(children, (child) => {
     if (
-      !React.isValidElement<{ value?: string; children?: React.ReactNode }>(
+      !React.isValidElement<{
+        value?: string;
+        children?: React.ReactNode;
+        label?: React.ReactNode;
+      }>(
         child,
       )
     ) {
       return;
     }
     if (typeof child.props.value === "string") {
-      options.push({ value: child.props.value, label: child.props.children });
+      options.push({
+        value: child.props.value,
+        label: child.props.label ?? child.props.children,
+      });
     } else if (child.props.children) {
       options.push(...collectPickerOptions(child.props.children));
     }
@@ -436,6 +443,7 @@ function DropdownMenuPickerItem({
   disabled,
 }: {
   value: string;
+  label?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   disabled?: boolean;

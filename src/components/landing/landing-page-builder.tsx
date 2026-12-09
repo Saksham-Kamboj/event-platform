@@ -30,7 +30,7 @@ export function LandingPageBuilder({ eventId, event, initialPage }: Props) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [pendingUploads, setPendingUploads] = useState(0);
 
   function updatePage(updatedPage: LandingPageData) {
     setPage(updatedPage);
@@ -43,7 +43,7 @@ export function LandingPageBuilder({ eventId, event, initialPage }: Props) {
   }
 
   function onUploadPending(_kind: CloudinaryMediaKind, pending: boolean) {
-    setUploading(pending);
+    setPendingUploads((count) => Math.max(0, count + (pending ? 1 : -1)));
   }
 
   async function save() {
@@ -96,6 +96,7 @@ export function LandingPageBuilder({ eventId, event, initialPage }: Props) {
           sections={page.sections}
           errors={errors}
           onChange={updateSections}
+          onUploadPending={onUploadPending}
         />
         {saveError && (
           <Alert variant="destructive">
@@ -111,7 +112,7 @@ export function LandingPageBuilder({ eventId, event, initialPage }: Props) {
           <Button
             type="button"
             loading={saving}
-            disabled={saving || uploading}
+            disabled={saving || pendingUploads > 0}
             onClick={save}
           >
             Save landing page

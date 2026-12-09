@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { CloudinaryImageField } from "@/components/forms/cloudinary-image-field";
+import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
 import type {
   LandingSection,
   LandingSectionItem,
@@ -14,6 +16,7 @@ type Props = {
   index: number;
   errors: Record<string, string>;
   onChange: (section: LandingSection) => void;
+  onUploadPending: (kind: CloudinaryMediaKind, pending: boolean) => void;
 };
 
 function getItemLabels(type: LandingSection["type"]) {
@@ -34,6 +37,7 @@ export function LandingSectionFields({
   index,
   errors,
   onChange,
+  onUploadPending,
 }: Props) {
   const dataPath = `sections.${index}.data`;
   const itemLabels = getItemLabels(section.type);
@@ -113,26 +117,16 @@ export function LandingSectionFields({
       )}
 
       {(section.type === "about" || section.type === "venue") && (
-        <div className="space-y-2">
-          <Label htmlFor={`section-${section.id}-image`}>
-            Section image URL
-          </Label>
-          <Input
-            id={`section-${section.id}-image`}
-            type="url"
-            value={section.data.imageUrl ?? ""}
-            placeholder="https://example.com/image.jpg"
-            aria-invalid={Boolean(errors[`${dataPath}.imageUrl`])}
-            onChange={(event) =>
-              updateData({ imageUrl: event.currentTarget.value })
-            }
-          />
-          {errors[`${dataPath}.imageUrl`] && (
-            <p role="alert" className="text-sm text-destructive">
-              {errors[`${dataPath}.imageUrl`]}
-            </p>
-          )}
-        </div>
+        <CloudinaryImageField
+          kind="section"
+          id={`section-${section.id}-image`}
+          label="Section image"
+          initialUrl={section.data.imageUrl ?? ""}
+          fieldName={null}
+          fieldError={errors[`${dataPath}.imageUrl`]}
+          onUploaded={(imageUrl) => updateData({ imageUrl })}
+          onPendingChange={onUploadPending}
+        />
       )}
 
       {section.type === "venue" && (
@@ -274,27 +268,18 @@ export function LandingSectionFields({
                   section.type === "sponsors") && (
                   <>
                     <div className="space-y-2">
-                      <Label htmlFor={`${section.id}-${itemIndex}-image`}>
-                        Image or logo URL
-                      </Label>
-                      <Input
+                      <CloudinaryImageField
+                        kind="section"
                         id={`${section.id}-${itemIndex}-image`}
-                        type="url"
-                        value={item.imageUrl ?? ""}
-                        aria-invalid={Boolean(errors[`${itemPath}.imageUrl`])}
-                        onChange={(event) =>
-                          updateItem(
-                            itemIndex,
-                            "imageUrl",
-                            event.currentTarget.value,
-                          )
+                        label={section.type === "speakers" ? "Speaker image" : "Sponsor logo"}
+                        initialUrl={item.imageUrl ?? ""}
+                        fieldName={null}
+                        fieldError={errors[`${itemPath}.imageUrl`]}
+                        onUploaded={(imageUrl) =>
+                          updateItem(itemIndex, "imageUrl", imageUrl)
                         }
+                        onPendingChange={onUploadPending}
                       />
-                      {errors[`${itemPath}.imageUrl`] && (
-                        <p role="alert" className="text-sm text-destructive">
-                          {errors[`${itemPath}.imageUrl`]}
-                        </p>
-                      )}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor={`${section.id}-${itemIndex}-link`}>
