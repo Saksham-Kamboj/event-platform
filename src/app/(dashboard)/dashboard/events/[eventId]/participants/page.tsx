@@ -19,6 +19,7 @@ import { formatDate } from "@/lib/utils";
 import { participantFiltersSchema } from "@/lib/validations/participants";
 import { getEventParticipants } from "@/server/queries/event-management";
 import { routes } from "@/lib/routes";
+import { BackIconLink } from "@/components/dashboard/back-icon-link";
 
 type Props = {
   params: Promise<{ eventId: string }>;
@@ -72,18 +73,18 @@ export default async function ParticipantsPage({
 
   return (
     <>
-      <Link
-        href={routes.dashboard.events.section(eventId, "overview")}
-        className="text-sm text-primary hover:underline"
-      >
-        ← {data.event.name}
-      </Link>
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Participants</h1>
-          <p className="mt-2 text-muted-foreground">
-            Showing {firstItem}–{lastItem} of {data.total} registrations
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-2">
+          <BackIconLink
+            href={routes.dashboard.events.section(eventId, "overview")}
+            label={`Back to ${data.event.name}`}
+          />
+          <div>
+            <h1 className="text-3xl font-bold">Participants</h1>
+            <p className="mt-1 text-muted-foreground">
+              Showing {firstItem}–{lastItem} of {data.total} registrations
+            </p>
+          </div>
         </div>
         <ExportParticipantsButton eventId={eventId} />
       </div>

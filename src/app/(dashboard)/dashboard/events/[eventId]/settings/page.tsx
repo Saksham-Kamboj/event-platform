@@ -14,6 +14,7 @@ import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 import { DeleteEventButton } from "@/components/forms/delete-event-button";
 import { getOwnedEvent } from "@/server/queries/events";
 import { routes } from "@/lib/routes";
+import { BackIconLink } from "@/components/dashboard/back-icon-link";
 
 function toIstDateTimeInput(value?: Date | null) {
   if (!value) return "";
@@ -53,13 +54,13 @@ export default async function SettingsPage({
 
   return (
     <EventSetupFlow eventId={eventId} currentStep="publish">
-      <Link
-        href={routes.dashboard.events.section(eventId, "overview")}
-        className="text-sm text-primary hover:underline"
-      >
-        ← {event.name}
-      </Link>
-      <h1 className="mt-4 text-3xl font-bold">Event settings</h1>
+      <div className="mt-4 flex items-center gap-2">
+        <BackIconLink
+          href={routes.dashboard.events.section(eventId, "overview")}
+          label={`Back to ${event.name}`}
+        />
+        <h1 className="text-3xl font-bold">Event settings</h1>
+      </div>
       <Card className="mt-7">
         <CardHeader>
           <CardTitle>Publishing</CardTitle>

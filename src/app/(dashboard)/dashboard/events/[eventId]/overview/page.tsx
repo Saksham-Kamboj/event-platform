@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
 import { getEventManagementOverview } from "@/server/queries/event-management";
 import { routes, type EventSection } from "@/lib/routes";
+import { BackIconLink } from "@/components/dashboard/back-icon-link";
 
 export default async function EventOverview({
   params,
@@ -66,14 +67,8 @@ export default async function EventOverview({
   ];
   return (
     <>
-      <Link
-        href={routes.dashboard.events.list}
-        className="text-sm text-primary hover:underline"
-      >
-        ← All events
-      </Link>
-      <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
           <Badge
             variant={
               data.event.status === "PUBLISHED" ? "success" : "secondary"
@@ -81,7 +76,15 @@ export default async function EventOverview({
           >
             {data.event.status}
           </Badge>
-          <h1 className="mt-3 text-3xl font-bold">{data.event.name}</h1>
+          <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2">
+            <BackIconLink
+              href={routes.dashboard.events.list}
+              label="Back to all events"
+            />
+            <h1 className="min-w-0 break-words text-3xl font-bold">
+              {data.event.name}
+            </h1>
+          </div>
           <p className="mt-2 text-sm text-muted-foreground">
             {formatDate(data.event.date)} · {data.event.startTime}
           </p>

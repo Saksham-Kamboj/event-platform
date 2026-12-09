@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ExternalLink } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -12,6 +10,7 @@ import {
 import { formatDate } from "@/lib/utils";
 import { getEventParticipantDetails } from "@/server/queries/event-management";
 import { routes } from "@/lib/routes";
+import { BackIconLink } from "@/components/dashboard/back-icon-link";
 
 export default async function ParticipantDetailsPage({
   params,
@@ -24,15 +23,15 @@ export default async function ParticipantDetailsPage({
 
   return (
     <>
-      <Button asChild variant="ghost" className="px-0">
-        <Link href={routes.dashboard.events.participants(eventId)}>
-          <ArrowLeft aria-hidden="true" />
-          Back to participants
-        </Link>
-      </Button>
-      <div className="mt-4">
-        <h1 className="text-3xl font-bold">Participant details</h1>
-        <p className="mt-2 text-muted-foreground">{data.event.name}</p>
+      <div className="flex items-start gap-2">
+        <BackIconLink
+          href={routes.dashboard.events.participants(eventId)}
+          label="Back to participants"
+        />
+        <div>
+          <h1 className="text-3xl font-bold">Participant details</h1>
+          <p className="mt-1 text-muted-foreground">{data.event.name}</p>
+        </div>
       </div>
 
       <Card className="mt-6">
