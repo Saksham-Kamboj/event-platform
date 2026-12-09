@@ -30,6 +30,7 @@ Do not add: Redux, tRPC, GraphQL, microservices, Docker, i18n. Extra tech reads 
 
 - **Mandatory UI stack:** every screen and every reusable UI element must use Tailwind CSS v4 utilities and shadcn/ui components.
 - Build forms with shadcn `Button`, `Input`, `Textarea`, `Label`, `Select`, `Checkbox`, `RadioGroup`, `Table`, `Card`, `Badge`, `Alert`, and other appropriate primitives instead of plain HTML controls or custom reusable variants.
+- Shared data tables show row actions in a three-dot dropdown; keep Copy row ID first and let each page provide its own remaining menu items.
 - Use Tailwind classes for layout, spacing, typography, colors, responsive behavior and states.
 - Do not add plain CSS component rules or one-off style objects for UI. Keep custom CSS in `globals.css` only for global theme variables and framework-level Tailwind setup; do not use it to recreate buttons, inputs, cards or page components.
 - Do not use inline `style` except for a true dynamic value that cannot be expressed by Tailwind/theme tokens.

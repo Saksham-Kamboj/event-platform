@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { OrganizationStatusToggle } from "@/components/dashboard/organization-status-toggle";
+import { OrganizationStatusMenuItem } from "@/components/dashboard/organization-status-menu-item";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -53,17 +53,6 @@ export default async function OrganizationsPage() {
         </Badge>
       ),
     },
-    {
-      id: "actions",
-      header: "Actions",
-      cell: (organization) => (
-        <OrganizationStatusToggle
-          organizationId={organization.id}
-          organizationName={organization.name}
-          isActive={organization.isActive}
-        />
-      ),
-    },
   ];
 
   return (
@@ -80,6 +69,12 @@ export default async function OrganizationsPage() {
             rows={organizations}
             columns={columns}
             getRowKey={(organization) => organization.id}
+            rowActions={(organization) => (
+              <OrganizationStatusMenuItem
+                organizationId={organization.id}
+                isActive={organization.isActive}
+              />
+            )}
             emptyMessage="No organization accounts yet."
           />
         ) : (

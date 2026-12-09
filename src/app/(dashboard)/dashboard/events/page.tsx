@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { DeleteEventButton } from "@/components/forms/delete-event-button";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { DeleteEventMenuItem } from "@/components/forms/delete-event-button";
+import { Plus } from "lucide-react";
 import {
   CommonTable,
   type CommonTableColumn,
 } from "@/components/shared/common-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import {
   Card,
   CardContent,
@@ -67,24 +68,6 @@ export default async function OrganizationEventsPage() {
         </Badge>
       ),
     },
-    {
-      id: "actions",
-      header: "Actions",
-      cell: (event) => (
-        <div className="flex items-center justify-end gap-2">
-          <Button asChild size="sm" variant="outline">
-            <Link href={routes.dashboard.events.section(event.id, "overview")}>
-              Manage
-              <ArrowUpRight aria-hidden="true" className="size-4" />
-            </Link>
-          </Button>
-          {event.registrationCount === 0 &&
-            (event.status === "DRAFT" || event.status === "CANCELLED") && (
-              <DeleteEventButton eventId={event.id} eventName={event.name} />
-            )}
-        </div>
-      ),
-    },
   ];
 
   return (
@@ -117,6 +100,28 @@ export default async function OrganizationEventsPage() {
               rows={events}
               columns={columns}
               getRowKey={(event) => event.id}
+              rowActions={(event) => (
+                <>
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href={routes.dashboard.events.section(
+                        event.id,
+                        "overview",
+                      )}
+                    >
+                      Manage event
+                    </Link>
+                  </DropdownMenuItem>
+                  {event.registrationCount === 0 &&
+                    (event.status === "DRAFT" ||
+                      event.status === "CANCELLED") && (
+                      <DeleteEventMenuItem
+                        eventId={event.id}
+                        eventName={event.name}
+                      />
+                    )}
+                </>
+              )}
               emptyMessage="No events have been created yet."
             />
           ) : (

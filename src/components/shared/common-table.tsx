@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TableRowActions } from "@/components/shared/table-row-actions";
 import {
   Table,
   TableBody,
@@ -7,7 +8,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn } from "@/lib/utils";
 
 export type CommonTableColumn<T> = {
   id: string;
@@ -20,6 +20,7 @@ type CommonTableProps<T> = {
   rows: readonly T[];
   columns: readonly CommonTableColumn<T>[];
   getRowKey: (row: T) => string;
+  rowActions?: (row: T) => ReactNode;
   emptyMessage: string;
 };
 
@@ -27,6 +28,7 @@ export function CommonTable<T>({
   rows,
   columns,
   getRowKey,
+  rowActions,
   emptyMessage,
 }: CommonTableProps<T>) {
   return (
@@ -35,15 +37,11 @@ export function CommonTable<T>({
         <TableRow>
           <TableHead className="w-16">#</TableHead>
           {columns.map((column) => (
-            <TableHead
-              key={column.id}
-              className={
-                column.id === "actions" ? "w-28 text-right" : undefined
-              }
-            >
-              {column.header}
-            </TableHead>
+            <TableHead key={column.id}>{column.header}</TableHead>
           ))}
+          {rowActions && (
+            <TableHead className="w-12 text-right">Actions</TableHead>
+          )}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -54,22 +52,23 @@ export function CommonTable<T>({
                 {index + 1}
               </TableCell>
               {columns.map((column) => (
-                <TableCell
-                  key={column.id}
-                  className={cn(
-                    column.id === "actions" && "text-right",
-                    column.cellClassName,
-                  )}
-                >
+                <TableCell key={column.id} className={column.cellClassName}>
                   {column.cell(row)}
                 </TableCell>
               ))}
+              {rowActions && (
+                <TableCell className="w-12 text-right">
+                  <TableRowActions rowId={getRowKey(row)}>
+                    {rowActions(row)}
+                  </TableRowActions>
+                </TableCell>
+              )}
             </TableRow>
           ))
         ) : (
           <TableRow>
             <TableCell
-              colSpan={columns.length + 1}
+              colSpan={columns.length + (rowActions ? 2 : 1)}
               className="h-24 text-center text-muted-foreground"
             >
               {emptyMessage}
