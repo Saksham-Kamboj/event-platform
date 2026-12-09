@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOwnedEvent } from "@/server/queries/events";
+import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 export default async function FormPage({
   params,
 }: {
@@ -10,7 +11,7 @@ export default async function FormPage({
   const event = await getOwnedEvent(eventId);
   if (!event) notFound();
   return (
-    <>
+    <EventSetupFlow eventId={eventId} currentStep="form">
       <Link
         href={`/dashboard/events/${eventId}/overview`}
         className="text-sm text-indigo-600"
@@ -48,6 +49,6 @@ export default async function FormPage({
           </p>
         </div>
       </div>
-    </>
+    </EventSetupFlow>
   );
 }

@@ -32,7 +32,7 @@ Source documents:
 | --------------------------------- | ------------------------- |
 | Organization auth                 | Completed                 |
 | Organization dashboard            | Completed                 |
-| Event creation                    | Partial                   |
+| Event creation                    | Completed                 |
 | Landing page builder              | Partial                   |
 | Dynamic registration form builder | Pending                   |
 | Ticket categories and capacity    | Partial                   |
@@ -75,19 +75,19 @@ Source documents:
 
 ## 3. Event creation
 
-| Requirement                               | Status    | Current evidence                                                                                       |
-| ----------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| Event name, description and category      | Completed | [event-form.tsx](./src/components/forms/event-form.tsx) and [event.ts](./src/lib/validations/event.ts) |
-| Date and start/end time                   | Completed | Event form and event model                                                                             |
-| Venue/location and online/offline mode    | Completed | Form fields and event model                                                                            |
-| Organizer details and contact information | Completed | Organizer name, email and phone are collected                                                          |
-| Maximum registration limit                | Completed | Stored and enforced during registration                                                                |
-| Registration start/end dates              | Partial   | Fields exist in the event model and registration action checks them, but no event UI sets these dates  |
-| Event banner and logo                     | Pending   | Model fields exist, but the create form and upload flow do not populate them                           |
-| Multiple event images                     | Pending   | Bonus item; no implementation found                                                                    |
-| Promotional video link                    | Partial   | `meetingLink` validation exists, but it is not a complete promotional-video flow                       |
-| Event edit action                         | Pending   | No event update action or edit form found                                                              |
-| Step-by-step event creation flow          | Pending   | The create page is one form with basic setup text, not a full stepper                                  |
+| Requirement                               | Status    | Current evidence                                                                                                                           |
+| ----------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Event name, description and category      | Completed | [event-form.tsx](./src/components/forms/event-form.tsx) and [event.ts](./src/lib/validations/event.ts)                                     |
+| Date and start/end time                   | Completed | Event form and event model                                                                                                                 |
+| Venue/location and online/offline mode    | Completed | Form fields and event model                                                                                                                |
+| Organizer details and contact information | Completed | Organizer name, email and phone are collected                                                                                              |
+| Maximum registration limit                | Completed | Stored and enforced during registration                                                                                                    |
+| Registration start/end dates              | Completed | Create/edit form validates IST date windows; registration action enforces them                                                             |
+| Event banner and logo                     | Completed | Authenticated upload route stores JPG/PNG/WebP assets in the session organization's Cloudinary folder; the public event page displays them |
+| Multiple event images                     | Completed | Up to eight JPG/PNG/WebP gallery images are uploaded to Cloudinary, validated and displayed on the public event page                       |
+| Promotional video link                    | Completed | Optional HTTP(S) URL is validated, saved with the event and displayed as a public video link                                               |
+| Event edit action                         | Completed | Ownership-scoped update action and form are available in event settings                                                                    |
+| Step-by-step event creation flow          | Completed | Creation uses Details and Media steps, then guides through Tickets, Form, Landing page and Publish                                         |
 
 ## 4. Landing page builder
 

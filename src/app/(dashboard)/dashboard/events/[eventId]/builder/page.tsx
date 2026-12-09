@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getOwnedEvent } from "@/server/queries/events";
+import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 export default async function BuilderPage({
   params,
 }: {
@@ -10,7 +11,7 @@ export default async function BuilderPage({
   const event = await getOwnedEvent(eventId);
   if (!event) notFound();
   return (
-    <>
+    <EventSetupFlow eventId={eventId} currentStep="landing">
       <Link
         href={`/dashboard/events/${eventId}/overview`}
         className="text-sm text-indigo-600"
@@ -57,7 +58,7 @@ export default async function BuilderPage({
           </p>
         </div>
         <div className="surface overflow-hidden">
-          <div className="bg-gradient-to-br from-indigo-700 to-violet-700 p-8 text-white">
+          <div className="bg-linear-to-br from-indigo-700 to-violet-700 p-8 text-white">
             <span className="text-xs font-semibold tracking-widest text-indigo-100">
               EVENT PREVIEW
             </span>
@@ -75,6 +76,6 @@ export default async function BuilderPage({
           </div>
         </div>
       </div>
-    </>
+    </EventSetupFlow>
   );
 }

@@ -2,13 +2,16 @@
 
 import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
-import { eventSchema } from "@/lib/validations/event";
+import { eventIdSchema, eventSchema } from "@/lib/validations/event";
 import { EventModel } from "@/models/event";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { FormFieldModel } from "@/models/form-field";
 import { LandingPageModel } from "@/models/landing-page";
 import { slugify } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
+function toIstDate(value: string) {
+  return new Date(`${value}:00+05:30`);
+}
 
 export async function createEvent(input: unknown) {
   const session = await auth();
@@ -30,6 +33,12 @@ export async function createEvent(input: unknown) {
     }
     const event = await EventModel.create({
       ...parsed.data,
+      registrationStart: parsed.data.registrationStart
+        ? toIstDate(parsed.data.registrationStart)
+        : undefined,
+      registrationEnd: parsed.data.registrationEnd
+        ? toIstDate(parsed.data.registrationEnd)
+        : undefined,
       slug,
       organizationId: orgId,
       status: "DRAFT",
@@ -93,13 +102,90 @@ export async function createEvent(input: unknown) {
   }
 }
 
-export async function publishEvent(eventId: string) {
+export async function updateEvent(eventId: unknown, input: unknown) {
   const session = await auth();
   const orgId = session?.user?.orgId;
   if (!orgId) return { ok: false as const, error: "Please sign in" };
+
+  const parsedEventId = eventIdSchema.safeParse(eventId);
+  if (!parsedEventId.success) {
+    return { ok: false as const, error: "Invalid event" };
+  }
+
+  const parsed = eventSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false as const,
+      error: parsed.error.issues[0]?.message ?? "Invalid event details",
+    };
+  }
+
+  await connectDB();
+
+  const {
+    venue,
+    meetingLink,
+    bannerUrl,
+    logoUrl,
+    promotionalVideoUrl,
+    registrationStart,
+    registrationEnd,
+    maxRegistrations,
+    ...eventDetails
+  } = parsed.data;
+  const $set = {
+    ...eventDetails,
+    ...(venue ? { venue } : {}),
+    ...(meetingLink ? { meetingLink } : {}),
+    ...(bannerUrl ? { bannerUrl } : {}),
+    ...(logoUrl ? { logoUrl } : {}),
+    ...(promotionalVideoUrl ? { promotionalVideoUrl } : {}),
+    ...(registrationStart
+      ? { registrationStart: toIstDate(registrationStart) }
+      : {}),
+    ...(registrationEnd ? { registrationEnd: toIstDate(registrationEnd) } : {}),
+    ...(maxRegistrations !== undefined ? { maxRegistrations } : {}),
+  };
+  const $unset = {
+    ...(!venue ? { venue: 1 } : {}),
+    ...(!meetingLink ? { meetingLink: 1 } : {}),
+    ...(!bannerUrl ? { bannerUrl: 1 } : {}),
+    ...(!logoUrl ? { logoUrl: 1 } : {}),
+    ...(!promotionalVideoUrl ? { promotionalVideoUrl: 1 } : {}),
+    ...(!registrationStart ? { registrationStart: 1 } : {}),
+    ...(!registrationEnd ? { registrationEnd: 1 } : {}),
+    ...(maxRegistrations === undefined ? { maxRegistrations: 1 } : {}),
+  };
+  const event = await EventModel.findOneAndUpdate(
+    { _id: parsedEventId.data, organizationId: orgId },
+    { $set, $unset },
+    { returnDocument: "after" },
+  )
+    .select("slug")
+    .lean();
+
+  if (!event) {
+    return { ok: false as const, error: "Event not found" };
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath(`/dashboard/events/${parsedEventId.data}/overview`);
+  revalidatePath(`/dashboard/events/${parsedEventId.data}/settings`);
+  revalidatePath(`/event/${event.slug}`);
+  return { ok: true as const, data: { id: parsedEventId.data } };
+}
+
+export async function publishEvent(input: unknown) {
+  const session = await auth();
+  const orgId = session?.user?.orgId;
+  if (!orgId) return { ok: false as const, error: "Please sign in" };
+  const parsedEventId = eventIdSchema.safeParse(input);
+  if (!parsedEventId.success) {
+    return { ok: false as const, error: "Invalid event" };
+  }
   await connectDB();
   const event = await EventModel.findOneAndUpdate(
-    { _id: eventId, organizationId: orgId, status: "DRAFT" },
+    { _id: parsedEventId.data, organizationId: orgId, status: "DRAFT" },
     { status: "PUBLISHED" },
     { new: true },
   );
@@ -108,7 +194,7 @@ export async function publishEvent(eventId: string) {
       ok: false as const,
       error: "Event not found or already published",
     };
-  revalidatePath(`/dashboard/events/${eventId}/overview`);
+  revalidatePath(`/dashboard/events/${parsedEventId.data}/overview`);
   revalidatePath(`/event/${event.slug}`);
   return { ok: true as const };
 }

@@ -28,7 +28,9 @@ pnpm install
 pnpm dev
 ```
 
-Set `MONGODB_URI` and `AUTH_SECRET` in `.env.local`. Generate an auth secret with:
+Set `MONGODB_URI` and `AUTH_SECRET` in `.env.local`. Set
+`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to
+enable event image uploads. Generate an auth secret with:
 
 ```bash
 pnpm dlx auth secret
@@ -78,7 +80,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Admin-seeded organization activation and deactivation
 - Credentials login/logout and protected dashboard routes
 - Organization dashboard with workspace stats, upcoming/past events and recent registrations
-- Event creation with generated unique slug and default General Admission ticket
+- Step-by-step event creation and editing with validated details, registration windows, Cloudinary banner/logo/gallery uploads, a promotional video link and generated unique slug
 - Event overview and basic event setup screens
 - Draft-to-published action
 - Public page for published events only
@@ -91,7 +93,6 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Landing page builder currently has a preview and section outline; editing, theme persistence and section reordering need to be wired.
 - Dynamic custom form-field CRUD and runtime validation need to be completed. The public registration currently collects name, email, phone and ticket category.
 - Ticket category create/edit, registration date windows, close/unpublish/cancel/delete actions and participant search/filter/detail are not yet complete.
-- Event banner/logo uploads are not wired. Cloudinary credentials are placeholders.
 - Confirmation email is not wired. Configure Resend and add a mail service before production use.
 - Full admin panel beyond organization access management, QR ticket, charts, rate limiting and automated tests are not included.
 - Registration seat counters are atomic, but ticket reservation and registration creation are not enclosed in a MongoDB transaction. The implementation rolls counters back on failure; production deployments should use a replica set transaction where available.

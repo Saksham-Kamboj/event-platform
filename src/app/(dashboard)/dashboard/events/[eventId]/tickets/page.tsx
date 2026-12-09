@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getOwnedEvent } from "@/server/queries/events";
 import { connectDB } from "@/lib/db";
 import { TicketCategoryModel } from "@/models/ticket-category";
+import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 export default async function TicketsPage({
   params,
 }: {
@@ -16,7 +17,7 @@ export default async function TicketsPage({
     .sort({ order: 1 })
     .lean();
   return (
-    <>
+    <EventSetupFlow eventId={eventId} currentStep="tickets">
       <Link
         href={`/dashboard/events/${eventId}/overview`}
         className="text-sm text-indigo-600"
@@ -52,6 +53,6 @@ export default async function TicketsPage({
           starter.
         </p>
       </div>
-    </>
+    </EventSetupFlow>
   );
 }

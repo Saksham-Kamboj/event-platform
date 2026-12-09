@@ -22,6 +22,8 @@ const eventSchema = new Schema(
     contactPhone: { type: String, required: true },
     bannerUrl: String,
     logoUrl: String,
+    galleryImages: { type: [String], default: [] },
+    promotionalVideoUrl: String,
     status: {
       type: String,
       enum: ["DRAFT", "PUBLISHED", "CLOSED", "CANCELLED"],

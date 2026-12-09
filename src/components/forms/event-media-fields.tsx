@@ -1,0 +1,131 @@
+import { CloudinaryImageField } from "@/components/forms/cloudinary-image-field";
+import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { EventFieldError } from "@/components/forms/event-field-error";
+import { EventGalleryField } from "@/components/forms/event-gallery-field";
+import type {
+  EventFormErrors,
+  EventFormValues,
+} from "@/components/forms/event-form-types";
+
+type Props = {
+  values: EventFormValues;
+  errors: EventFormErrors;
+  onUploadPending: (kind: CloudinaryMediaKind, pending: boolean) => void;
+};
+
+export function EventMediaFields({ values, errors, onUploadPending }: Props) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Registration and media</CardTitle>
+      </CardHeader>
+      <CardContent className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2 sm:col-span-2">
+          <Label htmlFor="event-max">Maximum registrations</Label>
+          <Input
+            id="event-max"
+            name="maxRegistrations"
+            type="number"
+            min="1"
+            step="1"
+            defaultValue={values.maxRegistrations}
+            placeholder="No event-wide limit"
+            aria-invalid={Boolean(errors.maxRegistrations)}
+            aria-describedby="event-max-error"
+          />
+          <EventFieldError
+            id="event-max-error"
+            message={errors.maxRegistrations}
+          />
+          <p className="text-xs text-muted-foreground">
+            If blank, the default General Admission ticket starts with 100
+            spots.
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="registration-start">Registration opens</Label>
+          <Input
+            id="registration-start"
+            name="registrationStart"
+            type="datetime-local"
+            defaultValue={values.registrationStart}
+            aria-invalid={Boolean(errors.registrationStart)}
+            aria-describedby="registration-start-error"
+          />
+          <EventFieldError
+            id="registration-start-error"
+            message={errors.registrationStart}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="registration-end">Registration closes</Label>
+          <Input
+            id="registration-end"
+            name="registrationEnd"
+            type="datetime-local"
+            defaultValue={values.registrationEnd}
+            aria-invalid={Boolean(errors.registrationEnd)}
+            aria-describedby="registration-end-error"
+          />
+          <EventFieldError
+            id="registration-end-error"
+            message={errors.registrationEnd}
+          />
+        </div>
+        <p className="text-xs text-muted-foreground sm:col-span-2">
+          Registration dates and times use IST. Leave blank for no scheduled
+          opening or closing time.
+        </p>
+        <CloudinaryImageField
+          kind="banner"
+          label="Event banner"
+          initialUrl={values.bannerUrl}
+          fieldError={errors.bannerUrl}
+          onPendingChange={onUploadPending}
+        />
+        <CloudinaryImageField
+          kind="logo"
+          label="Event logo"
+          initialUrl={values.logoUrl}
+          fieldError={errors.logoUrl}
+          onPendingChange={onUploadPending}
+        />
+        <div className="space-y-2 sm:col-span-2">
+          <Label htmlFor="promotional-video-url">Promotional video link</Label>
+          <Input
+            id="promotional-video-url"
+            name="promotionalVideoUrl"
+            type="url"
+            defaultValue={values.promotionalVideoUrl}
+            placeholder="https://youtube.com/watch?v=..."
+            aria-invalid={Boolean(errors.promotionalVideoUrl)}
+            aria-describedby="promotional-video-url-error"
+          />
+          <EventFieldError
+            id="promotional-video-url-error"
+            message={errors.promotionalVideoUrl}
+          />
+          <p className="text-xs text-muted-foreground">
+            Add an optional HTTPS or HTTP link to your event promo.
+          </p>
+        </div>
+        <div className="space-y-2 sm:col-span-2">
+          <EventGalleryField
+            initialImages={values.galleryImages}
+            onPendingChange={onUploadPending}
+          />
+          <EventFieldError
+            id="gallery-images-error"
+            message={errors.galleryImages}
+          />
+        </div>
+        <p className="text-xs text-muted-foreground sm:col-span-2">
+          Images upload securely to the organization&apos;s Cloudinary folder.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}

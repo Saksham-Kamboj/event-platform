@@ -1,5 +1,7 @@
+import Image from "next/image";
 import { notFound } from "next/navigation";
-import { CalendarDays, MapPin, Users } from "lucide-react";
+import { CalendarDays, ExternalLink, MapPin, Users } from "lucide-react";
+import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import { EventModel } from "@/models/event";
 import { TicketCategoryModel } from "@/models/ticket-category";
@@ -32,10 +34,38 @@ export default async function PublicEventPage({
   return (
     <main className="min-h-screen bg-white">
       <header className="border-b border-slate-100 px-6 py-5">
-        <div className="mx-auto max-w-6xl font-bold">{event.name}</div>
+        <div className="mx-auto flex max-w-6xl items-center gap-3 font-bold">
+          {event.logoUrl && (
+            <Image
+              src={event.logoUrl}
+              alt={`${event.name} logo`}
+              width={40}
+              height={40}
+              unoptimized
+              className="size-10 rounded-lg object-cover"
+            />
+          )}
+          {event.name}
+        </div>
       </header>
-      <section className="bg-linear-to-br from-indigo-800 via-violet-800 to-slate-900 px-6 py-20 text-white">
-        <div className="mx-auto max-w-6xl">
+      <section className="relative isolate overflow-hidden bg-linear-to-br from-indigo-800 via-violet-800 to-slate-900 px-6 py-20 text-white">
+        {event.bannerUrl && (
+          <>
+            <Image
+              src={event.bannerUrl}
+              alt=""
+              fill
+              priority
+              unoptimized
+              className="object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-linear-to-br from-indigo-950/90 via-violet-900/80 to-slate-950/90"
+            />
+          </>
+        )}
+        <div className="relative mx-auto max-w-6xl">
           <span className="rounded-md bg-white/15 px-3 py-1 text-xs font-semibold">
             {event.category}
           </span>
@@ -52,7 +82,7 @@ export default async function PublicEventPage({
             </span>
             <span className="flex items-center gap-2">
               <MapPin size={17} />
-              {event.venue || event.mode}
+              {event.mode === "ONLINE" ? "Online event" : event.venue}
             </span>
             {seats !== null && (
               <span className="flex items-center gap-2">
@@ -61,6 +91,17 @@ export default async function PublicEventPage({
               </span>
             )}
           </div>
+          {event.mode === "ONLINE" && event.meetingLink && (
+            <Link
+              href={event.meetingLink}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-indigo-900 hover:bg-indigo-50"
+            >
+              Open meeting link
+              <ExternalLink aria-hidden="true" size={15} />
+            </Link>
+          )}
         </div>
       </section>
       <section className="mx-auto grid max-w-6xl gap-10 px-6 py-14 lg:grid-cols-[1fr_380px]">
@@ -79,10 +120,56 @@ export default async function PublicEventPage({
                 {event.startTime} – {event.endTime}
               </p>
               <p className="mt-3 text-sm text-slate-600">
-                {event.venue || "Online event"}
+                {event.mode === "ONLINE" ? "Online event" : event.venue}
               </p>
+              {event.mode === "ONLINE" && event.meetingLink && (
+                <Link
+                  href={event.meetingLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:underline"
+                >
+                  Open meeting link
+                  <ExternalLink aria-hidden="true" size={14} />
+                </Link>
+              )}
             </div>
           </div>
+          {event.galleryImages?.length > 0 && (
+            <div>
+              <h2 className="text-2xl font-bold">Event gallery</h2>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {event.galleryImages.map((imageUrl: string, index: number) => (
+                  <div
+                    key={`${imageUrl}-${index}`}
+                    className="relative aspect-video overflow-hidden rounded-lg border border-slate-200"
+                  >
+                    <Image
+                      src={imageUrl}
+                      alt={`${event.name} gallery image ${index + 1}`}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {event.promotionalVideoUrl && (
+            <div>
+              <h2 className="text-2xl font-bold">Promotional video</h2>
+              <Link
+                href={event.promotionalVideoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:underline"
+              >
+                Watch event video
+                <ExternalLink aria-hidden="true" size={14} />
+              </Link>
+            </div>
+          )}
         </div>
         <aside
           id="register"

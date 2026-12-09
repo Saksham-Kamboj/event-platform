@@ -1,155 +1,207 @@
 "use client";
-import { useState } from "react";
+
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createEvent } from "@/server/actions/events";
+import { toast } from "sonner";
+import { createEvent, updateEvent } from "@/server/actions/events";
+import { EventBasicFields } from "@/components/forms/event-basic-fields";
+import { EventContactFields } from "@/components/forms/event-contact-fields";
+import { EventMediaFields } from "@/components/forms/event-media-fields";
+import { EventSetupFlow } from "@/components/forms/event-setup-flow";
+import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
+import {
+  emptyEventFormValues,
+  type EventFormErrors,
+  type EventFormValues,
+} from "@/components/forms/event-form-types";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-export function EventForm() {
+import { eventSchema } from "@/lib/validations/event";
+
+type Props = {
+  eventId?: string;
+  initialValues?: EventFormValues;
+};
+
+export function EventForm({ eventId, initialValues }: Props) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [errors, setErrors] = useState<EventFormErrors>({});
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  async function submit(form: FormData) {
-    setPending(true);
-    setError("");
-    const data = Object.fromEntries(form);
-    try {
-      const result = await createEvent({
-        ...data,
-        maxRegistrations: data.maxRegistrations
-          ? Number(data.maxRegistrations)
-          : undefined,
-      });
-      if (!result.ok) {
-        setError(result.error);
+  const [mediaPending, setMediaPending] = useState(false);
+  const [step, setStep] = useState<"details" | "media">("details");
+  const activeUploads = useRef(new Set<CloudinaryMediaKind>());
+  const values = initialValues ?? emptyEventFormValues;
+  const isEditing = Boolean(eventId);
+  const detailFields = new Set([
+    "name",
+    "description",
+    "category",
+    "date",
+    "startTime",
+    "endTime",
+    "mode",
+    "venue",
+    "meetingLink",
+    "organizerName",
+    "contactEmail",
+    "contactPhone",
+  ]);
+
+  function onUploadPending(kind: CloudinaryMediaKind, isPending: boolean) {
+    if (isPending) activeUploads.current.add(kind);
+    else activeUploads.current.delete(kind);
+    setMediaPending(activeUploads.current.size > 0);
+  }
+
+  function getFormValues(form: HTMLFormElement) {
+    const formData = new FormData(form);
+    return {
+      ...Object.fromEntries(formData.entries()),
+      galleryImages: formData.getAll("galleryImages"),
+    };
+  }
+
+  function getFieldErrors(
+    issues: { path: readonly unknown[]; message: string }[],
+  ) {
+    const fieldErrors: EventFormErrors = {};
+    for (const issue of issues) {
+      const field = issue.path[0];
+      if (typeof field === "string" && !fieldErrors[field]) {
+        fieldErrors[field] = issue.message;
+      }
+    }
+    return fieldErrors;
+  }
+
+  function continueToMedia() {
+    const form = formRef.current;
+    if (!form) return;
+
+    const parsed = eventSchema.safeParse(getFormValues(form));
+    if (!parsed.success) {
+      const fieldErrors = getFieldErrors(parsed.error.issues);
+      setErrors(fieldErrors);
+      if (Object.keys(fieldErrors).some((field) => detailFields.has(field))) {
+        toast.error("Please check the event details before continuing.");
         return;
       }
-      router.push(`/dashboard/events/${result.data.id}/overview`);
+    } else {
+      setErrors({});
+    }
+
+    setStep("media");
+  }
+
+  async function submit(form: FormEvent<HTMLFormElement>) {
+    form.preventDefault();
+    setError("");
+    if (mediaPending) {
+      toast.error("Wait for image uploads to finish before saving.");
+      return;
+    }
+
+    const parsed = eventSchema.safeParse(getFormValues(form.currentTarget));
+    if (!parsed.success) {
+      const fieldErrors = getFieldErrors(parsed.error.issues);
+      setErrors(fieldErrors);
+      if (Object.keys(fieldErrors).some((field) => detailFields.has(field))) {
+        setStep("details");
+      }
+      toast.error("Please check the highlighted fields.");
+      return;
+    }
+
+    setErrors({});
+    setPending(true);
+    try {
+      const result = eventId
+        ? await updateEvent(eventId, parsed.data)
+        : await createEvent(parsed.data);
+
+      if (!result.ok) {
+        setError(result.error);
+        toast.error(result.error);
+        return;
+      }
+
+      if (eventId) {
+        toast.success("Event details saved");
+        router.refresh();
+      } else {
+        toast.success("Event created");
+        router.push(`/dashboard/events/${result.data.id}/tickets`);
+      }
+    } catch (submitError) {
+      const message =
+        submitError instanceof Error
+          ? submitError.message
+          : "Could not save event. Please try again.";
+      setError(message);
+      toast.error(message);
     } finally {
       setPending(false);
     }
   }
+
   return (
-    <Card className="p-6">
-      <form action={submit} className="space-y-5">
-        <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <Label htmlFor="event-name">Event name</Label>
-            <Input
-              id="event-name"
-              name="name"
-              required
-              minLength={3}
-              placeholder="TechFest 2027"
-            />
-          </div>
-          <div>
-            <Label htmlFor="event-category">Category</Label>
-            <select className="field" name="category">
-              <option>Technology</option>
-              <option>Education</option>
-              <option>Business</option>
-              <option>Arts & Culture</option>
-              <option>Community</option>
-            </select>
-          </div>
-          <div>
-            <Label htmlFor="event-date">Date</Label>
-            <Input id="event-date" type="date" name="date" required />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="event-start">Start time</Label>
-              <Input id="event-start" type="time" name="startTime" required />
-            </div>
-            <div>
-              <Label htmlFor="event-end">End time</Label>
-              <Input id="event-end" type="time" name="endTime" required />
-            </div>
-          </div>
-          <div>
-            <Label htmlFor="event-mode">Event mode</Label>
-            <select className="field" name="mode">
-              <option value="OFFLINE">In person</option>
-              <option value="ONLINE">Online</option>
-            </select>
-          </div>
-          <div>
-            <Label htmlFor="event-venue">Venue / meeting link</Label>
-            <Input
-              id="event-venue"
-              name="venue"
-              placeholder="Venue or online meeting URL"
-            />
-          </div>
-          <div>
-            <Label htmlFor="event-organizer">Organizer name</Label>
-            <Input
-              id="event-organizer"
-              name="organizerName"
-              required
-              placeholder="Your name"
-            />
-          </div>
-          <div>
-            <Label htmlFor="event-email">Contact email</Label>
-            <Input
-              id="event-email"
-              name="contactEmail"
-              type="email"
-              required
-              placeholder="events@company.com"
-            />
-          </div>
-          <div>
-            <Label htmlFor="event-phone">Contact phone</Label>
-            <Input
-              id="event-phone"
-              name="contactPhone"
-              required
-              placeholder="+91 98765 43210"
-            />
-          </div>
-          <div>
-            <Label htmlFor="event-max">Maximum registrations</Label>
-            <Input
-              id="event-max"
-              name="maxRegistrations"
-              type="number"
-              min="1"
-              placeholder="Unlimited"
-            />
-          </div>
-        </div>
-        <div>
-          <Label htmlFor="event-description">Description</Label>
-          <Textarea
-            id="event-description"
-            name="description"
-            rows={4}
-            required
-            minLength={10}
-            placeholder="What is this event about?"
-          />
-        </div>
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
+    <form ref={formRef} onSubmit={submit} noValidate className="space-y-5">
+      {!isEditing && <EventSetupFlow currentStep={step} />}
+      <div hidden={!isEditing && step !== "details"} className="space-y-5">
+        <EventBasicFields values={values} errors={errors} />
+        <EventContactFields values={values} errors={errors} />
+      </div>
+      <div hidden={!isEditing && step !== "media"} className="space-y-5">
+        <EventMediaFields
+          values={values}
+          errors={errors}
+          onUploadPending={onUploadPending}
+        />
+      </div>
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      <div className="flex flex-wrap justify-end gap-3">
+        <Button variant="outline" asChild>
+          <Link
+            href={
+              eventId ? `/dashboard/events/${eventId}/overview` : "/dashboard"
+            }
+          >
+            Cancel
+          </Link>
+        </Button>
+        {!isEditing && step === "media" && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setStep("details")}
+            disabled={pending}
+          >
+            Back to details
+          </Button>
         )}
-        <div className="flex justify-end gap-3">
-          <Button variant="outline" asChild>
-            <Link href="/dashboard">Cancel</Link>
+        {!isEditing && step === "details" ? (
+          <Button type="button" onClick={continueToMedia}>
+            Continue to media
           </Button>
-          <Button type="submit" loading={pending}>
-            {pending ? "Creating…" : "Create event"}
+        ) : (
+          <Button type="submit" loading={pending} disabled={mediaPending}>
+            {pending
+              ? isEditing
+                ? "Saving…"
+                : "Creating…"
+              : isEditing
+                ? "Save changes"
+                : "Create event"}
           </Button>
-        </div>
-      </form>
-    </Card>
+        )}
+      </div>
+    </form>
   );
 }
