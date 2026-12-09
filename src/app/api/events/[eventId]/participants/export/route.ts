@@ -5,6 +5,7 @@ import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { getRegistrationFields } from "@/server/queries/registration-forms";
+import { buildExportAnswerColumns } from "@/server/services/registration-form-history";
 
 function escapeCsv(value: unknown) {
   const text = String(value ?? "");
@@ -92,28 +93,18 @@ export async function GET(
   const categoryNames = new Map(
     categories.map((category) => [String(category._id), category.name]),
   );
-  const answersByRegistration = new Map(
-    registrations.map((registration) => [
-      String(registration._id),
-      getAnswerRecord(registration.answers),
-    ]),
+  const registrationRows = registrations.map((registration) => ({
+    id: String(registration._id),
+    snapshots: registration.formFieldSnapshots,
+    answers: getAnswerRecord(registration.answers),
+  }));
+  const registrationRowById = new Map(
+    registrationRows.map((row) => [row.id, row]),
   );
-  const answerKeys = Array.from(
-    new Set([
-      ...fields
-        .filter((field) => !["name", "email", "phone"].includes(field.key))
-        .map((field) => field.key),
-      ...Array.from(answersByRegistration.values()).flatMap((answers) =>
-        Array.from(answers.keys()).filter(
-          (key) => !["name", "email", "phone"].includes(key),
-        ),
-      ),
-    ]),
-  );
-  const answerLabels = new Map(fields.map((field) => [field.key, field.label]));
-  const fileFieldKeys = new Set(
-    fields.filter((field) => field.type === "file").map((field) => field.key),
-  );
+  const { columns, getCellForRegistration } = buildExportAnswerColumns({
+    currentFields: fields,
+    registrations: registrationRows,
+  });
   const rows = [
     [
       "Name",
@@ -122,10 +113,10 @@ export async function GET(
       "Registration ID",
       "Ticket Category",
       "Registered At",
-      ...answerKeys.map((key) => answerLabels.get(key) ?? key),
+      ...columns.map((column) => column.label),
     ],
     ...registrations.map((registration) => {
-      const answers = answersByRegistration.get(String(registration._id));
+      const rowData = registrationRowById.get(String(registration._id))!;
       return [
         registration.name,
         registration.email,
@@ -134,9 +125,10 @@ export async function GET(
         categoryNames.get(String(registration.ticketCategoryId)) ??
           "Unknown ticket",
         registration.createdAt.toISOString(),
-        ...answerKeys.map((key) =>
-          formatAnswer(answers?.get(key), fileFieldKeys.has(key)),
-        ),
+        ...columns.map((column) => {
+          const cell = getCellForRegistration(rowData, column);
+          return formatAnswer(cell.value, cell.isFileField);
+        }),
       ];
     }),
   ];

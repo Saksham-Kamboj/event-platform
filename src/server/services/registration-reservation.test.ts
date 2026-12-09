@@ -7,13 +7,20 @@ import {
   type RegistrationReservationAdapter,
 } from "@/server/services/registration-reservation";
 
+import type { RegistrationFieldSnapshot } from "@/server/services/registration-form-history";
+
 type Session = { id: string };
 type State = {
   event: RegistrationEvent;
   ticketQuantity: number;
   ticketSold: number;
+  ticketActive: boolean;
   eventRegistrations: number;
-  registrations: { email: string; registrationCode: string }[];
+  registrations: {
+    email: string;
+    registrationCode: string;
+    formFieldSnapshots?: RegistrationFieldSnapshot[];
+  }[];
   failInsert: boolean;
 };
 
@@ -31,6 +38,7 @@ function createState(overrides: Partial<RegistrationEvent> = {}): State {
     },
     ticketQuantity: 2,
     ticketSold: 0,
+    ticketActive: true,
     eventRegistrations: 0,
     registrations: [],
     failInsert: false,
@@ -81,7 +89,11 @@ function createAdapter(
       );
     },
     async reserveTicket(_eventId, ticketId) {
-      if (ticketId !== "ticket-1" || state.ticketSold >= state.ticketQuantity) {
+      if (
+        ticketId !== "ticket-1" ||
+        !state.ticketActive ||
+        state.ticketSold >= state.ticketQuantity
+      ) {
         return null;
       }
       state.ticketSold += 1;
@@ -107,6 +119,7 @@ function createAdapter(
       state.registrations.push({
         email: input.email,
         registrationCode: input.registrationCode,
+        formFieldSnapshots: input.formFieldSnapshots,
       });
       return {
         id: `registration-${state.registrations.length}`,
@@ -268,4 +281,33 @@ test("standalone Mongo fallback rolls counters back after insert failure", async
   assert.equal(state.ticketSold, 0);
   assert.equal(state.eventRegistrations, 0);
   assert.equal(state.registrations.length, 0);
+});
+
+test("archived or inactive ticket categories reject new registrations", async () => {
+  const state = createState();
+  state.ticketActive = false;
+
+  await assert.rejects(
+    reserveRegistration(createAdapter(state), input()),
+    (error: unknown) =>
+      error instanceof RegistrationReservationError &&
+      error.code === "TICKET_UNAVAILABLE",
+  );
+  assert.equal(state.ticketSold, 0);
+  assert.equal(state.eventRegistrations, 0);
+  assert.equal(state.registrations.length, 0);
+});
+
+test("registration persists submitted form field snapshots", async () => {
+  const state = createState();
+  const snapshots: RegistrationFieldSnapshot[] = [
+    { key: "custom_org", label: "Organization", type: "text", order: 0 },
+  ];
+
+  await reserveRegistration(
+    createAdapter(state),
+    input({ formFieldSnapshots: snapshots }),
+  );
+
+  assert.deepEqual(state.registrations[0]?.formFieldSnapshots, snapshots);
 });

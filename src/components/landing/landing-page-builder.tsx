@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
 import { LandingPageAppearance } from "@/components/landing/landing-page-appearance";
@@ -25,7 +24,6 @@ type Props = {
 };
 
 export function LandingPageBuilder({ eventId, event, initialPage }: Props) {
-  const router = useRouter();
   const [page, setPage] = useState(initialPage);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState("");
@@ -70,7 +68,6 @@ export function LandingPageBuilder({ eventId, event, initialPage }: Props) {
       }
 
       toast.success("Landing page saved");
-      router.refresh();
     } catch (error) {
       const message =
         error instanceof Error

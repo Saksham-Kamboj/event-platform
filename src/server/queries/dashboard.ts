@@ -44,10 +44,9 @@ export async function getOrganizationDashboardData() {
   );
   const currentTime = `${getPart("hour")}:${getPart("minute")}`;
 
-  const [eventIds, totalEvents, publishedEvents, upcomingEvents, pastEvents] =
+  const [eventIds, publishedEvents, upcomingEvents, pastEvents] =
     await Promise.all([
       EventModel.distinct("_id", { organizationId }),
-      EventModel.countDocuments({ organizationId }),
       EventModel.countDocuments({ organizationId, status: "PUBLISHED" }),
       EventModel.find({
         organizationId,
@@ -72,15 +71,19 @@ export async function getOrganizationDashboardData() {
         .limit(6)
         .lean(),
     ]);
+  const totalEvents = eventIds.length;
 
-  const [totalRegistrations, recentRegistrationRows] = await Promise.all([
-    RegistrationModel.countDocuments({ eventId: { $in: eventIds } }),
-    RegistrationModel.find({ eventId: { $in: eventIds } })
-      .select("name email createdAt")
-      .sort({ createdAt: -1 })
-      .limit(5)
-      .lean(),
-  ]);
+  const [totalRegistrations, recentRegistrationRows] =
+    eventIds.length === 0
+      ? [0, []]
+      : await Promise.all([
+          RegistrationModel.countDocuments({ eventId: { $in: eventIds } }),
+          RegistrationModel.find({ eventId: { $in: eventIds } })
+            .select("name email createdAt")
+            .sort({ createdAt: -1 })
+            .limit(5)
+            .lean(),
+        ]);
 
   return {
     greetingName: access.name?.split(" ")[0] ?? "there",

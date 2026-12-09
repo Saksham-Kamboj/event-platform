@@ -51,7 +51,6 @@ export function DeleteEventButton({
 
         toast.success("Event deleted");
         if (redirectToList) router.replace(routes.dashboard.events.list);
-        else router.refresh();
       } catch {
         const message = "Could not delete the event. Please try again.";
         setError(message);
@@ -90,7 +89,6 @@ export function DeleteEventMenuItem({
   eventName: string;
   scope?: "organization" | "admin";
 }) {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   function removeEvent() {
@@ -115,7 +113,6 @@ export function DeleteEventMenuItem({
         }
 
         toast.success("Event deleted");
-        router.refresh();
       } catch {
         toast.error("Could not delete the event. Please try again.");
       }

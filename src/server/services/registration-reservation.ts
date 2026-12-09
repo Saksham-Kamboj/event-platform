@@ -4,6 +4,7 @@ import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { acceptsRegistrations, isPublicEventStatus } from "@/lib/event-status";
+import type { RegistrationFieldSnapshot } from "@/server/services/registration-form-history";
 
 export type RegistrationEvent = {
   id: string;
@@ -65,6 +66,7 @@ export type RegistrationReservationAdapter<Session> = {
       email: string;
       phone: string;
       answers: Record<string, unknown>;
+      formFieldSnapshots?: RegistrationFieldSnapshot[];
     },
     session: Session,
   ): Promise<RegistrationRecord>;
@@ -83,6 +85,7 @@ type RegistrationReservationInput = {
   email: string;
   phone: string;
   answers: Record<string, unknown>;
+  formFieldSnapshots?: RegistrationFieldSnapshot[];
 };
 
 function isUnsupportedTransaction(error: unknown) {
@@ -159,6 +162,7 @@ export async function reserveRegistration<Session>(
           email: input.email,
           phone: input.phone,
           answers: input.answers,
+          formFieldSnapshots: input.formFieldSnapshots ?? [],
         },
         session,
       );
@@ -229,6 +233,7 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
         {
           _id: ticketId,
           eventId,
+          isActive: { $ne: false },
           $expr: { $lt: [{ $ifNull: ["$soldCount", 0] }, "$quantity"] },
         },
         { $inc: { soldCount: 1 } },

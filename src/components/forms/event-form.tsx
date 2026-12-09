@@ -132,7 +132,6 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
 
       if (eventId) {
         toast.success("Event details saved");
-        router.refresh();
       } else {
         toast.success("Event created");
         router.push(routes.dashboard.events.section(result.data.id, "tickets"));

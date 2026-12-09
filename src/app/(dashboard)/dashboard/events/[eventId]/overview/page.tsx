@@ -109,7 +109,7 @@ export default async function EventOverview({
           },
           {
             label: "Ticket categories",
-            value: data.tickets.length,
+            value: data.tickets.filter((ticket) => ticket.isActive).length,
             icon: Ticket,
           },
           {
@@ -149,7 +149,14 @@ export default async function EventOverview({
                   {
                     id: "ticket",
                     header: "Ticket category",
-                    cell: (ticket) => ticket.name,
+                    cell: (ticket) => (
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span>{ticket.name}</span>
+                        {!ticket.isActive && (
+                          <Badge variant="secondary">Archived</Badge>
+                        )}
+                      </span>
+                    ),
                     cellClassName: "font-medium",
                   },
                   {

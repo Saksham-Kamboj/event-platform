@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition, type SubmitEvent } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Camera, Save } from "lucide-react";
 import { updateAccountProfile } from "@/server/actions/profile";
@@ -29,7 +28,6 @@ type ProfileFormProps = {
 };
 
 export function ProfileForm({ profile }: ProfileFormProps) {
-  const router = useRouter();
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
@@ -67,7 +65,6 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           return;
         }
         toast.success("Profile updated");
-        router.refresh();
       } catch {
         const message = "Could not save your profile. Please try again.";
         setError(message);

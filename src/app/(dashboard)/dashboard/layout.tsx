@@ -1,7 +1,8 @@
 import { AppSidebar } from "@/components/dashboard/app-sidebar";
 import { SiteHeader } from "@/components/dashboard/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { auth, signOut } from "@/auth";
+import { signOut } from "@/auth";
+import { getSession } from "@/server/authz";
 import { isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
 import { redirect } from "next/navigation";
@@ -12,7 +13,7 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
+  const session = await getSession();
   if (!session?.user?.orgId || !isAppRole(session.user.role)) {
     redirect(routes.auth.login);
   }

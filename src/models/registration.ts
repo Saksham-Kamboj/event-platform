@@ -1,4 +1,16 @@
 import { model, models, Schema, type InferSchemaType } from "mongoose";
+import { registrationFieldTypes } from "@/lib/validations/registration-form";
+
+const registrationFieldSnapshotSchema = new Schema(
+  {
+    key: { type: String, required: true },
+    label: { type: String, required: true },
+    type: { type: String, enum: registrationFieldTypes, required: true },
+    order: { type: Number, required: true },
+  },
+  { _id: false },
+);
+
 const registrationSchema = new Schema(
   {
     eventId: {
@@ -22,6 +34,10 @@ const registrationSchema = new Schema(
     email: { type: String, required: true, lowercase: true },
     phone: { type: String, required: true },
     answers: { type: Schema.Types.Mixed, default: {} },
+    formFieldSnapshots: {
+      type: [registrationFieldSnapshotSchema],
+      default: [],
+    },
   },
   { timestamps: true },
 );

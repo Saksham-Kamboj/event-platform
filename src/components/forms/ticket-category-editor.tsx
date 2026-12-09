@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -24,8 +23,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 import { ticketCategoryInputSchema } from "@/lib/validations/ticket-category";
-import { saveTicketCategory } from "@/server/actions/ticket-categories";
+import {
+  deleteTicketCategory,
+  saveTicketCategory,
+  setTicketCategoryActive,
+} from "@/server/actions/ticket-categories";
 import { BackIconLink } from "@/components/dashboard/back-icon-link";
 
 type TicketCategory = {
@@ -34,6 +38,7 @@ type TicketCategory = {
   description: string;
   quantity: number;
   soldCount: number;
+  isActive: boolean;
   order: number;
 };
 
@@ -41,6 +46,9 @@ type TicketCategoryDraft = Omit<TicketCategory, "quantity"> & {
   quantity: string;
 };
 type TicketField = "name" | "description" | "quantity";
+type ConfirmAction =
+  | { type: "delete"; category: TicketCategoryDraft }
+  | { type: "archive"; category: TicketCategoryDraft };
 
 type Props = {
   eventId: string;
@@ -51,7 +59,10 @@ type Props = {
   registrationCount: number;
 };
 
-const emptyCategory: Omit<TicketCategoryDraft, "id" | "soldCount" | "order"> = {
+const emptyCategory: Omit<
+  TicketCategoryDraft,
+  "id" | "soldCount" | "isActive" | "order"
+> = {
   name: "",
   description: "",
   quantity: "100",
@@ -69,10 +80,12 @@ export function TicketCategoryEditor({
   maxRegistrations,
   registrationCount,
 }: Props) {
-  const router = useRouter();
   const [categories, setCategories] = useState(initialCategories.map(toDraft));
   const [newCategory, setNewCategory] = useState(emptyCategory);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(
+    null,
+  );
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<
@@ -98,7 +111,10 @@ export function TicketCategoryEditor({
   }
 
   async function saveCategory(
-    category: Omit<TicketCategoryDraft, "id" | "soldCount" | "order">,
+    category: Omit<
+      TicketCategoryDraft,
+      "id" | "soldCount" | "isActive" | "order"
+    >,
     categoryId: string | null,
   ) {
     setError("");
@@ -150,12 +166,74 @@ export function TicketCategoryEditor({
         setAddDialogOpen(false);
         toast.success("Ticket category added");
       }
-      router.refresh();
     } catch (saveError) {
       const message =
         saveError instanceof Error
           ? saveError.message
           : "Could not save the ticket category.";
+      setError(message);
+      toast.error(message);
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function handleDeleteCategory(categoryId: string) {
+    setError("");
+    setPending(`delete:${categoryId}`);
+    try {
+      const result = await deleteTicketCategory(eventId, categoryId);
+      if (!result.ok) {
+        setError(result.error);
+        toast.error(result.error);
+        return;
+      }
+      setCategories((current) =>
+        current.filter((item) => item.id !== categoryId),
+      );
+      setConfirmAction(null);
+      toast.success("Ticket category deleted");
+    } catch (deleteError) {
+      const message =
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Could not delete the ticket category.";
+      setError(message);
+      toast.error(message);
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function handleSetCategoryActive(
+    categoryId: string,
+    isActive: boolean,
+  ) {
+    setError("");
+    setPending(`${isActive ? "restore" : "archive"}:${categoryId}`);
+    try {
+      const result = await setTicketCategoryActive(eventId, categoryId, {
+        isActive,
+      });
+      if (!result.ok) {
+        setError(result.error);
+        toast.error(result.error);
+        return;
+      }
+      setCategories((current) =>
+        current.map((item) =>
+          item.id === categoryId ? toDraft(result.data) : item,
+        ),
+      );
+      setConfirmAction(null);
+      toast.success(
+        isActive ? "Ticket category restored" : "Ticket category archived",
+      );
+    } catch (statusError) {
+      const message =
+        statusError instanceof Error
+          ? statusError.message
+          : "Could not update the ticket category.";
       setError(message);
       toast.error(message);
     } finally {
@@ -345,13 +423,29 @@ export function TicketCategoryEditor({
           return (
             <Card key={category.id}>
               <CardHeader>
-                <CardTitle>{category.name}</CardTitle>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle className="flex flex-wrap items-center gap-2">
+                    <span>{category.name}</span>
+                    <Badge
+                      variant={category.isActive ? "success" : "secondary"}
+                    >
+                      {category.isActive ? "Active" : "Archived"}
+                    </Badge>
+                  </CardTitle>
+                </div>
                 <CardDescription>
                   {category.soldCount} sold
                   {remaining === null ? "" : ` · ${remaining} remaining`}
+                  {!category.isActive ? " · Hidden from new registrations" : ""}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
+                {!category.isActive && (
+                  <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+                    This category is archived. New attendees cannot select it,
+                    while existing registrations keep this category name.
+                  </p>
+                )}
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor={`${id}-name`}>Category name</Label>
@@ -458,7 +552,49 @@ export function TicketCategoryEditor({
                     </p>
                   )}
                 </div>
-                <div className="flex justify-end">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    {category.isActive ? (
+                      category.soldCount === 0 ? (
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          disabled={pending !== null}
+                          onClick={() =>
+                            setConfirmAction({ type: "delete", category })
+                          }
+                        >
+                          Delete category
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={pending !== null}
+                          onClick={() =>
+                            setConfirmAction({ type: "archive", category })
+                          }
+                        >
+                          Archive category
+                        </Button>
+                      )
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        loading={pending === `restore:${category.id}`}
+                        disabled={pending !== null}
+                        onClick={() =>
+                          handleSetCategoryActive(category.id, true)
+                        }
+                      >
+                        Restore category
+                      </Button>
+                    )}
+                  </div>
                   <Button
                     type="button"
                     loading={saving}
@@ -481,6 +617,64 @@ export function TicketCategoryEditor({
             </Card>
           );
         })}
+
+        <Dialog
+          open={confirmAction !== null}
+          onOpenChange={(open) => {
+            if (!open && pending === null) setConfirmAction(null);
+          }}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {confirmAction?.type === "delete"
+                  ? `Delete “${confirmAction.category.name}”?`
+                  : confirmAction
+                    ? `Archive “${confirmAction.category.name}”?`
+                    : ""}
+              </DialogTitle>
+              <DialogDescription>
+                {confirmAction?.type === "delete"
+                  ? "This ticket category has no registrations and will be permanently removed."
+                  : "Existing registrations will keep this category name in participant lists and exports, but new attendees will not be able to select it."}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pending !== null}
+                onClick={() => setConfirmAction(null)}
+              >
+                Cancel
+              </Button>
+              {confirmAction?.type === "delete" ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  loading={pending === `delete:${confirmAction.category.id}`}
+                  disabled={pending !== null}
+                  onClick={() =>
+                    handleDeleteCategory(confirmAction.category.id)
+                  }
+                >
+                  Delete category
+                </Button>
+              ) : confirmAction ? (
+                <Button
+                  type="button"
+                  loading={pending === `archive:${confirmAction.category.id}`}
+                  disabled={pending !== null}
+                  onClick={() =>
+                    handleSetCategoryActive(confirmAction.category.id, false)
+                  }
+                >
+                  Archive category
+                </Button>
+              ) : null}
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </Dialog>
   );
