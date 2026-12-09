@@ -61,16 +61,17 @@ Source documents:
 
 ## 2. Organization dashboard
 
-| Requirement               | Status    | Current evidence                                                                                                       |
-| ------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Total events created      | Completed | Counted on [dashboard/page.tsx](<./src/app/(dashboard)/dashboard/page.tsx>)                                            |
-| Active/published events   | Completed | Counted using `PUBLISHED` status                                                                                       |
-| Total registrations       | Completed | Counted across event IDs owned by the organization                                                                     |
-| Upcoming events           | Pending   | Events are shown in a general recent list, but they are not split/filtered into upcoming and past                      |
-| Past events               | Pending   | No upcoming/past split is implemented                                                                                  |
-| Recent registrations      | Completed | Last five registrations are shown on the dashboard                                                                     |
-| Quick create-event action | Completed | Header and empty-state links open the create-event page                                                                |
-| Route-aware sidebar       | Completed | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) shows Dashboard and highlights the current event section |
+| Requirement                         | Status    | Current evidence                                                                                                       |
+| ----------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Total events created                | Completed | Counted on [dashboard/page.tsx](<./src/app/(dashboard)/dashboard/page.tsx>)                                            |
+| Active/published events             | Completed | Counted using `PUBLISHED` status                                                                                       |
+| Total registrations                 | Completed | Counted across event IDs owned by the organization                                                                     |
+| Upcoming events                     | Pending   | Events are shown in a general recent list, but they are not split/filtered into upcoming and past                      |
+| Past events                         | Pending   | No upcoming/past split is implemented                                                                                  |
+| Recent registrations                | Completed | Last five registrations are shown on the dashboard                                                                     |
+| Quick create-event action           | Completed | Header and empty-state links open the create-event page                                                                |
+| Route-aware sidebar                 | Completed | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) shows Dashboard and highlights the current event section |
+| Dashboard database failure recovery | Completed | [dashboard error boundary](<./src/app/(dashboard)/dashboard/error.tsx>) explains Atlas IP access and lets users retry  |
 
 ## 3. Event creation
 
