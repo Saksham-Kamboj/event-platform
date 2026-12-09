@@ -2,7 +2,7 @@ import { v2 as cloudinary } from "cloudinary";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
-import { cloudinaryEnvSchema } from "@/lib/env";
+import { cloudinaryEnvSchema, getServerEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
 
@@ -87,7 +87,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const environment = cloudinaryEnvSchema.safeParse(process.env);
+  const environment = cloudinaryEnvSchema.safeParse(getServerEnv());
   if (!environment.success) {
     return NextResponse.json(
       { error: "Cloudinary is not configured on the server" },

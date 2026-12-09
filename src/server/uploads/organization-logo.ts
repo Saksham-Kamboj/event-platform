@@ -1,10 +1,10 @@
 import { v2 as cloudinary } from "cloudinary";
-import { cloudinaryEnvSchema } from "@/lib/env";
+import { cloudinaryEnvSchema, getServerEnv } from "@/lib/env";
 
 export class OrganizationLogoUploadError extends Error {}
 
 function configureCloudinary() {
-  const environment = cloudinaryEnvSchema.safeParse(process.env);
+  const environment = cloudinaryEnvSchema.safeParse(getServerEnv());
   if (!environment.success) {
     throw new OrganizationLogoUploadError("Cloudinary is not configured");
   }

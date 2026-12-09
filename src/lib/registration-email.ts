@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { z } from "zod";
+import { getServerEnv } from "@/lib/env";
 
 const emailConfigSchema = z.object({
   apiKey: z.string().trim().min(1),
@@ -29,13 +30,14 @@ export async function sendRegistrationConfirmationEmail({
   venue?: string;
   meetingLink?: string;
 }) {
-  if (!process.env.RESEND_API_KEY?.trim()) {
+  const environment = getServerEnv();
+  if (!environment.RESEND_API_KEY) {
     return { status: "NOT_CONFIGURED" as const };
   }
 
   const config = emailConfigSchema.safeParse({
-    apiKey: process.env.RESEND_API_KEY,
-    from: process.env.EMAIL_FROM,
+    apiKey: environment.RESEND_API_KEY,
+    from: environment.EMAIL_FROM,
   });
   if (!config.success) {
     return {

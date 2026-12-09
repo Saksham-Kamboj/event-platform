@@ -1,7 +1,72 @@
 import { z } from "zod";
 
+const optionalString = z.preprocess(
+  (value) => (value === "" || value === undefined ? undefined : value),
+  z.string().trim().min(1).optional(),
+);
+
+const optionalUrl = optionalString.pipe(z.url().optional());
+const optionalSecret = z.preprocess(
+  (value) => (value === "" || value === undefined ? undefined : value),
+  z.string().min(32).optional(),
+);
+
+const emailSender = optionalString.refine(
+  (value) =>
+    value === undefined ||
+    z.email().safeParse(value).success ||
+    /^[^<>]+\s<[^<>\s@]+@[^<>\s@]+>$/u.test(value),
+  "Enter a valid email sender address",
+);
+
+export const serverEnvSchema = z.object({
+  MONGODB_URI: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((value) => /^mongodb(?:\+srv)?:\/\//u.test(value), {
+      message: "Must be a MongoDB connection URI",
+    }),
+  AUTH_SECRET: optionalSecret,
+  AUTH_URL: optionalUrl,
+  NEXT_PUBLIC_APP_URL: optionalUrl,
+  CLOUDINARY_CLOUD_NAME: optionalString,
+  CLOUDINARY_API_KEY: optionalString,
+  CLOUDINARY_API_SECRET: optionalString,
+  RESEND_API_KEY: optionalString,
+  EMAIL_FROM: emailSender,
+  ADMIN_NAME: optionalString,
+  ADMIN_EMAIL: z.preprocess(
+    (value) => (value === "" || value === undefined ? undefined : value),
+    z.email().optional(),
+  ),
+  ADMIN_PHONE: optionalString,
+  ADMIN_PASSWORD: z.preprocess(
+    (value) => (value === "" || value === undefined ? undefined : value),
+    z.string().min(8).max(72).optional(),
+  ),
+});
+
 export const cloudinaryEnvSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().min(1),
   CLOUDINARY_API_KEY: z.string().min(1),
   CLOUDINARY_API_SECRET: z.string().min(1),
 });
+
+export const adminSeedEnvSchema = z.object({
+  ADMIN_NAME: z.string().trim().min(2).max(100),
+  ADMIN_EMAIL: z.email().transform((email) => email.toLowerCase()),
+  ADMIN_PHONE: z.string().trim().min(7).max(20),
+  ADMIN_PASSWORD: z.string().min(8).max(72),
+});
+
+export function getServerEnv() {
+  const parsed = serverEnvSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+      .join("; ");
+    throw new Error(`Invalid server environment configuration: ${issues}`);
+  }
+  return parsed.data;
+}

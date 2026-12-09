@@ -1,40 +1,34 @@
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { loadEnvConfig } from "@next/env";
-import { z } from "zod";
 import { connectDB } from "../src/lib/db";
+import { adminSeedEnvSchema, getServerEnv } from "../src/lib/env";
 import { OrganizationModel } from "../src/models/organization";
 
 loadEnvConfig(process.cwd());
 
-const adminSchema = z.object({
-  name: z.string().trim().min(2).max(100),
-  email: z.string().trim().email().toLowerCase(),
-  phone: z.string().trim().min(7).max(20),
-  password: z.string().min(8).max(72),
-});
-
 async function seedAdmin() {
-  const parsed = adminSchema.safeParse({
-    name: process.env.ADMIN_NAME,
-    email: process.env.ADMIN_EMAIL,
-    phone: process.env.ADMIN_PHONE,
-    password: process.env.ADMIN_PASSWORD,
+  const environment = getServerEnv();
+  const parsed = adminSeedEnvSchema.safeParse({
+    ADMIN_NAME: environment.ADMIN_NAME,
+    ADMIN_EMAIL: environment.ADMIN_EMAIL,
+    ADMIN_PHONE: environment.ADMIN_PHONE,
+    ADMIN_PASSWORD: environment.ADMIN_PASSWORD,
   });
   if (!parsed.success)
     throw new Error(
       "Set valid ADMIN_NAME, ADMIN_EMAIL, ADMIN_PHONE and ADMIN_PASSWORD values.",
     );
-  const admin = parsed.data;
+  const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PHONE, ADMIN_PASSWORD } = parsed.data;
   await connectDB();
 
-  const passwordHash = await bcrypt.hash(admin.password, 12);
+  const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, 12);
   await OrganizationModel.findOneAndUpdate(
-    { email: admin.email },
+    { email: ADMIN_EMAIL },
     {
-      name: admin.name,
-      email: admin.email,
-      phone: admin.phone,
+      name: ADMIN_NAME,
+      email: ADMIN_EMAIL,
+      phone: ADMIN_PHONE,
       passwordHash,
       role: "ADMIN",
       isActive: true,

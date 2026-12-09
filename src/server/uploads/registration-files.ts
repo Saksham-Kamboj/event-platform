@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
-import { cloudinaryEnvSchema } from "@/lib/env";
+import { cloudinaryEnvSchema, getServerEnv } from "@/lib/env";
 
 export type UploadedRegistrationFile = {
   secureUrl: string;
@@ -11,7 +11,7 @@ export type UploadedRegistrationFile = {
 export class CloudinaryNotConfiguredError extends Error {}
 
 function configureCloudinary() {
-  const environment = cloudinaryEnvSchema.safeParse(process.env);
+  const environment = cloudinaryEnvSchema.safeParse(getServerEnv());
   if (!environment.success) {
     throw new CloudinaryNotConfiguredError();
   }

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { getServerEnv } from "@/lib/env";
 type MongooseCache = {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
@@ -10,8 +11,7 @@ const cache = globalCache.mongooseCache ?? { conn: null, promise: null };
 globalCache.mongooseCache = cache;
 export async function connectDB() {
   if (cache.conn) return cache.conn;
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("Please define MONGODB_URI in .env.local");
+  const { MONGODB_URI: uri } = getServerEnv();
   if (!cache.promise)
     cache.promise = mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000 });
 
