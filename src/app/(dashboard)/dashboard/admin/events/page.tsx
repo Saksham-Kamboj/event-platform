@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EventTakedownMenuItem } from "@/components/dashboard/event-takedown-menu-item";
+import { OrganizationIdentity } from "@/components/dashboard/organization-identity";
 import { DeleteEventMenuItem } from "@/components/forms/delete-event-button";
 import {
   CommonTable,
@@ -59,12 +60,11 @@ export default async function AdminEventsPage({
       header: "Organization",
       cell: (event) =>
         event.organization ? (
-          <div>
-            <p className="font-medium">{event.organization.name}</p>
-            <p className="text-xs text-muted-foreground">
-              {event.organization.email}
-            </p>
-          </div>
+          <OrganizationIdentity
+            name={event.organization.name}
+            email={event.organization.email}
+            logoUrl={event.organization.logoUrl}
+          />
         ) : (
           "Organization unavailable"
         ),

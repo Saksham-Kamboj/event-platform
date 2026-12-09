@@ -83,7 +83,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Organization registration with bcrypt password hashing and duplicate-email check
 - Admin-seeded organization activation and deactivation
 - Credentials login/logout and protected dashboard routes
-- Session-aware homepage header shows a signed-in organization's logo, name, email and dashboard link
+- Shared organization identity component keeps the saved logo, name and email consistent in the homepage header, dashboard account menu and admin tables
 - Dashboard sidebar Gatherly logo links back to the public homepage (`/`) and is separated from the navigation below
 - Organization dashboard with workspace stats, upcoming/past events and recent registrations
 - Organization event list with links to each event's management workspace

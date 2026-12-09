@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OrganizationStatusMenuItem } from "@/components/dashboard/organization-status-menu-item";
+import { OrganizationIdentity } from "@/components/dashboard/organization-identity";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -27,10 +28,11 @@ export default async function OrganizationsPage() {
       id: "organization",
       header: "Organization",
       cell: (organization) => (
-        <div>
-          <p className="font-medium">{organization.name}</p>
-          <p className="text-xs text-muted-foreground">{organization.email}</p>
-        </div>
+        <OrganizationIdentity
+          name={organization.name}
+          email={organization.email}
+          logoUrl={organization.logoUrl}
+        />
       ),
     },
     {

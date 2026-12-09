@@ -34,7 +34,12 @@ import {
 } from "@/components/ui/select";
 
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
-  user: { name: string; email: string; role: AppRole };
+  user: {
+    name: string;
+    email: string;
+    role: AppRole;
+    logoUrl?: string | null;
+  };
   events: { id: string; name: string }[];
   signOutAction: () => Promise<void>;
 };
@@ -201,7 +206,7 @@ export function AppSidebar({
         )}
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={{ ...user, avatar: "" }} signOutAction={signOutAction} />
+        <NavUser user={user} signOutAction={signOutAction} />
       </SidebarFooter>
     </Sidebar>
   );

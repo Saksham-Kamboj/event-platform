@@ -40,7 +40,7 @@ export async function getOrganizationsForAdmin() {
 
   await connectDB();
   const organizations = await OrganizationModel.find({ role: "ORG" })
-    .select("name email phone isActive createdAt")
+    .select("name email phone logoUrl isActive createdAt")
     .sort({ createdAt: -1 })
     .lean();
 
@@ -48,6 +48,7 @@ export async function getOrganizationsForAdmin() {
     id: organization._id.toString(),
     name: organization.name,
     email: organization.email,
+    logoUrl: organization.logoUrl ?? null,
     phone: organization.phone,
     isActive: organization.isActive,
     createdAt: organization.createdAt.toISOString(),
@@ -72,7 +73,7 @@ export async function getAdminEvents(input: unknown) {
   const eventIds = events.map((event) => event._id);
   const [organizations, registrationCounts] = await Promise.all([
     OrganizationModel.find({ _id: { $in: organizationIds } })
-      .select("name email")
+      .select("name email logoUrl")
       .lean(),
     RegistrationModel.aggregate<{ _id: Types.ObjectId; count: number }>([
       { $match: { eventId: { $in: eventIds } } },
@@ -82,7 +83,11 @@ export async function getAdminEvents(input: unknown) {
   const organizationById = new Map(
     organizations.map((organization) => [
       organization._id.toString(),
-      { name: organization.name, email: organization.email },
+      {
+        name: organization.name,
+        email: organization.email,
+        logoUrl: organization.logoUrl ?? null,
+      },
     ]),
   );
   const registrationCountByEvent = new Map(

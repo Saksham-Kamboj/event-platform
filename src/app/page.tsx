@@ -7,7 +7,7 @@ import {
   Ticket,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { OrganizationIdentity } from "@/components/dashboard/organization-identity";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { auth } from "@/auth";
@@ -25,14 +25,6 @@ export default async function Home() {
           dashboardHref: getRoleHome(session.user.role),
         }
       : null;
-  const initials =
-    user?.name
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase() ?? "G";
-
   return (
     <main className="min-h-svh bg-background">
       <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
@@ -42,23 +34,12 @@ export default async function Home() {
         <nav aria-label="Main navigation" className="flex items-center gap-2">
           {user ? (
             <>
-              <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                <Avatar className="size-9 border border-border">
-                  <AvatarImage
-                    src={user.logoUrl ?? undefined}
-                    alt={`${user.name} logo`}
-                  />
-                  <AvatarFallback>{initials}</AvatarFallback>
-                </Avatar>
-                <div className="grid min-w-0 max-w-44 text-left leading-tight">
-                  <span className="truncate text-sm font-medium">
-                    {user.name}
-                  </span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    {user.email}
-                  </span>
-                </div>
-              </div>
+              <OrganizationIdentity
+                name={user.name}
+                email={user.email}
+                logoUrl={user.logoUrl}
+                className="max-w-56"
+              />
               <Button asChild size="sm" variant="outline">
                 <Link href={user.dashboardHref}>
                   Dashboard <ArrowRight aria-hidden="true" />

@@ -41,6 +41,7 @@ export default async function DashboardLayout({
           name: session.user.name ?? "Organizer",
           email: session.user.email ?? "",
           role: session.user.role,
+          logoUrl: session.user.logoUrl ?? null,
         }}
         events={events}
         signOutAction={signOutAction}
