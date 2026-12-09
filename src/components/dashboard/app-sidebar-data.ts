@@ -29,7 +29,6 @@ export const createEventNavigationItem = {
 export function getPrimaryNavigationItems(
   role: AppRole,
   pathname: string,
-  activeHash: string,
 ): SidebarNavigationItem[] {
   if (role === "ADMIN") {
     return [
@@ -59,13 +58,13 @@ export function getPrimaryNavigationItems(
       title: "Dashboard",
       url: routes.dashboard.home,
       icon: LayoutDashboard,
-      isActive: pathname === routes.dashboard.home && activeHash !== "#events",
+      isActive: pathname === routes.dashboard.home,
     },
     {
       title: "Events",
       url: routes.dashboard.events.list,
       icon: CalendarDays,
-      isActive: pathname === routes.dashboard.home && activeHash === "#events",
+      isActive: pathname === routes.dashboard.events.list,
     },
   ];
 }

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Command } from "lucide-react";
 import { NavUser } from "@/components/dashboard/nav-user";
 import { routes } from "@/lib/routes";
@@ -24,23 +24,29 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
   user: { name: string; email: string; role: AppRole };
+  events: { id: string; name: string }[];
   signOutAction: () => Promise<void>;
 };
 
-export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
+export function AppSidebar({
+  user,
+  events,
+  signOutAction,
+  ...props
+}: AppSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebar();
-  const [activeHash, setActiveHash] = React.useState("");
-
-  React.useEffect(() => {
-    const updateHash = () => setActiveHash(window.location.hash);
-    updateHash();
-    window.addEventListener("hashchange", updateHash);
-    return () => window.removeEventListener("hashchange", updateHash);
-  }, []);
 
   function closeMobileNavigation() {
     if (isMobile) setOpenMobile(false);
@@ -49,18 +55,21 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
   const [route, section, routeEventId, routeEventSection] = pathname
     .split("/")
     .filter(Boolean);
-  const eventId =
+  const routeEvent =
     user.role === "ORG" &&
     route === "dashboard" &&
     section === "events" &&
     routeEventId !== "new"
-      ? routeEventId
+      ? events.find((event) => event.id === routeEventId)
       : undefined;
-  const eventSection = eventId ? (routeEventSection ?? "overview") : undefined;
-  const navItems = getPrimaryNavigationItems(user.role, pathname, activeHash);
+  const selectedEvent = routeEvent ?? events[0];
+  const eventSection = routeEvent
+    ? (routeEventSection ?? "overview")
+    : undefined;
+  const navItems = getPrimaryNavigationItems(user.role, pathname);
   const eventNavItems =
-    eventId && user.role === "ORG"
-      ? getEventNavigationItems(eventId, eventSection)
+    selectedEvent && user.role === "ORG"
+      ? getEventNavigationItems(selectedEvent.id, eventSection)
       : [];
 
   return (
@@ -131,29 +140,67 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
             ))}
           </SidebarMenu>
         </SidebarGroup>
-        {eventId && eventNavItems.length > 0 && (
+        {user.role === "ORG" && (
           <SidebarGroup>
             <SidebarGroupLabel>Event workspace</SidebarGroupLabel>
-            <SidebarMenu>
-              {eventNavItems.map((item) => (
-                <SidebarMenuItem key={item.section}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={item.isActive}
-                    tooltip={item.title}
-                  >
-                    <Link
-                      href={item.url}
-                      onClick={closeMobileNavigation}
-                      aria-current={item.isActive ? "page" : undefined}
+            {selectedEvent ? (
+              <>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <Select
+                      value={selectedEvent.id}
+                      onValueChange={(eventId) => {
+                        router.push(
+                          routes.dashboard.events.section(
+                            eventId,
+                            "overview",
+                          ),
+                        );
+                        closeMobileNavigation();
+                      }}
                     >
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+                      <SelectTrigger
+                        aria-label="Select event workspace"
+                        className="w-full"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {events.map((event) => (
+                          <SelectItem key={event.id} value={event.id}>
+                            {event.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+                <SidebarMenu>
+                  {eventNavItems.map((item) => (
+                    <SidebarMenuItem key={item.section}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={item.isActive}
+                        tooltip={item.title}
+                      >
+                        <Link
+                          href={item.url}
+                          onClick={closeMobileNavigation}
+                          aria-current={item.isActive ? "page" : undefined}
+                        >
+                          <item.icon />
+                          <span>{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </>
+            ) : (
+              <p className="px-2 text-xs text-muted-foreground">
+                Create an event to see its workspace tools.
+              </p>
+            )}
           </SidebarGroup>
         )}
       </SidebarContent>

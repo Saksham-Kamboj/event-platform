@@ -5,6 +5,7 @@ import { auth, signOut } from "@/auth";
 import { isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
 import { redirect } from "next/navigation";
+import { getOrganizationEventOptions } from "@/server/queries/events";
 
 export default async function DashboardLayout({
   children,
@@ -15,6 +16,9 @@ export default async function DashboardLayout({
   if (!session?.user?.orgId || !isAppRole(session.user.role)) {
     redirect(routes.auth.login);
   }
+  const events =
+    session.user.role === "ORG" ? await getOrganizationEventOptions() : [];
+  if (!events) redirect(routes.auth.login);
   const signOutAction = async () => {
     "use server";
     await signOut({ redirectTo: routes.home });
@@ -38,6 +42,7 @@ export default async function DashboardLayout({
           email: session.user.email ?? "",
           role: session.user.role,
         }}
+        events={events}
         signOutAction={signOutAction}
       />
       <SidebarInset className="min-h-0 overflow-hidden">

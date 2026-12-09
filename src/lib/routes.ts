@@ -23,7 +23,7 @@ export const routes = {
     home: "/dashboard",
     events: {
       base: "/dashboard/events",
-      list: "/dashboard#events",
+      list: "/dashboard/events",
       create: "/dashboard/events/new",
       detail: dashboardEventDetail,
       section: (eventId: string, section: EventSection) =>

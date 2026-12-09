@@ -88,10 +88,7 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div
-        id="events"
-        className="mt-6 grid items-start gap-5 lg:grid-cols-[1.5fr_1fr]"
-      >
+      <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-5">
           <DashboardEventList
             title="Upcoming events"

@@ -17,6 +17,13 @@ test("organization accounts can access organization routes", () => {
   );
 });
 
+test("organization accounts can access the events list", () => {
+  assert.deepEqual(
+    authorizeDashboardPath("ORG", routes.dashboard.events.list, true),
+    { allowed: true },
+  );
+});
+
 test("organization accounts cannot access administrator routes", () => {
   assert.deepEqual(
     authorizeDashboardPath("ORG", routes.dashboard.admin.events, true),
