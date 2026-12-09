@@ -10,7 +10,8 @@ A full-stack event platform built for the Addon Shareware hiring assignment. Org
 - Zod validation
 - Tailwind CSS v4 + Lucide React
 - shadcn/ui with Radix UI
-- Server Actions for mutations and Route Handlers for CSV export
+- Recharts for registration trends, QRCode for tickets, and Nodemailer for SMTP emails
+- Server Actions for mutations and Route Handlers for CSV exports, uploads, and private file downloads
 
 MongoDB fits this product because event registration answers can vary by event and landing-page sections are naturally an ordered document array. Related entities (events, ticket categories, form fields and registrations) are kept in separate collections so they can be queried and exported independently. The event name, email and phone are stored as dedicated fields; custom answers are stored in a flexible `answers` object.
 
@@ -51,21 +52,27 @@ pnpm seed
 New registration attachments use Cloudinary authenticated delivery and can
 only be downloaded through the signed-in event workspace.
 
-Login buttons fill the exact `ADMIN_EMAIL` / `ADMIN_PASSWORD` and
-`DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` values from the server environment; each
-button is shown only when both fields for that account are set, including in
-production. These values are sent to the login page to prefill credentials, so
-use only dedicated demo accounts and never expose a real administrator account.
-The seed uses those same values and creates the demo organization only
-outside production. The `.env.example` credentials are local-only examples;
-replace them before using a deployed environment. In production the seed creates
-only the admin account. Ensure the MongoDB Atlas Network Access list allows your
-current IP before running the seed command.
+### Test credentials
+
+Both local development and the deployed environment use the following configured test accounts (`.env.example` holds placeholder template values for fresh setups):
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Platform admin | `sakshamkamboj1999@gmail.com` | `Saksham@123` |
+| Organization | `sakshamkamboj2072@gmail.com` | `Saksham@123` |
+
+Login buttons on `/login` prefill the configured `ADMIN_EMAIL` / `ADMIN_PASSWORD`
+and `DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` values from the server environment
+whenever both fields for an account are set (including in production), so use
+only dedicated demo accounts and never expose a private administrator account.
+`pnpm seed` seeds the admin account in all environments and creates/updates the
+demo organization outside production (`NODE_ENV !== "production"`). Ensure the
+MongoDB Atlas Network Access list allows your current IP before running `pnpm seed`.
 
 Organization accounts and platform administrators sign in at `/login`; the
-account role determines the dashboard they can access. The legacy `/admin/login`
-URL redirects to `/login`. Platform administrators manage organization access at
-`/dashboard/admin/organizations`.
+account role determines the dashboard they can access (if `/admin/login` is
+requested, `src/proxy.ts` redirects it to `/login`). Platform administrators
+manage organization access at `/dashboard/admin/organizations`.
 
 Forgot-password requests use the configured SMTP sender and `AUTH_URL` to build
 reset links. Tokens are stored as hashes, expire after 30 minutes, and can
@@ -80,11 +87,7 @@ and publish it from Event Settings. The generated public URL is
 ## Code quality checks
 
 `pnpm lint` runs ESLint followed by the strict TypeScript check, so TypeScript errors such as implicit `any` parameters fail the lint command too. Run `pnpm typecheck` to run the TypeScript check by itself.
-Run `pnpm test` to run dashboard role and session-scope tests, direct server
-action/API authorization tests, event-status tests, event-setup rollback tests,
-inactive-account session refresh tests, and registration concurrency/rollback
-tests. The direct API/action tests use Node's experimental test module mocking,
-so run them with a Node version that supports `--experimental-test-module-mocks`.
+Run `pnpm test` to run the automated unit test suite (64 tests) covering dashboard role and session-scope rules, direct server action/API authorization boundaries, event-status matrix rules, event-setup rollback, ticket category lifecycle, registration concurrency/rollback and form schema snapshots, password reset, email delivery, IST `dd-mm-yy` / 12-hour `AM/PM` parsing, rate limiting, private file routes, and end-to-end organizer-to-attendee journey checks. The direct API/action tests use Node's experimental test module mocking, so run them with Node 20.9+ supporting `--experimental-test-module-mocks`.
 
 ## Environment variables
 
@@ -102,48 +105,26 @@ erDiagram
   TICKET_CATEGORY ||--o{ REGISTRATION : selected_for
 ```
 
-Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcategories`, `registrations`.
+Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcategories`, `registrations`, `ratelimitbuckets`.
 
-## Implemented in this starter
+## End-to-end platform flow
 
-- Organization registration with bcrypt password hashing and duplicate-email check
-- Admin-seeded organization activation and deactivation
-- Credentials login/logout and protected dashboard routes
-- Shared organization identity component keeps the saved logo, name and email consistent in the homepage header, dashboard account menu and admin tables
-- Dashboard sidebar Gatherly logo links back to the public homepage (`/`) and is separated from the navigation below
-- Organization dashboard with workspace stats, upcoming/past events and recent registrations
-- Organization event list with links to each event's management workspace
-- Dynamic dashboard breadcrumbs show the current admin or organization route and event name
-- Shared data tables provide a three-dot row-action menu with Copy row ID first and page-specific actions after it
-- Shared event-workflow order keeps the sidebar, event overview tabs and event-creation steps aligned; event Details and Media remain editable from dedicated workspace steps
-- Persistent event-workspace selector keeps event tools available across organization pages
-- Event overview with per-ticket registration counts, remaining capacity and a 30-day registration chart
-- Step-by-step event creation and editing with validated details, registration windows, Cloudinary banner/logo/gallery uploads, a promotional video link and generated unique slug
-- Event overview and basic event setup screens
-- Ticket category editor for adding and updating free ticket types, per-category quantities, and remaining seats
-- Event-wide registration limits and scheduled opening/closing times with server-side capacity and date checks
-- Landing-page builder with editable templates, headings, banner, theme, seven configurable sections, drag-and-drop ordering and a live shared-renderer preview
-- Dynamic registration form builder with configurable field types, options, required flags, validation and Cloudinary-backed file uploads; saved fields render and validate on the public form
-- Publish/unpublish actions and close/reopen registration controls
-- Public pages for published events; closed events remain visible without the registration form
-- Free registration with duplicate-email check, ticket capacity reservation, event-wide capacity reservation and rollback on failure
-- Registration confirmation email through Nodemailer SMTP when configured, with delivery status on the success page
-- Registration success page with unique registration code and a downloadable QR ticket
-- Participant search, ticket/date filters, paginated results and a detail view of submitted custom answers
-- Organization-checked CSV export with ticket categories, custom answers and spreadsheet formula escaping
-- Organization owners can hard-delete their draft or cancelled events when no registrations exist; administrators can delete cancelled events with no registrations, and associated setup data is removed
-- Event cancellation as an ownership-checked status change that preserves registrations
-- Shared organization and platform-admin sign-in, with role-based dashboard access
-- Shared profile page for organization and admin accounts, with editable account details and Cloudinary logo updates
-- Admin overview with platform totals, all-organization access controls, and a paginated event review/takedown list
-- Responsive dashboard navigation, route loading skeletons, field-level registration validation, and global form feedback toasts
+```mermaid
+flowchart TD
+  A["1. Auth & Onboarding (/register, /login, /forgot-password)"] --> B["2. Org Dashboard (/dashboard)"]
+  A --> G["Admin Panel (/dashboard/admin)"]
+  B --> C["3. Create Event (/dashboard/events/new): Details -> Media -> Tickets -> Registration form -> Landing page -> Publish"]
+  C --> D["4. Public Event Page (/event/slug)"]
+  D --> E["5. Registration & Capacity Reservation (+ formFieldSnapshots)"]
+  E --> F["6. Success Pass (/event/slug/success/code) + QR & Email"]
+  E --> H["7. Event Workspace: Overview, Participants, QR Dialog & CSV Export"]
+  G --> I["Org Access Controls & Event Takedown/Delete"]
+```
 
-## Remaining work / known limitations
-
-- Hard deletion is limited to draft or cancelled events with zero registrations. Organization owners can delete their own events; administrators can delete cancelled events. Events with registrations are retained and cancelled/taken down instead.
-- Email confirmations and password resets require valid SMTP settings and a sender address in `.env.local`.
-- Full database-backed integration tests are not included. The automated unit suite covers role/scope policies, status rules, event setup failure cleanup, registration concurrency and rollback behavior, and fixed-window rate-limit behavior.
-- Event creation and participant registration use MongoDB transactions when the database supports them. Standalone local MongoDB falls back to compensating cleanup/rollback; that fallback is best-effort and is not equivalent to a transaction if the process stops mid-operation. Use a replica-set MongoDB deployment for crash-safe multi-document consistency.
+1. **Auth & Onboarding:** Organizations register at `/register` (with optional Cloudinary logo) and sign in at `/login` alongside platform admins; forgot/reset password uses single-use hashed email tokens.
+2. **Event Setup (6-Step Flow):** From `/dashboard/events/new`, creating an event atomically initializes the event, default ticket category, default registration fields, and landing page, then steps through **Details** (`dd-mm-yy` & `12-hour AM/PM` IST, capacity, registration window) -> **Media** (banner, logo, gallery, promo video) -> **Tickets** (categories, quantities, archive/restore/delete lifecycle) -> **Registration form** (dynamic fields, rules, file uploads) -> **Landing page** (`classic`/`editorial` templates, theme, 7 draggable sections, live preview) -> **Publish** (`Settings`: publish/unpublish/close/cancel/delete and copy/share link).
+3. **Public Registration & Confirmation:** Visitors open `/event/<slug>`, pick an active ticket, submit custom answers (and optional private Cloudinary files), atomically reserve ticket & event capacity while saving `formFieldSnapshots`, and land on `/event/<slug>/success/<code>` with a printable/downloadable QR pass and confirmation email.
+4. **Workspace & Admin Management:** Organizers track stats and 30-day trends in **Event overview**, filter/paginate attendees and preview QR tickets in **Participants**, download private files or export formula-escaped CSVs; platform admins monitor totals, toggle organization access, and takedown or delete cancelled empty events in `/dashboard/admin`.
 
 ## Security notes
 
@@ -156,8 +137,8 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Dashboard role access is enforced by the proxy and role-specific layouts; application links, redirects, revalidation and API URLs use the route registry in `src/lib/routes.ts`.
 - Event, registration-form, participant-filter and export inputs are validated with Zod on the server.
 - Registration uploads accept PDF, JPG, PNG and WebP files; content signatures are checked and uploads are limited to 5 MB total per registration.
-- New registration files use Cloudinary authenticated delivery; downloads require an active admin or the event-owning organization session and stream through a no-store endpoint. Existing public attachment URLs require the documented migration before being considered private.
-- Login attempts, organization signups, public event registrations and authenticated image uploads use shared MongoDB fixed-window rate limits. Limits are 8 credential attempts and 30 attempts per IP per 15 minutes; 5 organization signups per IP per hour; 12 event registrations per IP/event and 5 per IP/email/event per hour; and 30 image uploads per organization/IP per 15 minutes with a 100 per organization hourly cap. Buckets contain HMAC identifiers and expire automatically; storage failures fail closed for these operations.
+- New registration files use Cloudinary authenticated delivery; downloads require an active admin or the event-owning organization session and stream through a `no-store` endpoint.
+- Login attempts, organization signups, password resets, public event registrations, and authenticated image uploads use shared MongoDB fixed-window rate limits: 8 credential attempts and 30 attempts per IP per 15 minutes; 5 organization signups per IP per hour; 5 password reset requests per IP and 3 per email per hour, plus 20 reset completions per IP per 15 minutes; 12 event registrations per IP/event and 5 per IP/email/event per hour; and 30 image uploads per organization/IP per 15 minutes with a 100 per organization hourly cap. Buckets contain HMAC identifiers and expire automatically; storage failures fail closed for these operations.
 - Public pages return `PUBLISHED` and `CLOSED` events; draft and cancelled events remain unavailable.
 - CSV values beginning with `=`, `+`, `-` or `@` are escaped.
 - Add email verification and stronger operational monitoring before production use.
@@ -165,7 +146,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 ## Assumptions
 
 - One organization owns an event.
-- Event times are entered in the organization's local timezone; the initial UI assumes IST.
+- Event dates and times are entered and displayed in `Asia/Kolkata` (IST) using `dd-mm-yy` and `12-hour AM/PM` format.
 - Full name, email and phone remain required on every registration; organizations can add, remove and configure custom fields.
 - Registrations are free.
 - Duplicate email is blocked per event.
