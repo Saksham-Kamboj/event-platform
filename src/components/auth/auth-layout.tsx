@@ -66,7 +66,9 @@ export function AuthLayout({ children, footer }: Props) {
               </div>
             </div>
             <div className="min-h-0 overflow-y-auto p-4 sm:p-6 lg:p-8 md:col-start-2 md:row-start-1">
-              {children}
+              <div className="flex min-h-full flex-col justify-center">
+                {children}
+              </div>
             </div>
           </CardContent>
         </Card>
