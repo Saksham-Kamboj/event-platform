@@ -14,6 +14,8 @@ import {
   Building2,
 } from "lucide-react";
 import { NavUser } from "@/components/dashboard/nav-user";
+import { routes } from "@/lib/routes";
+import type { AppRole } from "@/lib/rbac";
 import {
   Sidebar,
   SidebarContent,
@@ -26,7 +28,7 @@ import {
 } from "@/components/ui/sidebar";
 
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
-  user: { name: string; email: string; role?: "ORG" | "ADMIN" };
+  user: { name: string; email: string; role: AppRole };
   signOutAction: () => Promise<void>;
 };
 
@@ -45,63 +47,63 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
       ? routeEventId
       : undefined;
   const eventSection = eventId ? (routeEventSection ?? "overview") : undefined;
-  const eventHref = eventId ? `/dashboard/events/${eventId}` : undefined;
-  const eventListHref = "/dashboard#events";
   const navItems =
     user.role === "ADMIN"
       ? [
           {
             title: "Overview",
-            url: "/dashboard/admin",
+            url: routes.dashboard.admin.home,
             icon: LayoutDashboard,
-            isActive: pathname === "/dashboard/admin",
+            isActive: pathname === routes.dashboard.admin.home,
           },
           {
             title: "Organizations",
-            url: "/dashboard/admin/organizations",
+            url: routes.dashboard.admin.organizations,
             icon: Building2,
-            isActive: pathname.startsWith("/dashboard/admin/organizations"),
+            isActive: pathname === routes.dashboard.admin.organizations,
           },
           {
             title: "Events",
-            url: "/dashboard/admin/events",
+            url: routes.dashboard.admin.events,
             icon: CalendarDays,
-            isActive: pathname.startsWith("/dashboard/admin/events"),
+            isActive: pathname === routes.dashboard.admin.events,
           },
         ]
       : [
           {
             title: "Dashboard",
-            url: "/dashboard",
+            url: routes.dashboard.home,
             icon: LayoutDashboard,
-            isActive: pathname === "/dashboard",
+            isActive: pathname === routes.dashboard.home,
           },
           {
             title: "Events",
-            url: eventHref ? `${eventHref}/overview` : eventListHref,
+            url: eventId
+              ? routes.dashboard.events.section(eventId, "overview")
+              : routes.dashboard.events.list,
             icon: CalendarDays,
             isActive:
               eventId !== undefined &&
               eventSection !== undefined &&
               ["overview", "builder", "form"].includes(eventSection),
           },
-          ...(eventHref
+          ...(eventId
             ? [
                 {
                   title: "Participants",
-                  url: `${eventHref}/participants`,
+                  url: routes.dashboard.events.section(eventId, "participants"),
                   icon: Users,
                   isActive: eventSection === "participants",
                 },
                 {
                   title: "Tickets",
-                  url: `${eventHref}/tickets`,
+                  url: routes.dashboard.events.section(eventId, "tickets"),
                   icon: Ticket,
                   isActive: eventSection === "tickets",
                 },
                 {
                   title: "Settings",
-                  url: `${eventHref}/settings`,
+                  url: routes.dashboard.events.section(eventId, "settings"),
                   icon: Settings,
                   isActive: eventSection === "settings",
                 },
@@ -118,7 +120,10 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
               asChild
               className="data-[slot=sidebar-menu-button]:p-1.5!"
             >
-              <Link href="/dashboard" onClick={closeMobileNavigation}>
+              <Link
+                href={routes.dashboard.home}
+                onClick={closeMobileNavigation}
+              >
                 <Command className="size-5!" />
                 <span className="text-base font-semibold">Gatherly</span>
               </Link>
@@ -132,13 +137,15 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === "/dashboard/events/new"}
+                isActive={pathname === routes.dashboard.events.create}
               >
                 <Link
-                  href="/dashboard/events/new"
+                  href={routes.dashboard.events.create}
                   onClick={closeMobileNavigation}
                   aria-current={
-                    pathname === "/dashboard/events/new" ? "page" : undefined
+                    pathname === routes.dashboard.events.create
+                      ? "page"
+                      : undefined
                   }
                 >
                   <Plus />

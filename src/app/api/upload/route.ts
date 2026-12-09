@@ -41,6 +41,12 @@ export async function POST(request: Request) {
   if (!organizationId) {
     return NextResponse.json({ error: "Please sign in" }, { status: 401 });
   }
+  if (session.user.role !== "ORG") {
+    return NextResponse.json(
+      { error: "Organization access is required" },
+      { status: 403 },
+    );
+  }
 
   const contentLength = request.headers.get("content-length");
   if (contentLength) {

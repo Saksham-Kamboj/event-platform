@@ -32,7 +32,7 @@ export function CommonTable<T>({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="w-16">Sr. No.</TableHead>
+          <TableHead className="w-16">#</TableHead>
           {columns.map((column) => (
             <TableHead key={column.id}>{column.header}</TableHead>
           ))}

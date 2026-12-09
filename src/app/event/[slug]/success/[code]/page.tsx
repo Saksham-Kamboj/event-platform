@@ -16,6 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { routes } from "@/lib/routes";
 
 export default async function SuccessPage({
   params,
@@ -120,7 +121,7 @@ export default async function SuccessPage({
           )}
           {(event.status === "PUBLISHED" || event.status === "CLOSED") && (
             <Button asChild className="w-full">
-              <Link href={`/event/${slug}`}>Back to event</Link>
+              <Link href={routes.public.event(slug)}>Back to event</Link>
             </Button>
           )}
         </CardContent>

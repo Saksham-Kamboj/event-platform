@@ -14,10 +14,11 @@ import {
 } from "@/components/shared/common-table";
 import { Button } from "@/components/ui/button";
 import { getOrganizationsForAdmin } from "@/server/queries/admin";
+import { routes } from "@/lib/routes";
 
 export default async function OrganizationsPage() {
   const organizations = await getOrganizationsForAdmin();
-  if (!organizations) redirect("/dashboard");
+  if (!organizations) redirect(routes.dashboard.home);
 
   type Organization = (typeof organizations)[number];
   const columns: CommonTableColumn<Organization>[] = [
@@ -78,7 +79,7 @@ export default async function OrganizationsPage() {
               Organization accounts will appear here after signup.
             </p>
             <Button asChild variant="outline" className="mt-4">
-              <Link href="/register">Open organization signup</Link>
+              <Link href={routes.auth.register}>Open organization signup</Link>
             </Button>
           </div>
         )}

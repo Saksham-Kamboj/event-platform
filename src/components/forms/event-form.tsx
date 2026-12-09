@@ -18,6 +18,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { eventSchema } from "@/lib/validations/event";
+import { routes } from "@/lib/routes";
 
 type Props = {
   eventId?: string;
@@ -133,7 +134,7 @@ export function EventForm({ eventId, initialValues }: Props) {
         router.refresh();
       } else {
         toast.success("Event created");
-        router.push(`/dashboard/events/${result.data.id}/tickets`);
+        router.push(routes.dashboard.events.section(result.data.id, "tickets"));
       }
     } catch (submitError) {
       const message =
@@ -170,7 +171,9 @@ export function EventForm({ eventId, initialValues }: Props) {
         <Button variant="outline" asChild>
           <Link
             href={
-              eventId ? `/dashboard/events/${eventId}/overview` : "/dashboard"
+              eventId
+                ? routes.dashboard.events.section(eventId, "overview")
+                : routes.dashboard.home
             }
           >
             Cancel

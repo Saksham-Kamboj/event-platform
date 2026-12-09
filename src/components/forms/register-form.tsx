@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { registerOrganization } from "@/server/actions/auth";
+import { routes } from "@/lib/routes";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -50,7 +51,7 @@ export function RegisterForm() {
           return;
         }
 
-        router.push("/login?created=1");
+        router.push(routes.auth.loginCreated);
       } catch {
         const message =
           "Unable to create your account right now. Please try again.";
@@ -214,7 +215,7 @@ export function RegisterForm() {
         </Field>
         <FieldDescription className="text-center">
           Already registered?{" "}
-          <Link className="font-medium text-primary" href="/login">
+          <Link className="font-medium text-primary" href={routes.auth.login}>
             Sign in
           </Link>
         </FieldDescription>

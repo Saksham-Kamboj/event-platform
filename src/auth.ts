@@ -4,10 +4,11 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import { OrganizationModel } from "@/models/organization";
 import { loginSchema } from "@/lib/validations/auth";
+import { routes } from "@/lib/routes";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
-  pages: { signIn: "/login" },
+  pages: { signIn: routes.auth.login },
   providers: (["ORG", "ADMIN"] as const).map((role) =>
     Credentials({
       id: role === "ADMIN" ? "admin-credentials" : "credentials",

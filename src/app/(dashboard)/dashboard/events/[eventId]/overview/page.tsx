@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
 import { getEventManagementOverview } from "@/server/queries/event-management";
+import { routes, type EventSection } from "@/lib/routes";
 
 export default async function EventOverview({
   params,
@@ -29,7 +30,7 @@ export default async function EventOverview({
   const { eventId } = await params;
   const data = await getEventManagementOverview(eventId);
   if (!data) notFound();
-  const tabs = [
+  const tabs: EventSection[] = [
     "overview",
     "builder",
     "form",
@@ -37,10 +38,36 @@ export default async function EventOverview({
     "participants",
     "settings",
   ];
+  const nextSteps: {
+    name: string;
+    desc: string;
+    href: EventSection;
+  }[] = [
+    {
+      name: "Design your landing page",
+      desc: "Add sections, choose colors and preview your event.",
+      href: "builder",
+    },
+    {
+      name: "Build your registration form",
+      desc: "Choose the information you need from attendees.",
+      href: "form",
+    },
+    {
+      name: "Set up ticket categories",
+      desc: "Define ticket types and capacity.",
+      href: "tickets",
+    },
+    {
+      name: "Manage participants",
+      desc: "Review registrations and export attendee data.",
+      href: "participants",
+    },
+  ];
   return (
     <>
       <Link
-        href="/dashboard#events"
+        href={routes.dashboard.events.list}
         className="text-sm text-primary hover:underline"
       >
         ← All events
@@ -62,7 +89,7 @@ export default async function EventOverview({
         {data.event.status === "PUBLISHED" || data.event.status === "CLOSED" ? (
           <Button asChild variant="outline">
             <Link
-              href={`/event/${data.event.slug}`}
+              href={routes.public.event(data.event.slug)}
               target="_blank"
               rel="noreferrer"
             >
@@ -82,7 +109,7 @@ export default async function EventOverview({
         {tabs.map((tab) => (
           <Link
             key={tab}
-            href={`/dashboard/events/${eventId}/${tab}`}
+            href={routes.dashboard.events.section(eventId, tab)}
             aria-current={tab === "overview" ? "page" : undefined}
             className={`border-b-2 px-1 pb-3 capitalize ${tab === "overview" ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
           >
@@ -166,7 +193,9 @@ export default async function EventOverview({
                   No ticket categories have been added to this event.
                 </p>
                 <Button asChild size="sm" variant="outline" className="mt-4">
-                  <Link href={`/dashboard/events/${eventId}/tickets`}>
+                  <Link
+                    href={routes.dashboard.events.section(eventId, "tickets")}
+                  >
                     Set up tickets
                   </Link>
                 </Button>
@@ -183,31 +212,10 @@ export default async function EventOverview({
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
-          {[
-            {
-              name: "Design your landing page",
-              desc: "Add sections, choose colors and preview your event.",
-              href: "builder",
-            },
-            {
-              name: "Build your registration form",
-              desc: "Choose the information you need from attendees.",
-              href: "form",
-            },
-            {
-              name: "Set up ticket categories",
-              desc: "Define ticket types and capacity.",
-              href: "tickets",
-            },
-            {
-              name: "Manage participants",
-              desc: "Review registrations and export attendee data.",
-              href: "participants",
-            },
-          ].map((item) => (
+          {nextSteps.map((item) => (
             <Link
               key={item.href}
-              href={`/dashboard/events/${eventId}/${item.href}`}
+              href={routes.dashboard.events.section(eventId, item.href)}
               className="rounded-lg border border-border p-4 transition-colors hover:border-primary/40 hover:bg-muted/40"
             >
               <p className="font-semibold">{item.name} →</p>

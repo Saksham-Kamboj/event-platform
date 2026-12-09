@@ -1,17 +1,19 @@
 "use server";
 
-import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
+import { routes } from "@/lib/routes";
 import { eventIdSchema } from "@/lib/validations/event";
 import { landingPageSchema } from "@/lib/validations/landing-page";
 import { EventModel } from "@/models/event";
 import { LandingPageModel } from "@/models/landing-page";
+import { getOrganizationAccess } from "@/server/authz";
 import { revalidatePath } from "next/cache";
 
 export async function saveLandingPage(eventId: unknown, input: unknown) {
-  const session = await auth();
-  const organizationId = session?.user?.orgId;
-  if (!organizationId) return { ok: false as const, error: "Please sign in" };
+  const access = await getOrganizationAccess();
+  if (!access)
+    return { ok: false as const, error: "Organization access is required" };
+  const organizationId = access.organizationId;
 
   const parsedEventId = eventIdSchema.safeParse(eventId);
   if (!parsedEventId.success) {
@@ -49,7 +51,9 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
     { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
   );
 
-  revalidatePath(`/dashboard/events/${parsedEventId.data}/builder`);
-  revalidatePath(`/event/${event.slug}`);
+  revalidatePath(
+    routes.dashboard.events.section(parsedEventId.data, "builder"),
+  );
+  revalidatePath(routes.public.event(event.slug));
   return { ok: true as const, data: { id: parsedEventId.data } };
 }

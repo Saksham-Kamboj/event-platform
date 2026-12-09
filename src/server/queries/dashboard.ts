@@ -1,7 +1,7 @@
-import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
 import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
+import { getOrganizationAccess } from "@/server/authz";
 
 export type DashboardEventSummary = {
   id: string;
@@ -19,9 +19,9 @@ export type DashboardRegistrationSummary = {
 };
 
 export async function getOrganizationDashboardData() {
-  const session = await auth();
-  const organizationId = session?.user?.orgId;
-  if (!organizationId) return null;
+  const access = await getOrganizationAccess();
+  if (!access) return null;
+  const organizationId = access.organizationId;
 
   await connectDB();
 
@@ -83,7 +83,7 @@ export async function getOrganizationDashboardData() {
   ]);
 
   return {
-    greetingName: session.user?.name?.split(" ")[0] ?? "there",
+    greetingName: access.name?.split(" ")[0] ?? "there",
     totalEvents,
     publishedEvents,
     totalRegistrations,

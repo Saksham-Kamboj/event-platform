@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { routes } from "@/lib/routes";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -61,7 +62,7 @@ export function CloudinaryImageField({
       const body = new FormData();
       body.set("file", file);
       body.set("kind", kind);
-      const response = await fetch("/api/upload", {
+      const response = await fetch(routes.api.upload, {
         method: "POST",
         body,
       });

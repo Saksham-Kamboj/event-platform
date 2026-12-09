@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/card";
 import { formatDate } from "@/lib/utils";
 import { getEventParticipantDetails } from "@/server/queries/event-management";
+import { routes } from "@/lib/routes";
 
 export default async function ParticipantDetailsPage({
   params,
@@ -24,7 +25,7 @@ export default async function ParticipantDetailsPage({
   return (
     <>
       <Button asChild variant="ghost" className="px-0">
-        <Link href={`/dashboard/events/${eventId}/participants`}>
+        <Link href={routes.dashboard.events.participants(eventId)}>
           <ArrowLeft aria-hidden="true" />
           Back to participants
         </Link>
@@ -84,7 +85,7 @@ export default async function ParticipantDetailsPage({
                   <dt className="text-sm text-muted-foreground">
                     {answer.label}
                   </dt>
-                  <dd className="mt-2 break-words font-medium">
+                  <dd className="mt-2 wrap-break-word font-medium">
                     {answer.fileUrl ? (
                       <a
                         href={answer.fileUrl}

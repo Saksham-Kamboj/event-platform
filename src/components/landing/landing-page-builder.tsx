@@ -11,6 +11,7 @@ import { LandingPageSectionEditor } from "@/components/landing/landing-page-sect
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { saveLandingPage } from "@/server/actions/landing-pages";
+import { routes } from "@/lib/routes";
 import {
   landingPageSchema,
   type LandingEventData,
@@ -103,7 +104,9 @@ export function LandingPageBuilder({ eventId, event, initialPage }: Props) {
         )}
         <div className="flex flex-wrap justify-end gap-3">
           <Button asChild variant="outline">
-            <Link href={`/dashboard/events/${eventId}/overview`}>Cancel</Link>
+            <Link href={routes.dashboard.events.section(eventId, "overview")}>
+              Cancel
+            </Link>
           </Button>
           <Button
             type="button"

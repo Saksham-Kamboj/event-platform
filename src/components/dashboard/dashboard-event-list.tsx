@@ -3,6 +3,7 @@ import { ArrowUpRight, CalendarDays, Plus } from "lucide-react";
 import type { DashboardEventSummary } from "@/server/queries/dashboard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { routes } from "@/lib/routes";
 import {
   Card,
   CardContent,
@@ -35,7 +36,7 @@ export function DashboardEventList({
           <CardDescription className="mt-1">{description}</CardDescription>
         </div>
         <Button asChild size="sm" variant="link">
-          <Link href="/dashboard/events/new">
+          <Link href={routes.dashboard.events.create}>
             Create new
             <ArrowUpRight aria-hidden="true" className="ml-1 size-4" />
           </Link>
@@ -53,7 +54,7 @@ export function DashboardEventList({
             <h3 className="mt-4 font-semibold text-foreground">{emptyTitle}</h3>
             <p className="mt-1 text-sm">{emptyDescription}</p>
             <Button asChild size="sm" className="mt-4">
-              <Link href="/dashboard/events/new">
+              <Link href={routes.dashboard.events.create}>
                 <Plus aria-hidden="true" className="size-4" />
                 Create event
               </Link>
@@ -69,7 +70,7 @@ export function DashboardEventList({
                 className="h-auto w-full justify-between px-3 py-4 text-left"
               >
                 <Link
-                  href={`/dashboard/events/${event.id}/overview`}
+                  href={routes.dashboard.events.section(event.id, "overview")}
                   aria-label={`Open ${event.name}`}
                 >
                   <div className="min-w-0">

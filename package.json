@@ -9,6 +9,7 @@
     "lint": "eslint . && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test": "tsx --test src/lib/rbac.test.ts",
     "typecheck": "tsc --noEmit",
     "seed": "tsx scripts/seed.ts"
   },

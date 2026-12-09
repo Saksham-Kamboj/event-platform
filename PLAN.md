@@ -244,6 +244,9 @@ Also use: `loading.tsx` and `error.tsx` per route group, `not-found.tsx`, `reval
 
 ## Backend standards (server actions and helpers)
 
+- Keep every application URL in `src/lib/routes.ts`; use those constants for links, client navigation, redirects, revalidation and API requests. Keep the `proxy.ts` matcher as static literals for Next.js build-time analysis.
+- Enforce role access at multiple server boundaries: `ORG` accounts may use organization event routes and mutations, while `ADMIN` accounts may use platform administration routes and actions. Proxy checks improve navigation, but layouts, queries, server actions and API handlers must independently enforce authorization.
+- Derive organization ownership only from the Auth.js session and include that organization ID in every organization-scoped read and write.
 - A server action is a thin entry point. It must not hold the business logic. Fixed shape:
   1. `requireOrg()` (authz)
   2. parse input with the Zod schema

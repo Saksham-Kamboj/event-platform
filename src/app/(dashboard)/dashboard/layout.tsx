@@ -2,17 +2,22 @@ import { AppSidebar } from "@/components/dashboard/app-sidebar";
 import { SiteHeader } from "@/components/dashboard/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { auth, signOut } from "@/auth";
+import { isAppRole } from "@/lib/rbac";
+import { routes } from "@/lib/routes";
 import { redirect } from "next/navigation";
+
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const session = await auth();
-  if (!session?.user?.orgId) redirect("/login");
+  if (!session?.user?.orgId || !isAppRole(session.user.role)) {
+    redirect(routes.auth.login);
+  }
   const signOutAction = async () => {
     "use server";
-    await signOut({ redirectTo: "/" });
+    await signOut({ redirectTo: routes.home });
   };
 
   return (

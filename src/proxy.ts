@@ -1,18 +1,34 @@
 import { auth } from "@/auth";
+import { authorizeDashboardPath, getRoleHome, isAppRole } from "@/lib/rbac";
+import { routes } from "@/lib/routes";
 
 export default auth((request) => {
   const user = request.auth?.user;
-  const isLoggedIn = !!user?.orgId;
-  const destination =
-    user?.role === "ADMIN" ? "/dashboard/admin" : "/dashboard";
   const path = request.nextUrl.pathname;
-  if (path.startsWith("/dashboard") && !isLoggedIn)
-    return Response.redirect(new URL("/login", request.nextUrl));
+  const isDashboardPath =
+    path === routes.dashboard.home ||
+    path.startsWith(`${routes.dashboard.home}/`);
+  const isAuthenticatedAccount = Boolean(user?.orgId) && isAppRole(user?.role);
+
+  if (isDashboardPath) {
+    const decision = authorizeDashboardPath(
+      user?.role,
+      path,
+      isAuthenticatedAccount,
+    );
+    if (!decision.allowed) {
+      return Response.redirect(new URL(decision.redirectTo, request.nextUrl));
+    }
+  }
+
   if (
-    (path === "/login" || path === "/register" || path === "/admin/login") &&
-    isLoggedIn
+    (path === routes.auth.login ||
+      path === routes.auth.register ||
+      path === routes.auth.adminLogin) &&
+    user?.orgId &&
+    isAppRole(user.role)
   )
-    return Response.redirect(new URL(destination, request.nextUrl));
+    return Response.redirect(new URL(getRoleHome(user.role), request.nextUrl));
 });
 
 export const config = {

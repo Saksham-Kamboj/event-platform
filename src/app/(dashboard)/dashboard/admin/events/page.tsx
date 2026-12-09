@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getAdminEvents } from "@/server/queries/admin";
+import { routes } from "@/lib/routes";
 
 type AdminEventsPageProps = {
   searchParams: Promise<{ page?: string | string[] }>;
@@ -24,7 +25,7 @@ export default async function AdminEventsPage({
   searchParams,
 }: AdminEventsPageProps) {
   const data = await getAdminEvents(await searchParams);
-  if (!data) redirect("/dashboard/admin/events");
+  if (!data) redirect(routes.dashboard.admin.events);
 
   type AdminEvent = (typeof data.events)[number];
   const columns: CommonTableColumn<AdminEvent>[] = [
@@ -39,7 +40,7 @@ export default async function AdminEventsPage({
             {event.status === "PUBLISHED" || event.status === "CLOSED" ? (
               <Link
                 className="underline underline-offset-2"
-                href={`/event/${event.slug}`}
+                href={routes.public.event(event.slug)}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -131,7 +132,7 @@ export default async function AdminEventsPage({
               Review organizations to see which teams can start publishing.
             </p>
             <Button asChild variant="outline" className="mt-4">
-              <Link href="/dashboard/admin/organizations">
+              <Link href={routes.dashboard.admin.organizations}>
                 Review organizations
               </Link>
             </Button>
@@ -145,7 +146,7 @@ export default async function AdminEventsPage({
           <div className="flex gap-2">
             {data.page > 1 ? (
               <Button asChild size="sm" variant="outline">
-                <Link href={`/dashboard/admin/events?page=${data.page - 1}`}>
+                <Link href={routes.dashboard.admin.eventsPage(data.page - 1)}>
                   Previous
                 </Link>
               </Button>
@@ -156,7 +157,7 @@ export default async function AdminEventsPage({
             )}
             {data.page < data.pageCount ? (
               <Button asChild size="sm" variant="outline">
-                <Link href={`/dashboard/admin/events?page=${data.page + 1}`}>
+                <Link href={routes.dashboard.admin.eventsPage(data.page + 1)}>
                   Next
                 </Link>
               </Button>

@@ -9,20 +9,21 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { routes } from "@/lib/routes";
 
 export default function Home() {
   return (
     <main className="min-h-svh bg-background">
       <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
-        <Link href="/" className="text-2xl font-bold">
+        <Link href={routes.home} className="text-2xl font-bold">
           Gatherly<span className="text-primary">.</span>
         </Link>
         <nav aria-label="Main navigation" className="flex items-center gap-2">
           <Button asChild size="sm" variant="outline">
-            <Link href="/login">Log in</Link>
+            <Link href={routes.auth.login}>Log in</Link>
           </Button>
           <Button asChild size="sm">
-            <Link href="/register">
+            <Link href={routes.auth.register}>
               Get started <ArrowRight aria-hidden="true" />
             </Link>
           </Button>
@@ -48,12 +49,12 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/register">
+              <Link href={routes.auth.register}>
                 Create your first event <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/login">Explore dashboard</Link>
+              <Link href={routes.auth.login}>Explore dashboard</Link>
             </Button>
           </div>
           <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground">

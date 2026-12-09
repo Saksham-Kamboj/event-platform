@@ -57,6 +57,7 @@ and publish it from Event Settings. The generated public URL is
 ## Code quality checks
 
 `pnpm lint` runs ESLint followed by the strict TypeScript check, so TypeScript errors such as implicit `any` parameters fail the lint command too. Run `pnpm typecheck` to run the TypeScript check by itself.
+Run `pnpm test` to verify the dashboard role-access matrix.
 
 ## Environment variables
 
@@ -105,14 +106,16 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 
 - Hard deletion of events is not implemented; cancellation preserves event and registration records.
 - Email confirmations require valid Resend credentials and a sender address in `.env.local`.
-- Rate limiting and automated tests are not included.
+- Rate limiting and broad automated tests are not included; `pnpm test` currently covers dashboard RBAC decisions.
 - Registration seat counters are atomic, but ticket reservation and registration creation are not enclosed in a MongoDB transaction. The implementation rolls counters back on failure; production deployments should use a replica set transaction where available.
 
 ## Security notes
 
 - Passwords are hashed with bcrypt.
 - Dashboard pages, queries and CSV export use the organization ID from the authenticated session.
-- Admin pages and mutations verify the administrator role from the Auth.js session; admin event takedown marks an event cancelled and preserves registrations.
+- Organization event routes, actions, queries, uploads and exports require an `ORG` session; event ownership is checked against the organization ID from Auth.js.
+- Admin pages, queries and mutations verify the `ADMIN` role from the Auth.js session; admin event takedown marks an event cancelled and preserves registrations.
+- Dashboard role access is enforced by the proxy and role-specific layouts; application links, redirects, revalidation and API URLs use the route registry in `src/lib/routes.ts`.
 - Event, registration-form, participant-filter and export inputs are validated with Zod on the server.
 - Registration uploads accept PDF, JPG, PNG and WebP files; content signatures are checked and uploads are limited to 5 MB total per registration.
 - Registration files use public-delivery Cloudinary URLs; do not collect sensitive documents until private delivery is configured.

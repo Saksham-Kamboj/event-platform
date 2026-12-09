@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
+import { routes } from "@/lib/routes";
 import {
   createRegistrationSchema,
   getRegistrationFormValues,
@@ -293,5 +294,7 @@ export async function registerParticipant(
     );
   }
 
-  redirect(`/event/${parsedSlug.data}/success/${registrationCode}`);
+  redirect(
+    routes.public.registrationSuccess(parsedSlug.data, registrationCode),
+  );
 }

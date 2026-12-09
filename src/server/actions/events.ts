@@ -1,7 +1,7 @@
 "use server";
 
-import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
+import { routes } from "@/lib/routes";
 import { eventIdSchema, eventSchema } from "@/lib/validations/event";
 import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
@@ -11,15 +11,17 @@ import { LandingPageModel } from "@/models/landing-page";
 import { createDefaultLandingPage } from "@/lib/landing-page-defaults";
 import { defaultRegistrationFields } from "@/lib/validations/registration-form";
 import { slugify } from "@/lib/utils";
+import { getOrganizationAccess } from "@/server/authz";
 import { revalidatePath } from "next/cache";
 function toIstDate(value: string) {
   return new Date(`${value}:00+05:30`);
 }
 
 export async function createEvent(input: unknown) {
-  const session = await auth();
-  const orgId = session?.user?.orgId;
-  if (!orgId) return { ok: false as const, error: "Please sign in" };
+  const access = await getOrganizationAccess();
+  if (!access)
+    return { ok: false as const, error: "Organization access is required" };
+  const orgId = access.organizationId;
   const parsed = eventSchema.safeParse(input);
   if (!parsed.success)
     return {
@@ -69,7 +71,7 @@ export async function createEvent(input: unknown) {
         }),
       }),
     ]);
-    revalidatePath("/dashboard");
+    revalidatePath(routes.dashboard.home);
     return { ok: true as const, data: { id: event.id, slug: event.slug } };
   } catch {
     return {
@@ -80,9 +82,10 @@ export async function createEvent(input: unknown) {
 }
 
 export async function updateEvent(eventId: unknown, input: unknown) {
-  const session = await auth();
-  const orgId = session?.user?.orgId;
-  if (!orgId) return { ok: false as const, error: "Please sign in" };
+  const access = await getOrganizationAccess();
+  if (!access)
+    return { ok: false as const, error: "Organization access is required" };
+  const orgId = access.organizationId;
 
   const parsedEventId = eventIdSchema.safeParse(eventId);
   if (!parsedEventId.success) {
@@ -210,24 +213,29 @@ export async function updateEvent(eventId: unknown, input: unknown) {
     };
   }
 
-  revalidatePath("/dashboard");
-  revalidatePath(`/dashboard/events/${parsedEventId.data}/overview`);
-  revalidatePath(`/dashboard/events/${parsedEventId.data}/settings`);
-  revalidatePath(`/event/${event.slug}`);
+  revalidatePath(routes.dashboard.home);
+  revalidatePath(
+    routes.dashboard.events.section(parsedEventId.data, "overview"),
+  );
+  revalidatePath(
+    routes.dashboard.events.section(parsedEventId.data, "settings"),
+  );
+  revalidatePath(routes.public.event(event.slug));
   return { ok: true as const, data: { id: parsedEventId.data } };
 }
 
 function revalidateEventStatus(eventId: string, slug: string) {
-  revalidatePath("/dashboard");
-  revalidatePath(`/dashboard/events/${eventId}/overview`);
-  revalidatePath(`/dashboard/events/${eventId}/settings`);
-  revalidatePath(`/event/${slug}`);
+  revalidatePath(routes.dashboard.home);
+  revalidatePath(routes.dashboard.events.section(eventId, "overview"));
+  revalidatePath(routes.dashboard.events.section(eventId, "settings"));
+  revalidatePath(routes.public.event(slug));
 }
 
 export async function publishEvent(input: unknown) {
-  const session = await auth();
-  const orgId = session?.user?.orgId;
-  if (!orgId) return { ok: false as const, error: "Please sign in" };
+  const access = await getOrganizationAccess();
+  if (!access)
+    return { ok: false as const, error: "Organization access is required" };
+  const orgId = access.organizationId;
   const parsedEventId = eventIdSchema.safeParse(input);
   if (!parsedEventId.success) {
     return { ok: false as const, error: "Invalid event" };
@@ -253,9 +261,10 @@ export async function publishEvent(input: unknown) {
 }
 
 export async function unpublishEvent(input: unknown) {
-  const session = await auth();
-  const orgId = session?.user?.orgId;
-  if (!orgId) return { ok: false as const, error: "Please sign in" };
+  const access = await getOrganizationAccess();
+  if (!access)
+    return { ok: false as const, error: "Organization access is required" };
+  const orgId = access.organizationId;
 
   const parsedEventId = eventIdSchema.safeParse(input);
   if (!parsedEventId.success) {
@@ -286,9 +295,10 @@ export async function unpublishEvent(input: unknown) {
 }
 
 export async function closeEventRegistrations(input: unknown) {
-  const session = await auth();
-  const orgId = session?.user?.orgId;
-  if (!orgId) return { ok: false as const, error: "Please sign in" };
+  const access = await getOrganizationAccess();
+  if (!access)
+    return { ok: false as const, error: "Organization access is required" };
+  const orgId = access.organizationId;
 
   const parsedEventId = eventIdSchema.safeParse(input);
   if (!parsedEventId.success) {
@@ -319,9 +329,10 @@ export async function closeEventRegistrations(input: unknown) {
 }
 
 export async function cancelEvent(input: unknown) {
-  const session = await auth();
-  const orgId = session?.user?.orgId;
-  if (!orgId) return { ok: false as const, error: "Please sign in" };
+  const access = await getOrganizationAccess();
+  if (!access)
+    return { ok: false as const, error: "Organization access is required" };
+  const orgId = access.organizationId;
 
   const parsedEventId = eventIdSchema.safeParse(input);
   if (!parsedEventId.success) {

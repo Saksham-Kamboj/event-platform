@@ -3,11 +3,12 @@ import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { routes, type EventSection } from "@/lib/routes";
 
 const steps: {
   id: "details" | "media" | "tickets" | "form" | "landing" | "publish";
   label: string;
-  route?: string;
+  route?: EventSection;
 }[] = [
   { id: "details", label: "Details" },
   { id: "media", label: "Media" },
@@ -27,7 +28,7 @@ type Props = {
 
 export function EventSetupFlow({ currentStep, eventId, children }: Props) {
   const currentIndex = steps.findIndex((step) => step.id === currentStep);
-  const previousStep =
+  const previousStep: { label: string; route?: EventSection } | undefined =
     currentIndex > 2
       ? steps[currentIndex - 1]
       : currentIndex === 2
@@ -65,7 +66,7 @@ export function EventSetupFlow({ currentStep, eventId, children }: Props) {
             );
             const href =
               eventId && step.route && index <= currentIndex
-                ? `/dashboard/events/${eventId}/${step.route}`
+                ? routes.dashboard.events.section(eventId, step.route)
                 : undefined;
 
             return (
@@ -100,9 +101,14 @@ export function EventSetupFlow({ currentStep, eventId, children }: Props) {
       {children}
       {eventId && (
         <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5">
-          {previousStep ? (
+          {previousStep?.route ? (
             <Button asChild variant="outline">
-              <Link href={`/dashboard/events/${eventId}/${previousStep.route}`}>
+              <Link
+                href={routes.dashboard.events.section(
+                  eventId,
+                  previousStep.route,
+                )}
+              >
                 Back: {previousStep.label}
               </Link>
             </Button>
@@ -111,7 +117,9 @@ export function EventSetupFlow({ currentStep, eventId, children }: Props) {
           )}
           {nextStep?.route && (
             <Button asChild>
-              <Link href={`/dashboard/events/${eventId}/${nextStep.route}`}>
+              <Link
+                href={routes.dashboard.events.section(eventId, nextStep.route)}
+              >
                 Continue to {nextStep.label}
               </Link>
             </Button>

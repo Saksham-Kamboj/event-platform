@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Clock3, Plus, Users } from "lucide-react";
 import type { DashboardRegistrationSummary } from "@/server/queries/dashboard";
 import { Button } from "@/components/ui/button";
+import { routes } from "@/lib/routes";
 import {
   Card,
   CardContent,
@@ -33,7 +34,7 @@ export function RecentRegistrationsCard({
             </span>
             Registrations will appear here after you publish an event.
             <Button asChild size="sm" className="mt-4">
-              <Link href="/dashboard/events/new">
+              <Link href={routes.dashboard.events.create}>
                 <Plus aria-hidden="true" className="size-4" />
                 Create event
               </Link>

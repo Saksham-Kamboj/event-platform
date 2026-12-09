@@ -51,6 +51,8 @@ export async function GET(
   const session = await auth();
   const orgId = session?.user?.orgId;
   if (!orgId) return new Response("Unauthorized", { status: 401 });
+  if (session.user.role !== "ORG")
+    return new Response("Organization access is required", { status: 403 });
   const parsedEventId = eventIdSchema.safeParse((await params).eventId);
   if (!parsedEventId.success) {
     return new Response("Invalid event", { status: 400 });

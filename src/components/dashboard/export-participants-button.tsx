@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { routes } from "@/lib/routes";
 
 export function ExportParticipantsButton({ eventId }: { eventId: string }) {
   const [pending, setPending] = useState(false);
@@ -13,9 +14,7 @@ export function ExportParticipantsButton({ eventId }: { eventId: string }) {
     setError("");
 
     try {
-      const response = await fetch(
-        `/api/events/${encodeURIComponent(eventId)}/participants/export`,
-      );
+      const response = await fetch(routes.api.participantExport(eventId));
       if (!response.ok) {
         throw new Error("Export request failed.");
       }

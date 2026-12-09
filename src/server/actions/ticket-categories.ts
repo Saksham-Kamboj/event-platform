@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
+import { routes } from "@/lib/routes";
 import { eventIdSchema } from "@/lib/validations/event";
 import { ticketCategoryInputSchema } from "@/lib/validations/ticket-category";
 import { EventModel } from "@/models/event";
 import { TicketCategoryModel } from "@/models/ticket-category";
+import { getOrganizationAccess } from "@/server/authz";
 
 function isDuplicateKeyError(error: unknown) {
   return (
@@ -22,8 +23,10 @@ export async function saveTicketCategory(
   categoryId: unknown,
   input: unknown,
 ) {
-  const organizationId = (await auth())?.user?.orgId;
-  if (!organizationId) return { ok: false as const, error: "Please sign in" };
+  const access = await getOrganizationAccess();
+  if (!access)
+    return { ok: false as const, error: "Organization access is required" };
+  const organizationId = access.organizationId;
 
   const parsedEventId = eventIdSchema.safeParse(eventId);
   if (!parsedEventId.success) {
@@ -127,9 +130,13 @@ export async function saveTicketCategory(
       };
     }
 
-    revalidatePath(`/dashboard/events/${parsedEventId.data}/tickets`);
-    revalidatePath(`/dashboard/events/${parsedEventId.data}/overview`);
-    revalidatePath(`/event/${event.slug}`);
+    revalidatePath(
+      routes.dashboard.events.section(parsedEventId.data, "tickets"),
+    );
+    revalidatePath(
+      routes.dashboard.events.section(parsedEventId.data, "overview"),
+    );
+    revalidatePath(routes.public.event(event.slug));
     return {
       ok: true as const,
       data: {

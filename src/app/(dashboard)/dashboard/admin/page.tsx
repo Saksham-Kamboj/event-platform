@@ -10,10 +10,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getAdminPlatformSummary } from "@/server/queries/admin";
+import { routes } from "@/lib/routes";
 
 export default async function AdminDashboardPage() {
   const summary = await getAdminPlatformSummary();
-  if (!summary) redirect("/dashboard");
+  if (!summary) redirect(routes.dashboard.home);
 
   const stats = [
     {
@@ -57,13 +58,13 @@ export default async function AdminDashboardPage() {
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3 p-0">
           <Button asChild>
-            <Link href="/dashboard/admin/organizations">
+            <Link href={routes.dashboard.admin.organizations}>
               <Building2 aria-hidden="true" />
               Manage organizations
             </Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href="/dashboard/admin/events">
+            <Link href={routes.dashboard.admin.events}>
               <CalendarDays aria-hidden="true" />
               Review events
             </Link>

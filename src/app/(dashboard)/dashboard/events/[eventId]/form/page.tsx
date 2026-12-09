@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 import { RegistrationFormBuilder } from "@/components/forms/registration-form-builder";
 import { getOwnedRegistrationForm } from "@/server/queries/registration-forms";
+import { routes } from "@/lib/routes";
 
 export default async function FormPage({
   params,
@@ -16,7 +17,7 @@ export default async function FormPage({
   return (
     <EventSetupFlow eventId={eventId} currentStep="form">
       <Link
-        href={`/dashboard/events/${eventId}/overview`}
+        href={routes.dashboard.events.section(eventId, "overview")}
         className="text-sm text-indigo-600"
       >
         ← {form.eventName}

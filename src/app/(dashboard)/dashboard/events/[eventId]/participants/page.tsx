@@ -18,6 +18,7 @@ import { ExportParticipantsButton } from "@/components/dashboard/export-particip
 import { formatDate } from "@/lib/utils";
 import { participantFiltersSchema } from "@/lib/validations/participants";
 import { getEventParticipants } from "@/server/queries/event-management";
+import { routes } from "@/lib/routes";
 
 type Props = {
   params: Promise<{ eventId: string }>;
@@ -42,7 +43,7 @@ function getPageHref(
   if (page > 1) search.set("page", String(page));
 
   const query = search.toString();
-  return `/dashboard/events/${eventId}/participants${query ? `?${query}` : ""}`;
+  return routes.dashboard.events.participants(eventId, query);
 }
 
 export default async function ParticipantsPage({
@@ -72,7 +73,7 @@ export default async function ParticipantsPage({
   return (
     <>
       <Link
-        href={`/dashboard/events/${eventId}/overview`}
+        href={routes.dashboard.events.section(eventId, "overview")}
         className="text-sm text-primary hover:underline"
       >
         ← {data.event.name}
@@ -101,7 +102,7 @@ export default async function ParticipantsPage({
             </Alert>
           )}
           <form
-            action={`/dashboard/events/${eventId}/participants`}
+            action={routes.dashboard.events.section(eventId, "participants")}
             method="get"
             className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5"
           >
@@ -152,7 +153,7 @@ export default async function ParticipantsPage({
             <div className="flex flex-wrap items-center gap-2 sm:col-span-2 xl:col-span-5">
               <Button type="submit">Apply filters</Button>
               <Button asChild variant="outline">
-                <Link href={`/dashboard/events/${eventId}/participants`}>
+                <Link href={routes.dashboard.events.participants(eventId)}>
                   Clear filters
                 </Link>
               </Button>
@@ -206,7 +207,10 @@ export default async function ParticipantsPage({
                 cell: (participant) => (
                   <Button asChild variant="outline" size="sm">
                     <Link
-                      href={`/dashboard/events/${eventId}/participants/${participant.id}`}
+                      href={routes.dashboard.events.participant(
+                        eventId,
+                        participant.id,
+                      )}
                     >
                       View
                     </Link>
@@ -236,8 +240,8 @@ export default async function ParticipantsPage({
                 <Link
                   href={
                     hasFilters
-                      ? `/dashboard/events/${eventId}/participants`
-                      : `/dashboard/events/${eventId}/overview`
+                      ? routes.dashboard.events.participants(eventId)
+                      : routes.dashboard.events.section(eventId, "overview")
                   }
                 >
                   {hasFilters ? "Clear filters" : "Back to event overview"}

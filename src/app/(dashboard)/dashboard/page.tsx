@@ -2,6 +2,8 @@ import Link from "next/link";
 import { CalendarDays, Plus, Ticket, Users } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { isAppRole } from "@/lib/rbac";
+import { routes } from "@/lib/routes";
 import { DashboardEventList } from "@/components/dashboard/dashboard-event-list";
 import { RecentRegistrationsCard } from "@/components/dashboard/recent-registrations-card";
 import { Button } from "@/components/ui/button";
@@ -15,10 +17,12 @@ import { getOrganizationDashboardData } from "@/server/queries/dashboard";
 
 export default async function DashboardPage() {
   const session = await auth();
-  if (session?.user?.role === "ADMIN") redirect("/dashboard/admin");
+  if (!session?.user?.orgId || !isAppRole(session.user.role))
+    redirect(routes.auth.login);
+  if (session.user.role === "ADMIN") redirect(routes.dashboard.admin.home);
 
   const dashboard = await getOrganizationDashboardData();
-  if (!dashboard) redirect("/login");
+  if (!dashboard) redirect(routes.auth.login);
 
   const stats = [
     {
@@ -59,7 +63,7 @@ export default async function DashboardPage() {
           </p>
         </div>
         <Button asChild size="lg">
-          <Link href="/dashboard/events/new">
+          <Link href={routes.dashboard.events.create}>
             <Plus aria-hidden="true" size={17} />
             Create event
           </Link>

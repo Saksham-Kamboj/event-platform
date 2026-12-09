@@ -12,6 +12,7 @@ import {
 import type { EventFormValues } from "@/components/forms/event-form-types";
 import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 import { getOwnedEvent } from "@/server/queries/events";
+import { routes } from "@/lib/routes";
 
 function toIstDateTimeInput(value?: Date | null) {
   if (!value) return "";
@@ -52,7 +53,7 @@ export default async function SettingsPage({
   return (
     <EventSetupFlow eventId={eventId} currentStep="publish">
       <Link
-        href={`/dashboard/events/${eventId}/overview`}
+        href={routes.dashboard.events.section(eventId, "overview")}
         className="text-sm text-primary hover:underline"
       >
         ← {event.name}
@@ -79,16 +80,16 @@ export default async function SettingsPage({
             Public URL:{" "}
             {event.status === "PUBLISHED" || event.status === "CLOSED" ? (
               <Link
-                href={`/event/${event.slug}`}
+                href={routes.public.event(event.slug)}
                 target="_blank"
                 rel="noreferrer"
                 className="font-mono text-primary underline-offset-4 hover:underline"
               >
-                /event/{event.slug}
+                {routes.public.event(event.slug)}
               </Link>
             ) : (
               <span className="font-mono text-muted-foreground">
-                /event/{event.slug}{" "}
+                {routes.public.event(event.slug)}{" "}
                 {event.status === "DRAFT"
                   ? "(unavailable until published)"
                   : "(unavailable)"}

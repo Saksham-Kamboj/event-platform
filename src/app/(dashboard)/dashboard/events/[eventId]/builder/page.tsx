@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 import { LandingPageBuilder } from "@/components/landing/landing-page-builder";
 import { getOwnedLandingPage } from "@/server/queries/landing-pages";
+import { routes } from "@/lib/routes";
 export default async function BuilderPage({
   params,
 }: {
@@ -14,7 +15,7 @@ export default async function BuilderPage({
   return (
     <EventSetupFlow eventId={eventId} currentStep="landing">
       <Link
-        href={`/dashboard/events/${eventId}/overview`}
+        href={routes.dashboard.events.section(eventId, "overview")}
         className="text-sm text-indigo-600"
       >
         ← {data.event.name}

@@ -40,7 +40,7 @@ Source documents:
 | Participant registration          | Completed                 |
 | Event management dashboard        | Completed                 |
 | Admin panel                       | Completed                 |
-| RBAC and route registry           | Partial                   |
+| RBAC and route registry           | Completed                 |
 | UI/UX                             | Partial                   |
 | shadcn/ui setup and usage         | Completed                 |
 | Deliverables and deployment       | Pending/verify externally |
@@ -56,7 +56,7 @@ Source documents:
 | Duplicate organization email check                 | Completed | Registration action checks for an existing organization                                                                                                                                             |
 | Login                                              | Completed | Auth.js credentials flow in [auth.ts](./src/auth.ts); login and registration share the responsive layout in [auth-layout.tsx](./src/components/auth/auth-layout.tsx)                                |
 | Logout                                             | Completed | Sign-out form in [layout.tsx](<./src/app/(dashboard)/dashboard/layout.tsx>)                                                                                                                         |
-| Route protection                                   | Partial   | The proxy authenticates dashboard requests and the admin layout checks for `ADMIN`, but role-specific guards are not comprehensive across all dashboard routes |
+| Route protection                                   | Completed | The proxy and nested dashboard layouts enforce role-specific routes; organization pages are guarded by the `ORG` role and admin pages by `ADMIN`                                                    |
 | Organization-only dashboard and event access       | Completed | Dashboard queries filter by `organizationId`; [events.ts](./src/server/queries/events.ts) loads only owned events                                                                                   |
 | Organization account activation/deactivation       | Completed | Admin bootstrap via `pnpm seed`; role-checked [organizations page](<./src/app/(dashboard)/dashboard/admin/organizations/page.tsx>) and server action manage status. Sessions recheck active status. |
 
@@ -217,7 +217,7 @@ Source documents:
 | shadcn Alert                                           | Completed | Used for form error states                                                                                                                                  |
 | shadcn Card                                            | Completed | Used by the event creation form                                                                                                                             |
 | Shared component variants                              | Completed | Button, Card and Badge variants own reusable visual styles; dashboard pages select variants instead of repeating control styles                             |
-| shadcn Select/Table/Badge                              | Completed | Used across forms and dashboard lists; [common table](./src/components/shared/common-table.tsx) provides an automatic Sr. No. column                        |
+| shadcn Select/Table/Badge                              | Completed | Used across forms and dashboard lists; [common table](./src/components/shared/common-table.tsx) provides an automatic # column                              |
 | shadcn dashboard-01 layout                             | Completed | Uses the block sidebar, mobile sheet, fixed header and independently scrollable content in [dashboard layout](<./src/app/(dashboard)/dashboard/layout.tsx>) |
 | Minimal global corner radius                           | Completed | The `--radius` token in [globals.css](./src/app/globals.css) is 4px and component badges use the same subtle radius                                         |
 | Tailwind utilities used everywhere for layout/styling  | Completed | Layout and responsive styling use Tailwind utilities; global CSS is limited to theme tokens and framework setup                                             |
@@ -271,23 +271,22 @@ Source documents:
 
 ## 16. Role-based access control and route registry
 
-| Requirement                                      | Status  | Current evidence                                                                                                                                                  |
-| ------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Role-specific sidebar menus                     | Partial | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) branches between admin and organization menus, but complete role/menu coverage needs verification |
-| Centralized route constants                     | Pending | Route paths are hard-coded across the sidebar, links, forms, actions and redirects; no shared route registry exists                                              |
-| Role-specific dashboard route protection        | Partial | [proxy.ts](./src/proxy.ts) checks authentication and the admin layout checks `ADMIN`; the dashboard layout only checks for a session organization ID              |
-| Server-side role and resource authorization     | Partial | Admin queries and actions check the admin role; full authorization and ownership checks across all queries, actions and API routes need verification              |
-| Cross-role and cross-organization access denied | Partial | Some data access is session-scoped, but every direct route and resource-ID access path has not been verified                                                      |
-| RBAC access-matrix tests                         | Pending | No automated tests currently verify allowed and denied access for organization and administrator roles                                                            |
+| Requirement                                     | Status    | Current evidence                                                                                                                                              |
+| ----------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Role-specific sidebar menus                     | Completed | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) shows platform menus to admins and workspace/event menus to organizations                       |
+| Centralized route constants                     | Completed | [routes.ts](./src/lib/routes.ts) provides application URLs for links, redirects, revalidation and API requests; Next.js proxy matchers remain static literals |
+| Role-specific dashboard route protection        | Completed | [proxy.ts](./src/proxy.ts), the dashboard layout and role-specific admin/events layouts enforce dashboard route access                                        |
+| Server-side role and resource authorization     | Completed | [authz.ts](./src/server/authz.ts) guards organization actions/queries; admin queries/actions and both upload/export APIs require the matching role            |
+| Cross-role and cross-organization access denied | Completed | Organization reads/writes filter by the Auth.js organization ID; server authorization rejects cross-role access                                               |
+| RBAC access-matrix tests                        | Completed | `pnpm test` runs seven role/path cases in [rbac.test.ts](./src/lib/rbac.test.ts)                                                                              |
 
 ## Highest-priority pending items
 
-1. Complete role-based access control, route protection, route constants and access-matrix tests in section 16.
-2. Prepare safe organization test credentials and demo organization/event data.
-3. Deploy the application and verify the live link.
-4. Record the required 3–5 minute demo.
-5. Add rate limiting and environment-variable validation.
-6. Finish remaining UI/UX and legacy-style migration items in sections 11–13.
+1. Prepare safe organization test credentials and demo organization/event data.
+2. Deploy the application and verify the live link.
+3. Record the required 3–5 minute demo.
+4. Add rate limiting and environment-variable validation.
+5. Finish remaining UI/UX and legacy-style migration items in sections 11–13.
 
 ## Bonus items
 
@@ -299,4 +298,4 @@ Source documents:
 | Multiple landing-page templates    | Completed |
 | Registration analytics/chart       | Completed |
 | File upload form fields            | Completed |
-| Automated tests                    | Pending   |
+| Automated tests                    | Partial   |

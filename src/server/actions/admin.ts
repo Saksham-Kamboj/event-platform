@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
+import { routes } from "@/lib/routes";
 import { EventModel } from "@/models/event";
 import { OrganizationModel } from "@/models/organization";
+import { getAdminAccess } from "@/server/authz";
 
 const organizationStatusSchema = z.object({
   organizationId: z.string().regex(/^[\da-f]{24}$/i),
@@ -17,8 +18,7 @@ export async function setOrganizationStatus(input: unknown) {
   if (!parsed.success)
     return { ok: false as const, error: "Invalid organization details" };
 
-  const session = await auth();
-  if (session?.user?.role !== "ADMIN" || !session.user.orgId)
+  if (!(await getAdminAccess()))
     return { ok: false as const, error: "Administrator access is required" };
 
   try {
@@ -33,7 +33,7 @@ export async function setOrganizationStatus(input: unknown) {
     if (!organization)
       return { ok: false as const, error: "Organization not found" };
 
-    revalidatePath("/dashboard/admin/organizations");
+    revalidatePath(routes.dashboard.admin.organizations);
     return { ok: true as const, data: { isActive: organization.isActive } };
   } catch (error) {
     console.error(
@@ -56,8 +56,7 @@ export async function takeDownEvent(input: unknown) {
   if (!parsed.success)
     return { ok: false as const, error: "Invalid event details" };
 
-  const session = await auth();
-  if (session?.user?.role !== "ADMIN" || !session.user.orgId)
+  if (!(await getAdminAccess()))
     return { ok: false as const, error: "Administrator access is required" };
 
   try {
@@ -78,9 +77,9 @@ export async function takeDownEvent(input: unknown) {
         error: "This event is no longer available for takedown.",
       };
 
-    revalidatePath("/dashboard/admin");
-    revalidatePath("/dashboard/admin/events");
-    revalidatePath(`/event/${event.slug}`);
+    revalidatePath(routes.dashboard.admin.home);
+    revalidatePath(routes.dashboard.admin.events);
+    revalidatePath(routes.public.event(event.slug));
     return { ok: true as const };
   } catch (error) {
     console.error(

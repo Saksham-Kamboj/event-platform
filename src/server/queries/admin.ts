@@ -1,20 +1,15 @@
 import { Types } from "mongoose";
-import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
 import { EventModel } from "@/models/event";
 import { OrganizationModel } from "@/models/organization";
 import { RegistrationModel } from "@/models/registration";
 import { adminEventsQuerySchema } from "@/lib/validations/admin";
+import { getAdminAccess } from "@/server/authz";
 
 const pageSize = 50;
 
-async function hasAdminSession() {
-  const session = await auth();
-  return session?.user?.role === "ADMIN" && Boolean(session.user.orgId);
-}
-
 export async function getAdminPlatformSummary() {
-  if (!(await hasAdminSession())) return null;
+  if (!(await getAdminAccess())) return null;
 
   await connectDB();
   const [
@@ -41,7 +36,7 @@ export async function getAdminPlatformSummary() {
 }
 
 export async function getOrganizationsForAdmin() {
-  if (!(await hasAdminSession())) return null;
+  if (!(await getAdminAccess())) return null;
 
   await connectDB();
   const organizations = await OrganizationModel.find({ role: "ORG" })
@@ -61,7 +56,7 @@ export async function getOrganizationsForAdmin() {
 
 export async function getAdminEvents(input: unknown) {
   const parsed = adminEventsQuerySchema.safeParse(input);
-  if (!parsed.success || !(await hasAdminSession())) return null;
+  if (!parsed.success || !(await getAdminAccess())) return null;
 
   await connectDB();
   const total = await EventModel.countDocuments({});

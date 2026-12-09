@@ -4,6 +4,8 @@ import { useState, useTransition, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { getRoleHome } from "@/lib/rbac";
+import { routes } from "@/lib/routes";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,7 +50,7 @@ export function LoginForm({
           return;
         }
 
-        router.push(adminOnly ? "/dashboard/admin" : "/dashboard");
+        router.push(getRoleHome(adminOnly ? "ADMIN" : "ORG"));
       } catch {
         setError("Unable to sign in right now. Please try again.");
       }
@@ -107,18 +109,27 @@ export function LoginForm({
           {adminOnly ? (
             <>
               Organization account?{" "}
-              <Link className="font-medium text-primary" href="/login">
+              <Link
+                className="font-medium text-primary"
+                href={routes.auth.login}
+              >
                 Sign in here
               </Link>
             </>
           ) : (
             <>
               New to Gatherly?{" "}
-              <Link className="font-medium text-primary" href="/register">
+              <Link
+                className="font-medium text-primary"
+                href={routes.auth.register}
+              >
                 Create an account
               </Link>
               <span className="mx-1">·</span>
-              <Link className="font-medium text-primary" href="/admin/login">
+              <Link
+                className="font-medium text-primary"
+                href={routes.auth.adminLogin}
+              >
                 Platform admin
               </Link>
             </>
