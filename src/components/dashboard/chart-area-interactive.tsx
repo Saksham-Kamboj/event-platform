@@ -197,7 +197,7 @@ export function ChartAreaInteractive() {
           </DropdownMenuPicker>
         </CardAction>
       </CardHeader>
-      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
+      <CardContent className="px-2 pt-4 sm:px-4 sm:pt-4">
         <ChartContainer
           config={chartConfig}
           className="aspect-auto h-62.5 w-full"

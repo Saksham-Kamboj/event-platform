@@ -45,7 +45,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <>
-      <Card variant="featured" className="gap-4 p-6">
+      <Card variant="featured" className="gap-4 p-4">
         <CardHeader className="p-0">
           <CardDescription className="font-semibold tracking-wide text-primary">
             PLATFORM ADMINISTRATION
@@ -72,9 +72,9 @@ export default async function AdminDashboardPage() {
         </CardContent>
       </Card>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(({ label, value, icon: Icon, tone }) => (
-          <Card key={label} variant="interactive" className="gap-0 py-5">
+          <Card key={label} variant="interactive" className="gap-0 py-4">
             <CardHeader className="flex items-center justify-between gap-4">
               <CardDescription>{label}</CardDescription>
               <span className={`rounded-md p-2.5 ${tone}`}>

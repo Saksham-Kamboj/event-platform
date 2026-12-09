@@ -87,7 +87,7 @@ export default async function EventOverview({
       </div>
       <nav
         aria-label="Event sections"
-        className="mt-7 flex gap-5 overflow-x-auto border-b border-border text-sm"
+        className="mt-4 flex gap-4 overflow-x-auto border-b border-border text-sm"
       >
         {tabs.map((tab) => (
           <Link
@@ -100,7 +100,7 @@ export default async function EventOverview({
           </Link>
         ))}
       </nav>
-      <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           {
             label: "Registrations",
@@ -134,7 +134,7 @@ export default async function EventOverview({
           </Card>
         ))}
       </div>
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-4 grid gap-4 xl:grid-cols-2">
         <RegistrationTrendChart data={data.chartData} />
         <Card>
           <CardHeader>
@@ -171,7 +171,7 @@ export default async function EventOverview({
                 emptyMessage="No ticket categories yet."
               />
             ) : (
-              <div className="rounded-md bg-muted/60 px-4 py-8 text-center">
+              <div className="rounded-md bg-muted/60 px-4 py-6 text-center">
                 <p className="text-sm text-muted-foreground">
                   No ticket categories have been added to this event.
                 </p>
@@ -187,7 +187,7 @@ export default async function EventOverview({
           </CardContent>
         </Card>
       </div>
-      <Card className="mt-6">
+      <Card className="mt-4">
         <CardHeader>
           <CardTitle>Next steps</CardTitle>
           <CardDescription>

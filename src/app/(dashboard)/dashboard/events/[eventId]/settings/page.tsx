@@ -32,7 +32,7 @@ export default async function SettingsPage({
         />
         <h1 className="text-3xl font-bold">Event settings</h1>
       </div>
-      <Card className="mt-7">
+      <Card className="mt-4">
         <CardHeader>
           <CardTitle>Publishing</CardTitle>
           <CardDescription>
@@ -73,7 +73,7 @@ export default async function SettingsPage({
       </Card>
       {(event.status === "DRAFT" || event.status === "CANCELLED") &&
         (event.registrationCount ?? 0) === 0 && (
-          <Card className="mt-7 border-destructive/30">
+          <Card className="mt-4 border-destructive/30">
             <CardHeader>
               <CardTitle>Delete event</CardTitle>
               <CardDescription>

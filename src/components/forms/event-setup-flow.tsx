@@ -28,7 +28,7 @@ export function EventSetupFlow({ currentStep, eventId, children }: Props) {
   const nextStep = steps[currentIndex + 1];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <nav aria-label="Event creation steps" className="overflow-x-auto">
         <ol className="flex min-w-max items-center gap-2">
           {steps.map((step, index) => {

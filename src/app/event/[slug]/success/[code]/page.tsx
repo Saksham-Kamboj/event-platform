@@ -58,7 +58,7 @@ export default async function SuccessPage({
   const StatusIcon = isCancelled ? CircleX : CheckCircle2;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/40 px-5 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-6">
       <Card className="w-full max-w-lg">
         <CardHeader className="items-center text-center">
           <StatusIcon
@@ -74,8 +74,8 @@ export default async function SuccessPage({
               : `Your spot for ${event.name} is confirmed.`}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-5">
-          <div className="rounded-md bg-muted p-5 text-center">
+        <CardContent className="space-y-4">
+          <div className="rounded-md bg-muted p-4 text-center">
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               Registration ID
             </p>
@@ -97,7 +97,7 @@ export default async function SuccessPage({
               </AlertDescription>
             </Alert>
           ) : (
-            <div className="flex flex-col items-center gap-3 rounded-md border p-5 text-center">
+            <div className="flex flex-col items-center gap-3 rounded-md border p-4 text-center">
               <h2 className="font-semibold">QR ticket</h2>
               <Image
                 src={qrCode}

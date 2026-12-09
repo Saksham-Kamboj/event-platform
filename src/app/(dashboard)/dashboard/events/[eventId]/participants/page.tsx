@@ -89,7 +89,7 @@ export default async function ParticipantsPage({
         <ExportParticipantsButton eventId={eventId} />
       </div>
 
-      <Card className="mt-6">
+      <Card className="mt-4">
         <CardHeader>
           <CardTitle>Find participants</CardTitle>
         </CardHeader>
@@ -174,7 +174,7 @@ export default async function ParticipantsPage({
         </CardContent>
       </Card>
 
-      <div className="mt-6">
+      <div className="mt-4">
         {data.participants.length > 0 ? (
           <CommonTable
             rows={data.participants}
@@ -234,7 +234,7 @@ export default async function ParticipantsPage({
           />
         ) : (
           <Card variant="muted">
-            <CardContent className="flex flex-col items-center px-6 py-10 text-center">
+            <CardContent className="flex flex-col items-center px-4 py-6 text-center">
               <span className="rounded-md bg-accent p-3 text-accent-foreground">
                 <Users aria-hidden="true" className="size-6" />
               </span>
@@ -267,7 +267,7 @@ export default async function ParticipantsPage({
       {data.pageCount > 1 && (
         <nav
           aria-label="Participant pages"
-          className="mt-5 flex items-center justify-between gap-3"
+          className="mt-4 flex items-center justify-between gap-3"
         >
           <p className="text-sm text-muted-foreground">
             Page {data.page} of {data.pageCount}

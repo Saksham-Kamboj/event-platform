@@ -24,7 +24,7 @@ export default async function BuilderPage({
       <p className="mt-1 text-muted-foreground">
         Customize the public event page and preview it as you edit.
       </p>
-      <div className="mt-7">
+      <div className="mt-4">
         <LandingPageBuilder
           eventId={data.eventId}
           event={data.event}

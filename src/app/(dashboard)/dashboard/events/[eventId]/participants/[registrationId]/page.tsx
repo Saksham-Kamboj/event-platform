@@ -34,7 +34,7 @@ export default async function ParticipantDetailsPage({
         </div>
       </div>
 
-      <Card className="mt-6">
+      <Card className="mt-4">
         <CardHeader>
           <CardTitle>{data.participant.name}</CardTitle>
           <CardDescription>
@@ -69,7 +69,7 @@ export default async function ParticipantDetailsPage({
         </CardContent>
       </Card>
 
-      <Card className="mt-6">
+      <Card className="mt-4">
         <CardHeader>
           <CardTitle>Registration answers</CardTitle>
           <CardDescription>

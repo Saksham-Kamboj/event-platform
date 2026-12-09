@@ -71,7 +71,7 @@ export default async function OrganizationEventsPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Events</h1>
@@ -125,7 +125,7 @@ export default async function OrganizationEventsPage() {
               emptyMessage="No events have been created yet."
             />
           ) : (
-            <div className="rounded-md bg-muted/60 px-6 py-10 text-center">
+            <div className="rounded-md bg-muted/60 px-4 py-6 text-center">
               <p className="font-medium">No events yet</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Create an event to start building your workspace.

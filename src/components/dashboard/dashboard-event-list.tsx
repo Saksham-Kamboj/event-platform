@@ -46,7 +46,7 @@ export function DashboardEventList({
         {events.length === 0 ? (
           <Card
             variant="muted"
-            className="min-h-44 items-center justify-center gap-0 px-4 py-8 text-center text-muted-foreground"
+            className="min-h-44 items-center justify-center gap-0 px-4 py-6 text-center text-muted-foreground"
           >
             <span className="rounded-md bg-primary/10 p-3 text-primary">
               <CalendarDays aria-hidden="true" className="size-8" />

@@ -27,7 +27,7 @@ export default async function Home() {
       : null;
   return (
     <main className="min-h-svh bg-background">
-      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
+      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-4">
         <Link href={routes.home} className="text-2xl font-bold">
           Gatherly<span className="text-primary">.</span>
         </Link>
@@ -61,21 +61,21 @@ export default async function Home() {
         </nav>
       </header>
 
-      <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:py-24">
+      <section className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-8 sm:px-4 sm:py-8 lg:grid-cols-2 lg:gap-4 lg:py-8">
         <div>
           <Badge variant="secondary" className="gap-2 px-3 py-1.5">
             <span aria-hidden="true" className="size-2 rounded-md bg-primary" />
             THE EVENT PLATFORM FOR TEAMS
           </Badge>
-          <h1 className="mt-6 text-4xl leading-tight font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+          <h1 className="mt-4 text-4xl leading-tight font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
             Bring your next big event{" "}
             <span className="text-primary">to life.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">
+          <p className="mt-4 max-w-xl text-lg leading-8 text-muted-foreground">
             Create beautiful event pages, collect registrations and manage every
             attendee — all from one simple workspace.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <Button asChild size="lg">
               <Link href={routes.auth.register}>
                 Create your first event <ArrowRight aria-hidden="true" />
@@ -85,7 +85,7 @@ export default async function Home() {
               <Link href={routes.auth.login}>Explore dashboard</Link>
             </Button>
           </div>
-          <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground">
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground">
             <span className="flex items-center gap-2">
               <CheckCircle2
                 aria-hidden="true"
@@ -105,7 +105,7 @@ export default async function Home() {
 
         <Card
           variant="interactive"
-          className="relative gap-0 overflow-hidden p-4 shadow-xl sm:p-5"
+          className="relative gap-0 overflow-hidden p-4 shadow-xl sm:p-4"
         >
           <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border p-0 pb-4">
             <div>
@@ -115,7 +115,7 @@ export default async function Home() {
             <Badge variant="success">Live preview</Badge>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="grid grid-cols-1 gap-3 py-5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-3">
               {[
                 ["Events", "12"],
                 ["Registrations", "1,284"],
@@ -127,17 +127,17 @@ export default async function Home() {
                 </Card>
               ))}
             </div>
-            <div className="overflow-hidden rounded-md bg-linear-to-br from-primary via-primary to-chart-5 p-5 text-primary-foreground sm:p-6">
+            <div className="overflow-hidden rounded-md bg-linear-to-br from-primary via-primary to-chart-5 p-4 text-primary-foreground sm:p-4">
               <p className="text-xs font-semibold tracking-widest opacity-80">
                 FEATURED EVENT
               </p>
-              <h2 className="mt-5 text-2xl font-bold sm:text-3xl">
+              <h2 className="mt-4 text-2xl font-bold sm:text-3xl">
                 Future of Work Summit 2027
               </h2>
               <p className="mt-3 text-sm opacity-85">
                 Ideas, people and possibilities — together.
               </p>
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <span className="flex items-center gap-2 text-sm">
                   <CalendarDays aria-hidden="true" className="size-4" />
                   18 Feb 2027
@@ -168,8 +168,8 @@ export default async function Home() {
         </Card>
       </section>
 
-      <section className="border-t border-border bg-muted/50 py-14 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
+      <section className="border-t border-border bg-muted/50 py-6 sm:py-8">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-4">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">
             Everything in one place
           </p>

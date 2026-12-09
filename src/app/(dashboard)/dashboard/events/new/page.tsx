@@ -3,7 +3,7 @@ import { EventForm } from "@/components/forms/event-form";
 export default function NewEventPage() {
   return (
     <>
-      <div className="mb-6">
+      <div className="mb-4">
         <p className="text-sm font-semibold tracking-wide text-primary">
           EVENT DETAILS
         </p>

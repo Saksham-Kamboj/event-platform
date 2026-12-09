@@ -26,7 +26,7 @@ export function AuthLayout({ children, footer }: Props) {
             <div className="relative hidden min-h-0 overflow-hidden bg-linear-to-br from-indigo-950 via-violet-900 to-indigo-700 md:col-start-1 md:row-start-1 md:block">
               <div className="absolute -top-16 -right-16 size-64 rounded-md bg-violet-400/20 blur-3xl" />
               <div className="absolute -bottom-20 -left-16 size-72 rounded-md bg-indigo-300/20 blur-3xl" />
-              <div className="relative flex h-full min-h-0 flex-col justify-between p-5 text-white lg:p-7">
+              <div className="relative flex h-full min-h-0 flex-col justify-between p-4 text-white lg:p-5">
                 <Link
                   href="/"
                   className="flex items-center gap-2 text-xl font-semibold tracking-[0.2em]"
@@ -71,7 +71,7 @@ export function AuthLayout({ children, footer }: Props) {
                 </div>
               </div>
             </div>
-            <div className="min-h-0 overflow-y-auto p-4 sm:p-6 lg:p-8 md:col-start-2 md:row-start-1">
+            <div className="min-h-0 overflow-y-auto p-4 sm:p-4 lg:p-4 md:col-start-2 md:row-start-1">
               <div className="flex min-h-full flex-col justify-center">
                 {children}
               </div>

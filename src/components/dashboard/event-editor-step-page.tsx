@@ -23,7 +23,7 @@ export async function EventEditorStepPage({ eventId, step }: Props) {
 
   return (
     <EventSetupFlow eventId={eventId} currentStep={step}>
-      <div className="space-y-5">
+      <div className="space-y-4">
         <div className="flex items-center gap-2">
           <BackIconLink
             href={routes.dashboard.events.section(eventId, "overview")}

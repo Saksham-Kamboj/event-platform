@@ -150,13 +150,13 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
   }
 
   return (
-    <form ref={formRef} onSubmit={submit} noValidate className="space-y-5">
+    <form ref={formRef} onSubmit={submit} noValidate className="space-y-4">
       {!isEditing && <EventSetupFlow currentStep={step} />}
-      <div hidden={step !== "details"} className="space-y-5">
+      <div hidden={step !== "details"} className="space-y-4">
         <EventBasicFields values={values} errors={errors} />
         <EventContactFields values={values} errors={errors} />
       </div>
-      <div hidden={step !== "media"} className="space-y-5">
+      <div hidden={step !== "media"} className="space-y-4">
         <EventMediaFields
           values={values}
           errors={errors}

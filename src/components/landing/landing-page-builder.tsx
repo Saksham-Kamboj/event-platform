@@ -84,8 +84,8 @@ export function LandingPageBuilder({ eventId, event, initialPage }: Props) {
   }
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-      <div className="space-y-5">
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <div className="space-y-4">
         <LandingPageAppearance
           page={page}
           errors={errors}

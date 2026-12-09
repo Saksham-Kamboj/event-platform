@@ -3,8 +3,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DashboardLoading() {
   return (
-    <div role="status" aria-label="Loading dashboard" className="space-y-6 p-2">
-      <Card className="gap-4 p-6">
+    <div role="status" aria-label="Loading dashboard" className="space-y-4 p-2">
+      <Card className="gap-4 p-4">
         <CardHeader className="space-y-3 p-0">
           <Skeleton className="h-4 w-36" />
           <Skeleton className="h-9 w-72 max-w-full" />
@@ -23,7 +23,7 @@ export default function DashboardLoading() {
           </Card>
         ))}
       </div>
-      <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         {[1, 2].map((index) => (
           <Card key={index} className="min-h-72">
             <CardHeader>

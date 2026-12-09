@@ -82,7 +82,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
         setError("");
         setFieldErrors({});
       }}
-      className="space-y-5"
+      className="space-y-4"
     >
       <FieldGroup className="gap-4">
         <div className="grid gap-4 sm:grid-cols-2">

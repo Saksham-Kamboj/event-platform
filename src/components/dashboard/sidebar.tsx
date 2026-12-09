@@ -9,10 +9,10 @@ import {
 import { routes } from "@/lib/routes";
 export function Sidebar() {
   return (
-    <aside className="hidden md:flex w-64 shrink-0 border-r border-slate-200 bg-white min-h-screen p-5 flex-col">
+    <aside className="hidden md:flex w-64 shrink-0 border-r border-slate-200 bg-white min-h-screen p-4 flex-col">
       <Link
         href={routes.dashboard.home}
-        className="text-xl font-bold tracking-tight mb-10"
+        className="text-xl font-bold tracking-tight mb-6"
       >
         Gatherly<span className="text-indigo-600">.</span>
       </Link>

@@ -27,7 +27,7 @@ export function RecentRegistrationsCard({
         {registrations.length === 0 ? (
           <Card
             variant="muted"
-            className="min-h-44 items-center justify-center gap-0 px-4 py-8 text-center text-muted-foreground"
+            className="min-h-44 items-center justify-center gap-0 px-4 py-6 text-center text-muted-foreground"
           >
             <span className="mb-3 rounded-md bg-accent p-3 text-accent-foreground">
               <Users aria-hidden="true" className="size-5" />

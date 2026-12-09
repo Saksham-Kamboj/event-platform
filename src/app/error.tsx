@@ -12,7 +12,7 @@ export default function ErrorPage({
   const [pending, startTransition] = useTransition();
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-5">
+    <main className="flex min-h-screen items-center justify-center px-4">
       <div className="text-center">
         <h1 className="text-2xl font-bold">Something went wrong</h1>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -20,7 +20,7 @@ export default function ErrorPage({
           connection.
         </p>
         <Button
-          className="mt-5"
+          className="mt-4"
           loading={pending}
           onClick={() => startTransition(() => reset())}
         >

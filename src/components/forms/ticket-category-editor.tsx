@@ -170,7 +170,7 @@ export function TicketCategoryEditor({
 
   return (
     <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
-      <div className="space-y-5">
+      <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <BackIconLink href={backHref} label={backLabel} />

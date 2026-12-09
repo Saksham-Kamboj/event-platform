@@ -52,7 +52,7 @@ export function LandingPageRenderer({
   return (
     <main className="min-h-screen bg-background text-foreground" style={style}>
       {event.logoUrl && (
-        <header className="border-b border-border bg-card px-6 py-4">
+        <header className="border-b border-border bg-card px-4 py-4">
           <div className="mx-auto flex max-w-6xl items-center">
             <Image
               src={event.logoUrl}
@@ -67,7 +67,7 @@ export function LandingPageRenderer({
       )}
       {landingPage.template === "classic" ? (
         <section
-          className={`relative isolate overflow-hidden bg-(--landing-primary) px-6 text-white ${preview ? "py-10 md:py-12" : "py-16 md:py-24"}`}
+          className={`relative isolate overflow-hidden bg-(--landing-primary) px-4 text-white ${preview ? "py-6 md:py-8" : "py-8 md:py-8"}`}
         >
           {heroImage && (
             <>
@@ -93,10 +93,10 @@ export function LandingPageRenderer({
         </section>
       ) : (
         <section
-          className={`bg-card px-6 ${preview ? "py-8" : "py-12 md:py-16"}`}
+          className={`bg-card px-4 ${preview ? "py-6" : "py-8 md:py-8"}`}
         >
           <div
-            className={`mx-auto grid max-w-6xl items-center ${preview ? "gap-5" : "gap-8 md:grid-cols-2"}`}
+            className={`mx-auto grid max-w-6xl items-center ${preview ? "gap-4" : "gap-4 md:grid-cols-2"}`}
           >
             <HeroDetails
               event={event}
@@ -122,9 +122,9 @@ export function LandingPageRenderer({
         </section>
       )}
       <div
-        className={`mx-auto grid max-w-6xl px-6 ${preview ? "gap-6 py-7" : "gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_360px]"}`}
+        className={`mx-auto grid max-w-6xl px-4 ${preview ? "gap-4 py-6" : "gap-4 py-8 lg:grid-cols-[minmax(0,1fr)_360px]"}`}
       >
-        <div className={preview ? "space-y-6" : "space-y-10"}>
+        <div className={preview ? "space-y-4" : "space-y-4"}>
           {landingPage.sections
             .filter((section) => section.visible)
             .map((section) => (
@@ -160,7 +160,7 @@ export function LandingPageRenderer({
         {registrationPanel}
       </div>
       <footer
-        className={`border-t border-border px-6 text-center text-xs text-muted-foreground ${preview ? "py-5" : "py-8"}`}
+        className={`border-t border-border px-4 text-center text-xs text-muted-foreground ${preview ? "py-4" : "py-6"}`}
       >
         Powered by Gatherly
       </footer>
@@ -180,10 +180,10 @@ function HeroDetails({
   preview?: boolean;
 }) {
   const titleSize = preview ? "text-3xl md:text-4xl" : "text-4xl md:text-6xl";
-  const titleSpacing = preview ? "mt-4" : "mt-6";
-  const descriptionSpacing = preview ? "mt-4" : "mt-5";
-  const detailsSpacing = preview ? "mt-6" : "mt-8";
-  const actionsSpacing = preview ? "mt-6" : "mt-7";
+  const titleSpacing = preview ? "mt-4" : "mt-4";
+  const descriptionSpacing = preview ? "mt-4" : "mt-4";
+  const detailsSpacing = preview ? "mt-4" : "mt-4";
+  const actionsSpacing = preview ? "mt-4" : "mt-4";
   return (
     <div
       className={`relative mx-auto w-full max-w-6xl ${editorial ? "" : "text-white"}`}
@@ -204,7 +204,7 @@ function HeroDetails({
         {landingPage.subheading}
       </p>
       <div
-        className={`${detailsSpacing} flex flex-wrap gap-5 text-sm ${editorial ? "text-muted-foreground" : "text-white/85"}`}
+        className={`${detailsSpacing} flex flex-wrap gap-4 text-sm ${editorial ? "text-muted-foreground" : "text-white/85"}`}
       >
         <span className="flex items-center gap-2">
           <CalendarDays aria-hidden="true" size={17} />

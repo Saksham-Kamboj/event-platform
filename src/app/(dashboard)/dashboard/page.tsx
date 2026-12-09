@@ -49,7 +49,7 @@ export default async function DashboardPage() {
     <>
       <Card
         variant="featured"
-        className="flex-row flex-wrap items-end justify-between gap-4 p-6"
+        className="flex-row flex-wrap items-end justify-between gap-4 p-4"
       >
         <div>
           <p className="text-sm font-semibold tracking-wide text-primary">
@@ -70,9 +70,9 @@ export default async function DashboardPage() {
         </Button>
       </Card>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
         {stats.map(({ label, value, icon: Icon, tone }) => (
-          <Card key={label} variant="interactive" className="gap-0 py-5">
+          <Card key={label} variant="interactive" className="gap-0 py-4">
             <CardHeader className="flex items-center justify-between gap-4">
               <CardDescription>{label}</CardDescription>
               <span className={`rounded-md p-2.5 ${tone}`}>
@@ -88,8 +88,8 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
-        <div className="space-y-5">
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <div className="space-y-4">
           <DashboardEventList
             title="Upcoming events"
             description="Events that are still to come"

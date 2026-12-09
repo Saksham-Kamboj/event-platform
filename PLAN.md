@@ -37,6 +37,7 @@ Do not add: Redux, tRPC, GraphQL, microservices, Docker, i18n. Extra tech reads 
 - Do not use inline `style` except for a true dynamic value that cannot be expressed by Tailwind/theme tokens.
 - Use shadcn theme tokens such as `bg-primary`, `text-primary-foreground`, `bg-card`, `text-muted-foreground` and `border-border`.
 - Keep reusable colors, surfaces, borders, shadows, radii and interaction states in shared shadcn component variants. Pages should choose variants and use `className` mainly for layout and composition.
+- Use a compact shared spacing rhythm across pages: field gaps `2`, card spacing `3`, and page/section gaps `4`; use larger spacing only for intentional hero or public-page emphasis.
 - Existing `.btn`, `.field`, `.label`, `.surface` and other plain CSS UI helpers must not be used in new work and should be replaced with shadcn components plus Tailwind as files are updated.
 - Base: shadcn `neutral` or `slate`, subtle radius `0.25rem` (4px) for all component corners. Keep fully round shapes only for elements whose circular shape is meaningful, such as avatars and status dots.
 - Primary: indigo/violet (trustworthy, modern, not the default black).

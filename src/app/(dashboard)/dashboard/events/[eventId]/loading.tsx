@@ -6,7 +6,7 @@ export default function Loading() {
     <div
       role="status"
       aria-label="Loading event workspace"
-      className="space-y-6"
+      className="space-y-4"
     >
       <Skeleton className="h-8 w-64 max-w-full" />
       <Skeleton className="h-12 w-full" />
@@ -22,7 +22,7 @@ export default function Loading() {
           </Card>
         ))}
       </div>
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         <Skeleton className="h-72" />
         <Skeleton className="h-72" />
       </div>

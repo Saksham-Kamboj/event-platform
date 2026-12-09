@@ -17,7 +17,7 @@ export default async function ProfilePage() {
   if (!profile) redirect(routes.auth.login);
 
   return (
-    <main className="w-full space-y-5">
+    <main className="w-full space-y-4">
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Your profile</h1>
         <p className="text-sm text-muted-foreground">
@@ -25,13 +25,13 @@ export default async function ProfilePage() {
         </p>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <Card className="h-fit">
           <CardHeader>
             <CardTitle>Account</CardTitle>
             <CardDescription>Signed-in account information</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-5">
+          <CardContent className="space-y-4">
             <OrganizationIdentity
               name={profile.name}
               email={profile.email}
