@@ -11,38 +11,35 @@ type Props = {
 
 export function AuthLayout({ children, footer }: Props) {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-muted p-4 sm:p-8">
-      <div className="w-full max-w-5xl">
-        <div className="mb-5 text-center md:hidden">
+    <main className="flex h-svh items-center justify-center overflow-hidden bg-muted p-2 sm:p-3">
+      <div className="flex max-h-full h-[90vh] w-full max-w-5xl flex-col">
+        <div className="mb-2 shrink-0 text-center md:hidden">
           <Link href="/" className="text-xl font-bold tracking-tight">
             Gatherly<span className="text-primary">.</span>
           </Link>
         </div>
-        <Card className="overflow-hidden p-0 shadow-xl">
-          <CardContent className="grid p-0 md:grid-cols-2">
-            <div className="flex items-center p-6 sm:p-8 lg:p-10">
-              {children}
-            </div>
-            <div className="relative hidden min-h-136 overflow-hidden bg-linear-to-br from-indigo-950 via-violet-900 to-indigo-700 md:block">
+        <Card className="min-h-0 flex-1 overflow-hidden p-0 shadow-xl">
+          <CardContent className="grid h-full min-h-0 p-0 md:grid-cols-2 md:grid-rows-1">
+            <div className="relative hidden min-h-0 overflow-hidden bg-linear-to-br from-indigo-950 via-violet-900 to-indigo-700 md:col-start-1 md:row-start-1 md:block">
               <div className="absolute -top-16 -right-16 size-64 rounded-full bg-violet-400/20 blur-3xl" />
               <div className="absolute -bottom-20 -left-16 size-72 rounded-full bg-indigo-300/20 blur-3xl" />
-              <div className="relative flex h-full flex-col justify-between p-8 text-white lg:p-10">
+              <div className="relative flex h-full min-h-0 flex-col justify-between p-5 text-white lg:p-7">
                 <div className="flex items-center gap-2 text-sm font-semibold tracking-[0.2em]">
                   <Sparkles aria-hidden="true" className="size-4" />
                   GATHERLY
                 </div>
-                <div className="my-12">
+                <div className="my-3">
                   <p className="text-sm font-medium text-indigo-200">
                     YOUR EVENTS, IN GOOD COMPANY
                   </p>
-                  <h2 className="mt-4 text-3xl leading-tight font-semibold">
+                  <h2 className="mt-2 text-2xl leading-tight font-semibold lg:text-3xl">
                     Make every gathering count.
                   </h2>
                   <p className="mt-3 max-w-sm text-sm leading-6 text-indigo-100">
                     Create experiences people look forward to attending.
                   </p>
                 </div>
-                <div className="rounded-2xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-sm">
+                <div className="rounded-xl border border-white/15 bg-white/10 p-3 shadow-xl backdrop-blur-sm">
                   <div className="flex items-center justify-between">
                     <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">
                       COMMUNITY EVENT
@@ -52,10 +49,10 @@ export function AuthLayout({ children, footer }: Props) {
                       className="size-5 text-indigo-200"
                     />
                   </div>
-                  <h3 className="mt-5 text-xl font-semibold">
+                  <h3 className="mt-3 text-base font-semibold lg:text-lg">
                     Bring your next idea together.
                   </h3>
-                  <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm text-indigo-100">
+                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-indigo-100">
                     <span className="inline-flex items-center gap-2">
                       <MapPin aria-hidden="true" className="size-4" />
                       Any place
@@ -68,9 +65,12 @@ export function AuthLayout({ children, footer }: Props) {
                 </div>
               </div>
             </div>
+            <div className="min-h-0 overflow-y-auto p-4 sm:p-6 lg:p-8 md:col-start-2 md:row-start-1">
+              {children}
+            </div>
           </CardContent>
         </Card>
-        <p className="mt-5 text-center text-xs text-muted-foreground">
+        <p className="mt-2 shrink-0 text-center text-xs text-muted-foreground">
           {footer}
         </p>
       </div>

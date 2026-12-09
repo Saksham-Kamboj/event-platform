@@ -59,7 +59,7 @@ export function LoginForm({
 
   return (
     <form onSubmit={submit} className="w-full">
-      <FieldGroup>
+      <FieldGroup className="gap-4">
         <div className="flex flex-col items-center gap-2 text-center">
           <h1 className="text-2xl font-bold">
             {adminOnly ? "Platform administrator" : "Welcome back"}
