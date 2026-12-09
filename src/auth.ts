@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/db";
 import { OrganizationModel } from "@/models/organization";
 import { loginSchema } from "@/lib/validations/auth";
 import { routes } from "@/lib/routes";
+import { applyActiveAccountToSession } from "@/server/authorization-scope";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
@@ -46,23 +47,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return token;
     },
     async session({ session, token }) {
-      if (session.user && token.orgId) {
+      if (!session.user) return session;
+
+      if (token.orgId) {
         await connectDB();
         const organization = await OrganizationModel.findById(token.orgId)
           .select("name email logoUrl role isActive")
           .lean();
-        if (
-          organization?.isActive &&
-          (organization.role === "ORG" || organization.role === "ADMIN")
-        ) {
-          session.user.orgId = organization._id.toString();
-          session.user.role = organization.role;
-          session.user.name = organization.name;
-          session.user.email = organization.email;
-          session.user.logoUrl = organization.logoUrl ?? null;
-        }
+        return applyActiveAccountToSession(
+          session,
+          organization &&
+            (organization.role === "ORG" || organization.role === "ADMIN")
+            ? {
+                id: organization._id.toString(),
+                name: organization.name,
+                email: organization.email,
+                role: organization.role,
+                isActive: organization.isActive,
+                logoUrl: organization.logoUrl,
+              }
+            : null,
+        );
       }
-      return session;
+
+      return applyActiveAccountToSession(session, null);
     },
   },
 });

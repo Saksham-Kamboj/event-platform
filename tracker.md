@@ -92,6 +92,7 @@ Source documents:
 | Promotional video link                    | Completed | Optional HTTP(S) URL is validated, saved with the event and displayed as a public video link                                               |
 | Event edit action                         | Completed | Ownership-scoped update action and form are available in event settings                                                                    |
 | Step-by-step event creation flow          | Completed | Creation uses Details and Media steps, then guides through Tickets, Form, Landing page and Publish                                         |
+| Atomic default setup records               | Completed | [event-creation.ts](./src/server/services/event-creation.ts) creates the event, default ticket, identity fields and landing page in one transaction; standalone MongoDB uses compensating cleanup. Failure injection covers each child record. |
 
 ## 4. Landing page builder
 
@@ -162,7 +163,7 @@ Source documents:
 | Confirmation page                      | Completed | [success page](./src/app/event/[slug]/success/[code]/page.tsx) reads and displays the registration                                                                               |
 | Confirmation email                     | Completed | [registration-email.ts](./src/lib/registration-email.ts) sends through Resend when `RESEND_API_KEY` and `EMAIL_FROM` are configured; delivery status appears on the success page |
 | Duplicate email per event              | Completed | Unique DB index plus an application-level check                                                                                                                                  |
-| Atomic category/event seat reservation | Completed | Conditional updates reserve seats and failed registrations roll counters back                                                                                                    |
+| Atomic category/event seat reservation | Completed | [registration-reservation.ts](./src/server/services/registration-reservation.ts) rechecks status, time windows, duplicate email, ticket/event capacity and creates the registration in one transaction; standalone fallback rolls back counters. |
 | Downloadable QR ticket                 | Completed | [success page](./src/app/event/[slug]/success/[code]/page.tsx) generates and downloads a QR ticket containing the registration ID (bonus)                                        |
 
 ## 9. Event management dashboard
@@ -239,9 +240,9 @@ Source documents:
 | Secrets outside source code                                 | Completed                       | `.env*` is ignored except `.env.example`; configuration uses environment variables and no live secret value is committed.                                                                          |
 | Validated environment variables                             | Completed                       | [env.ts](./src/lib/env.ts) defines a shared Zod schema for database, Auth.js, app URL, Cloudinary, email and seed-admin settings; database, upload, email and seed code consume its parsed values. |
 | CSV formula escaping                                        | Completed                       | [route.ts](./src/app/api/events/[eventId]/participants/export/route.ts) escapes values beginning with `=`, `+`, `-` and `@`.                                                                       |
-| Public page status handling                                 | Completed                       | [landing-pages.ts](./src/server/queries/landing-pages.ts) serves `PUBLISHED` and `CLOSED`; draft and cancelled events are excluded. Registration actions reject closed events.                     |
+| Public page status handling                                 | Completed                       | [event-status.ts](./src/lib/event-status.ts) defines the shared visibility/registration matrix; public pages and registration actions apply it, with direct matrix tests.                                  |
 | File upload type and size limits                            | Completed                       | Organization logos, event images and registration attachments validate file type and size; registration attachments also check file signatures and total upload size.                              |
-| MongoDB transaction for ticket reservation and registration | Not required / known limitation | Seat counters are rolled back if registration persistence fails; README recommends MongoDB replica-set transactions for production deployments where available.                                    |
+| MongoDB transaction for ticket reservation and registration | Completed with fallback limit  | [registration-reservation.ts](./src/server/services/registration-reservation.ts) commits reservations and registration together when transactions are available; standalone MongoDB uses compensating rollback, which is not crash-safe. |
 | Private delivery for sensitive registration uploads         | Not required / known limitation | Registration files currently use public-delivery Cloudinary URLs; configure private delivery before collecting sensitive documents.                                                                |
 | Rate limiting                                               | Not required / known limitation | The assignment plan excludes rate limiting; add it before production if abuse protection is required.                                                                                              |
 
@@ -286,16 +287,15 @@ Source documents:
 | Role-specific dashboard route protection        | Completed | [proxy.ts](./src/proxy.ts), the dashboard layout and role-specific admin/events layouts enforce dashboard route access                                                                                          |
 | Server-side role and resource authorization     | Completed | [authz.ts](./src/server/authz.ts) guards organization actions/queries; admin queries/actions and both upload/export APIs require the matching role                                                              |
 | Cross-role and cross-organization access denied | Completed | Organization reads/writes filter by the Auth.js organization ID; server authorization rejects cross-role access                                                                                                 |
-| RBAC access-matrix tests                        | Completed | `pnpm test` runs seven role/path cases in [rbac.test.ts](./src/lib/rbac.test.ts)                                                                                                                                |
+| RBAC and authorization-scope tests              | Completed | `pnpm test` covers role/path and session-scope cases, directly invokes organization/admin actions and upload/export APIs, verifies organization-scoped lookups, and tests that inactive/missing accounts lose privileged session identity. |
 
 ## Highest-priority pending items
 
-1. Deploy the application and verify the live link.
-2. Record the required 3–5 minute demo.
+1. Run a read-only production smoke check; the current fetch tool could not access the deployed domain, so production behavior remains unverified here.
+2. Record the required demo video.
 3. Add rate limiting before production use.
 
-The registration transaction and private Cloudinary delivery items above are production follow-ups, not assignment blockers. The GitHub repository and commit history are confirmed in the local Git metadata.
-
+Private Cloudinary delivery and rate limiting remain production follow-ups. MongoDB multi-document transactions are used where supported; standalone fallback behavior and its process-crash limitation are documented in README. The GitHub repository and commit history are confirmed in the local Git metadata.
 ## Bonus items
 
 | Bonus                              | Status    |

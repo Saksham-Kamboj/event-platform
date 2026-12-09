@@ -73,7 +73,11 @@ and publish it from Event Settings. The generated public URL is
 ## Code quality checks
 
 `pnpm lint` runs ESLint followed by the strict TypeScript check, so TypeScript errors such as implicit `any` parameters fail the lint command too. Run `pnpm typecheck` to run the TypeScript check by itself.
-Run `pnpm test` to verify the dashboard role-access matrix.
+Run `pnpm test` to run dashboard role and session-scope tests, direct server
+action/API authorization tests, event-status tests, event-setup rollback tests,
+inactive-account session refresh tests, and registration concurrency/rollback
+tests. The direct API/action tests use Node's experimental test module mocking,
+so run them with a Node version that supports `--experimental-test-module-mocks`.
 
 ## Environment variables
 
@@ -131,8 +135,8 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 
 - Hard deletion is limited to draft or cancelled events with zero registrations. Organization owners can delete their own events; administrators can delete cancelled events. Events with registrations are retained and cancelled/taken down instead.
 - Email confirmations require valid Resend credentials and a sender address in `.env.local`.
-- Rate limiting and broad automated tests are not included; `pnpm test` currently covers dashboard RBAC decisions.
-- Registration seat counters are atomic, but ticket reservation and registration creation are not enclosed in a MongoDB transaction. The implementation rolls counters back on failure; production deployments should use a replica set transaction where available.
+- Rate limiting and full database-backed integration tests are not included. The automated unit suite covers role/scope policies, status rules, event setup failure cleanup, and registration concurrency and rollback behavior.
+- Event creation and participant registration use MongoDB transactions when the database supports them. Standalone local MongoDB falls back to compensating cleanup/rollback; that fallback is best-effort and is not equivalent to a transaction if the process stops mid-operation. Use a replica-set MongoDB deployment for crash-safe multi-document consistency.
 
 ## Security notes
 

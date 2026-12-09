@@ -6,6 +6,7 @@ import { LandingPageModel } from "@/models/landing-page";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { getOwnedEvent } from "@/server/queries/events";
 import { getRegistrationFields } from "@/server/queries/registration-forms";
+import { publicEventStatuses } from "@/lib/event-status";
 
 function getLandingPageData(
   landing: Record<string, unknown> | null,
@@ -62,7 +63,7 @@ export async function getPublicLandingPage(slug: string) {
   await connectDB();
   const event = await EventModel.findOne({
     slug,
-    status: { $in: ["PUBLISHED", "CLOSED"] },
+    status: { $in: publicEventStatuses },
   }).lean();
   if (!event) return null;
 
