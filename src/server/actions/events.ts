@@ -362,7 +362,7 @@ export async function cancelEvent(input: unknown) {
   return { ok: true as const };
 }
 
-export async function deleteDraftEvent(input: unknown) {
+export async function deleteOrganizationEvent(input: unknown) {
   const access = await getOrganizationAccess();
   if (!access)
     return { ok: false as const, error: "Organization access is required" };
@@ -377,14 +377,14 @@ export async function deleteDraftEvent(input: unknown) {
     const event = await EventModel.findOne({
       _id: parsedEventId.data,
       organizationId: access.organizationId,
-      status: "DRAFT",
+      status: { $in: ["DRAFT", "CANCELLED"] },
     })
       .select("slug registrationCount")
       .lean();
     if (!event) {
       return {
         ok: false as const,
-        error: "Only your draft events can be deleted",
+        error: "Only your draft or cancelled events can be deleted",
       };
     }
 
@@ -402,7 +402,7 @@ export async function deleteDraftEvent(input: unknown) {
     const deletedEvent = await EventModel.findOneAndDelete({
       _id: event._id,
       organizationId: access.organizationId,
-      status: "DRAFT",
+      status: { $in: ["DRAFT", "CANCELLED"] },
       $or: [
         { registrationCount: 0 },
         { registrationCount: { $exists: false } },
@@ -423,7 +423,7 @@ export async function deleteDraftEvent(input: unknown) {
       LandingPageModel.deleteOne({ eventId: event._id }),
     ]);
     if (cleanupResults.some((result) => result.status === "rejected")) {
-      console.error("Draft event setup cleanup failed");
+      console.error("Event setup cleanup failed");
     }
 
     revalidatePath(routes.dashboard.home);
@@ -433,7 +433,7 @@ export async function deleteDraftEvent(input: unknown) {
   } catch {
     return {
       ok: false as const,
-      error: "Could not delete the draft event. Please try again.",
+      error: "Could not delete the event. Please try again.",
     };
   }
 }

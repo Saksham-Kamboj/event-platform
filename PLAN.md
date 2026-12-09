@@ -175,7 +175,7 @@ Overview, stack and reasons, setup steps, `.env.example`, ER diagram (use dbdiag
 
 - bcrypt hash, min password rules, no password in logs or responses.
 - Ownership check on every dashboard query and action.
-- Hard-delete only organization-owned draft events with zero registrations; admin moderation and any event with registrations use cancellation/takedown.
+- Organization owners may hard-delete their draft or cancelled events only when they have zero registrations. Admins may hard-delete cancelled events only when they have zero registrations. Events with registrations use cancellation/takedown and retain their records.
 - Zod validation on server for all inputs, including the dynamic registration form.
 - Upload: type and size limit.
 - CSV export: escape values starting with `= + - @`.

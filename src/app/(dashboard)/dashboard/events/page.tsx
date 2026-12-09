@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { DeleteEventButton } from "@/components/forms/delete-event-button";
 import { ArrowUpRight, Plus } from "lucide-react";
 import {
   CommonTable,
@@ -70,12 +71,18 @@ export default async function OrganizationEventsPage() {
       id: "actions",
       header: "Actions",
       cell: (event) => (
-        <Button asChild size="sm" variant="outline">
-          <Link href={routes.dashboard.events.section(event.id, "overview")}>
-            Manage
-            <ArrowUpRight aria-hidden="true" className="size-4" />
-          </Link>
-        </Button>
+        <div className="flex items-center justify-end gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link href={routes.dashboard.events.section(event.id, "overview")}>
+              Manage
+              <ArrowUpRight aria-hidden="true" className="size-4" />
+            </Link>
+          </Button>
+          {event.registrationCount === 0 &&
+            (event.status === "DRAFT" || event.status === "CANCELLED") && (
+              <DeleteEventButton eventId={event.id} eventName={event.name} />
+            )}
+        </div>
       ),
     },
   ];

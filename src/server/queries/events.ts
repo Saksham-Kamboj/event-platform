@@ -1,6 +1,8 @@
+import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
 import { eventIdSchema } from "@/lib/validations/event";
 import { EventModel } from "@/models/event";
+import { RegistrationModel } from "@/models/registration";
 import { getOrganizationAccess } from "@/server/authz";
 
 export async function getOrganizationEventOptions() {
@@ -29,9 +31,21 @@ export async function getOrganizationEvents() {
   const events = await EventModel.find({
     organizationId: access.organizationId,
   })
-    .select("name date category status registrationCount")
+    .select("name date category status")
     .sort({ createdAt: -1 })
     .lean();
+
+  const eventIds = events.map((event) => event._id);
+  const registrationCounts = await RegistrationModel.aggregate<{
+    _id: Types.ObjectId;
+    count: number;
+  }>([
+    { $match: { eventId: { $in: eventIds } } },
+    { $group: { _id: "$eventId", count: { $sum: 1 } } },
+  ]);
+  const registrationCountByEvent = new Map(
+    registrationCounts.map(({ _id, count }) => [_id.toString(), count]),
+  );
 
   return events.map((event) => ({
     id: event._id.toString(),
@@ -39,7 +53,7 @@ export async function getOrganizationEvents() {
     date: event.date.toISOString(),
     category: event.category,
     status: event.status,
-    registrationCount: event.registrationCount,
+    registrationCount: registrationCountByEvent.get(event._id.toString()) ?? 0,
   }));
 }
 

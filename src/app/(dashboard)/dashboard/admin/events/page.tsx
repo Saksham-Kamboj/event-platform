@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EventTakedownControl } from "@/components/dashboard/event-takedown-control";
+import { DeleteEventButton } from "@/components/forms/delete-event-button";
 import {
   CommonTable,
   type CommonTableColumn,
@@ -101,6 +102,12 @@ export default async function AdminEventsPage({
       cell: (event) =>
         event.status === "PUBLISHED" || event.status === "CLOSED" ? (
           <EventTakedownControl eventId={event.id} eventName={event.name} />
+        ) : event.status === "CANCELLED" && event.registrationCount === 0 ? (
+          <DeleteEventButton
+            eventId={event.id}
+            eventName={event.name}
+            scope="admin"
+          />
         ) : (
           <span className="text-sm text-muted-foreground">—</span>
         ),

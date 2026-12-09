@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import type { EventFormValues } from "@/components/forms/event-form-types";
 import { EventSetupFlow } from "@/components/forms/event-setup-flow";
-import { DeleteDraftEventButton } from "@/components/forms/delete-draft-event-button";
+import { DeleteEventButton } from "@/components/forms/delete-event-button";
 import { getOwnedEvent } from "@/server/queries/events";
 import { routes } from "@/lib/routes";
 
@@ -103,20 +103,25 @@ export default async function SettingsPage({
         <h2 className="mb-4 text-xl font-semibold">Edit event details</h2>
         <EventForm eventId={eventId} initialValues={initialValues} />
       </div>
-      {event.status === "DRAFT" && (event.registrationCount ?? 0) === 0 && (
-        <Card className="mt-7 border-destructive/30">
-          <CardHeader>
-            <CardTitle>Delete draft event</CardTitle>
-            <CardDescription>
-              Permanently delete this unpublished event and its setup data. You
-              can only delete a draft with no registrations.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <DeleteDraftEventButton eventId={eventId} eventName={event.name} />
-          </CardContent>
-        </Card>
-      )}
+      {(event.status === "DRAFT" || event.status === "CANCELLED") &&
+        (event.registrationCount ?? 0) === 0 && (
+          <Card className="mt-7 border-destructive/30">
+            <CardHeader>
+              <CardTitle>Delete event</CardTitle>
+              <CardDescription>
+                Permanently delete this draft or cancelled event and its setup
+                data. Events with registrations cannot be deleted.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <DeleteEventButton
+                eventId={eventId}
+                eventName={event.name}
+                redirectToList
+              />
+            </CardContent>
+          </Card>
+        )}
     </EventSetupFlow>
   );
 }

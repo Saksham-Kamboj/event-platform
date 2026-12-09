@@ -164,25 +164,25 @@ Source documents:
 
 ## 9. Event management dashboard
 
-| Requirement                                     | Status    | Current evidence                                                                                                                   |
-| ----------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Total registrations per event                   | Completed | Overview page counts registrations                                                                                                 |
-| Registrations per ticket category               | Completed | Overview groups saved registrations by ticket category and shows remaining capacity                                                |
-| Seats remaining                                 | Completed | Public and overview ticket data expose remaining capacity                                                                          |
-| Registration chart                              | Completed | Bonus: overview plots daily registrations for the last 30 days                                                                     |
-| View all participants                           | Completed | Server-filtered participant table paginates through all event registrations                                                        |
-| View each participant's full details            | Completed | Owned detail page shows contact, ticket and custom answers, including file links                                                   |
-| Search by name/email/phone                      | Completed | URL-driven search is validated and scoped to the owned event                                                                       |
-| Filter by ticket category                       | Completed | Participant filters support event-owned ticket categories                                                                          |
-| Filter by registration date                     | Completed | Inclusive IST date range filters registrations                                                                                     |
-| Export participants to CSV                      | Completed | Organization-checked CSV route with formula escaping                                                                               |
-| CSV includes ticket category and custom answers | Completed | Export includes ticket name and saved custom answer columns                                                                        |
-| Edit event details                              | Completed | Event Settings includes the ownership-checked edit form                                                                            |
-| Edit landing page                               | Completed | The Landing page builder saves event-owned page sections and theme                                                                 |
-| Edit ticket categories                          | Completed | The Tickets step adds/updates event-owned categories                                                                               |
-| Close registrations                             | Completed | Event Settings closes/reopens registrations; closed public pages remain visible                                                    |
-| Publish/unpublish                               | Completed | Event Settings publishes and unpublishes with ownership-checked actions                                                            |
-| Delete or cancel event                          | Completed | Organization owners can delete only their draft events with zero registrations; all other events are cancelled to preserve records |
+| Requirement                                     | Status    | Current evidence                                                                                                                                                |
+| ----------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Total registrations per event                   | Completed | Overview page counts registrations                                                                                                                              |
+| Registrations per ticket category               | Completed | Overview groups saved registrations by ticket category and shows remaining capacity                                                                             |
+| Seats remaining                                 | Completed | Public and overview ticket data expose remaining capacity                                                                                                       |
+| Registration chart                              | Completed | Bonus: overview plots daily registrations for the last 30 days                                                                                                  |
+| View all participants                           | Completed | Server-filtered participant table paginates through all event registrations                                                                                     |
+| View each participant's full details            | Completed | Owned detail page shows contact, ticket and custom answers, including file links                                                                                |
+| Search by name/email/phone                      | Completed | URL-driven search is validated and scoped to the owned event                                                                                                    |
+| Filter by ticket category                       | Completed | Participant filters support event-owned ticket categories                                                                                                       |
+| Filter by registration date                     | Completed | Inclusive IST date range filters registrations                                                                                                                  |
+| Export participants to CSV                      | Completed | Organization-checked CSV route with formula escaping                                                                                                            |
+| CSV includes ticket category and custom answers | Completed | Export includes ticket name and saved custom answer columns                                                                                                     |
+| Edit event details                              | Completed | Event Settings includes the ownership-checked edit form                                                                                                         |
+| Edit landing page                               | Completed | The Landing page builder saves event-owned page sections and theme                                                                                              |
+| Edit ticket categories                          | Completed | The Tickets step adds/updates event-owned categories                                                                                                            |
+| Close registrations                             | Completed | Event Settings closes/reopens registrations; closed public pages remain visible                                                                                 |
+| Publish/unpublish                               | Completed | Event Settings publishes and unpublishes with ownership-checked actions                                                                                         |
+| Delete or cancel event                          | Completed | Organization owners can delete their draft or cancelled events with zero registrations from the event list or settings; all other owned events can be cancelled |
 
 ## 10. Admin panel
 
@@ -193,7 +193,7 @@ Source documents:
 | View all events                   | Completed | Admin event list at `/dashboard/admin/events`, paginated across the platform                                                                                              |
 | View platform registration totals | Completed | Admin overview reports organization, event and registration counts                                                                                                        |
 | Activate/deactivate organizations | Completed | Admin-only action updates organization access; Auth.js sessions recheck active status                                                                                     |
-| Take down inappropriate events    | Completed | Admin-only action sets published/closed events to `CANCELLED`, hides the public page and preserves registrations; admins cannot hard-delete events                        |
+| Take down inappropriate events    | Completed | Admin-only action sets published/closed events to `CANCELLED`; admins can delete cancelled events only when they have zero registrations                                  |
 
 ## 11. UI/UX
 
