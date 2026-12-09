@@ -30,9 +30,10 @@ pnpm dev
 
 Set `MONGODB_URI` and `AUTH_SECRET` in `.env.local`. Set
 `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to
-enable event, landing-page section image and registration file uploads. Set `RESEND_API_KEY` and
-`EMAIL_FROM` to send registration confirmations. Optional integrations can be
-left blank. Server environment variables are validated with Zod in
+enable event, landing-page section image and registration file uploads. Configure
+`SMTP_HOST`, `SMTP_PORT`, optional `SMTP_USER`/`SMTP_PASSWORD`, `SMTP_SECURE` and
+`EMAIL_FROM` to send confirmation and password reset emails through Nodemailer.
+Optional integrations can be left blank. Server environment variables are validated with Zod in
 `src/lib/env.ts` when the server configuration is accessed. Generate an auth
 secret with:
 
@@ -84,8 +85,8 @@ account role determines the dashboard they can access. The legacy `/admin/login`
 URL redirects to `/login`. Platform administrators manage organization access at
 `/dashboard/admin/organizations`.
 
-Forgot-password requests use the configured Resend sender and `AUTH_URL` to
-build reset links. Tokens are stored as hashes, expire after 30 minutes, and can
+Forgot-password requests use the configured SMTP sender and `AUTH_URL` to build
+reset links. Tokens are stored as hashes, expire after 30 minutes, and can
 only be used once. The response is the same whether or not the email belongs to
 an account.
 
@@ -144,7 +145,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Publish/unpublish actions and close/reopen registration controls
 - Public pages for published events; closed events remain visible without the registration form
 - Free registration with duplicate-email check, ticket capacity reservation, event-wide capacity reservation and rollback on failure
-- Registration confirmation email through Resend when configured, with delivery status on the success page
+- Registration confirmation email through Nodemailer SMTP when configured, with delivery status on the success page
 - Registration success page with unique registration code and a downloadable QR ticket
 - Participant search, ticket/date filters, paginated results and a detail view of submitted custom answers
 - Organization-checked CSV export with ticket categories, custom answers and spreadsheet formula escaping
@@ -158,7 +159,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 ## Remaining work / known limitations
 
 - Hard deletion is limited to draft or cancelled events with zero registrations. Organization owners can delete their own events; administrators can delete cancelled events. Events with registrations are retained and cancelled/taken down instead.
-- Email confirmations require valid Resend credentials and a sender address in `.env.local`.
+- Email confirmations and password resets require valid SMTP settings and a sender address in `.env.local`.
 - Full database-backed integration tests are not included. The automated unit suite covers role/scope policies, status rules, event setup failure cleanup, registration concurrency and rollback behavior, and fixed-window rate-limit behavior.
 - Event creation and participant registration use MongoDB transactions when the database supports them. Standalone local MongoDB falls back to compensating cleanup/rollback; that fallback is best-effort and is not equivalent to a transaction if the process stops mid-operation. Use a replica-set MongoDB deployment for crash-safe multi-document consistency.
 

@@ -1,0 +1,117 @@
+import assert from "node:assert/strict";
+import { before, mock, test } from "node:test";
+
+const state: {
+  environment: Record<string, unknown>;
+  options: Record<string, unknown> | null;
+  messages: Record<string, unknown>[];
+  failSend: boolean;
+} = {
+  environment: {},
+  options: null,
+  messages: [],
+  failSend: false,
+};
+
+mock.module("@/lib/env", {
+  exports: { getServerEnv: () => state.environment },
+});
+mock.module("nodemailer", {
+  exports: {
+    createTransport(options: Record<string, unknown>) {
+      state.options = options;
+      return {
+        async sendMail(message: Record<string, unknown>) {
+          if (state.failSend) throw new Error("SMTP credentials must not leak");
+          state.messages.push(message);
+        },
+      };
+    },
+  },
+});
+
+let email: typeof import("@/lib/email");
+
+before(async () => {
+  email = await import("@/lib/email");
+});
+
+function resetState() {
+  state.environment = {
+    SMTP_HOST: "smtp.example.test",
+    SMTP_PORT: 587,
+    SMTP_SECURE: false,
+    SMTP_USER: "mailer",
+    SMTP_PASSWORD: "secret",
+    EMAIL_FROM: "Gatherly <events@example.test>",
+  };
+  state.options = null;
+  state.messages = [];
+  state.failSend = false;
+}
+
+test("password reset uses configured Nodemailer SMTP and sends the reset link", async () => {
+  resetState();
+  await email.sendPasswordResetEmail({
+    email: "user@example.test",
+    name: "User",
+    resetUrl: "https://gatherly.test/reset-password?token=abc",
+  });
+
+  assert.deepEqual(state.options, {
+    host: "smtp.example.test",
+    port: 587,
+    secure: false,
+    auth: { user: "mailer", pass: "secret" },
+  });
+  assert.equal(state.messages[0]?.to, "user@example.test");
+  assert.match(String(state.messages[0]?.text), /reset-password\?token=abc/);
+});
+
+test("registration confirmation reports delivery status through SMTP", async () => {
+  resetState();
+  const result = await email.sendRegistrationConfirmationEmail({
+    email: "attendee@example.test",
+    name: "Attendee",
+    eventName: "Gatherly Summit",
+    eventDate: "2027-02-18",
+    startTime: "10:00",
+    ticketName: "General Admission",
+    registrationCode: "GTH-1234",
+  });
+
+  assert.deepEqual(result, { status: "SENT" });
+  assert.match(String(state.messages[0]?.text), /GTH-1234/);
+});
+
+test("registration email keeps the SMTP failure detail out of the result", async () => {
+  resetState();
+  state.failSend = true;
+  const result = await email.sendRegistrationConfirmationEmail({
+    email: "attendee@example.test",
+    name: "Attendee",
+    eventName: "Gatherly Summit",
+    eventDate: "2027-02-18",
+    startTime: "10:00",
+    ticketName: "General Admission",
+    registrationCode: "GTH-1234",
+  });
+
+  assert.deepEqual(result, { status: "FAILED", error: "SMTP delivery failed" });
+});
+
+test("registration email remains optional when SMTP is not configured", async () => {
+  resetState();
+  state.environment = {};
+  const result = await email.sendRegistrationConfirmationEmail({
+    email: "attendee@example.test",
+    name: "Attendee",
+    eventName: "Gatherly Summit",
+    eventDate: "2027-02-18",
+    startTime: "10:00",
+    ticketName: "General Admission",
+    registrationCode: "GTH-1234",
+  });
+
+  assert.deepEqual(result, { status: "NOT_CONFIGURED" });
+});

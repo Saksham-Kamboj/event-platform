@@ -14,7 +14,7 @@ import {
   requestPasswordReset as createPasswordResetRequest,
   type PasswordResetStore,
 } from "@/server/services/password-reset";
-import { sendPasswordResetEmail } from "@/lib/registration-email";
+import { sendPasswordResetEmail } from "@/lib/email";
 
 const passwordResetStore: PasswordResetStore = {
   async findActiveAccount(email) {

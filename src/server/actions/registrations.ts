@@ -17,7 +17,7 @@ import { acceptsRegistrations, publicEventStatuses } from "@/lib/event-status";
 import {
   sendRegistrationConfirmationEmail,
   type ConfirmationEmailStatus,
-} from "@/lib/registration-email";
+} from "@/lib/email";
 import { getRegistrationFields } from "@/server/queries/registration-forms";
 import {
   CloudinaryNotConfiguredError,
@@ -250,7 +250,10 @@ export async function registerParticipant(
     }
   } catch (error) {
     confirmationEmailStatus = "FAILED";
-    console.error("Registration confirmation email failed", error);
+    console.error(
+      "Registration confirmation email failed:",
+      error instanceof Error ? error.name : "Unknown error",
+    );
   }
 
   try {

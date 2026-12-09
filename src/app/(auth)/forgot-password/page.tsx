@@ -3,7 +3,7 @@ import { ForgotPasswordForm } from "@/components/forms/forgot-password-form";
 
 export default function ForgotPasswordPage() {
   return (
-    <AuthLayout footer="We will only send a reset link if an account exists.">
+    <AuthLayout footer="Secure password recovery for your Gatherly account.">
       <ForgotPasswordForm />
     </AuthLayout>
   );

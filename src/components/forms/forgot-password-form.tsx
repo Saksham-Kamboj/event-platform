@@ -2,9 +2,9 @@
 
 import { useState, useTransition, type SubmitEvent } from "react";
 import Link from "next/link";
+import { MailCheck } from "lucide-react";
 import { requestPasswordReset } from "@/server/actions/password-reset";
 import { routes } from "@/lib/routes";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -16,20 +16,59 @@ import {
 import { Input } from "@/components/ui/input";
 
 export function ForgotPasswordForm() {
-  const [message, setMessage] = useState("");
+  const [sent, setSent] = useState(false);
+  const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setMessage("");
+    setEmail(String(form.get("email") ?? ""));
+    setSent(false);
     setError("");
     startTransition(async () => {
       const result = await requestPasswordReset(form);
-      if (result.ok) setMessage(result.message);
+      if (result.ok) setSent(true);
       else setError(result.error);
     });
+  }
+
+  if (sent) {
+    return (
+      <div className="grid gap-4 text-center">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+          <MailCheck aria-hidden="true" className="size-6" />
+        </div>
+        <div className="grid gap-1.5">
+          <h1 className="text-2xl font-bold">Check your inbox</h1>
+          <p className="text-sm text-muted-foreground">
+            If a Gatherly account uses <span className="font-medium text-foreground">{email}</span>,
+            a password reset link is on its way.
+          </p>
+        </div>
+        <div className="rounded-md border bg-muted/50 p-3 text-left text-sm text-muted-foreground">
+          The link expires in 30 minutes. If it does not arrive soon, check your
+          spam folder.
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => {
+            setSent(false);
+            setEmail("");
+          }}
+        >
+          Try another email
+        </Button>
+        <FieldDescription className="text-center">
+          <Link className="font-medium text-primary" href={routes.auth.login}>
+            Back to sign in
+          </Link>
+        </FieldDescription>
+      </div>
+    );
   }
 
   return (
@@ -41,11 +80,6 @@ export function ForgotPasswordForm() {
             Enter the email for your Gatherly account.
           </p>
         </div>
-        {message && (
-          <Alert aria-live="polite">
-            <AlertDescription>{message}</AlertDescription>
-          </Alert>
-        )}
         <Field>
           <FieldLabel htmlFor="reset-email">Work email</FieldLabel>
           <Input
@@ -54,6 +88,8 @@ export function ForgotPasswordForm() {
             type="email"
             autoComplete="email"
             placeholder="you@company.com"
+            value={email}
+            onChange={(event) => setEmail(event.currentTarget.value)}
             required
           />
         </Field>

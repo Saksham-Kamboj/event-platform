@@ -17,7 +17,7 @@ Goal: a small, polished, working core (Modules 1-9) beats a big half-done app.
 | Forms          | react-hook-form + @hookform/resolvers                                     | Standard, light                                                                                     |
 | UI             | Tailwind CSS v4 + shadcn/ui + lucide-react                                | Fast, clean, accessible                                                                             |
 | Server state   | Server Actions for mutations, route handlers for CSV / standalone uploads | Registration attachments stay in the registration mutation to validate and save them together       |
-| Email          | Resend (or Nodemailer + Mailtrap sandbox)                                 | Simple, free tier                                                                                   |
+| Email          | Nodemailer + SMTP provider                                                | Provider-neutral SMTP transport; use a sandbox SMTP account for development                         |
 | Files          | Cloudinary (or UploadThing)                                               | Works on Vercel (local disk does not)                                                               |
 | QR (bonus)     | `qrcode`                                                                  | Tiny                                                                                                |
 | Charts (bonus) | Recharts via shadcn chart                                                 | Already styled                                                                                      |
@@ -321,9 +321,13 @@ MONGODB_URI=
 AUTH_SECRET=            # generate: pnpm dlx auth secret
 AUTH_URL=http://localhost:3000
 
-# Email (Resend or SMTP sandbox)
-RESEND_API_KEY=
-EMAIL_FROM="Events <onboarding@resend.dev>"
+# Email (Nodemailer SMTP)
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=
+SMTP_PASSWORD=
+EMAIL_FROM="Gatherly <events@example.com>"
 
 # Cloudinary
 CLOUDINARY_CLOUD_NAME=

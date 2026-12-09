@@ -19,6 +19,22 @@ const emailSender = optionalString.refine(
   "Enter a valid email sender address",
 );
 
+const optionalSmtpPort = z.preprocess(
+  (value) => (value === "" || value === undefined ? undefined : Number(value)),
+  z.number().int().min(1).max(65_535).optional(),
+);
+const optionalBoolean = z.preprocess(
+  (value) =>
+    value === "" || value === undefined
+      ? undefined
+      : value === "true"
+        ? true
+        : value === "false"
+          ? false
+          : value,
+  z.boolean().optional(),
+);
+
 export const serverEnvSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
@@ -35,7 +51,11 @@ export const serverEnvSchema = z.object({
   CLOUDINARY_CLOUD_NAME: optionalString,
   CLOUDINARY_API_KEY: optionalString,
   CLOUDINARY_API_SECRET: optionalString,
-  RESEND_API_KEY: optionalString,
+  SMTP_HOST: optionalString,
+  SMTP_PORT: optionalSmtpPort,
+  SMTP_SECURE: optionalBoolean,
+  SMTP_USER: optionalString,
+  SMTP_PASSWORD: optionalString,
   EMAIL_FROM: emailSender,
   ADMIN_NAME: optionalString,
   ADMIN_EMAIL: z.preprocess(
@@ -57,6 +77,21 @@ export const serverEnvSchema = z.object({
     (value) => (value === "" || value === undefined ? undefined : value),
     z.string().min(8).max(72).optional(),
   ),
+}).superRefine((environment, context) => {
+  if (environment.SMTP_HOST && !environment.EMAIL_FROM) {
+    context.addIssue({
+      code: "custom",
+      path: ["EMAIL_FROM"],
+      message: "Required when SMTP_HOST is configured",
+    });
+  }
+  if (Boolean(environment.SMTP_USER) !== Boolean(environment.SMTP_PASSWORD)) {
+    context.addIssue({
+      code: "custom",
+      path: ["SMTP_PASSWORD"],
+      message: "Configure both SMTP_USER and SMTP_PASSWORD, or neither",
+    });
+  }
 });
 
 export const cloudinaryEnvSchema = z.object({

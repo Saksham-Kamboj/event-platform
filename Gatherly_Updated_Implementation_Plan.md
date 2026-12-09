@@ -4,7 +4,7 @@
 **Repository:** `event-platform`\
 **Primary stack:** Next.js 16, TypeScript, Tailwind CSS v4, shadcn/ui,
 MongoDB Atlas, Mongoose, Auth.js, Zod, React Hook Form, Cloudinary,
-Resend\
+Nodemailer SMTP\
 **Purpose:** This document is the consolidated implementation brief for
 completing and hardening the existing project. It is intended to be
 given to Codex or another coding agent together with the current
@@ -370,7 +370,7 @@ the token atomically; reject expired, already-used or invalid tokens. -
 Never email a password or store plaintext reset tokens. - Validate the
 new password with the existing password policy. - Invalidate or rotate
 active sessions after password change where supported. - Rate-limit
-reset requests. - Send email through the existing Resend abstraction. -
+reset requests. - Send email through the shared Nodemailer SMTP service. -
 Do not break existing login or seeded development credentials.
 
 Add tests for token expiration, reuse, invalid token, successful reset
@@ -538,10 +538,10 @@ errors or reporting success after a failed operation.
 
 ## 6.4 Email reliability
 
-Review the existing Resend integration.
+Review the existing Nodemailer SMTP integration.
 
 Requirements: - Keep provider logic in one email service module. - Use
-validated `RESEND_API_KEY` and `EMAIL_FROM` environment variables. - Do
+validated SMTP settings and `EMAIL_FROM` environment variables. - Do
 not call the email provider from browser code. - Handle provider
 failures without losing a valid registration. - Store or log safe
 delivery status and provider message ID if appropriate. - Avoid sending
@@ -701,7 +701,7 @@ Verify `.env.example` contains placeholders only. Document each variable
 and whether it is required.
 
 Likely variables include `MONGODB_URI`, `AUTH_SECRET`, optional Auth.js URL
-configuration, `RESEND_API_KEY`, `EMAIL_FROM`, Cloudinary credentials, admin
+configuration, SMTP settings, `EMAIL_FROM`, Cloudinary credentials, admin
 seed credentials and rate-limit provider credentials if a distributed provider
 is selected.
 
@@ -716,8 +716,8 @@ Deploy the current application to the chosen host and verify: -
 Production build succeeds. - MongoDB Atlas network access is configured
 for the deployment environment. - Database user has least-privilege
 access. - Auth.js secret and URL configuration are correct. - Cloudinary
-uploads work from production. - Resend sender/domain is verified for
-production delivery. - Public event URLs use the production domain. -
+uploads work from production. - SMTP host/authentication and sender are
+verified for production delivery. - Public event URLs use the production domain. -
 Registration and email confirmation work. - Private attachment delivery
 is protected. - Rate limiting uses a shared store. - Error logs do not
 expose secrets or personal data.
