@@ -5,7 +5,12 @@ const mockBaseUrl = "https://example.test";
 
 const state: {
   registrations: { name: string; email: string; registrationCode: string }[];
-  sentTo: { email: string; eventDate: string; startTime: string; ticketUrl?: string }[];
+  sentTo: {
+    email: string;
+    eventDate: string;
+    startTime: string;
+    ticketUrl?: string;
+  }[];
   failEmails: Set<string>;
 } = {
   registrations: [],

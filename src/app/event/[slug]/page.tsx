@@ -47,8 +47,8 @@ export default async function PublicEventPage({
           <CardContent className="space-y-4 pt-4">
             <p className="text-sm text-muted-foreground">
               This event has been cancelled and is no longer accepting
-              registrations. Existing ticket holders can open their
-              confirmation link to check the updated status.
+              registrations. Existing ticket holders can open their confirmation
+              link to check the updated status.
             </p>
             <div className="rounded-md bg-muted/60 p-3 text-sm">
               <p className="font-medium text-foreground">

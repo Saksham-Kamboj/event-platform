@@ -56,10 +56,10 @@ only be downloaded through the signed-in event workspace.
 
 Both local development and the deployed environment use the following configured test accounts (`.env.example` holds placeholder template values for fresh setups):
 
-| Role | Email | Password |
-| --- | --- | --- |
+| Role           | Email                         | Password      |
+| -------------- | ----------------------------- | ------------- |
 | Platform admin | `sakshamkamboj1999@gmail.com` | `Saksham@123` |
-| Organization | `sakshamkamboj2072@gmail.com` | `Saksham@123` |
+| Organization   | `sakshamkamboj2072@gmail.com` | `Saksham@123` |
 
 Login buttons on `/login` prefill the configured `ADMIN_EMAIL` / `ADMIN_PASSWORD`
 and `DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` values from the server environment
