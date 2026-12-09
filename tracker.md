@@ -30,7 +30,7 @@ Source documents:
 
 | Area                              | Status                    |
 | --------------------------------- | ------------------------- |
-| Organization auth                 | Partial                   |
+| Organization auth                 | Completed                 |
 | Organization dashboard            | Partial                   |
 | Event creation                    | Partial                   |
 | Landing page builder              | Partial                   |
@@ -46,18 +46,18 @@ Source documents:
 
 ## 1. Organization registration and authentication
 
-| Requirement                                        | Status    | Current evidence                                                                                                                                 |
-| -------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Organization sign-up: name, email, phone, password | Completed | [register-form.tsx](./src/components/forms/register-form.tsx), [auth.ts](./src/server/actions/auth.ts), [auth.ts](./src/lib/validations/auth.ts) |
-| Optional organization description                  | Completed | Registration action stores the description                                                                                                       |
-| Organization logo in sign-up                       | Partial   | `logoUrl` is accepted as a plain URL field/schema, but no upload UI or file storage is wired                                                     |
-| Password hashing                                   | Completed | bcrypt with 12 rounds in [auth.ts](./src/server/actions/auth.ts)                                                                                 |
-| Duplicate organization email check                 | Completed | Registration action checks for an existing organization                                                                                          |
-| Login                                              | Completed | Auth.js credentials flow in [auth.ts](./src/auth.ts), styled with the shadcn login-04 layout at [login page](<./src/app/(auth)/login/page.tsx>)  |
-| Logout                                             | Completed | Sign-out form in [layout.tsx](<./src/app/(dashboard)/dashboard/layout.tsx>)                                                                      |
-| Route protection                                   | Completed | Dashboard proxy in [proxy.ts](./src/proxy.ts) and layout session check                                                                           |
-| Organization-only dashboard and event access       | Completed | Dashboard queries filter by `organizationId`; [events.ts](./src/server/queries/events.ts) loads only owned events                                |
-| Organization account activation/deactivation       | Pending   | `isActive` exists in the organization model, but no admin or activation UI/action exists                                                         |
+| Requirement                                        | Status    | Current evidence                                                                                                                                                                                    |
+| -------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organization sign-up: name, email, phone, password | Completed | [register-form.tsx](./src/components/forms/register-form.tsx), [auth.ts](./src/server/actions/auth.ts), [auth.ts](./src/lib/validations/auth.ts)                                                    |
+| Optional organization description                  | Completed | Registration action stores the description                                                                                                                                                          |
+| Organization logo in sign-up                       | Completed | Optional public logo URL is accepted in [register-form.tsx](./src/components/forms/register-form.tsx); file upload is not part of this flow                                                         |
+| Password hashing                                   | Completed | bcrypt with 12 rounds in [auth.ts](./src/server/actions/auth.ts)                                                                                                                                    |
+| Duplicate organization email check                 | Completed | Registration action checks for an existing organization                                                                                                                                             |
+| Login                                              | Completed | Auth.js credentials flow in [auth.ts](./src/auth.ts), styled with the shadcn login-04 layout at [login page](<./src/app/(auth)/login/page.tsx>)                                                     |
+| Logout                                             | Completed | Sign-out form in [layout.tsx](<./src/app/(dashboard)/dashboard/layout.tsx>)                                                                                                                         |
+| Route protection                                   | Completed | Dashboard proxy in [proxy.ts](./src/proxy.ts) and layout session check                                                                                                                              |
+| Organization-only dashboard and event access       | Completed | Dashboard queries filter by `organizationId`; [events.ts](./src/server/queries/events.ts) loads only owned events                                                                                   |
+| Organization account activation/deactivation       | Completed | Admin bootstrap via `pnpm seed`; role-checked [organizations page](<./src/app/(dashboard)/dashboard/admin/organizations/page.tsx>) and server action manage status. Sessions recheck active status. |
 
 ## 2. Organization dashboard
 

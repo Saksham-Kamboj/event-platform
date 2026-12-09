@@ -3,9 +3,19 @@ import type { DefaultSession } from "next-auth";
 
 declare module "next-auth" {
   interface User {
-    role?: string;
+    role?: "ORG" | "ADMIN";
   }
   interface Session {
-    user: { orgId?: string; role?: string } & DefaultSession["user"];
+    user: {
+      orgId?: string;
+      role?: "ORG" | "ADMIN";
+    } & DefaultSession["user"];
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    orgId?: string;
+    role?: "ORG" | "ADMIN";
   }
 }

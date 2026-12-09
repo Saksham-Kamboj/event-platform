@@ -11,6 +11,7 @@ import {
   Settings,
   Plus,
   Command,
+  Building2,
 } from "lucide-react";
 import { NavUser } from "@/components/dashboard/nav-user";
 import {
@@ -24,7 +25,7 @@ import {
 } from "@/components/ui/sidebar";
 
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
-  user: { name: string; email: string };
+  user: { name: string; email: string; role?: "ORG" | "ADMIN" };
   signOutAction: () => Promise<void>;
 };
 
@@ -74,6 +75,16 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
       icon: Settings,
       isActive: eventSection === "settings",
     },
+    ...(user.role === "ADMIN"
+      ? [
+          {
+            title: "Organizations",
+            url: "/dashboard/admin/organizations",
+            icon: Building2,
+            isActive: pathname.startsWith("/dashboard/admin/organizations"),
+          },
+        ]
+      : []),
   ];
 
   return (

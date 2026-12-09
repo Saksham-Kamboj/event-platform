@@ -15,8 +15,15 @@ export function RegisterForm() {
   async function submit(form: FormData) {
     setPending(true);
     setError("");
-    const result = await registerOrganization(Object.fromEntries(form));
-    setPending(false);
+    let result: Awaited<ReturnType<typeof registerOrganization>>;
+    try {
+      result = await registerOrganization(Object.fromEntries(form));
+    } catch {
+      setError("Unable to create your account right now. Please try again.");
+      return;
+    } finally {
+      setPending(false);
+    }
     if (!result.ok) {
       setError(result.error);
       return;
@@ -30,6 +37,7 @@ export function RegisterForm() {
         <Input
           id="organization-name"
           name="organizationName"
+          autoComplete="organization"
           required
           minLength={2}
           placeholder="Acme Events"
@@ -41,6 +49,7 @@ export function RegisterForm() {
           id="organization-email"
           name="email"
           type="email"
+          autoComplete="email"
           required
           placeholder="you@company.com"
         />
@@ -50,8 +59,23 @@ export function RegisterForm() {
         <Input
           id="organization-phone"
           name="phone"
+          type="tel"
+          autoComplete="tel"
           required
+          minLength={7}
+          maxLength={20}
           placeholder="+91 98765 43210"
+        />
+      </div>
+      <div>
+        <Label htmlFor="organization-logo">
+          Organization logo URL (optional)
+        </Label>
+        <Input
+          id="organization-logo"
+          name="logoUrl"
+          type="url"
+          placeholder="https://example.com/logo.png"
         />
       </div>
       <div>
@@ -60,14 +84,17 @@ export function RegisterForm() {
           id="organization-password"
           name="password"
           type="password"
+          autoComplete="new-password"
           required
           minLength={8}
-          placeholder="At least 8 characters"
+          maxLength={72}
+          placeholder="8 to 72 characters"
         />
       </div>
       <div>
         <Label htmlFor="organization-description">
-          Description <span className="muted font-normal">(optional)</span>
+          Description{" "}
+          <span className="font-normal text-muted-foreground">(optional)</span>
         </Label>
         <Textarea
           id="organization-description"
@@ -84,9 +111,9 @@ export function RegisterForm() {
       <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Creating account…" : "Create organization"}
       </Button>
-      <p className="text-center text-sm muted">
+      <p className="text-center text-sm text-muted-foreground">
         Already registered?{" "}
-        <Link className="text-indigo-600 font-semibold" href="/login">
+        <Link className="font-semibold text-primary" href="/login">
           Sign in
         </Link>
       </p>

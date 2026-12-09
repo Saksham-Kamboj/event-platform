@@ -7,7 +7,7 @@ const organizationSchema = new Schema(
     passwordHash: { type: String, required: true, select: false },
     logoUrl: String,
     description: String,
-    role: { type: String, enum: ["ORG", "ADMIN"], default: "ORG" },
+    role: { type: String, enum: ["ORG", "ADMIN"] as const, default: "ORG" },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true },

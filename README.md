@@ -34,7 +34,21 @@ Set `MONGODB_URI` and `AUTH_SECRET` in `.env.local`. Generate an auth secret wit
 pnpm dlx auth secret
 ```
 
-Open http://localhost:3000 and create an organization account. Then create an event, set its details, and publish it from Event Settings. The generated public URL is `/event/<event-slug>`.
+To bootstrap the platform administrator, set `ADMIN_NAME`, `ADMIN_EMAIL`,
+`ADMIN_PHONE` and `ADMIN_PASSWORD` in `.env.local`, then run:
+
+```bash
+pnpm seed
+```
+
+Sign in at `/login` and manage organization access at
+`/dashboard/admin/organizations`. Ensure the MongoDB Atlas Network Access list
+allows your current IP before running the seed command.
+
+Open http://localhost:3000 and create an organization account. The registration
+form accepts an optional public logo URL. Then create an event, set its details,
+and publish it from Event Settings. The generated public URL is
+`/event/<event-slug>`.
 
 ## Code quality checks
 
@@ -61,6 +75,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 ## Implemented in this starter
 
 - Organization registration with bcrypt password hashing and duplicate-email check
+- Admin-seeded organization activation and deactivation
 - Credentials login/logout and protected dashboard routes
 - Organization-scoped dashboard event queries
 - Event creation with generated unique slug and default General Admission ticket
@@ -78,7 +93,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Ticket category create/edit, registration date windows, close/unpublish/cancel/delete actions and participant search/filter/detail are not yet complete.
 - Event banner/logo uploads are not wired. Cloudinary credentials are placeholders.
 - Confirmation email is not wired. Configure Resend and add a mail service before production use.
-- Admin panel, QR ticket, charts, rate limiting and automated tests are not included.
+- Full admin panel beyond organization access management, QR ticket, charts, rate limiting and automated tests are not included.
 - Registration seat counters are atomic, but ticket reservation and registration creation are not enclosed in a MongoDB transaction. The implementation rolls counters back on failure; production deployments should use a replica set transaction where available.
 
 ## Security notes

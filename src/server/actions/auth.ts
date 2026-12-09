@@ -30,7 +30,17 @@ export async function registerOrganization(input: unknown) {
       logoUrl: parsed.data.logoUrl,
     });
     return { ok: true as const, data: { id: org.id } };
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === 11000) {
+      return {
+        ok: false as const,
+        error: "An account with this email already exists",
+      };
+    }
+    console.error(
+      "Organization registration failed:",
+      error instanceof Error ? error.name : "Unknown error",
+    );
     return {
       ok: false as const,
       error: "Could not create your account. Please try again.",

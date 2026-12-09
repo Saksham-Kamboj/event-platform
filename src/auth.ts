@@ -40,21 +40,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     jwt({ token, user }) {
       if (user) {
         token.orgId = user.id;
-        token.role = (user as { role?: string }).role;
+        token.role = user.role;
       }
       return token;
     },
-    session({ session, token }) {
-      if (session.user) {
-        (
-          session.user as typeof session.user & {
-            orgId?: string;
-            role?: string;
-          }
-        ).orgId = String(token.orgId);
-        (session.user as typeof session.user & { role?: string }).role = String(
-          token.role,
-        );
+    async session({ session, token }) {
+      if (session.user && token.orgId) {
+        await connectDB();
+        const organization = await OrganizationModel.findById(token.orgId)
+          .select("role isActive")
+          .lean();
+        if (
+          organization?.isActive &&
+          (organization.role === "ORG" || organization.role === "ADMIN")
+        ) {
+          session.user.orgId = organization._id.toString();
+          session.user.role = organization.role;
+        }
       }
       return session;
     },

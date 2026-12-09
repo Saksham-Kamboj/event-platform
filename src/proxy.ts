@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 
 export default auth((request) => {
-  const isLoggedIn = !!request.auth;
+  const isLoggedIn = !!request.auth?.user?.orgId;
   const path = request.nextUrl.pathname;
   if (path.startsWith("/dashboard") && !isLoggedIn)
     return Response.redirect(new URL("/login", request.nextUrl));

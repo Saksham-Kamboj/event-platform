@@ -324,8 +324,10 @@ CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 
-# Admin seed (bonus)
+# Admin seed (account access management)
+ADMIN_NAME=Gatherly Platform Admin
 ADMIN_EMAIL=
+ADMIN_PHONE=
 ADMIN_PASSWORD=
 ```
 

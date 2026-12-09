@@ -31,6 +31,7 @@ export default async function DashboardLayout({
         user={{
           name: session.user.name ?? "Organizer",
           email: session.user.email ?? "",
+          role: session.user.role,
         }}
         signOutAction={signOutAction}
       />
