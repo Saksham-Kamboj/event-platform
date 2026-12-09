@@ -115,7 +115,13 @@ export function parseDisplayTimeTo24Hour(value: string): string | null {
   const minutes = amPmMatch[2];
   const period = amPmMatch[3].toUpperCase();
   const hours24 =
-    period === "AM" ? (hours12 === 12 ? 0 : hours12) : hours12 === 12 ? 12 : hours12 + 12;
+    period === "AM"
+      ? hours12 === 12
+        ? 0
+        : hours12
+      : hours12 === 12
+        ? 12
+        : hours12 + 12;
   return `${String(hours24).padStart(2, "0")}:${minutes}`;
 }
 

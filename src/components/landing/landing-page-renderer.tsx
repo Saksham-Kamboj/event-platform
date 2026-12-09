@@ -1,6 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, ExternalLink, MapPin, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  ExternalLink,
+  MapPin,
+  Users,
+} from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { LandingSectionContent } from "@/components/landing/landing-section-content";
 import { Button } from "@/components/ui/button";

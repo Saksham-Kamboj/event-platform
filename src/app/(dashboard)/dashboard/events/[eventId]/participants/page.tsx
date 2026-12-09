@@ -40,7 +40,8 @@ function getPageHref(
   const search = new URLSearchParams();
   if (filters.q) search.set("q", filters.q);
   if (filters.ticket) search.set("ticket", filters.ticket);
-  if (filters.from) search.set("from", formatDate(`${filters.from}T00:00:00+05:30`));
+  if (filters.from)
+    search.set("from", formatDate(`${filters.from}T00:00:00+05:30`));
   if (filters.to) search.set("to", formatDate(`${filters.to}T00:00:00+05:30`));
   if (page > 1) search.set("page", String(page));
 

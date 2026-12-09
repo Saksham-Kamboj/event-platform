@@ -107,7 +107,9 @@ export async function sendRegistrationConfirmationEmail({
   if (!mailer) return { status: "NOT_CONFIGURED" as const };
 
   const location = meetingLink || venue;
-  const timeRange = endTime ? `${startTime} – ${endTime} IST` : `${startTime} IST`;
+  const timeRange = endTime
+    ? `${startTime} – ${endTime} IST`
+    : `${startTime} IST`;
   const hostedBy =
     organizationName && organizerName && organizationName !== organizerName
       ? `${organizationName} (${organizerName})`
@@ -157,7 +159,9 @@ export async function sendRegistrationConfirmationEmail({
     ["Ticket", ticketName],
     ["Attendee", name],
     ["Email", email],
-    ...(participantPhone ? [["Phone", participantPhone] as [string, string]] : []),
+    ...(participantPhone
+      ? [["Phone", participantPhone] as [string, string]]
+      : []),
     ["Event", eventName],
     ...(eventCategory ? [["Category", eventCategory] as [string, string]] : []),
     ["Date", eventDate],

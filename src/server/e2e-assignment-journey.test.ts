@@ -1,14 +1,21 @@
 import assert from "node:assert/strict";
 import { before, mock, test } from "node:test";
 import QRCode from "qrcode";
-import { acceptsRegistrations, isPublicEventStatus, type EventStatus } from "@/lib/event-status";
+import {
+  acceptsRegistrations,
+  isPublicEventStatus,
+  type EventStatus,
+} from "@/lib/event-status";
 import { authorizeDashboardPath } from "@/lib/rbac";
 import {
   createRegistrationSchema,
   defaultRegistrationFields,
   type RegistrationField,
 } from "@/lib/validations/registration-form";
-import { administratorScope, organizationScope } from "@/server/authorization-scope";
+import {
+  administratorScope,
+  organizationScope,
+} from "@/server/authorization-scope";
 import {
   createEventSetup,
   type EventSetupAdapter,
@@ -117,7 +124,8 @@ test("organizer-to-attendee E2E assignment journey works end-to-end with isolati
     true,
   );
   assert.equal(
-    authorizeDashboardPath("ORG", "/dashboard/admin/organizations", true).allowed,
+    authorizeDashboardPath("ORG", "/dashboard/admin/organizations", true)
+      .allowed,
     false,
   );
 
@@ -261,7 +269,9 @@ test("organizer-to-attendee E2E assignment journey works end-to-end with isolati
       return { id: ticket.id, name: ticket.name };
     },
     async reserveEvent(event) {
-      const stored = state.events.find((candidate) => candidate.id === event.id);
+      const stored = state.events.find(
+        (candidate) => candidate.id === event.id,
+      );
       if (!stored || stored.status !== "PUBLISHED") return false;
       if (stored.registrationCount >= stored.maxRegistrations) return false;
       stored.registrationCount += 1;
@@ -364,10 +374,7 @@ test("organizer-to-attendee E2E assignment journey works end-to-end with isolati
   assert.equal(sentEmails.length, 1);
   assert.ok(qrDataUrl.startsWith("data:image/png;base64,"));
   assert.equal(eventRecord.registrationCount, 1);
-  assert.equal(
-    state.tickets.find((t) => t.id === vipTicketId)?.soldCount,
-    1,
-  );
+  assert.equal(state.tickets.find((t) => t.id === vipTicketId)?.soldCount, 1);
 
   // Duplicate email rejected without consuming extra capacity
   await assert.rejects(
@@ -402,15 +409,25 @@ test("organizer-to-attendee E2E assignment journey works end-to-end with isolati
     async listCategories(eventId) {
       return state.tickets
         .filter((ticket) => ticket.eventId === eventId)
-        .map(({ id, name, description, quantity, soldCount, isActive, order }) => ({
-          id,
-          name,
-          description,
-          quantity,
-          soldCount,
-          isActive,
-          order,
-        }));
+        .map(
+          ({
+            id,
+            name,
+            description,
+            quantity,
+            soldCount,
+            isActive,
+            order,
+          }) => ({
+            id,
+            name,
+            description,
+            quantity,
+            soldCount,
+            isActive,
+            order,
+          }),
+        );
     },
     async countRegistrations(eventId, categoryId) {
       return state.registrations.filter(
@@ -540,7 +557,9 @@ test("organizer-to-attendee E2E assignment journey works end-to-end with isolati
     ["Hoodie Size", "T-Shirt Size", "College or Company"],
   );
   assert.deepEqual(
-    columns.map((column) => getCellForRegistration(exportRows[0]!, column).value),
+    columns.map(
+      (column) => getCellForRegistration(exportRows[0]!, column).value,
+    ),
     [undefined, "M", "Gatherly Labs"],
   );
 

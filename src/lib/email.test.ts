@@ -97,7 +97,9 @@ test("registration confirmation reports delivery status through SMTP", async () 
   assert.match(String(message?.text), /18-02-27/);
   assert.match(String(message?.text), /10:00 AM – 04:00 PM IST/);
   assert.match(String(message?.html), /cid:ticket-qr/);
-  assert.ok(Array.isArray(message?.attachments) && message.attachments.length === 1);
+  assert.ok(
+    Array.isArray(message?.attachments) && message.attachments.length === 1,
+  );
 });
 
 test("registration email keeps the SMTP failure detail out of the result", async () => {
