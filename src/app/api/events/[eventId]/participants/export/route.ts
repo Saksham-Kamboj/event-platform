@@ -23,7 +23,25 @@ function getAnswerRecord(answers: unknown) {
   return new Map<string, unknown>(Object.entries(answers));
 }
 
-function formatAnswer(value: unknown) {
+function formatAnswer(value: unknown, isFileField: boolean) {
+  if (isFileField) {
+    if (
+      typeof value === "string" ||
+      (typeof value === "object" && value !== null && "kind" in value)
+    ) {
+      return "Uploaded file";
+    }
+    return "";
+  }
+  if (
+    (typeof value === "string" && value.includes("res.cloudinary.com/")) ||
+    (typeof value === "object" &&
+      value !== null &&
+      "kind" in value &&
+      value.kind === "registration-file")
+  ) {
+    return "Uploaded file";
+  }
   if (Array.isArray(value)) {
     return value
       .filter(
@@ -93,6 +111,9 @@ export async function GET(
     ]),
   );
   const answerLabels = new Map(fields.map((field) => [field.key, field.label]));
+  const fileFieldKeys = new Set(
+    fields.filter((field) => field.type === "file").map((field) => field.key),
+  );
   const rows = [
     [
       "Name",
@@ -113,7 +134,9 @@ export async function GET(
         categoryNames.get(String(registration.ticketCategoryId)) ??
           "Unknown ticket",
         registration.createdAt.toISOString(),
-        ...answerKeys.map((key) => formatAnswer(answers?.get(key))),
+        ...answerKeys.map((key) =>
+          formatAnswer(answers?.get(key), fileFieldKeys.has(key)),
+        ),
       ];
     }),
   ];

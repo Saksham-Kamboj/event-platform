@@ -48,6 +48,25 @@ ticket category, default registration fields and landing page:
 pnpm seed
 ```
 
+New registration attachments use Cloudinary authenticated delivery and can
+only be downloaded through the signed-in event workspace. To convert existing
+public Cloudinary attachment URLs, configure the same Cloudinary credentials
+and MongoDB URI used by the app and inspect the dry-run summary:
+
+```bash
+pnpm migrate:registration-files
+```
+
+After reviewing the eligible count, explicitly apply the migration:
+
+```bash
+pnpm migrate:registration-files -- --apply
+```
+
+The script changes matching assets to authenticated delivery and replaces their
+registration answers with private file metadata. Existing attachments are not
+private until migration completes and Cloudinary cache invalidation takes effect.
+
 Login buttons fill the exact `ADMIN_EMAIL` / `ADMIN_PASSWORD` and
 `DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` values from the server environment; each
 button is shown only when both fields for that account are set, including in
@@ -149,7 +168,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Dashboard role access is enforced by the proxy and role-specific layouts; application links, redirects, revalidation and API URLs use the route registry in `src/lib/routes.ts`.
 - Event, registration-form, participant-filter and export inputs are validated with Zod on the server.
 - Registration uploads accept PDF, JPG, PNG and WebP files; content signatures are checked and uploads are limited to 5 MB total per registration.
-- Registration files use public-delivery Cloudinary URLs; do not collect sensitive documents until private delivery is configured.
+- New registration files use Cloudinary authenticated delivery; downloads require an active admin or the event-owning organization session and stream through a no-store endpoint. Existing public attachment URLs require the documented migration before being considered private.
 - Public pages return `PUBLISHED` and `CLOSED` events; draft and cancelled events remain unavailable.
 - CSV values beginning with `=`, `+`, `-` or `@` are escaped.
 - Add rate limiting, email verification and stronger operational monitoring before production use.

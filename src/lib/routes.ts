@@ -60,5 +60,11 @@ export const routes = {
     upload: "/api/upload",
     participantExport: (eventId: string) =>
       `/api/events/${encodePathSegment(eventId)}/participants/export`,
+    participantFile: (
+      eventId: string,
+      registrationId: string,
+      fieldKey: string,
+    ) =>
+      `/api/events/${encodePathSegment(eventId)}/participants/${encodePathSegment(registrationId)}/files/${encodePathSegment(fieldKey)}`,
   },
 } as const;

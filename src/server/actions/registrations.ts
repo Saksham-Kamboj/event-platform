@@ -157,13 +157,12 @@ export async function registerParticipant(
             field.key,
           );
           uploadedFiles.push(uploaded);
-          answers[field.key] = uploaded.secureUrl;
+          answers[field.key] = uploaded;
         }
       } else if (value !== undefined) {
         answers[field.key] = value;
       }
     }
-
   } catch (error) {
     await cleanupUploadedFiles(uploadedFiles);
     if (error instanceof CloudinaryNotConfiguredError) {
