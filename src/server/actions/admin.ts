@@ -30,7 +30,7 @@ export async function setOrganizationStatus(input: unknown) {
     const organization = await OrganizationModel.findOneAndUpdate(
       { _id: parsed.data.organizationId, role: "ORG" },
       { isActive: parsed.data.isActive },
-      { new: true },
+      { returnDocument: "after" },
     )
       .select("_id isActive")
       .lean();

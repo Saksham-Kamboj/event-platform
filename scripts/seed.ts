@@ -61,7 +61,7 @@ async function seedAdmin(environment: ReturnType<typeof getServerEnv>) {
       role: "ADMIN",
       isActive: true,
     },
-    { upsert: true, new: true, runValidators: true },
+    { upsert: true, returnDocument: "after", runValidators: true },
   );
   console.info(`Admin account ready: ${account.email}`);
 }
@@ -108,7 +108,7 @@ async function seedDemoOrganization(
       role: "ORG",
       isActive: true,
     },
-    { upsert: true, new: true, runValidators: true },
+    { upsert: true, returnDocument: "after", runValidators: true },
   );
   console.info(`Demo organization ready: ${organization.email}`);
   return organization;
@@ -161,7 +161,7 @@ async function seedDemoEvent(organization: {
       },
       $setOnInsert: { registrationCount: 0 },
     },
-    { upsert: true, new: true, runValidators: true },
+    { upsert: true, returnDocument: "after", runValidators: true },
   );
 
   await TicketCategoryModel.updateOne(

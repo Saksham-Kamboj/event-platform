@@ -61,7 +61,7 @@ export async function checkRateLimit(input: unknown, now = Date.now()) {
     RateLimitBucketModel.findOneAndUpdate(
       { key },
       { $inc: { count: 1 }, $setOnInsert: { expiresAt } },
-      { upsert, new: true, setDefaultsOnInsert: true },
+      { upsert, returnDocument: "after", setDefaultsOnInsert: true },
     ).lean();
 
   let bucket;

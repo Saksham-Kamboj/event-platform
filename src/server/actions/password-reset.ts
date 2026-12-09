@@ -55,7 +55,7 @@ const passwordResetStore: PasswordResetStore = {
         $inc: { sessionVersion: 1 },
         $unset: { passwordResetTokenHash: 1, passwordResetExpiresAt: 1 },
       },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     )
       .select("_id")
       .lean();
