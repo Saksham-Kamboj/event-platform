@@ -89,6 +89,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Organization event list with links to each event's management workspace
 - Dynamic dashboard breadcrumbs show the current admin or organization route and event name
 - Shared data tables provide a three-dot row-action menu with Copy row ID first and page-specific actions after it
+- Shared event-workflow order keeps the sidebar, event overview tabs and event-creation steps aligned; event Details and Media remain editable from dedicated workspace steps
 - Persistent event-workspace selector keeps event tools available across organization pages
 - Event overview with per-ticket registration counts, remaining capacity and a 30-day registration chart
 - Step-by-step event creation and editing with validated details, registration windows, Cloudinary banner/logo/gallery uploads, a promotional video link and generated unique slug

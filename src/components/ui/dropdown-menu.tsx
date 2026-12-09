@@ -308,6 +308,7 @@ function DropdownMenuPicker({
   disabled?: boolean;
 }) {
   const [localValue, setLocalValue] = React.useState(defaultValue);
+  const [open, setOpen] = React.useState(false);
   const selectedValue = value ?? localValue;
   const options = collectPickerOptions(children);
   const setValue = (nextValue: string) => {
@@ -324,7 +325,12 @@ function DropdownMenuPicker({
         disabled,
       }}
     >
-      <DropdownMenu>
+      <DropdownMenu
+        open={!disabled && open}
+        onOpenChange={(nextOpen) => {
+          if (!disabled) setOpen(nextOpen);
+        }}
+      >
         {children}
         {name && (
           <input

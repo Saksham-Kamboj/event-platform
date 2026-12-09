@@ -22,6 +22,7 @@ import { formatDate } from "@/lib/utils";
 import { getEventManagementOverview } from "@/server/queries/event-management";
 import { routes, type EventSection } from "@/lib/routes";
 import { BackIconLink } from "@/components/dashboard/back-icon-link";
+import { eventWorkspaceSequence } from "@/lib/event-workflow";
 
 export default async function EventOverview({
   params,
@@ -31,40 +32,19 @@ export default async function EventOverview({
   const { eventId } = await params;
   const data = await getEventManagementOverview(eventId);
   if (!data) notFound();
-  const tabs: EventSection[] = [
-    "overview",
-    "builder",
-    "form",
-    "tickets",
-    "participants",
-    "settings",
-  ];
-  const nextSteps: {
-    name: string;
-    desc: string;
-    href: EventSection;
-  }[] = [
-    {
-      name: "Design your landing page",
-      desc: "Add sections, choose colors and preview your event.",
-      href: "builder",
-    },
-    {
-      name: "Build your registration form",
-      desc: "Choose the information you need from attendees.",
-      href: "form",
-    },
-    {
-      name: "Set up ticket categories",
-      desc: "Define ticket types and capacity.",
-      href: "tickets",
-    },
-    {
-      name: "Manage participants",
-      desc: "Review registrations and export attendee data.",
-      href: "participants",
-    },
-  ];
+  const tabs = eventWorkspaceSequence;
+  const nextStepDescriptions: Partial<Record<EventSection, string>> = {
+    details: "Update the event name, schedule, venue and organizer contact.",
+    media: "Update the banner, logo, gallery and registration window.",
+    tickets: "Define ticket types and capacity.",
+    form: "Choose the information you need from attendees.",
+    builder: "Add sections, choose colors and preview your event.",
+    participants: "Review registrations and export attendee data.",
+  };
+  const nextSteps = eventWorkspaceSequence.flatMap((item) => {
+    const desc = nextStepDescriptions[item.section];
+    return desc ? [{ name: item.title, desc, href: item.section }] : [];
+  });
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -81,7 +61,7 @@ export default async function EventOverview({
               href={routes.dashboard.events.list}
               label="Back to all events"
             />
-            <h1 className="min-w-0 break-words text-3xl font-bold">
+            <h1 className="min-w-0 wrap-break-word text-3xl font-bold">
               {data.event.name}
             </h1>
           </div>
@@ -111,12 +91,12 @@ export default async function EventOverview({
       >
         {tabs.map((tab) => (
           <Link
-            key={tab}
-            href={routes.dashboard.events.section(eventId, tab)}
-            aria-current={tab === "overview" ? "page" : undefined}
-            className={`border-b-2 px-1 pb-3 capitalize ${tab === "overview" ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            key={tab.section}
+            href={routes.dashboard.events.section(eventId, tab.section)}
+            aria-current={tab.section === "overview" ? "page" : undefined}
+            className={`border-b-2 px-1 pb-3 ${tab.section === "overview" ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
           >
-            {tab}
+            {tab.title}
           </Link>
         ))}
       </nav>

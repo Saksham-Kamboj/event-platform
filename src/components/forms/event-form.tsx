@@ -23,16 +23,17 @@ import { routes } from "@/lib/routes";
 type Props = {
   eventId?: string;
   initialValues?: EventFormValues;
+  editStep?: "details" | "media";
 };
 
-export function EventForm({ eventId, initialValues }: Props) {
+export function EventForm({ eventId, initialValues, editStep }: Props) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<EventFormErrors>({});
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [mediaPending, setMediaPending] = useState(false);
-  const [step, setStep] = useState<"details" | "media">("details");
+  const [step, setStep] = useState<"details" | "media">(editStep ?? "details");
   const activeUploads = useRef(new Set<CloudinaryMediaKind>());
   const values = initialValues ?? emptyEventFormValues;
   const isEditing = Boolean(eventId);
@@ -151,11 +152,11 @@ export function EventForm({ eventId, initialValues }: Props) {
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="space-y-5">
       {!isEditing && <EventSetupFlow currentStep={step} />}
-      <div hidden={!isEditing && step !== "details"} className="space-y-5">
+      <div hidden={step !== "details"} className="space-y-5">
         <EventBasicFields values={values} errors={errors} />
         <EventContactFields values={values} errors={errors} />
       </div>
-      <div hidden={!isEditing && step !== "media"} className="space-y-5">
+      <div hidden={step !== "media"} className="space-y-5">
         <EventMediaFields
           values={values}
           errors={errors}
@@ -200,7 +201,7 @@ export function EventForm({ eventId, initialValues }: Props) {
                 ? "Saving…"
                 : "Creating…"
               : isEditing
-                ? "Save changes"
+                ? `Save ${editStep ?? "event"}`
                 : "Create event"}
           </Button>
         )}

@@ -27,10 +27,12 @@ type BreadcrumbItemData = {
 
 const sectionLabels: Record<EventSection, string> = {
   overview: "Event overview",
-  builder: "Landing page",
-  form: "Registration form",
-  participants: "Participants",
+  details: "Details",
+  media: "Media",
   tickets: "Tickets",
+  form: "Registration form",
+  builder: "Landing page",
+  participants: "Participants",
   settings: "Settings",
 };
 

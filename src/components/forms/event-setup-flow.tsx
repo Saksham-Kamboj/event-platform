@@ -4,21 +4,12 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { routes, type EventSection } from "@/lib/routes";
+import {
+  eventCreationSequence,
+  type EventSetupStep,
+} from "@/lib/event-workflow";
 
-const steps: {
-  id: "details" | "media" | "tickets" | "form" | "landing" | "publish";
-  label: string;
-  route?: EventSection;
-}[] = [
-  { id: "details", label: "Details" },
-  { id: "media", label: "Media" },
-  { id: "tickets", label: "Tickets", route: "tickets" },
-  { id: "form", label: "Form", route: "form" },
-  { id: "landing", label: "Landing page", route: "builder" },
-  { id: "publish", label: "Publish", route: "settings" },
-] as const;
-
-export type EventSetupStep = (typeof steps)[number]["id"];
+const steps = eventCreationSequence;
 
 type Props = {
   currentStep: EventSetupStep;
@@ -29,9 +20,9 @@ type Props = {
 export function EventSetupFlow({ currentStep, eventId, children }: Props) {
   const currentIndex = steps.findIndex((step) => step.id === currentStep);
   const previousStep: { label: string; route?: EventSection } | undefined =
-    currentIndex > 2
+    currentIndex > 0
       ? steps[currentIndex - 1]
-      : currentIndex === 2
+      : currentIndex === 0
         ? { label: "Event overview", route: "overview" }
         : undefined;
   const nextStep = steps[currentIndex + 1];
@@ -65,7 +56,7 @@ export function EventSetupFlow({ currentStep, eventId, children }: Props) {
               </>
             );
             const href =
-              eventId && step.route && index <= currentIndex
+              eventId && step.route
                 ? routes.dashboard.events.section(eventId, step.route)
                 : undefined;
 

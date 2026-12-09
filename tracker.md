@@ -63,18 +63,18 @@ Source documents:
 
 ## 2. Organization dashboard
 
-| Requirement                         | Status    | Current evidence                                                                                                                                                    |
-| ----------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Total events created                | Completed | Counted in the organization-scoped [dashboard query](./src/server/queries/dashboard.ts)                                                                             |
-| Active/published events             | Completed | Counted using `PUBLISHED` status                                                                                                                                    |
-| Total registrations                 | Completed | Counted across event IDs owned by the organization                                                                                                                  |
-| Upcoming events                     | Completed | Session-scoped dashboard query lists future events and today's events that have not ended                                                                           |
-| Past events                         | Completed | Session-scoped dashboard query lists earlier events and today's events that have ended                                                                              |
-| Recent registrations                | Completed | Last five registrations are shown on the dashboard                                                                                                                  |
-| Quick create-event action           | Completed | Header and empty-state links open the create-event page                                                                                                             |
-| Organization events list            | Completed | The Events sidebar route opens an organization-scoped list with direct links to each event workspace                                                                |
-| Route-aware sidebar                 | Completed | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) keeps event tools visible with an organization-scoped event selector; Events opens its own list route |
-| Dashboard database failure recovery | Completed | [dashboard error boundary](<./src/app/(dashboard)/dashboard/error.tsx>) explains Atlas IP access and lets users retry                                               |
+| Requirement                         | Status    | Current evidence                                                                                                                                                                                                     |
+| ----------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Total events created                | Completed | Counted in the organization-scoped [dashboard query](./src/server/queries/dashboard.ts)                                                                                                                              |
+| Active/published events             | Completed | Counted using `PUBLISHED` status                                                                                                                                                                                     |
+| Total registrations                 | Completed | Counted across event IDs owned by the organization                                                                                                                                                                   |
+| Upcoming events                     | Completed | Session-scoped dashboard query lists future events and today's events that have not ended                                                                                                                            |
+| Past events                         | Completed | Session-scoped dashboard query lists earlier events and today's events that have ended                                                                                                                               |
+| Recent registrations                | Completed | Last five registrations are shown on the dashboard                                                                                                                                                                   |
+| Quick create-event action           | Completed | Header and empty-state links open the create-event page                                                                                                                                                              |
+| Organization events list            | Completed | The Events sidebar route opens an organization-scoped list with direct links to each event workspace                                                                                                                 |
+| Route-aware sidebar                 | Completed | [event-workflow.ts](./src/lib/event-workflow.ts) supplies one ordered sequence for the workspace sidebar, overview tabs and event setup steps; existing event Details and Media have organization-scoped edit routes |
+| Dashboard database failure recovery | Completed | [dashboard error boundary](<./src/app/(dashboard)/dashboard/error.tsx>) explains Atlas IP access and lets users retry                                                                                                |
 
 ## 3. Event creation
 
@@ -198,15 +198,15 @@ Source documents:
 
 ## 11. UI/UX
 
-| Requirement                    | Status    | Current evidence                                                                                                                                                              |
-| ------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Professional responsive layout | Completed | Landing, auth and dashboard layouts adapt across screen widths with Tailwind grid/flex breakpoints and shared shadcn components                                               |
-| Client and server validation   | Completed | Organization, event, ticket and dynamic registration forms validate in the browser; server actions independently validate with Zod                                            |
-| Loading states                 | Completed | Global, dashboard and event-route skeletons use shadcn Skeleton; shared Buttons expose pending spinners for actions                                                           |
-| Empty states                   | Completed | Dashboard, participants, ticket setup and admin lists show explanatory empty states with relevant next actions                                                                |
-| Clear error messages           | Completed | Field-level errors, inline Alerts and Sonner toasts are mounted globally; route error boundaries provide retry actions                                                        |
-| Easy navigation                | Completed | Dashboard routes, root-linked Gatherly sidebar logo with divider, persistent event selector, route-aware breadcrumbs and signed-in homepage identity lead to relevant screens |
-| Mobile navigation              | Completed | Dashboard sidebar uses the shadcn Sheet on mobile and the header trigger opens it; navigation is scoped to the current event                                                  |
+| Requirement                    | Status    | Current evidence                                                                                                                                                                                       |
+| ------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Professional responsive layout | Completed | Landing, auth and dashboard layouts adapt across screen widths with Tailwind grid/flex breakpoints and shared shadcn components                                                                        |
+| Client and server validation   | Completed | Organization, event, ticket and dynamic registration forms validate in the browser; server actions independently validate with Zod                                                                     |
+| Loading states                 | Completed | Global, dashboard and event-route skeletons use shadcn Skeleton; shared Buttons expose pending spinners for actions                                                                                    |
+| Empty states                   | Completed | Dashboard, participants, ticket setup and admin lists show explanatory empty states with relevant next actions                                                                                         |
+| Clear error messages           | Completed | Field-level errors, inline Alerts and Sonner toasts are mounted globally; route error boundaries provide retry actions                                                                                 |
+| Easy navigation                | Completed | Dashboard routes, root-linked Gatherly sidebar logo with divider, ordered event workspace, persistent event selector, route-aware breadcrumbs and signed-in homepage identity lead to relevant screens |
+| Mobile navigation              | Completed | Dashboard sidebar uses the shadcn Sheet on mobile and the header trigger opens it; navigation is scoped to the current event                                                                           |
 
 ## 12. shadcn/ui
 

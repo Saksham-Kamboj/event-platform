@@ -1,5 +1,12 @@
 export type EventSection =
-  "overview" | "builder" | "form" | "participants" | "tickets" | "settings";
+  | "overview"
+  | "details"
+  | "media"
+  | "tickets"
+  | "form"
+  | "builder"
+  | "participants"
+  | "settings";
 
 function encodePathSegment(value: string) {
   return encodeURIComponent(value);

@@ -3,6 +3,7 @@ import {
   CalendarDays,
   FileText,
   Globe2,
+  Image,
   LayoutDashboard,
   Plus,
   Settings,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import type { AppRole } from "@/lib/rbac";
 import { routes, type EventSection } from "@/lib/routes";
+import { eventWorkspaceSequence } from "@/lib/event-workflow";
 
 type SidebarNavigationItem = {
   title: string;
@@ -69,25 +71,24 @@ export function getPrimaryNavigationItems(
   ];
 }
 
-const eventWorkspaceItems: {
-  title: string;
-  section: EventSection;
-  icon: LucideIcon;
-}[] = [
-  { title: "Event overview", section: "overview", icon: LayoutDashboard },
-  { title: "Landing page", section: "builder", icon: Globe2 },
-  { title: "Registration form", section: "form", icon: FileText },
-  { title: "Participants", section: "participants", icon: Users },
-  { title: "Tickets", section: "tickets", icon: Ticket },
-  { title: "Settings", section: "settings", icon: Settings },
-];
+const eventWorkspaceIcons: Record<EventSection, LucideIcon> = {
+  overview: LayoutDashboard,
+  details: CalendarDays,
+  media: Image,
+  tickets: Ticket,
+  form: FileText,
+  builder: Globe2,
+  participants: Users,
+  settings: Settings,
+};
 
 export function getEventNavigationItems(
   eventId: string,
   activeSection?: string,
 ): (SidebarNavigationItem & { section: EventSection })[] {
-  return eventWorkspaceItems.map((item) => ({
+  return eventWorkspaceSequence.map((item) => ({
     ...item,
+    icon: eventWorkspaceIcons[item.section],
     url: routes.dashboard.events.section(eventId, item.section),
     isActive: activeSection === item.section,
   }));
