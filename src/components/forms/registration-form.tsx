@@ -1,58 +1,86 @@
 "use client";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { registerParticipant } from "@/server/actions/registrations";
+
+import { useActionState, useState, type FormEvent } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { RegistrationFieldInput } from "@/components/forms/registration-field-input";
+import { registerParticipant } from "@/server/actions/registrations";
+import {
+  createRegistrationSchema,
+  getRegistrationFormValues,
+  type RegistrationField,
+} from "@/lib/validations/registration-form";
+
 type Ticket = { id: string; name: string; remaining: number };
-type Props = { slug: string; tickets: Ticket[] };
-export function RegistrationForm({ slug, tickets }: Props) {
-  const router = useRouter();
-  const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
-  async function submit(form: FormData) {
-    setPending(true);
-    setError("");
-    try {
-      const result = await registerParticipant(slug, Object.fromEntries(form));
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      router.push(`/event/${slug}/success/${result.data.code}`);
-    } finally {
-      setPending(false);
+type Props = {
+  slug: string;
+  tickets: Ticket[];
+  fields: RegistrationField[];
+};
+
+export function RegistrationForm({ slug, tickets, fields }: Props) {
+  const action = registerParticipant.bind(null, slug);
+  const [state, formAction, pending] = useActionState(action, { error: "" });
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  function validateBeforeSubmit(event: FormEvent<HTMLFormElement>) {
+    const formData = new FormData(event.currentTarget);
+    const parsed = createRegistrationSchema(fields).safeParse(
+      getRegistrationFormValues(formData, fields),
+    );
+    if (parsed.success) {
+      setFieldErrors({});
+      return;
     }
+
+    event.preventDefault();
+    const nextErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] ?? "");
+      if (key && !nextErrors[key]) nextErrors[key] = issue.message;
+    }
+    setFieldErrors(nextErrors);
   }
+
   return (
-    <form action={submit} className="space-y-4">
-      <div>
-        <Label htmlFor="registration-name">Full name</Label>
-        <Input id="registration-name" name="name" required minLength={2} />
-      </div>
-      <div>
-        <Label htmlFor="registration-email">Email address</Label>
-        <Input id="registration-email" name="email" type="email" required />
-      </div>
-      <div>
-        <Label htmlFor="registration-phone">Phone number</Label>
-        <Input id="registration-phone" name="phone" required minLength={7} />
-      </div>
-      <div>
+    <form
+      action={formAction}
+      onSubmit={validateBeforeSubmit}
+      className="space-y-4"
+    >
+      {fields.map((field) => (
+        <RegistrationFieldInput
+          key={field.key}
+          field={field}
+          error={fieldErrors[field.key]}
+        />
+      ))}
+      <div className="space-y-2">
         <Label htmlFor="ticket-category">Ticket category</Label>
-        <select className="field" name="ticketCategoryId" required>
-          {tickets.map((ticket) => (
-            <option key={ticket.id} value={ticket.id}>
-              {ticket.name} · {ticket.remaining} left
-            </option>
-          ))}
-        </select>
+        <Select name="ticketCategoryId" required defaultValue={tickets[0]?.id}>
+          <SelectTrigger id="ticket-category" className="w-full">
+            <SelectValue placeholder="Choose a ticket" />
+          </SelectTrigger>
+          <SelectContent>
+            {tickets.map((ticket) => (
+              <SelectItem key={ticket.id} value={ticket.id}>
+                {ticket.name} · {ticket.remaining} left
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
-      {error && (
+      {state.error && (
         <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       )}
       <Button
@@ -63,7 +91,7 @@ export function RegistrationForm({ slug, tickets }: Props) {
       >
         {pending ? "Registering…" : "Complete registration"}
       </Button>
-      <p className="text-center text-xs text-slate-400">
+      <p className="text-center text-xs text-muted-foreground">
         Free registration · No payment required
       </p>
     </form>

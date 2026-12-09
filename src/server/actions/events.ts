@@ -8,6 +8,7 @@ import { TicketCategoryModel } from "@/models/ticket-category";
 import { FormFieldModel } from "@/models/form-field";
 import { LandingPageModel } from "@/models/landing-page";
 import { createDefaultLandingPage } from "@/lib/landing-page-defaults";
+import { defaultRegistrationFields } from "@/lib/validations/registration-form";
 import { slugify } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
 function toIstDate(value: string) {
@@ -51,32 +52,12 @@ export async function createEvent(input: unknown) {
         quantity: parsed.data.maxRegistrations ?? 100,
         order: 0,
       }),
-      FormFieldModel.insertMany([
-        {
+      FormFieldModel.insertMany(
+        defaultRegistrationFields.map((field) => ({
+          ...field,
           eventId: event._id,
-          key: "name",
-          label: "Full name",
-          type: "text",
-          required: true,
-          order: 0,
-        },
-        {
-          eventId: event._id,
-          key: "email",
-          label: "Email address",
-          type: "email",
-          required: true,
-          order: 1,
-        },
-        {
-          eventId: event._id,
-          key: "phone",
-          label: "Phone number",
-          type: "phone",
-          required: true,
-          order: 2,
-        },
-      ]),
+        })),
+      ),
       LandingPageModel.create({
         eventId: event._id,
         ...createDefaultLandingPage({

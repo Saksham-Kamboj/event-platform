@@ -38,7 +38,11 @@ export default async function PublicEventPage({
                   Registration is not available for this event.
                 </p>
               ) : (
-                <RegistrationForm slug={slug} tickets={data.tickets} />
+                <RegistrationForm
+                  slug={slug}
+                  tickets={data.tickets}
+                  fields={data.fields}
+                />
               )}
             </CardContent>
           </Card>

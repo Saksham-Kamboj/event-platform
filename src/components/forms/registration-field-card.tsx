@@ -1,0 +1,309 @@
+"use client";
+
+import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  registrationFieldTypes,
+  type RegistrationField,
+  type RegistrationFieldType,
+} from "@/lib/validations/registration-form";
+
+const typeLabels: Record<RegistrationFieldType, string> = {
+  text: "Short text",
+  textarea: "Long text",
+  email: "Email",
+  phone: "Phone",
+  number: "Number",
+  select: "Dropdown",
+  radio: "Radio",
+  checkbox: "Checkboxes",
+  date: "Date",
+};
+
+type Props = {
+  field: RegistrationField;
+  index: number;
+  total: number;
+  error?: string;
+  onChange: (field: RegistrationField) => void;
+  onMove: (from: number, to: number) => void;
+  onRemove: (key: string) => void;
+};
+
+function isDefaultField(key: string) {
+  return ["name", "email", "phone"].includes(key);
+}
+
+function isChoiceType(type: RegistrationFieldType) {
+  return ["select", "radio", "checkbox"].includes(type);
+}
+
+export function RegistrationFieldCard({
+  field,
+  index,
+  total,
+  error,
+  onChange,
+  onMove,
+  onRemove,
+}: Props) {
+  const isDefault = isDefaultField(field.key);
+  const labelId = `registration-field-${field.key}-label`;
+
+  function updateValidation(
+    key: keyof RegistrationField["validation"],
+    value: string,
+  ) {
+    const number = value === "" ? undefined : Number(value);
+    onChange({
+      ...field,
+      validation: {
+        ...field.validation,
+        [key]: number,
+      },
+    });
+  }
+
+  function updateType(type: RegistrationFieldType) {
+    const isChoice = isChoiceType(type);
+    onChange({
+      ...field,
+      type,
+      options: isChoice
+        ? field.options.length
+          ? field.options
+          : ["Option 1", "Option 2"]
+        : [],
+      validation:
+        type === "number"
+          ? {}
+          : ["text", "textarea", "email", "phone"].includes(type)
+            ? {
+                minLength: field.validation.minLength,
+                maxLength: field.validation.maxLength,
+              }
+            : {},
+    });
+  }
+
+  return (
+    <Card>
+      <CardHeader className="flex-row items-center justify-between gap-3">
+        <div className="min-w-0">
+          <CardTitle className="truncate">
+            {field.label || `Field ${index + 1}`}
+          </CardTitle>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {isDefault ? "Default attendee field" : typeLabels[field.type]}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Move ${field.label} up`}
+            disabled={index === 0}
+            onClick={() => onMove(index, index - 1)}
+          >
+            <ArrowUp aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Move ${field.label} down`}
+            disabled={index === total - 1}
+            onClick={() => onMove(index, index + 1)}
+          >
+            <ArrowDown aria-hidden="true" />
+          </Button>
+          {!isDefault && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Remove ${field.label}`}
+              onClick={() => onRemove(field.key)}
+            >
+              <Trash2 aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor={labelId}>Field label</Label>
+            <Input
+              id={labelId}
+              value={field.label}
+              maxLength={100}
+              aria-invalid={Boolean(error)}
+              onChange={(event) =>
+                onChange({ ...field, label: event.currentTarget.value })
+              }
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`registration-field-${field.key}-type`}>
+              Field type
+            </Label>
+            <Select
+              value={field.type}
+              disabled={isDefault}
+              onValueChange={(value) => {
+                const nextType = registrationFieldTypes.find(
+                  (type) => type === value,
+                );
+                if (nextType) updateType(nextType);
+              }}
+            >
+              <SelectTrigger
+                id={`registration-field-${field.key}-type`}
+                className="w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {registrationFieldTypes.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    {typeLabels[type]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <div className="flex items-start gap-2">
+          <Checkbox
+            id={`registration-field-${field.key}-required`}
+            checked={field.required}
+            disabled={isDefault}
+            onCheckedChange={(checked) =>
+              onChange({ ...field, required: checked === true })
+            }
+          />
+          <div className="space-y-1">
+            <Label htmlFor={`registration-field-${field.key}-required`}>
+              Required
+            </Label>
+            {isDefault && (
+              <p className="text-xs text-muted-foreground">
+                Name, email and phone stay required for every registration.
+              </p>
+            )}
+          </div>
+        </div>
+        {isChoiceType(field.type) && (
+          <div className="space-y-2">
+            <Label htmlFor={`registration-field-${field.key}-options`}>
+              Options (one per line)
+            </Label>
+            <Textarea
+              id={`registration-field-${field.key}-options`}
+              rows={4}
+              value={field.options.join("\n")}
+              aria-invalid={Boolean(error?.includes("option"))}
+              onChange={(event) =>
+                onChange({
+                  ...field,
+                  options: event.currentTarget.value
+                    .split("\n")
+                    .map((option) => option.trim())
+                    .filter(Boolean),
+                })
+              }
+            />
+            <p className="text-xs text-muted-foreground">
+              Add up to 20 unique options.
+            </p>
+          </div>
+        )}
+        {field.type === "number" && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor={`registration-field-${field.key}-min`}>
+                Minimum value
+              </Label>
+              <Input
+                id={`registration-field-${field.key}-min`}
+                type="number"
+                value={field.validation.min ?? ""}
+                onChange={(event) =>
+                  updateValidation("min", event.currentTarget.value)
+                }
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={`registration-field-${field.key}-max`}>
+                Maximum value
+              </Label>
+              <Input
+                id={`registration-field-${field.key}-max`}
+                type="number"
+                value={field.validation.max ?? ""}
+                onChange={(event) =>
+                  updateValidation("max", event.currentTarget.value)
+                }
+              />
+            </div>
+          </div>
+        )}
+        {["text", "textarea", "email", "phone"].includes(field.type) && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor={`registration-field-${field.key}-min-length`}>
+                Minimum length
+              </Label>
+              <Input
+                id={`registration-field-${field.key}-min-length`}
+                type="number"
+                min={0}
+                max={5000}
+                step={1}
+                value={field.validation.minLength ?? ""}
+                onChange={(event) =>
+                  updateValidation("minLength", event.currentTarget.value)
+                }
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={`registration-field-${field.key}-max-length`}>
+                Maximum length
+              </Label>
+              <Input
+                id={`registration-field-${field.key}-max-length`}
+                type="number"
+                min={1}
+                max={5000}
+                step={1}
+                value={field.validation.maxLength ?? ""}
+                onChange={(event) =>
+                  updateValidation("maxLength", event.currentTarget.value)
+                }
+              />
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

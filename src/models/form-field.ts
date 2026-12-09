@@ -36,5 +36,6 @@ const formFieldSchema = new Schema(
   },
   { timestamps: true },
 );
+formFieldSchema.index({ eventId: 1, key: 1 }, { unique: true });
 export const FormFieldModel =
   models.FormField || model("FormField", formFieldSchema);

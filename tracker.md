@@ -34,7 +34,7 @@ Source documents:
 | Organization dashboard            | Completed                 |
 | Event creation                    | Completed                 |
 | Landing page builder              | Completed                 |
-| Dynamic registration form builder | Pending                   |
+| Dynamic registration form builder | Completed                 |
 | Ticket categories and capacity    | Partial                   |
 | Publishing and public link        | Partial                   |
 | Participant registration          | Partial                   |
@@ -106,20 +106,20 @@ Source documents:
 
 ## 5. Dynamic registration form builder
 
-| Requirement                          | Status    | Current evidence                                                                         |
-| ------------------------------------ | --------- | ---------------------------------------------------------------------------------------- |
-| Default name, email and phone fields | Completed | Created automatically in [events.ts](./src/server/actions/events.ts)                     |
-| Add/remove custom fields             | Pending   | Form page is a placeholder; no action or UI exists                                       |
-| Required/optional fields             | Partial   | Schema/model supports `required`, but custom fields cannot be managed                    |
-| Short and long text fields           | Partial   | Model types exist for `text` and `textarea`, but no builder/rendering exists             |
-| Email, phone and number fields       | Partial   | Model types exist, but no builder/runtime public form exists                             |
-| Dropdown, radio and checkbox fields  | Partial   | Model types/options exist, but no builder/runtime public form exists                     |
-| Date fields                          | Partial   | Model type exists, but no builder/runtime public form exists                             |
-| Custom field options                 | Partial   | `options[]` exists in the model, but no editor exists                                    |
-| Basic server validation              | Partial   | Base name/email/phone/ticket validation exists; dynamic fields are not runtime-validated |
-| Custom validation rules              | Pending   | Validation fields exist in the model, but no UI or runtime implementation exists         |
-| Public form appears dynamically      | Pending   | Public registration form is still fixed to name, email and phone                         |
-| File upload fields                   | Pending   | Bonus item                                                                               |
+| Requirement                          | Status    | Current evidence                                                                                                                             |
+| ------------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default name, email and phone fields | Completed | Created automatically in [events.ts](./src/server/actions/events.ts)                                                                         |
+| Add/remove custom fields             | Completed | Fields can be added, removed and reordered in the form builder and saved by an ownership-checked action                                      |
+| Required/optional fields             | Completed | Custom fields can be marked required or optional; identity fields remain required                                                            |
+| Short and long text fields           | Completed | Short text and textarea fields are configurable and rendered on the public form                                                              |
+| Email, phone and number fields       | Completed | Email and phone formats and numeric ranges are validated on both client and server                                                           |
+| Dropdown, radio and checkbox fields  | Completed | Single- and multiple-choice controls use configured options                                                                                  |
+| Date fields                          | Completed | Date inputs are rendered and checked as valid calendar dates                                                                                 |
+| Custom field options                 | Completed | Dropdown, radio and checkbox choices are editable and server-validated                                                                       |
+| Basic server validation              | Completed | The registration action builds a Zod schema from saved fields and validates before reserving ticket capacity                                 |
+| Custom validation rules              | Completed | Text length and numeric range rules are configurable and enforced by the generated Zod schema                                                |
+| Public form appears dynamically      | Completed | The public page loads saved fields and renders matching inputs through [registration-form.tsx](./src/components/forms/registration-form.tsx) |
+| File upload fields                   | Pending   | Bonus item; public file uploads are not implemented                                                                                          |
 
 ## 6. Ticket categories and capacity
 
@@ -141,7 +141,7 @@ Source documents:
 | Unique readable public slug | Completed | Slug generation and collision suffixing in [events.ts](./src/server/actions/events.ts)                                                                                             |
 | Public page without login   | Completed | Public route reads only published events                                                                                                                                           |
 | Full public landing page    | Completed | Published event pages render saved templates, visible sections, event media and registration using [landing-page-renderer.tsx](./src/components/landing/landing-page-renderer.tsx) |
-| Fill registration form      | Completed | Fixed base form is public                                                                                                                                                          |
+| Fill registration form      | Completed | Public event pages render the saved dynamic registration fields                                                                                                                    |
 | Pick ticket category        | Completed | Public form submits a ticket category                                                                                                                                              |
 | Publish event               | Completed | [publish-button.tsx](./src/components/forms/publish-button.tsx) calls the publish action                                                                                           |
 | Unpublish event             | Pending   | No action/UI found                                                                                                                                                                 |
@@ -151,7 +151,7 @@ Source documents:
 
 | Requirement                            | Status    | Current evidence                                                                                   |
 | -------------------------------------- | --------- | -------------------------------------------------------------------------------------------------- |
-| Save submitted fields                  | Partial   | Name, email, phone and base `answers` are saved; dynamic fields are not collected                  |
+| Save submitted fields                  | Completed | Name, email, phone and validated custom field values are saved in registration `answers`           |
 | Unique registration ID                 | Completed | Registration code is generated and stored                                                          |
 | Store selected ticket category         | Completed | Registration stores `ticketCategoryId`                                                             |
 | Confirmation page                      | Completed | [success page](./src/app/event/[slug]/success/[code]/page.tsx) reads and displays the registration |

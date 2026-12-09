@@ -5,6 +5,7 @@ import { EventModel } from "@/models/event";
 import { LandingPageModel } from "@/models/landing-page";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { getOwnedEvent } from "@/server/queries/events";
+import { getRegistrationFields } from "@/server/queries/registration-forms";
 
 function getLandingPageData(
   landing: Record<string, unknown> | null,
@@ -62,9 +63,10 @@ export async function getPublicLandingPage(slug: string) {
   const event = await EventModel.findOne({ slug, status: "PUBLISHED" }).lean();
   if (!event) return null;
 
-  const [landing, tickets] = await Promise.all([
+  const [landing, tickets, fields] = await Promise.all([
     LandingPageModel.findOne({ eventId: event._id }).lean(),
     TicketCategoryModel.find({ eventId: event._id }).sort({ order: 1 }).lean(),
+    getRegistrationFields(String(event._id)),
   ]);
   const remainingSeats = event.maxRegistrations
     ? Math.max(0, event.maxRegistrations - event.registrationCount)
@@ -97,5 +99,6 @@ export async function getPublicLandingPage(slug: string) {
         remaining: Math.max(0, ticket.quantity - ticket.soldCount),
       }))
       .filter((ticket) => ticket.remaining > 0),
+    fields,
   };
 }

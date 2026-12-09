@@ -1,62 +1,114 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
+import {
+  createRegistrationSchema,
+  getRegistrationFormValues,
+} from "@/lib/validations/registration-form";
 import { EventModel } from "@/models/event";
-import { TicketCategoryModel } from "@/models/ticket-category";
 import { RegistrationModel } from "@/models/registration";
-import { FormFieldModel } from "@/models/form-field";
+import { TicketCategoryModel } from "@/models/ticket-category";
+import { getRegistrationFields } from "@/server/queries/registration-forms";
 
-const baseSchema = z.object({
-  name: z.string().min(2),
-  email: z.email(),
-  phone: z.string().min(7),
-  ticketCategoryId: z.string().min(1),
-});
+export type RegistrationActionState = {
+  error: string;
+};
+
+const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
 function makeCode() {
   return `GT${Date.now().toString().slice(-6)}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
 }
 
-export async function registerParticipant(slug: string, input: unknown) {
+function isDuplicateKeyError(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === 11000
+  );
+}
+
+function getIssueMessage(
+  error: z.ZodError,
+  fields: Awaited<ReturnType<typeof getRegistrationFields>>,
+) {
+  const issue = error.issues[0];
+  if (!issue) return "Please check your details";
+  const key = String(issue.path[0] ?? "");
+  const field = fields.find((candidate) => candidate.key === key);
+  return field ? `${field.label}: ${issue.message}` : issue.message;
+}
+
+export async function registerParticipant(
+  slug: string,
+  _previousState: RegistrationActionState,
+  formData: FormData,
+): Promise<RegistrationActionState> {
+  const parsedSlug = slugSchema.safeParse(slug);
+  if (!parsedSlug.success) {
+    return { error: "This event is not available for registration" };
+  }
+
   await connectDB();
-  const event = await EventModel.findOne({ slug, status: "PUBLISHED" });
-  if (!event)
-    return {
-      ok: false as const,
-      error: "This event is not available for registration",
-    };
-  const parsed = baseSchema.safeParse(input);
-  if (!parsed.success)
-    return {
-      ok: false as const,
-      error: parsed.error.issues[0]?.message ?? "Please check your details",
-    };
-  if (event.registrationStart && event.registrationStart > new Date())
-    return { ok: false as const, error: "Registration has not opened yet" };
-  if (event.registrationEnd && event.registrationEnd < new Date())
-    return { ok: false as const, error: "Registration is closed" };
+  const event = await EventModel.findOne({
+    slug: parsedSlug.data,
+    status: "PUBLISHED",
+  });
+  if (!event) {
+    return { error: "This event is not available for registration" };
+  }
+
+  const fields = await getRegistrationFields(String(event._id));
+  const formValues = getRegistrationFormValues(formData, fields);
+  const parsed = createRegistrationSchema(fields).safeParse(formValues);
+  if (!parsed.success) {
+    return { error: getIssueMessage(parsed.error, fields) };
+  }
+
+  const name = parsed.data.name;
+  const email = parsed.data.email;
+  const phone = parsed.data.phone;
+  const ticketCategoryId = parsed.data.ticketCategoryId;
+  if (
+    typeof name !== "string" ||
+    typeof email !== "string" ||
+    typeof phone !== "string" ||
+    typeof ticketCategoryId !== "string"
+  ) {
+    return { error: "Please check your registration details" };
+  }
+
+  if (event.registrationStart && event.registrationStart > new Date()) {
+    return { error: "Registration has not opened yet" };
+  }
+  if (event.registrationEnd && event.registrationEnd < new Date()) {
+    return { error: "Registration is closed" };
+  }
   if (
     await RegistrationModel.exists({
       eventId: event._id,
-      email: parsed.data.email,
+      email: email.toLowerCase(),
     })
-  )
-    return {
-      ok: false as const,
-      error: "This email is already registered for the event",
-    };
+  ) {
+    return { error: "This email is already registered for the event" };
+  }
+
   const ticket = await TicketCategoryModel.findOneAndUpdate(
     {
-      _id: parsed.data.ticketCategoryId,
+      _id: ticketCategoryId,
       eventId: event._id,
       $expr: { $lt: ["$soldCount", "$quantity"] },
     },
     { $inc: { soldCount: 1 } },
-    { new: true },
+    { returnDocument: "after" },
   );
-  if (!ticket)
-    return { ok: false as const, error: "This ticket category is sold out" };
+  if (!ticket) {
+    return { error: "This ticket category is sold out" };
+  }
+
   const reservedEvent =
     event.maxRegistrations === undefined || event.maxRegistrations === null
       ? event
@@ -66,34 +118,36 @@ export async function registerParticipant(slug: string, input: unknown) {
             $expr: { $lt: ["$registrationCount", "$maxRegistrations"] },
           },
           { $inc: { registrationCount: 1 } },
-          { new: true },
+          { returnDocument: "after" },
         );
   if (!reservedEvent) {
     await TicketCategoryModel.updateOne(
       { _id: ticket._id },
       { $inc: { soldCount: -1 } },
     );
-    return { ok: false as const, error: "All event seats are full" };
+    return { error: "All event seats are full" };
   }
-  try {
-    const fields = await FormFieldModel.find({ eventId: event._id }).lean();
-    const answers: Record<string, unknown> = {};
-    for (const field of fields) {
-      if (field.key in (input as Record<string, unknown>))
-        answers[field.key] = (input as Record<string, unknown>)[field.key];
-      if (field.required && !answers[field.key])
-        throw new Error(`${field.label} is required`);
+
+  const answers: Record<string, unknown> = {};
+  for (const field of fields) {
+    if (!["name", "email", "phone"].includes(field.key)) {
+      const value = parsed.data[field.key];
+      if (value !== undefined) answers[field.key] = value;
     }
-    const record = await RegistrationModel.create({
+  }
+
+  let registrationCode: string;
+  try {
+    const registration = await RegistrationModel.create({
       eventId: event._id,
       ticketCategoryId: ticket._id,
       registrationCode: makeCode(),
-      name: parsed.data.name,
-      email: parsed.data.email,
-      phone: parsed.data.phone,
+      name,
+      email: email.toLowerCase(),
+      phone,
       answers,
     });
-    return { ok: true as const, data: { code: record.registrationCode } };
+    registrationCode = registration.registrationCode;
   } catch (error) {
     await Promise.all([
       TicketCategoryModel.updateOne(
@@ -110,14 +164,15 @@ export async function registerParticipant(slug: string, input: unknown) {
           ]
         : []),
     ]);
-    if (error instanceof Error && error.message.includes("duplicate"))
+
+    if (isDuplicateKeyError(error)) {
       return {
-        ok: false as const,
         error: "This email is already registered for the event",
       };
-    return {
-      ok: false as const,
-      error: error instanceof Error ? error.message : "Registration failed",
-    };
+    }
+    console.error("Participant registration could not be saved");
+    return { error: "Registration failed. Please try again." };
   }
+
+  redirect(`/event/${parsedSlug.data}/success/${registrationCode}`);
 }
