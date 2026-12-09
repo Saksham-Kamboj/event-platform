@@ -197,15 +197,15 @@ Source documents:
 
 ## 11. UI/UX
 
-| Requirement                    | Status    | Current evidence                                                                                                                                     |
-| ------------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Professional responsive layout | Completed | Landing, auth and dashboard layouts adapt across screen widths with Tailwind grid/flex breakpoints and shared shadcn components                      |
-| Client and server validation   | Completed | Organization, event, ticket and dynamic registration forms validate in the browser; server actions independently validate with Zod                   |
-| Loading states                 | Completed | Global, dashboard and event-route skeletons use shadcn Skeleton; shared Buttons expose pending spinners for actions                                  |
-| Empty states                   | Completed | Dashboard, participants, ticket setup and admin lists show explanatory empty states with relevant next actions                                       |
-| Clear error messages           | Completed | Field-level errors, inline Alerts and Sonner toasts are mounted globally; route error boundaries provide retry actions                               |
-| Easy navigation                | Completed | Dashboard routes, persistent event selector, route-aware breadcrumbs and the signed-in homepage identity/dashboard link lead to each relevant screen |
-| Mobile navigation              | Completed | Dashboard sidebar uses the shadcn Sheet on mobile and the header trigger opens it; navigation is scoped to the current event                         |
+| Requirement                    | Status    | Current evidence                                                                                                                                                              |
+| ------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Professional responsive layout | Completed | Landing, auth and dashboard layouts adapt across screen widths with Tailwind grid/flex breakpoints and shared shadcn components                                               |
+| Client and server validation   | Completed | Organization, event, ticket and dynamic registration forms validate in the browser; server actions independently validate with Zod                                            |
+| Loading states                 | Completed | Global, dashboard and event-route skeletons use shadcn Skeleton; shared Buttons expose pending spinners for actions                                                           |
+| Empty states                   | Completed | Dashboard, participants, ticket setup and admin lists show explanatory empty states with relevant next actions                                                                |
+| Clear error messages           | Completed | Field-level errors, inline Alerts and Sonner toasts are mounted globally; route error boundaries provide retry actions                                                        |
+| Easy navigation                | Completed | Dashboard routes, root-linked Gatherly sidebar logo with divider, persistent event selector, route-aware breadcrumbs and signed-in homepage identity lead to relevant screens |
+| Mobile navigation              | Completed | Dashboard sidebar uses the shadcn Sheet on mobile and the header trigger opens it; navigation is scoped to the current event                                                  |
 
 ## 12. shadcn/ui
 

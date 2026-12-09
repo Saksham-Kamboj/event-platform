@@ -22,6 +22,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
 import {
@@ -81,16 +82,14 @@ export function AppSidebar({
               asChild
               className="data-[slot=sidebar-menu-button]:p-1.5!"
             >
-              <Link
-                href={routes.dashboard.home}
-                onClick={closeMobileNavigation}
-              >
+              <Link href={routes.home} onClick={closeMobileNavigation}>
                 <Command className="size-5!" />
                 <span className="text-base font-semibold">Gatherly</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+        <SidebarSeparator className="-mx-2 w-[calc(100%+1rem)]" />
       </SidebarHeader>
       <SidebarContent>
         {user.role !== "ADMIN" && (
