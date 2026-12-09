@@ -154,7 +154,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 
 - Hard deletion is limited to draft or cancelled events with zero registrations. Organization owners can delete their own events; administrators can delete cancelled events. Events with registrations are retained and cancelled/taken down instead.
 - Email confirmations require valid Resend credentials and a sender address in `.env.local`.
-- Rate limiting and full database-backed integration tests are not included. The automated unit suite covers role/scope policies, status rules, event setup failure cleanup, and registration concurrency and rollback behavior.
+- Full database-backed integration tests are not included. The automated unit suite covers role/scope policies, status rules, event setup failure cleanup, registration concurrency and rollback behavior, and fixed-window rate-limit behavior.
 - Event creation and participant registration use MongoDB transactions when the database supports them. Standalone local MongoDB falls back to compensating cleanup/rollback; that fallback is best-effort and is not equivalent to a transaction if the process stops mid-operation. Use a replica-set MongoDB deployment for crash-safe multi-document consistency.
 
 ## Security notes
@@ -169,9 +169,10 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Event, registration-form, participant-filter and export inputs are validated with Zod on the server.
 - Registration uploads accept PDF, JPG, PNG and WebP files; content signatures are checked and uploads are limited to 5 MB total per registration.
 - New registration files use Cloudinary authenticated delivery; downloads require an active admin or the event-owning organization session and stream through a no-store endpoint. Existing public attachment URLs require the documented migration before being considered private.
+- Login attempts, organization signups, public event registrations and authenticated image uploads use shared MongoDB fixed-window rate limits. Limits are 8 credential attempts and 30 attempts per IP per 15 minutes; 5 organization signups per IP per hour; 12 event registrations per IP/event and 5 per IP/email/event per hour; and 30 image uploads per organization/IP per 15 minutes with a 100 per organization hourly cap. Buckets contain HMAC identifiers and expire automatically; storage failures fail closed for these operations.
 - Public pages return `PUBLISHED` and `CLOSED` events; draft and cancelled events remain unavailable.
 - CSV values beginning with `=`, `+`, `-` or `@` are escaped.
-- Add rate limiting, email verification and stronger operational monitoring before production use.
+- Add email verification and stronger operational monitoring before production use.
 
 ## Assumptions
 

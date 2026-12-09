@@ -6,6 +6,7 @@ import { OrganizationModel } from "@/models/organization";
 import { loginSchema } from "@/lib/validations/auth";
 import { routes } from "@/lib/routes";
 import { applyActiveAccountToSession } from "@/server/authorization-scope";
+import { checkRateLimit, getClientIp } from "@/server/rate-limit";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
@@ -16,9 +17,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(raw) {
+      async authorize(raw, request) {
         const parsed = loginSchema.safeParse(raw);
         if (!parsed.success) return null;
+        const ip = getClientIp(request.headers);
+        const [ipLimit, credentialLimit] = await Promise.all([
+          checkRateLimit({
+            scope: "login-ip",
+            identity: ip,
+            limit: 30,
+            windowSeconds: 15 * 60,
+          }),
+          checkRateLimit({
+            scope: "login-credential",
+            identity: `${ip}:${parsed.data.email}`,
+            limit: 8,
+            windowSeconds: 15 * 60,
+          }),
+        ]);
+        if (!ipLimit.allowed || !credentialLimit.allowed) return null;
         await connectDB();
         const user = await OrganizationModel.findOne({
           email: parsed.data.email,

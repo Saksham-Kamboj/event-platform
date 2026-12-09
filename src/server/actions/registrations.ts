@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { routes } from "@/lib/routes";
@@ -31,6 +32,7 @@ import {
   RegistrationReservationError,
   reserveRegistration,
 } from "@/server/services/registration-reservation";
+import { checkRateLimit, getClientIp } from "@/server/rate-limit";
 
 export type RegistrationActionState = {
   error: string;
@@ -94,6 +96,17 @@ export async function registerParticipant(
     return { error: "This event is not available for registration" };
   }
 
+  const ip = getClientIp(await headers());
+  const ipLimit = await checkRateLimit({
+    scope: "event-register-ip",
+    identity: `${ip}:${parsedSlug.data}`,
+    limit: 12,
+    windowSeconds: 60 * 60,
+  });
+  if (!ipLimit.allowed) {
+    return { error: "Too many registration attempts. Try again later." };
+  }
+
   await connectDB();
   const event = await EventModel.findOne({
     slug: parsedSlug.data,
@@ -140,6 +153,16 @@ export async function registerParticipant(
     typeof ticketCategoryId !== "string"
   ) {
     return { error: "Please check your registration details" };
+  }
+
+  const emailLimit = await checkRateLimit({
+    scope: "event-register-email",
+    identity: `${ip}:${parsedSlug.data}:${email}`,
+    limit: 5,
+    windowSeconds: 60 * 60,
+  });
+  if (!emailLimit.allowed) {
+    return { error: "Too many registration attempts. Try again later." };
   }
 
   const answers: Record<string, unknown> = {};

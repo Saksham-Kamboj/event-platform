@@ -185,7 +185,7 @@ Overview, stack and reasons, setup steps, `.env.example`, ER diagram (use dbdiag
 - CSV export: escape values starting with `= + - @`.
 - Public pages return PUBLISHED and CLOSED events; hide draft/cancelled. CLOSED events remain viewable but do not accept registrations.
 - Secrets only in `.env`; `.env.example` has placeholders.
-- Rate limit not required; mention as a known limitation.
+- Apply shared server-side rate limits to login, organization signup, event registration and image upload; document the limits and storage strategy.
 
 ---
 
