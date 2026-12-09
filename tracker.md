@@ -40,6 +40,7 @@ Source documents:
 | Participant registration          | Completed                 |
 | Event management dashboard        | Completed                 |
 | Admin panel                       | Completed                 |
+| RBAC and route registry           | Partial                   |
 | UI/UX                             | Partial                   |
 | shadcn/ui setup and usage         | Completed                 |
 | Deliverables and deployment       | Pending/verify externally |
@@ -55,7 +56,7 @@ Source documents:
 | Duplicate organization email check                 | Completed | Registration action checks for an existing organization                                                                                                                                             |
 | Login                                              | Completed | Auth.js credentials flow in [auth.ts](./src/auth.ts); login and registration share the responsive layout in [auth-layout.tsx](./src/components/auth/auth-layout.tsx)                                |
 | Logout                                             | Completed | Sign-out form in [layout.tsx](<./src/app/(dashboard)/dashboard/layout.tsx>)                                                                                                                         |
-| Route protection                                   | Completed | Dashboard proxy in [proxy.ts](./src/proxy.ts) and layout session check                                                                                                                              |
+| Route protection                                   | Partial   | The proxy authenticates dashboard requests and the admin layout checks for `ADMIN`, but role-specific guards are not comprehensive across all dashboard routes |
 | Organization-only dashboard and event access       | Completed | Dashboard queries filter by `organizationId`; [events.ts](./src/server/queries/events.ts) loads only owned events                                                                                   |
 | Organization account activation/deactivation       | Completed | Admin bootstrap via `pnpm seed`; role-checked [organizations page](<./src/app/(dashboard)/dashboard/admin/organizations/page.tsx>) and server action manage status. Sessions recheck active status. |
 
@@ -268,13 +269,25 @@ Source documents:
 | GitHub repository and commit history    | Verify externally | Repository metadata could not confirm this workspace as a Git repository |
 | Seed/demo organization and event        | Pending           | No seed script or seed directory implementation found                    |
 
+## 16. Role-based access control and route registry
+
+| Requirement                                      | Status  | Current evidence                                                                                                                                                  |
+| ------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Role-specific sidebar menus                     | Partial | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) branches between admin and organization menus, but complete role/menu coverage needs verification |
+| Centralized route constants                     | Pending | Route paths are hard-coded across the sidebar, links, forms, actions and redirects; no shared route registry exists                                              |
+| Role-specific dashboard route protection        | Partial | [proxy.ts](./src/proxy.ts) checks authentication and the admin layout checks `ADMIN`; the dashboard layout only checks for a session organization ID              |
+| Server-side role and resource authorization     | Partial | Admin queries and actions check the admin role; full authorization and ownership checks across all queries, actions and API routes need verification              |
+| Cross-role and cross-organization access denied | Partial | Some data access is session-scoped, but every direct route and resource-ID access path has not been verified                                                      |
+| RBAC access-matrix tests                         | Pending | No automated tests currently verify allowed and denied access for organization and administrator roles                                                            |
+
 ## Highest-priority pending items
 
-1. Prepare safe organization test credentials and demo organization/event data.
-2. Deploy the application and verify the live link.
-3. Record the required 3–5 minute demo.
-4. Add automated tests, rate limiting and environment-variable validation.
-5. Finish remaining UI/UX and legacy-style migration items in sections 11–13.
+1. Complete role-based access control, route protection, route constants and access-matrix tests in section 16.
+2. Prepare safe organization test credentials and demo organization/event data.
+3. Deploy the application and verify the live link.
+4. Record the required 3–5 minute demo.
+5. Add rate limiting and environment-variable validation.
+6. Finish remaining UI/UX and legacy-style migration items in sections 11–13.
 
 ## Bonus items
 
