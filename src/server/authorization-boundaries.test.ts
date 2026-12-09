@@ -124,17 +124,14 @@ test("direct organization action calls reject anonymous, admin, and inactive-sha
       false,
     );
     assert.equal(
-      (await ticketActions.deleteTicketCategory("event-id", "category-id"))
-        .ok,
+      (await ticketActions.deleteTicketCategory("event-id", "category-id")).ok,
       false,
     );
     assert.equal(
       (
-        await ticketActions.setTicketCategoryActive(
-          "event-id",
-          "category-id",
-          { isActive: false },
-        )
+        await ticketActions.setTicketCategoryActive("event-id", "category-id", {
+          isActive: false,
+        })
       ).ok,
       false,
     );

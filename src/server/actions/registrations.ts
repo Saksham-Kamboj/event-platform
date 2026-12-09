@@ -32,6 +32,7 @@ import {
   RegistrationReservationError,
   reserveRegistration,
 } from "@/server/services/registration-reservation";
+import { createRegistrationFieldSnapshots } from "@/server/services/registration-form-history";
 import { checkRateLimit, getClientIp } from "@/server/rate-limit";
 
 export type RegistrationActionState = {
@@ -211,6 +212,7 @@ export async function registerParticipant(
         email: email.toLowerCase(),
         phone,
         answers,
+        formFieldSnapshots: createRegistrationFieldSnapshots(fields),
       },
     );
   } catch (error) {

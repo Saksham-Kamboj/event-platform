@@ -7,6 +7,8 @@ import {
   type RegistrationReservationAdapter,
 } from "@/server/services/registration-reservation";
 
+import type { RegistrationFieldSnapshot } from "@/server/services/registration-form-history";
+
 type Session = { id: string };
 type State = {
   event: RegistrationEvent;
@@ -14,7 +16,11 @@ type State = {
   ticketSold: number;
   ticketActive: boolean;
   eventRegistrations: number;
-  registrations: { email: string; registrationCode: string }[];
+  registrations: {
+    email: string;
+    registrationCode: string;
+    formFieldSnapshots?: RegistrationFieldSnapshot[];
+  }[];
   failInsert: boolean;
 };
 
@@ -113,6 +119,7 @@ function createAdapter(
       state.registrations.push({
         email: input.email,
         registrationCode: input.registrationCode,
+        formFieldSnapshots: input.formFieldSnapshots,
       });
       return {
         id: `registration-${state.registrations.length}`,
@@ -289,4 +296,18 @@ test("archived or inactive ticket categories reject new registrations", async ()
   assert.equal(state.ticketSold, 0);
   assert.equal(state.eventRegistrations, 0);
   assert.equal(state.registrations.length, 0);
+});
+
+test("registration persists submitted form field snapshots", async () => {
+  const state = createState();
+  const snapshots: RegistrationFieldSnapshot[] = [
+    { key: "custom_org", label: "Organization", type: "text", order: 0 },
+  ];
+
+  await reserveRegistration(
+    createAdapter(state),
+    input({ formFieldSnapshots: snapshots }),
+  );
+
+  assert.deepEqual(state.registrations[0]?.formFieldSnapshots, snapshots);
 });

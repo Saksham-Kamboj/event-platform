@@ -78,6 +78,9 @@ export async function saveRegistrationForm(eventId: unknown, input: unknown) {
   });
 
   revalidatePath(routes.dashboard.events.section(parsedEventId.data, "form"));
+  revalidatePath(
+    routes.dashboard.events.section(parsedEventId.data, "participants"),
+  );
   revalidatePath(routes.public.event(event.slug));
   return { ok: true as const };
 }

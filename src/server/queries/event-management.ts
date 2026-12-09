@@ -10,6 +10,7 @@ import { RegistrationModel, type Registration } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { getOwnedEvent } from "@/server/queries/events";
 import { getRegistrationFields } from "@/server/queries/registration-forms";
+import { resolveParticipantAnswerFields } from "@/server/services/registration-form-history";
 import { isRegistrationFileReference } from "@/server/uploads/registration-files";
 
 const pageSize = 50;
@@ -253,21 +254,11 @@ export async function getEventParticipantDetails(
   ]);
   const parsedAnswers = answerRecordSchema.safeParse(registration.answers);
   const answers = parsedAnswers.success ? parsedAnswers.data : {};
-  const customFields = fields.filter(
-    (field) => !["name", "email", "phone"].includes(field.key),
-  );
-  const knownKeys = new Set(customFields.map((field) => field.key));
-  const removedFieldKeys = Object.keys(answers).filter(
-    (key) => !["name", "email", "phone"].includes(key) && !knownKeys.has(key),
-  );
-  const answerFields = [
-    ...customFields.map((field) => ({
-      key: field.key,
-      label: field.label,
-      type: field.type,
-    })),
-    ...removedFieldKeys.map((key) => ({ key, label: key, type: undefined })),
-  ];
+  const answerFields = resolveParticipantAnswerFields({
+    snapshots: registration.formFieldSnapshots,
+    currentFields: fields,
+    answers,
+  });
 
   return {
     event: { id: String(event._id), name: event.name },

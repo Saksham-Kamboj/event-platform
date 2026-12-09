@@ -209,7 +209,10 @@ export function TicketCategoryEditor({
     }
   }
 
-  async function handleSetCategoryActive(categoryId: string, isActive: boolean) {
+  async function handleSetCategoryActive(
+    categoryId: string,
+    isActive: boolean,
+  ) {
     setError("");
     setPending(`${isActive ? "restore" : "archive"}:${categoryId}`);
     try {
@@ -656,7 +659,9 @@ export function TicketCategoryEditor({
                   variant="destructive"
                   loading={pending === `delete:${confirmAction.category.id}`}
                   disabled={pending !== null}
-                  onClick={() => handleDeleteCategory(confirmAction.category.id)}
+                  onClick={() =>
+                    handleDeleteCategory(confirmAction.category.id)
+                  }
                 >
                   Delete category
                 </Button>

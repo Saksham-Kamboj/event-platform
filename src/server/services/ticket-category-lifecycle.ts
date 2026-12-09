@@ -32,7 +32,10 @@ export type TicketCategoryLifecycleStore = {
 };
 
 export function isUsableTicketCategory(
-  category: Pick<LifecycleTicketCategory, "isActive" | "quantity" | "soldCount">,
+  category: Pick<
+    LifecycleTicketCategory,
+    "isActive" | "quantity" | "soldCount"
+  >,
 ) {
   return category.isActive && category.quantity > category.soldCount;
 }
