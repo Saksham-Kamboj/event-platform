@@ -73,15 +73,31 @@ test("registration confirmation reports delivery status through SMTP", async () 
   const result = await email.sendRegistrationConfirmationEmail({
     email: "attendee@example.test",
     name: "Attendee",
+    participantPhone: "+91 9876543210",
     eventName: "Gatherly Summit",
-    eventDate: "2027-02-18",
-    startTime: "10:00",
+    eventCategory: "Technology",
+    eventDate: "18-02-27",
+    startTime: "10:00 AM",
+    endTime: "04:00 PM",
+    eventMode: "OFFLINE",
+    venue: "Gatherly Hall",
+    organizationName: "Gatherly Org",
+    organizerName: "Saksham",
+    contactEmail: "team@gatherly.test",
+    contactPhone: "+91 9999999999",
     ticketName: "General Admission",
     registrationCode: "GTH-1234",
+    ticketUrl: "https://gatherly.test/event/summit/success/GTH-1234",
   });
 
   assert.deepEqual(result, { status: "SENT" });
-  assert.match(String(state.messages[0]?.text), /GTH-1234/);
+  const message = state.messages[0];
+  assert.match(String(message?.text), /GTH-1234/);
+  assert.match(String(message?.text), /Gatherly Org/);
+  assert.match(String(message?.text), /18-02-27/);
+  assert.match(String(message?.text), /10:00 AM – 04:00 PM IST/);
+  assert.match(String(message?.html), /cid:ticket-qr/);
+  assert.ok(Array.isArray(message?.attachments) && message.attachments.length === 1);
 });
 
 test("registration email keeps the SMTP failure detail out of the result", async () => {

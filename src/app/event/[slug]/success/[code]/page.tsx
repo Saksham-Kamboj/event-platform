@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { CheckCircle2, CircleX } from "lucide-react";
+import { CheckCircle2, CircleX, Download } from "lucide-react";
 import QRCode from "qrcode";
 import { connectDB } from "@/lib/db";
-import { RegistrationModel } from "@/models/registration";
 import { EventModel } from "@/models/event";
+import { OrganizationModel } from "@/models/organization";
+import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
+import { PrintTicketButton } from "@/components/public-event/print-ticket-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -17,6 +20,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { routes } from "@/lib/routes";
+import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 
 export default async function SuccessPage({
   params,
@@ -33,22 +37,26 @@ export default async function SuccessPage({
   }).lean();
   if (!registration) notFound();
 
-  const [ticket, qrCode] = await Promise.all([
+  const [ticket, organization, qrCode] = await Promise.all([
     TicketCategoryModel.findOne({
       _id: registration.ticketCategoryId,
       eventId: event._id,
     })
       .select("name")
       .lean(),
+    OrganizationModel.findById(event.organizationId)
+      .select("name email logoUrl")
+      .lean(),
     QRCode.toDataURL(registration.registrationCode, {
       errorCorrectionLevel: "M",
       margin: 1,
-      width: 240,
+      width: 220,
     }),
   ]);
+
   const emailMessage =
     registration.confirmationEmailStatus === "SENT"
-      ? "A confirmation email was sent."
+      ? "Confirmation email sent."
       : registration.confirmationEmailStatus === "NOT_CONFIGURED"
         ? "Email delivery is not configured. Keep your registration ID."
         : registration.confirmationEmailStatus === "FAILED"
@@ -56,73 +64,157 @@ export default async function SuccessPage({
           : "Email delivery status is unavailable. Keep your registration ID.";
   const isCancelled = event.status === "CANCELLED";
   const StatusIcon = isCancelled ? CircleX : CheckCircle2;
+  const organizationName = organization?.name ?? event.organizerName;
+  const locationLabel =
+    event.mode === "ONLINE"
+      ? event.meetingLink
+        ? `Online · ${event.meetingLink}`
+        : "Online event"
+      : event.venue || "Venue to be announced";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-6">
-      <Card className="w-full max-w-lg">
-        <CardHeader className="items-center text-center">
-          <StatusIcon
-            aria-hidden="true"
-            className={`size-12 ${isCancelled ? "text-destructive" : "text-primary"}`}
-          />
-          <CardTitle className="text-2xl">
-            {isCancelled ? "Event cancelled" : "You’re registered!"}
-          </CardTitle>
-          <CardDescription>
-            {isCancelled
-              ? `${event.name} has been cancelled.`
-              : `Your spot for ${event.name} is confirmed.`}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="rounded-md bg-muted p-4 text-center">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Registration ID
-            </p>
-            <p className="mt-2 break-all font-mono text-xl font-bold">
-              {registration.registrationCode}
-            </p>
-            {ticket && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                Ticket: {ticket.name}
-              </p>
-            )}
-            <p className="mt-3 text-sm text-muted-foreground">{emailMessage}</p>
+    <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-3 print:min-h-0 print:bg-white print:p-0">
+      <Card className="w-full max-w-3xl gap-3 py-4 print:shadow-none">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 pb-3">
+          <div className="flex items-center gap-3">
+            <StatusIcon
+              aria-hidden="true"
+              className={`size-8 shrink-0 ${isCancelled ? "text-destructive" : "text-primary"}`}
+            />
+            <div>
+              <CardTitle className="text-xl">
+                {isCancelled ? "Event cancelled" : "You’re registered!"}
+              </CardTitle>
+              <CardDescription>
+                {isCancelled
+                  ? `${event.name} has been cancelled.`
+                  : `Your spot for ${event.name} is confirmed.`}
+              </CardDescription>
+            </div>
           </div>
-          {isCancelled ? (
+          {ticket && <Badge variant="secondary">{ticket.name}</Badge>}
+        </CardHeader>
+
+        <CardContent className="space-y-3 px-5">
+          <div
+            className={`grid gap-3 ${isCancelled ? "" : "md:grid-cols-[1.45fr_1fr]"}`}
+          >
+            <div className="flex flex-col justify-between gap-2.5 rounded-md border bg-muted/40 p-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-2">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Registration ID
+                  </p>
+                  <p className="break-all font-mono text-lg font-bold">
+                    {registration.registrationCode}
+                  </p>
+                </div>
+                <p className="text-xs text-muted-foreground">{emailMessage}</p>
+              </div>
+
+              <dl className="grid grid-cols-1 gap-x-3 gap-y-2 text-xs sm:grid-cols-2">
+                <div>
+                  <dt className="text-muted-foreground">Event</dt>
+                  <dd className="font-medium text-foreground">
+                    {event.name} ({event.category})
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Organized by</dt>
+                  <dd className="font-medium text-foreground">
+                    {organizationName}
+                    {event.organizerName &&
+                    event.organizerName !== organizationName
+                      ? ` · ${event.organizerName}`
+                      : ""}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Date &amp; time</dt>
+                  <dd className="font-medium text-foreground">
+                    {formatDate(event.date)} · {formatTime(event.startTime)} –{" "}
+                    {formatTime(event.endTime)} IST
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">
+                    {event.mode === "ONLINE" ? "Mode / link" : "Venue"}
+                  </dt>
+                  <dd className="break-words font-medium text-foreground">
+                    {locationLabel}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Attendee</dt>
+                  <dd className="break-words font-medium text-foreground">
+                    {registration.name} · {registration.phone}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Attendee email</dt>
+                  <dd className="break-all font-medium text-foreground">
+                    {registration.email}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Organizer contact</dt>
+                  <dd className="break-all font-medium text-foreground">
+                    {event.contactEmail} · {event.contactPhone}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Registered on</dt>
+                  <dd className="font-medium text-foreground">
+                    {formatDateTime(registration.createdAt)} IST
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {!isCancelled && (
+              <div className="flex flex-col items-center justify-center gap-2 rounded-md border p-3 text-center">
+                <h2 className="text-sm font-semibold">QR ticket</h2>
+                <Image
+                  src={qrCode}
+                  width={156}
+                  height={156}
+                  alt={`QR code for registration ${registration.registrationCode}`}
+                  unoptimized
+                />
+                <p className="text-xs text-muted-foreground">
+                  Scan at check-in to read your registration ID.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2 print:hidden">
+                  <Button asChild variant="outline" size="sm">
+                    <a
+                      href={qrCode}
+                      download={`ticket-${registration.registrationCode}.png`}
+                    >
+                      <Download aria-hidden="true" />
+                      Download QR
+                    </a>
+                  </Button>
+                  <PrintTicketButton />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {isCancelled && (
             <Alert variant="destructive">
               <AlertDescription>
                 This registration is retained for your records, but the ticket
                 is no longer valid.
               </AlertDescription>
             </Alert>
-          ) : (
-            <div className="flex flex-col items-center gap-3 rounded-md border p-4 text-center">
-              <h2 className="font-semibold">QR ticket</h2>
-              <Image
-                src={qrCode}
-                width={240}
-                height={240}
-                alt={`QR code for registration ${registration.registrationCode}`}
-                unoptimized
-              />
-              <p className="text-sm text-muted-foreground">
-                Scan to read your registration ID.
-              </p>
-              <Button asChild variant="outline">
-                <a
-                  href={qrCode}
-                  download={`ticket-${registration.registrationCode}.png`}
-                >
-                  Download QR ticket
-                </a>
+          )}
+
+          {(event.status === "PUBLISHED" || event.status === "CLOSED") && (
+            <div className="print:hidden">
+              <Button asChild size="sm" className="w-full">
+                <Link href={routes.public.event(slug)}>Back to event</Link>
               </Button>
             </div>
-          )}
-          {(event.status === "PUBLISHED" || event.status === "CLOSED") && (
-            <Button asChild className="w-full">
-              <Link href={routes.public.event(slug)}>Back to event</Link>
-            </Button>
           )}
         </CardContent>
       </Card>

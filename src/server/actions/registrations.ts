@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
+import { getServerEnv } from "@/lib/env";
 import { routes } from "@/lib/routes";
 import { formatDate, formatTime } from "@/lib/utils";
 import {
@@ -13,6 +14,7 @@ import {
   maxRegistrationUploadSize,
 } from "@/lib/validations/registration-form";
 import { EventModel } from "@/models/event";
+import { OrganizationModel } from "@/models/organization";
 import { RegistrationModel } from "@/models/registration";
 import { acceptsRegistrations, publicEventStatuses } from "@/lib/event-status";
 import {
@@ -236,16 +238,38 @@ export async function registerParticipant(
 
   let confirmationEmailStatus: ConfirmationEmailStatus;
   try {
+    const organization = reservedEvent.organizationId
+      ? await OrganizationModel.findById(reservedEvent.organizationId)
+          .select("name")
+          .lean()
+      : null;
+    const authUrl = getServerEnv().AUTH_URL;
+    const ticketUrl = authUrl
+      ? new URL(
+          routes.public.registrationSuccess(parsedSlug.data, registrationCode),
+          authUrl,
+        ).toString()
+      : undefined;
+
     const emailResult = await sendRegistrationConfirmationEmail({
       email: email.toLowerCase(),
       name,
+      participantPhone: phone,
       eventName: reservedEvent.name,
+      eventCategory: reservedEvent.category,
       eventDate: formatDate(reservedEvent.date),
       startTime: formatTime(reservedEvent.startTime),
+      endTime: formatTime(reservedEvent.endTime),
+      eventMode: reservedEvent.mode,
       ticketName: ticket.name,
       registrationCode,
       venue: reservedEvent.venue,
       meetingLink: reservedEvent.meetingLink,
+      organizationName: organization?.name,
+      organizerName: reservedEvent.organizerName,
+      contactEmail: reservedEvent.contactEmail,
+      contactPhone: reservedEvent.contactPhone,
+      ticketUrl,
     });
     confirmationEmailStatus = emailResult.status;
     if (emailResult.status === "FAILED") {

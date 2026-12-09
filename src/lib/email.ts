@@ -1,5 +1,15 @@
 import { createTransport } from "nodemailer";
+import QRCode from "qrcode";
 import { getServerEnv } from "@/lib/env";
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
 
 export type ConfirmationEmailStatus = "SENT" | "FAILED" | "NOT_CONFIGURED";
 
@@ -57,40 +67,144 @@ export async function sendPasswordResetEmail({
 export async function sendRegistrationConfirmationEmail({
   email,
   name,
+  participantPhone,
   eventName,
+  eventCategory,
   eventDate,
   startTime,
+  endTime,
+  eventMode,
   ticketName,
   registrationCode,
   venue,
   meetingLink,
+  organizationName,
+  organizerName,
+  contactEmail,
+  contactPhone,
+  ticketUrl,
 }: {
   email: string;
   name: string;
+  participantPhone?: string;
   eventName: string;
+  eventCategory?: string;
   eventDate: string;
   startTime: string;
+  endTime?: string;
+  eventMode?: "ONLINE" | "OFFLINE";
   ticketName: string;
   registrationCode: string;
   venue?: string;
   meetingLink?: string;
+  organizationName?: string;
+  organizerName?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  ticketUrl?: string;
 }) {
   const mailer = createSmtpTransport();
   if (!mailer) return { status: "NOT_CONFIGURED" as const };
 
   const location = meetingLink || venue;
+  const timeRange = endTime ? `${startTime} – ${endTime} IST` : `${startTime} IST`;
+  const hostedBy =
+    organizationName && organizerName && organizationName !== organizerName
+      ? `${organizationName} (${organizerName})`
+      : organizationName || organizerName;
+  const modeLabel =
+    eventMode === "ONLINE"
+      ? "Online"
+      : eventMode === "OFFLINE"
+        ? "In person"
+        : undefined;
+
   const lines = [
     `Hi ${name},`,
     "",
     `Your registration for ${eventName} is confirmed.`,
-    `Date: ${eventDate}`,
-    `Start time: ${startTime}`,
-    `Ticket: ${ticketName}`,
-    ...(location ? [`Location: ${location}`] : []),
-    `Registration ID: ${registrationCode}`,
     "",
-    "Keep this registration ID for event check-in.",
+    "--- Ticket & Attendee ---",
+    `Registration ID: ${registrationCode}`,
+    `Ticket category: ${ticketName}`,
+    `Attendee: ${name}`,
+    `Email: ${email}`,
+    ...(participantPhone ? [`Phone: ${participantPhone}`] : []),
+    "",
+    "--- Event Details ---",
+    `Event: ${eventName}`,
+    ...(eventCategory ? [`Category: ${eventCategory}`] : []),
+    `Date: ${eventDate}`,
+    `Time: ${timeRange}`,
+    ...(modeLabel ? [`Mode: ${modeLabel}`] : []),
+    ...(location ? [`Location: ${location}`] : []),
+    ...(hostedBy ? [`Organized by: ${hostedBy}`] : []),
+    ...(contactEmail ? [`Organizer email: ${contactEmail}`] : []),
+    ...(contactPhone ? [`Organizer phone: ${contactPhone}`] : []),
+    ...(ticketUrl ? ["", `View & print ticket: ${ticketUrl}`] : []),
+    "",
+    "Keep this registration ID (and attached QR ticket) for event check-in.",
   ];
+
+  const qrBuffer = await QRCode.toBuffer(registrationCode, {
+    errorCorrectionLevel: "M",
+    margin: 1,
+    width: 220,
+  }).catch(() => null);
+
+  const detailRows: [string, string][] = [
+    ["Registration ID", registrationCode],
+    ["Ticket", ticketName],
+    ["Attendee", name],
+    ["Email", email],
+    ...(participantPhone ? [["Phone", participantPhone] as [string, string]] : []),
+    ["Event", eventName],
+    ...(eventCategory ? [["Category", eventCategory] as [string, string]] : []),
+    ["Date", eventDate],
+    ["Time", timeRange],
+    ...(modeLabel ? [["Mode", modeLabel] as [string, string]] : []),
+    ...(location ? [["Location", location] as [string, string]] : []),
+    ...(hostedBy ? [["Organized by", hostedBy] as [string, string]] : []),
+    ...(contactEmail
+      ? [["Organizer email", contactEmail] as [string, string]]
+      : []),
+    ...(contactPhone
+      ? [["Organizer phone", contactPhone] as [string, string]]
+      : []),
+  ];
+
+  const htmlRows = detailRows
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:6px 12px 6px 0;color:#64748b;font-size:13px;white-space:nowrap;vertical-align:top;">${escapeHtml(label)}</td><td style="padding:6px 0;color:#0f172a;font-size:13px;font-weight:600;word-break:break-word;">${escapeHtml(value)}</td></tr>`,
+    )
+    .join("");
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#0f172a;background:#f8fafc;">
+      <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:24px;">
+        <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#4f46e5;">Gatherly Ticket Pass</p>
+        <h1 style="margin:0 0 8px;font-size:20px;color:#0f172a;">${escapeHtml(eventName)}</h1>
+        <p style="margin:0 0 18px;font-size:14px;color:#475569;">Hi ${escapeHtml(name)}, your spot is confirmed. Keep this pass for event check-in.</p>
+        <table style="width:100%;border-collapse:collapse;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;margin-bottom:18px;">
+          ${htmlRows}
+        </table>
+        ${
+          qrBuffer
+            ? `<div style="text-align:center;margin:16px 0;">
+                 <img src="cid:ticket-qr" alt="QR ticket ${escapeHtml(registrationCode)}" width="160" height="160" style="display:inline-block;border:1px solid #e2e8f0;border-radius:6px;padding:6px;background:#ffffff;" />
+                 <p style="margin:6px 0 0;font-size:12px;color:#64748b;">Scan this QR code at check-in</p>
+               </div>`
+            : ""
+        }
+        ${
+          ticketUrl
+            ? `<p style="text-align:center;margin:16px 0 0;"><a href="${escapeHtml(ticketUrl)}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 18px;border-radius:6px;">View &amp; print full ticket</a></p>`
+            : ""
+        }
+      </div>
+    </div>
+  `.trim();
 
   try {
     await mailer.transport.sendMail({
@@ -98,6 +212,19 @@ export async function sendRegistrationConfirmationEmail({
       to: email,
       subject: `Registration confirmed: ${eventName}`,
       text: lines.join("\n"),
+      html,
+      ...(qrBuffer
+        ? {
+            attachments: [
+              {
+                filename: `ticket-${registrationCode}.png`,
+                content: qrBuffer,
+                cid: "ticket-qr",
+                contentType: "image/png",
+              },
+            ],
+          }
+        : {}),
     });
     return { status: "SENT" as const };
   } catch {
