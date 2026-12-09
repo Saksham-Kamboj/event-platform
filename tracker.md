@@ -119,7 +119,7 @@ Source documents:
 | Basic server validation              | Completed | The registration action builds a Zod schema from saved fields and validates before reserving ticket capacity                                 |
 | Custom validation rules              | Completed | Text length and numeric range rules are configurable and enforced by the generated Zod schema                                                |
 | Public form appears dynamically      | Completed | The public page loads saved fields and renders matching inputs through [registration-form.tsx](./src/components/forms/registration-form.tsx) |
-| File upload fields                   | Pending   | Bonus item; public file uploads are not implemented                                                                                          |
+| File upload fields                   | Completed | Public file fields validate PDF/JPG/PNG/WebP content and a 5 MB total limit, then upload to Cloudinary and save secure URLs                  |
 
 ## 6. Ticket categories and capacity
 

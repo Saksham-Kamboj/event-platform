@@ -10,9 +10,21 @@ export const registrationFieldTypes = [
   "radio",
   "checkbox",
   "date",
+  "file",
 ] as const;
 
 export type RegistrationFieldType = (typeof registrationFieldTypes)[number];
+
+export const registrationFileMimeTypes = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const;
+
+export const maxRegistrationFileSize = 5 * 1024 * 1024;
+export const maxRegistrationUploadSize = maxRegistrationFileSize;
+const registrationFileMimeTypeSet = new Set<string>(registrationFileMimeTypes);
 
 const validationRulesSchema = z.object({
   min: z.number().finite().optional(),
@@ -155,9 +167,26 @@ function isBlank(value: unknown) {
   return (
     value === undefined ||
     value === null ||
-    (typeof value === "string" && value.trim() === "")
+    (typeof value === "string" && value.trim() === "") ||
+    (typeof File !== "undefined" && value instanceof File && value.size === 0)
   );
 }
+
+export function isRegistrationFile(value: unknown): value is File {
+  return typeof File !== "undefined" && value instanceof File;
+}
+
+const registrationFileSchema = z
+  .custom<File>(isRegistrationFile, "Choose a file")
+  .refine((file) => file.size > 0, "Choose a file")
+  .refine(
+    (file) => file.size <= maxRegistrationFileSize,
+    "File must be 5 MB or smaller",
+  )
+  .refine(
+    (file) => registrationFileMimeTypeSet.has(file.type),
+    "Use a PDF, JPG, PNG or WebP file",
+  );
 
 function optionalFieldValue(schema: z.ZodType) {
   return z.preprocess(
@@ -255,6 +284,9 @@ function getFieldValueSchema(field: RegistrationField): z.ZodType {
       return schema;
     case "date":
       schema = z.iso.date();
+      break;
+    case "file":
+      schema = registrationFileSchema;
       break;
   }
 

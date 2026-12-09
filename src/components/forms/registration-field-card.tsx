@@ -30,6 +30,7 @@ const typeLabels: Record<RegistrationFieldType, string> = {
   radio: "Radio",
   checkbox: "Checkboxes",
   date: "Date",
+  file: "File upload",
 };
 
 type Props = {
@@ -266,6 +267,11 @@ export function RegistrationFieldCard({
               />
             </div>
           </div>
+        )}
+        {field.type === "file" && (
+          <p className="text-sm text-muted-foreground">
+            PDF, JPG, PNG or WebP. Maximum 5 MB total per registration.
+          </p>
         )}
         {["text", "textarea", "email", "phone"].includes(field.type) && (
           <div className="grid gap-4 sm:grid-cols-2">

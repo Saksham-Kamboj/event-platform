@@ -37,6 +37,7 @@ const typeLabels: Record<RegistrationFieldType, string> = {
   radio: "Radio",
   checkbox: "Checkboxes",
   date: "Date",
+  file: "File upload",
 };
 
 export function RegistrationFormBuilder({ eventId, initialFields }: Props) {
@@ -172,7 +173,8 @@ export function RegistrationFormBuilder({ eventId, initialFields }: Props) {
           </div>
           <p className="text-xs text-muted-foreground">
             Custom fields can be optional, reordered and removed. Up to 30
-            fields are supported.
+            fields are supported. File uploads accept PDF, JPG, PNG or WebP with
+            a 5 MB total limit per registration.
           </p>
         </CardContent>
       </Card>

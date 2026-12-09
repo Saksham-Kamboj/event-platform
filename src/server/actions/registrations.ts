@@ -6,11 +6,20 @@ import { connectDB } from "@/lib/db";
 import {
   createRegistrationSchema,
   getRegistrationFormValues,
+  isRegistrationFile,
+  maxRegistrationUploadSize,
 } from "@/lib/validations/registration-form";
 import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { getRegistrationFields } from "@/server/queries/registration-forms";
+import {
+  CloudinaryNotConfiguredError,
+  deleteRegistrationFile,
+  hasValidRegistrationFileSignature,
+  uploadRegistrationFile,
+  type UploadedRegistrationFile,
+} from "@/server/uploads/registration-files";
 
 export type RegistrationActionState = {
   error: string;
@@ -66,6 +75,22 @@ export async function registerParticipant(
   const parsed = createRegistrationSchema(fields).safeParse(formValues);
   if (!parsed.success) {
     return { error: getIssueMessage(parsed.error, fields) };
+  }
+
+  let totalUploadSize = 0;
+  for (const field of fields) {
+    const value = parsed.data[field.key];
+    if (field.type !== "file" || !isRegistrationFile(value)) continue;
+
+    totalUploadSize += value.size;
+    if (totalUploadSize > maxRegistrationUploadSize) {
+      return { error: "Uploaded files must total 5 MB or less" };
+    }
+    if (!(await hasValidRegistrationFileSignature(value))) {
+      return {
+        error: `${field.label}: The file contents do not match its type`,
+      };
+    }
   }
 
   const name = parsed.data.name;
@@ -129,15 +154,35 @@ export async function registerParticipant(
   }
 
   const answers: Record<string, unknown> = {};
-  for (const field of fields) {
-    if (!["name", "email", "phone"].includes(field.key)) {
-      const value = parsed.data[field.key];
-      if (value !== undefined) answers[field.key] = value;
-    }
-  }
-
+  const uploadedFiles: UploadedRegistrationFile[] = [];
+  let uploadFailed = false;
   let registrationCode: string;
   try {
+    for (const field of fields) {
+      if (["name", "email", "phone"].includes(field.key)) continue;
+
+      const value = parsed.data[field.key];
+      if (field.type === "file") {
+        if (isRegistrationFile(value)) {
+          let uploaded: UploadedRegistrationFile;
+          try {
+            uploaded = await uploadRegistrationFile(
+              value,
+              String(event._id),
+              field.key,
+            );
+          } catch (error) {
+            uploadFailed = true;
+            throw error;
+          }
+          uploadedFiles.push(uploaded);
+          answers[field.key] = uploaded.secureUrl;
+        }
+      } else if (value !== undefined) {
+        answers[field.key] = value;
+      }
+    }
+
     const registration = await RegistrationModel.create({
       eventId: event._id,
       ticketCategoryId: ticket._id,
@@ -165,10 +210,24 @@ export async function registerParticipant(
         : []),
     ]);
 
+    const cleanupResults = await Promise.allSettled(
+      uploadedFiles.map((uploaded) => deleteRegistrationFile(uploaded)),
+    );
+    if (cleanupResults.some((result) => result.status === "rejected")) {
+      console.error("Registration file cleanup failed");
+    }
+
     if (isDuplicateKeyError(error)) {
       return {
         error: "This email is already registered for the event",
       };
+    }
+    if (error instanceof CloudinaryNotConfiguredError) {
+      return { error: "File uploads are not configured on the server." };
+    }
+    if (uploadFailed) {
+      console.error("Registration file upload failed");
+      return { error: "File upload failed. Please try again." };
     }
     console.error("Participant registration could not be saved");
     return { error: "Registration failed. Please try again." };

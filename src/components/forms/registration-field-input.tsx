@@ -13,7 +13,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { RegistrationField } from "@/lib/validations/registration-form";
+import {
+  registrationFileMimeTypes,
+  type RegistrationField,
+} from "@/lib/validations/registration-form";
 
 type Props = {
   field: RegistrationField;
@@ -122,6 +125,27 @@ export function RegistrationFieldInput({ field, error }: Props) {
           </p>
         )}
       </fieldset>
+    );
+  }
+
+  if (field.type === "file") {
+    return (
+      <div className="space-y-2">
+        <Label htmlFor={inputId}>{fieldLabel}</Label>
+        <Input
+          {...commonProps}
+          type="file"
+          accept={registrationFileMimeTypes.join(",")}
+        />
+        <p className="text-xs text-muted-foreground">
+          PDF, JPG, PNG or WebP · 5 MB total across all uploads
+        </p>
+        {error && (
+          <p id={errorId} role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+      </div>
     );
   }
 

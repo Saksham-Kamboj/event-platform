@@ -21,6 +21,7 @@ const formFieldSchema = new Schema(
         "radio",
         "checkbox",
         "date",
+        "file",
       ],
       required: true,
     },

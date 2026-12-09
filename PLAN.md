@@ -7,22 +7,22 @@ Goal: a small, polished, working core (Modules 1-9) beats a big half-done app.
 
 ## 1. Final stack
 
-| Area           | Choice                                                                  | Why (use this in README)                                                                            |
-| -------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Framework      | Next.js 16 (latest stable, App Router, Turbopack) + TypeScript (strict) | Full-stack in one repo, server components, easy Vercel deploy. Needs Node 20.9+                     |
-| Database       | MongoDB (Atlas free tier)                                               | Dynamic form answers and page sections are naturally documents; no migrations needed; fast to build |
-| ODM            | Mongoose                                                                | Typed schemas, validation, indexes, unique constraints, widely known                                |
-| Auth           | Auth.js v5 (Credentials) + bcryptjs                                     | Session cookies, no custom JWT bugs                                                                 |
-| Validation     | Zod (shared client + server)                                            | One schema, both sides                                                                              |
-| Forms          | react-hook-form + @hookform/resolvers                                   | Standard, light                                                                                     |
-| UI             | Tailwind CSS v4 + shadcn/ui + lucide-react                              | Fast, clean, accessible                                                                             |
-| Server state   | Server Actions for mutations, route handlers for CSV / file upload      | Less boilerplate                                                                                    |
-| Email          | Resend (or Nodemailer + Mailtrap sandbox)                               | Simple, free tier                                                                                   |
-| Files          | Cloudinary (or UploadThing)                                             | Works on Vercel (local disk does not)                                                               |
-| QR (bonus)     | `qrcode`                                                                | Tiny                                                                                                |
-| Charts (bonus) | Recharts via shadcn chart                                               | Already styled                                                                                      |
-| Reorder        | up/down buttons first, `@dnd-kit` only if time remains                  |                                                                                                     |
-| Deploy         | Vercel + MongoDB Atlas                                                  | Free                                                                                                |
+| Area           | Choice                                                                    | Why (use this in README)                                                                            |
+| -------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Framework      | Next.js 16 (latest stable, App Router, Turbopack) + TypeScript (strict)   | Full-stack in one repo, server components, easy Vercel deploy. Needs Node 20.9+                     |
+| Database       | MongoDB (Atlas free tier)                                                 | Dynamic form answers and page sections are naturally documents; no migrations needed; fast to build |
+| ODM            | Mongoose                                                                  | Typed schemas, validation, indexes, unique constraints, widely known                                |
+| Auth           | Auth.js v5 (Credentials) + bcryptjs                                       | Session cookies, no custom JWT bugs                                                                 |
+| Validation     | Zod (shared client + server)                                              | One schema, both sides                                                                              |
+| Forms          | react-hook-form + @hookform/resolvers                                     | Standard, light                                                                                     |
+| UI             | Tailwind CSS v4 + shadcn/ui + lucide-react                                | Fast, clean, accessible                                                                             |
+| Server state   | Server Actions for mutations, route handlers for CSV / standalone uploads | Registration attachments stay in the registration mutation to validate and save them together       |
+| Email          | Resend (or Nodemailer + Mailtrap sandbox)                                 | Simple, free tier                                                                                   |
+| Files          | Cloudinary (or UploadThing)                                               | Works on Vercel (local disk does not)                                                               |
+| QR (bonus)     | `qrcode`                                                                  | Tiny                                                                                                |
+| Charts (bonus) | Recharts via shadcn chart                                                 | Already styled                                                                                      |
+| Reorder        | up/down buttons first, `@dnd-kit` only if time remains                    |                                                                                                     |
+| Deploy         | Vercel + MongoDB Atlas                                                    | Free                                                                                                |
 
 Do not add: Redux, tRPC, GraphQL, microservices, Docker, i18n. Extra tech reads as over-engineering.
 

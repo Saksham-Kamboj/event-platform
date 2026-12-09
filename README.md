@@ -30,7 +30,7 @@ pnpm dev
 
 Set `MONGODB_URI` and `AUTH_SECRET` in `.env.local`. Set
 `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to
-enable event image uploads. Generate an auth secret with:
+enable event image and registration file uploads. Generate an auth secret with:
 
 ```bash
 pnpm dlx auth secret
@@ -83,7 +83,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Step-by-step event creation and editing with validated details, registration windows, Cloudinary banner/logo/gallery uploads, a promotional video link and generated unique slug
 - Event overview and basic event setup screens
 - Landing-page builder with editable templates, headings, banner, theme, seven configurable sections, drag-and-drop ordering and a live shared-renderer preview
-- Dynamic registration form builder with configurable field types, options, required flags and validation; saved fields render and validate on the public form
+- Dynamic registration form builder with configurable field types, options, required flags, validation and Cloudinary-backed file uploads; saved fields render and validate on the public form
 - Draft-to-published action
 - Public pages for published events only, rendering the saved landing-page design and registration panel
 - Free registration with duplicate-email check, ticket capacity reservation, event-wide capacity reservation and rollback on failure
@@ -92,7 +92,6 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 
 ## Remaining work / known limitations
 
-- Registration file-upload fields are not included; this is a bonus assignment feature.
 - Ticket category create/edit, registration date windows, close/unpublish/cancel/delete actions and participant search/filter/detail are not yet complete.
 - Confirmation email is not wired. Configure Resend and add a mail service before production use.
 - Full admin panel beyond organization access management, QR ticket, charts, rate limiting and automated tests are not included.
@@ -103,6 +102,8 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Passwords are hashed with bcrypt.
 - Dashboard pages, queries and CSV export use the organization ID from the authenticated session.
 - Event, registration-form and participant inputs are validated with Zod on the server.
+- Registration uploads accept PDF, JPG, PNG and WebP files; content signatures are checked and uploads are limited to 5 MB total per registration.
+- Registration files use public-delivery Cloudinary URLs; do not collect sensitive documents until private delivery is configured.
 - Public pages only return events with `PUBLISHED` status.
 - CSV values beginning with `=`, `+`, `-` or `@` are escaped.
 - Add rate limiting, email verification and stronger operational monitoring before production use.
