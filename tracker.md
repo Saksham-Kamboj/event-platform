@@ -13,6 +13,7 @@ Source documents:
 - **Completed**: implemented and wired through the relevant UI/action.
 - **Partial**: some implementation exists, but the requirement is incomplete.
 - **Pending**: no working implementation found in the current code.
+- **Not required / known limitation**: intentionally out of assignment scope, but recorded for production follow-up.
 - **Verify externally**: cannot be confirmed from the repository alone.
 
 ## Mandatory UI implementation rule
@@ -227,17 +228,17 @@ Source documents:
 
 ## 13. Security and data handling
 
-| Requirement                                      | Status    | Current evidence                                                                                                                                 |
-| ------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Password hashing                                 | Completed | bcrypt                                                                                                                                           |
-| Server-side organization ownership checks        | Completed | Dashboard event lookup and CSV export verify `organizationId`                                                                                    |
-| Zod validation on server inputs                  | Partial   | Auth and event create/registration base inputs are validated; ticket/form/event editing actions are not yet implemented                          |
-| Secrets outside source code                      | Completed | `.env*` is ignored except `.env.example`; no live secret value should be committed                                                               |
-| Validated environment variables                  | Pending   | `.env.example` exists, but no Zod-based `lib/env.ts` validation was found                                                                        |
-| CSV formula escaping                             | Completed | [route.ts](./src/app/api/events/[eventId]/participants/export/route.ts) escapes `=`, `+`, `-` and `@`                                            |
-| Public page hides drafts/cancelled/closed events | Partial   | Public query requires `PUBLISHED`; it does not separately handle explicit `CLOSED` or `CANCELLED` because both are excluded by the status filter |
-| File upload type and size limits                 | Pending   | Upload route and validation are missing                                                                                                          |
-| Rate limiting                                    | Pending   | Known omission                                                                                                                                   |
+| Requirement                               | Status                          | Current evidence                                                                                                                                                                  |
+| ----------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Password hashing                          | Completed                       | Registration hashes passwords with bcrypt; login verifies the hash.                                                                                                               |
+| Server-side organization ownership checks | Completed                       | Organization actions and queries derive access from the Auth.js session and scope event resources by `organizationId`; CSV export checks ownership too.                           |
+| Zod validation on server inputs           | Completed                       | Auth, profile, event, admin, ticket, registration-form, landing-page, upload, export and registration inputs are validated at their server boundary.                              |
+| Secrets outside source code               | Completed                       | `.env*` is ignored except `.env.example`; configuration uses environment variables and no live secret value is committed.                                                         |
+| Validated environment variables           | Partial                         | Cloudinary and email configuration are Zod-validated; MongoDB only checks that `MONGODB_URI` exists, and there is not yet one shared schema for all server environment variables. |
+| CSV formula escaping                      | Completed                       | [route.ts](./src/app/api/events/[eventId]/participants/export/route.ts) escapes values beginning with `=`, `+`, `-` and `@`.                                                      |
+| Public page status handling               | Completed                       | [landing-pages.ts](./src/server/queries/landing-pages.ts) serves `PUBLISHED` and `CLOSED`; draft and cancelled events are excluded. Registration actions reject closed events.    |
+| File upload type and size limits          | Completed                       | Organization logos, event images and registration attachments validate file type and size; registration attachments also check file signatures and total upload size.             |
+| Rate limiting                             | Not required / known limitation | The assignment plan excludes rate limiting; add it before production if abuse protection is required.                                                                             |
 
 ## 14. Database design
 
