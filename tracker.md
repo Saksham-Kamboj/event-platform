@@ -281,7 +281,7 @@ Source documents:
 | Live deployment link                    | Verified externally | [Production site](https://gatherly-event-platform.vercel.app/) returned 200; homepage and both published event pages rendered, login/register returned 200, and unauthenticated dashboard access redirected to login. |
 | Demo video                              | Pending             | No demo video link is present                                                                                                                                                                                         |
 | GitHub repository and commit history    | Completed           | Git remote `origin` points to [Saksham-Kamboj/event-platform](https://github.com/Saksham-Kamboj/event-platform); commit history is present locally.                                                                   |
-| Seed/demo organization and event        | Completed           | [seed.ts](./scripts/seed.ts) creates the admin and, outside production, an organization, published event, ticket, default registration fields and landing page.                                                       |
+| Seed/demo organization and event        | Partial             | [seed.ts](./scripts/seed.ts) creates the admin and, outside production, the demo organization account; demo event seeding was removed.                                                                              |
 
 ## 16. Role-based access control and route registry
 

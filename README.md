@@ -42,8 +42,7 @@ pnpm dlx auth secret
 ```
 
 Run the seed command to create or refresh the platform admin account. In
-development it also seeds a demo organization, a published event, its free
-ticket category, default registration fields and landing page:
+development it also seeds a demo organization account:
 
 ```bash
 pnpm seed
@@ -73,12 +72,11 @@ Login buttons fill the exact `ADMIN_EMAIL` / `ADMIN_PASSWORD` and
 button is shown only when both fields for that account are set, including in
 production. These values are sent to the login page to prefill credentials, so
 use only dedicated demo accounts and never expose a real administrator account.
-The seed uses those same values and creates the demo organization and event only
+The seed uses those same values and creates the demo organization only
 outside production. The `.env.example` credentials are local-only examples;
 replace them before using a deployed environment. In production the seed creates
-only the admin account. The demo event is “Gatherly Community Summit”. Ensure the
-MongoDB Atlas Network Access list allows your current IP before running the
-seed command.
+only the admin account. Ensure the MongoDB Atlas Network Access list allows your
+current IP before running the seed command.
 
 Organization accounts and platform administrators sign in at `/login`; the
 account role determines the dashboard they can access. The legacy `/admin/login`
