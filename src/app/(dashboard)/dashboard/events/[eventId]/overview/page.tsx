@@ -18,7 +18,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/utils";
 import { getEventManagementOverview } from "@/server/queries/event-management";
 import { routes, type EventSection } from "@/lib/routes";
 import { BackIconLink } from "@/components/dashboard/back-icon-link";
@@ -66,7 +66,7 @@ export default async function EventOverview({
             </h1>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            {formatDate(data.event.date)} · {data.event.startTime}
+            {formatDate(data.event.date)} · {formatTime(data.event.startTime)}
           </p>
         </div>
         {data.event.status === "PUBLISHED" || data.event.status === "CLOSED" ? (

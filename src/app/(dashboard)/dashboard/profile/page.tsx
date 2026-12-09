@@ -10,6 +10,7 @@ import {
 import { OrganizationIdentity } from "@/components/dashboard/organization-identity";
 import { ProfileForm } from "@/components/forms/profile-form";
 import { routes } from "@/lib/routes";
+import { formatDate } from "@/lib/utils";
 import { getAccountProfile } from "@/server/queries/profile";
 
 export default async function ProfilePage() {
@@ -52,12 +53,7 @@ export default async function ProfilePage() {
               </div>
               <div>
                 <dt className="text-muted-foreground">Member since</dt>
-                <dd className="font-medium">
-                  {new Intl.DateTimeFormat("en", {
-                    dateStyle: "medium",
-                    timeZone: "UTC",
-                  }).format(new Date(profile.createdAt))}
-                </dd>
+                <dd className="font-medium">{formatDate(profile.createdAt)}</dd>
               </div>
             </dl>
           </CardContent>

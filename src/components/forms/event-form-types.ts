@@ -1,3 +1,5 @@
+import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
+
 export type EventFormValues = {
   name: string;
   description: string;
@@ -43,18 +45,13 @@ export function toEventFormValues(event: {
   galleryImages?: string[];
   promotionalVideoUrl?: string | null;
 }): EventFormValues {
-  const toIstDateTimeInput = (value?: Date | null) =>
-    value
-      ? new Date(value.getTime() + 330 * 60_000).toISOString().slice(0, 16)
-      : "";
-
   return {
     name: event.name,
     description: event.description,
     category: event.category,
-    date: event.date.toISOString().slice(0, 10),
-    startTime: event.startTime,
-    endTime: event.endTime,
+    date: formatDate(event.date),
+    startTime: formatTime(event.startTime),
+    endTime: formatTime(event.endTime),
     mode: event.mode,
     venue: event.venue ?? "",
     meetingLink: event.meetingLink ?? "",
@@ -62,8 +59,12 @@ export function toEventFormValues(event: {
     contactEmail: event.contactEmail,
     contactPhone: event.contactPhone,
     maxRegistrations: event.maxRegistrations?.toString() ?? "",
-    registrationStart: toIstDateTimeInput(event.registrationStart),
-    registrationEnd: toIstDateTimeInput(event.registrationEnd),
+    registrationStart: event.registrationStart
+      ? formatDateTime(event.registrationStart)
+      : "",
+    registrationEnd: event.registrationEnd
+      ? formatDateTime(event.registrationEnd)
+      : "",
     bannerUrl: event.bannerUrl ?? "",
     logoUrl: event.logoUrl ?? "",
     galleryImages: event.galleryImages ?? [],

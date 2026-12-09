@@ -1,35 +1,49 @@
 import { z } from "zod";
+import {
+  parseDisplayDateTimeToIso,
+  parseDisplayDateToIso,
+  parseDisplayTimeTo24Hour,
+} from "@/lib/utils";
 
 export const eventIdSchema = z
   .string()
   .regex(/^[\da-f]{24}$/i, "Invalid event");
 
-function isValidCalendarDate(value: string) {
-  const date = new Date(`${value}T00:00:00.000Z`);
-  return (
-    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
-  );
-}
+const dateSchema = z.string().transform((value, context) => {
+  const normalized = parseDisplayDateToIso(value);
+  if (!normalized) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter a valid event date (dd-mm-yy)",
+    });
+    return z.NEVER;
+  }
+  return normalized;
+});
 
-const dateSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid event date")
-  .refine(isValidCalendarDate, "Enter a valid event date");
+const timeSchema = z.string().transform((value, context) => {
+  const normalized = parseDisplayTimeTo24Hour(value);
+  if (!normalized) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter a valid time (hh:mm AM/PM)",
+    });
+    return z.NEVER;
+  }
+  return normalized;
+});
 
-const timeSchema = z
-  .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Enter a valid time");
-
-const localDateTimeSchema = z
-  .string()
-  .regex(
-    /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/,
-    "Enter a valid date and time",
-  )
-  .refine(
-    (value) => isValidCalendarDate(value.slice(0, 10)),
-    "Enter a valid date and time",
-  );
+const localDateTimeSchema = z.string().transform((value, context) => {
+  const normalized = parseDisplayDateTimeToIso(value);
+  if (!normalized) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter a valid date and time (dd-mm-yy hh:mm AM/PM)",
+    });
+    return z.NEVER;
+  }
+  return normalized;
+});
 
 const optionalLocalDateTime = z.preprocess(
   (value) => (value === "" || value === undefined ? undefined : value),

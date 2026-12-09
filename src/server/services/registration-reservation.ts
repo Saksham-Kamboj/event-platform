@@ -289,7 +289,18 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
     },
     async createRegistration(input, session) {
       const [registration] = await RegistrationModel.create(
-        [input],
+        [
+          {
+            eventId: input.eventId,
+            ticketCategoryId: input.ticketId,
+            registrationCode: input.registrationCode,
+            name: input.name,
+            email: input.email,
+            phone: input.phone,
+            answers: input.answers,
+            formFieldSnapshots: input.formFieldSnapshots ?? [],
+          },
+        ],
         session ? { session } : {},
       );
       return {

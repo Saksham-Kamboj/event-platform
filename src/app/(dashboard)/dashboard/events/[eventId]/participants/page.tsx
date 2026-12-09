@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { CommonTable } from "@/components/shared/common-table";
 import { ExportParticipantsButton } from "@/components/dashboard/export-participants-button";
+import { IstDateInput } from "@/components/forms/ist-date-time-inputs";
 import { formatDate } from "@/lib/utils";
 import { participantFiltersSchema } from "@/lib/validations/participants";
 import { getEventParticipants } from "@/server/queries/event-management";
@@ -39,8 +40,8 @@ function getPageHref(
   const search = new URLSearchParams();
   if (filters.q) search.set("q", filters.q);
   if (filters.ticket) search.set("ticket", filters.ticket);
-  if (filters.from) search.set("from", filters.from);
-  if (filters.to) search.set("to", filters.to);
+  if (filters.from) search.set("from", formatDate(`${filters.from}T00:00:00+05:30`));
+  if (filters.to) search.set("to", formatDate(`${filters.to}T00:00:00+05:30`));
   if (page > 1) search.set("page", String(page));
 
   const query = search.toString();
@@ -146,20 +147,26 @@ export default async function ParticipantsPage({
             </div>
             <div className="space-y-2">
               <Label htmlFor="participant-from">Registered from</Label>
-              <Input
+              <IstDateInput
+                key={`from-${filters.from ?? ""}`}
                 id="participant-from"
                 name="from"
-                type="date"
-                defaultValue={filters.from}
+                defaultValue={
+                  filters.from
+                    ? formatDate(`${filters.from}T00:00:00+05:30`)
+                    : ""
+                }
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="participant-to">Registered to</Label>
-              <Input
+              <IstDateInput
+                key={`to-${filters.to ?? ""}`}
                 id="participant-to"
                 name="to"
-                type="date"
-                defaultValue={filters.to}
+                defaultValue={
+                  filters.to ? formatDate(`${filters.to}T00:00:00+05:30`) : ""
+                }
               />
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:col-span-2 xl:col-span-5">

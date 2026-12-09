@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { LandingSectionContent } from "@/components/landing/landing-section-content";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/utils";
 import type {
   LandingEventData,
   LandingFont,
@@ -234,7 +234,7 @@ function HeroDetails({
       >
         <span className="flex items-center gap-2">
           <CalendarDays aria-hidden="true" size={17} />
-          {formatDate(event.date)} · {event.startTime}
+          {formatDate(event.date)} · {formatTime(event.startTime)}
         </span>
         <span className="flex items-center gap-2">
           <MapPin aria-hidden="true" size={17} />

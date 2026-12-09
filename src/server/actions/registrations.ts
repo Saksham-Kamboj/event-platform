@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { routes } from "@/lib/routes";
+import { formatDate, formatTime } from "@/lib/utils";
 import {
   createRegistrationSchema,
   getRegistrationFormValues,
@@ -223,7 +224,10 @@ export async function registerParticipant(
     if (isDuplicateKeyError(error)) {
       return { error: "This email is already registered for the event" };
     }
-    console.error("Participant registration could not be saved");
+    console.error(
+      "Participant registration could not be saved:",
+      error instanceof Error ? error.message : "Unknown error",
+    );
     return { error: "Registration failed. Please try again." };
   }
 
@@ -236,8 +240,8 @@ export async function registerParticipant(
       email: email.toLowerCase(),
       name,
       eventName: reservedEvent.name,
-      eventDate: reservedEvent.date.toISOString().slice(0, 10),
-      startTime: reservedEvent.startTime,
+      eventDate: formatDate(reservedEvent.date),
+      startTime: formatTime(reservedEvent.startTime),
       ticketName: ticket.name,
       registrationCode,
       venue: reservedEvent.venue,

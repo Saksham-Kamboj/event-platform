@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { getOrganizationsForAdmin } from "@/server/queries/admin";
 import { routes } from "@/lib/routes";
+import { formatDate } from "@/lib/utils";
 
 export default async function OrganizationsPage() {
   const organizations = await getOrganizationsForAdmin();
@@ -43,8 +44,7 @@ export default async function OrganizationsPage() {
     {
       id: "created",
       header: "Created",
-      cell: (organization) =>
-        new Date(organization.createdAt).toLocaleDateString("en-IN"),
+      cell: (organization) => formatDate(organization.createdAt),
     },
     {
       id: "access",

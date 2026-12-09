@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseDisplayDateToIso } from "@/lib/utils";
 import { eventIdSchema } from "@/lib/validations/event";
 
 const optionalSearch = z.preprocess(
@@ -12,16 +13,23 @@ const optionalTicketId = z.preprocess(
   eventIdSchema.optional(),
 );
 
-const optionalDate = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((value) => {
-    const date = new Date(`${value}T00:00:00.000Z`);
-    return (
-      !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
-    );
-  })
-  .optional();
+const optionalDate = z.preprocess(
+  (value) => (value === "" || value === undefined ? undefined : value),
+  z
+    .string()
+    .transform((value, context) => {
+      const normalized = parseDisplayDateToIso(value);
+      if (!normalized) {
+        context.addIssue({
+          code: "custom",
+          message: "Enter a valid date (dd-mm-yy)",
+        });
+        return z.NEVER;
+      }
+      return normalized;
+    })
+    .optional(),
+);
 
 const pageNumber = z.preprocess((value) => {
   if (value === undefined) return 1;

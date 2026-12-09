@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
 import { eventIdSchema } from "@/lib/validations/event";
+import { formatDateTime } from "@/lib/utils";
 import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
@@ -124,7 +125,7 @@ export async function GET(
         registration.registrationCode,
         categoryNames.get(String(registration.ticketCategoryId)) ??
           "Unknown ticket",
-        registration.createdAt.toISOString(),
+        formatDateTime(registration.createdAt),
         ...columns.map((column) => {
           const cell = getCellForRegistration(rowData, column);
           return formatAnswer(cell.value, cell.isFileField);
