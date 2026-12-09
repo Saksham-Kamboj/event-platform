@@ -69,7 +69,12 @@ export async function getPublicLandingPage(slug: string) {
 
   const [landing, tickets, fields] = await Promise.all([
     LandingPageModel.findOne({ eventId: event._id }).lean(),
-    TicketCategoryModel.find({ eventId: event._id }).sort({ order: 1 }).lean(),
+    TicketCategoryModel.find({
+      eventId: event._id,
+      isActive: { $ne: false },
+    })
+      .sort({ order: 1 })
+      .lean(),
     getRegistrationFields(String(event._id)),
   ]);
   const registrationCount = event.registrationCount ?? 0;

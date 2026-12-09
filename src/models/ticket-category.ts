@@ -11,6 +11,7 @@ const ticketCategorySchema = new Schema(
     description: String,
     quantity: { type: Number, required: true, min: 1 },
     soldCount: { type: Number, default: 0 },
+    isActive: { type: Boolean, default: true },
     order: { type: Number, default: 0 },
   },
   { timestamps: true },

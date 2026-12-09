@@ -229,6 +229,7 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
         {
           _id: ticketId,
           eventId,
+          isActive: { $ne: false },
           $expr: { $lt: [{ $ifNull: ["$soldCount", 0] }, "$quantity"] },
         },
         { $inc: { soldCount: 1 } },

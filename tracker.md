@@ -139,7 +139,7 @@ Source documents:
 | Stop when tickets are sold out         | Completed | Category reservation uses a conditional atomic update                                                                                     |
 | Stop after registration end date       | Completed | Registration action rejects requests before opening and after the close time                                                              |
 | Add/edit ticket categories             | Completed | Ownership-checked Zod action adds or updates categories and invalidates dashboard/public event data                                       |
-| Safe category archive/delete lifecycle | Pending   | Categories have add/edit only; no zero-registration delete, sold-category archive, inactive-category guard or lifecycle tests were found. |
+| Safe category archive/delete lifecycle | Completed | Zero-registration categories can be deleted, sold categories archive/restore with registration history preserved, active/last-usable guards block invalid removals and inactive registrations, UI confirms destructive actions and lifecycle tests pass. |
 
 ## 7. Publishing and public link
 
@@ -297,7 +297,7 @@ Source documents:
 ## Highest-priority pending items
 
 1. Complete and record `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test` and `pnpm build` in a pnpm-enabled environment; current environment lacked the pnpm command, so only direct TypeScript/ESLint/test commands have been run.
-2. Implement the plan's remaining P1 work: email verification (if in scope), ticket archive/delete safeguards, concurrent-slug tests, event SEO metadata, streamed CSV export and admin audit logs.
+2. Implement the plan's remaining P1 work: email verification (if in scope), concurrent-slug tests, event SEO metadata, streamed CSV export and admin audit logs.
 3. Complete P2 hardening: index/query audit, historical registration-form snapshots, structured observability, email idempotency/reliability, upload extension/signature test coverage and performance review.
 4. Finish the plan's accessibility audit, record responsive checks at 375px/768px/1280px, and run the full organizer-to-participant end-to-end journey.
 5. Complete production deployment verification for build, registration/email, Cloudinary upload/private download, rate-limit behavior and safe logs.
@@ -316,7 +316,7 @@ Items below are the remaining gaps from [Gatherly_Updated_Implementation_Plan.md
 | 5.2 Rate limiting                             | Partial                  | Shared MongoDB fixed-window limits now cover password reset too. Make limits configurable, verify trusted proxy handling, and cover lookup/verification routes when added.                                                                                                                           |
 | 5.3 Password reset                            | Completed                | `/forgot-password` and `/reset-password` support generic account-safe responses, SHA-256 token hashes expiring after 30 minutes, atomic one-time password update, Nodemailer SMTP delivery, IP/email rate limits and JWT session-version invalidation. Lifecycle and account-enumeration tests pass. |
 | 5.4 Email verification                        | Pending / scope decision | Decide whether to implement; if included, add hashed expiring single-use tokens, verification/resend flow, retryable provider failure behavior and tests.                                                                                                                                            |
-| 5.5 Ticket category lifecycle                 | Pending                  | Add safe delete/archive rules, sold-category history preservation, inactive-category registration checks, UI confirmation and lifecycle tests.                                                                                                                                                       |
+| 5.5 Ticket category lifecycle                 | Completed                | Safe zero-registration deletion, sold-category archive/restore with history preservation, inactive-category registration guards, last-usable-category protection on open events, UI confirmation dialogs and lifecycle tests are implemented. |
 | 5.6 Concurrent slug handling                  | Partial                  | Duplicate-key retry exists; add unit/integration tests for concurrent collisions, bounded retry exhaustion and slug behavior on edits.                                                                                                                                                               |
 | 5.7 SEO/social metadata                       | Pending                  | Add event-specific canonical, Open Graph and Twitter metadata; verify draft/cancelled pages stay hidden from crawlers and inspect generated metadata.                                                                                                                                                |
 | 5.8 CSV scalability/safety                    | Partial                  | Authorization and formula escaping exist, but export currently materializes registrations in memory. Stream/batch with stable ordering, cursor cleanup, robust control-prefix escaping and CSV edge/scale tests.                                                                                     |

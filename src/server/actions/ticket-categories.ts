@@ -4,10 +4,93 @@ import { revalidatePath } from "next/cache";
 import { connectDB } from "@/lib/db";
 import { routes } from "@/lib/routes";
 import { eventIdSchema } from "@/lib/validations/event";
-import { ticketCategoryInputSchema } from "@/lib/validations/ticket-category";
+import {
+  ticketCategoryInputSchema,
+  ticketCategoryStatusSchema,
+} from "@/lib/validations/ticket-category";
 import { EventModel } from "@/models/event";
+import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { getOrganizationAccess } from "@/server/authz";
+import {
+  deleteTicketCategoryLifecycle,
+  setTicketCategoryActiveLifecycle,
+  type LifecycleTicketCategory,
+  type TicketCategoryLifecycleStore,
+} from "@/server/services/ticket-category-lifecycle";
+
+function serializeTicketCategory(
+  category: {
+    _id: unknown;
+    name: string;
+    description?: string | null;
+    quantity: number;
+    soldCount?: number | null;
+    isActive?: boolean | null;
+    order?: number | null;
+  },
+  index = 0,
+): LifecycleTicketCategory {
+  return {
+    id: String(category._id),
+    name: category.name,
+    description: category.description ?? "",
+    quantity: category.quantity,
+    soldCount: category.soldCount ?? 0,
+    isActive: category.isActive !== false,
+    order: category.order ?? index,
+  };
+}
+
+function revalidateTicketCategoryPaths(eventId: string, slug: string) {
+  revalidatePath(routes.dashboard.events.section(eventId, "tickets"));
+  revalidatePath(routes.dashboard.events.section(eventId, "overview"));
+  revalidatePath(routes.dashboard.events.section(eventId, "participants"));
+  revalidatePath(routes.public.event(slug));
+}
+
+const ticketCategoryLifecycleStore: TicketCategoryLifecycleStore = {
+  async getOwnedEvent(eventId, organizationId) {
+    const event = await EventModel.findOne({ _id: eventId, organizationId })
+      .select("slug status")
+      .lean();
+    return event
+      ? { id: String(event._id), slug: event.slug, status: event.status }
+      : null;
+  },
+  async listCategories(eventId) {
+    const categories = await TicketCategoryModel.find({ eventId })
+      .sort({ order: 1 })
+      .lean();
+    return categories.map((category, index) =>
+      serializeTicketCategory(category, index),
+    );
+  },
+  async countRegistrations(eventId, categoryId) {
+    return RegistrationModel.countDocuments({
+      eventId,
+      ticketCategoryId: categoryId,
+    });
+  },
+  async deleteEmptyCategory(eventId, categoryId) {
+    const deleted = await TicketCategoryModel.findOneAndDelete({
+      _id: categoryId,
+      eventId,
+      $or: [{ soldCount: 0 }, { soldCount: { $exists: false } }],
+    })
+      .select("_id")
+      .lean();
+    return Boolean(deleted);
+  },
+  async setCategoryActive(eventId, categoryId, isActive) {
+    const updated = await TicketCategoryModel.findOneAndUpdate(
+      { _id: categoryId, eventId },
+      { $set: { isActive } },
+      { returnDocument: "after", runValidators: true },
+    ).lean();
+    return updated ? serializeTicketCategory(updated) : null;
+  },
+};
 
 function isDuplicateKeyError(error: unknown) {
   return (
@@ -85,10 +168,19 @@ export async function saveTicketCategory(
     };
   }
 
-  if (existing && parsedInput.data.quantity < existing.soldCount) {
+  const registeredCount = existing
+    ? await RegistrationModel.countDocuments({
+        eventId: parsedEventId.data,
+        ticketCategoryId: parsedCategoryId,
+      })
+    : 0;
+  const effectiveSoldCount = existing
+    ? Math.max(existing.soldCount ?? 0, registeredCount)
+    : 0;
+  if (existing && parsedInput.data.quantity < effectiveSoldCount) {
     return {
       ok: false as const,
-      error: `Quantity cannot be lower than ${existing.soldCount} tickets already sold`,
+      error: `Quantity cannot be lower than ${effectiveSoldCount} tickets already sold`,
     };
   }
 
@@ -130,23 +222,10 @@ export async function saveTicketCategory(
       };
     }
 
-    revalidatePath(
-      routes.dashboard.events.section(parsedEventId.data, "tickets"),
-    );
-    revalidatePath(
-      routes.dashboard.events.section(parsedEventId.data, "overview"),
-    );
-    revalidatePath(routes.public.event(event.slug));
+    revalidateTicketCategoryPaths(parsedEventId.data, event.slug);
     return {
       ok: true as const,
-      data: {
-        id: String(category._id),
-        name: category.name,
-        description: category.description ?? "",
-        quantity: category.quantity,
-        soldCount: category.soldCount,
-        order: category.order,
-      },
+      data: serializeTicketCategory(category),
     };
   } catch (error) {
     if (isDuplicateKeyError(error)) {
@@ -157,4 +236,75 @@ export async function saveTicketCategory(
     }
     throw error;
   }
+}
+
+export async function deleteTicketCategory(
+  eventId: unknown,
+  categoryId: unknown,
+) {
+  const access = await getOrganizationAccess();
+  if (!access) {
+    return { ok: false as const, error: "Organization access is required" };
+  }
+
+  const parsedEventId = eventIdSchema.safeParse(eventId);
+  if (!parsedEventId.success) {
+    return { ok: false as const, error: "Invalid event" };
+  }
+
+  const parsedCategoryId = eventIdSchema.safeParse(categoryId);
+  if (!parsedCategoryId.success) {
+    return { ok: false as const, error: "Invalid ticket category" };
+  }
+
+  await connectDB();
+  const result = await deleteTicketCategoryLifecycle(
+    parsedEventId.data,
+    access.organizationId,
+    parsedCategoryId.data,
+    ticketCategoryLifecycleStore,
+  );
+  if (!result.ok) return result;
+
+  revalidateTicketCategoryPaths(parsedEventId.data, result.data.eventSlug);
+  return { ok: true as const, data: { id: result.data.id } };
+}
+
+export async function setTicketCategoryActive(
+  eventId: unknown,
+  categoryId: unknown,
+  input: unknown,
+) {
+  const access = await getOrganizationAccess();
+  if (!access) {
+    return { ok: false as const, error: "Organization access is required" };
+  }
+
+  const parsedEventId = eventIdSchema.safeParse(eventId);
+  if (!parsedEventId.success) {
+    return { ok: false as const, error: "Invalid event" };
+  }
+
+  const parsedCategoryId = eventIdSchema.safeParse(categoryId);
+  if (!parsedCategoryId.success) {
+    return { ok: false as const, error: "Invalid ticket category" };
+  }
+
+  const parsedInput = ticketCategoryStatusSchema.safeParse(input);
+  if (!parsedInput.success) {
+    return { ok: false as const, error: "Invalid ticket category status" };
+  }
+
+  await connectDB();
+  const result = await setTicketCategoryActiveLifecycle(
+    parsedEventId.data,
+    access.organizationId,
+    parsedCategoryId.data,
+    parsedInput.data.isActive,
+    ticketCategoryLifecycleStore,
+  );
+  if (!result.ok) return result;
+
+  revalidateTicketCategoryPaths(parsedEventId.data, result.data.eventSlug);
+  return { ok: true as const, data: result.data.category };
 }

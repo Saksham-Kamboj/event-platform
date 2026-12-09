@@ -88,6 +88,7 @@ export async function getEventManagementOverview(eventId: string) {
       quantity: category.quantity,
       registrations,
       remaining: Math.max(0, category.quantity - soldCount),
+      isActive: category.isActive !== false,
       order: category.order ?? index,
     };
   });
