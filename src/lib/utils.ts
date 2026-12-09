@@ -14,7 +14,8 @@ export function slugify(value: string) {
 }
 
 export function formatDate(value: string | Date) {
-  return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(
-    new Date(value),
-  );
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(value));
 }

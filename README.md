@@ -77,7 +77,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Organization registration with bcrypt password hashing and duplicate-email check
 - Admin-seeded organization activation and deactivation
 - Credentials login/logout and protected dashboard routes
-- Organization-scoped dashboard event queries
+- Organization dashboard with workspace stats, upcoming/past events and recent registrations
 - Event creation with generated unique slug and default General Admission ticket
 - Event overview and basic event setup screens
 - Draft-to-published action

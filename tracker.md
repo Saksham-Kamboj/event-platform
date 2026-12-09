@@ -31,7 +31,7 @@ Source documents:
 | Area                              | Status                    |
 | --------------------------------- | ------------------------- |
 | Organization auth                 | Completed                 |
-| Organization dashboard            | Partial                   |
+| Organization dashboard            | Completed                 |
 | Event creation                    | Partial                   |
 | Landing page builder              | Partial                   |
 | Dynamic registration form builder | Pending                   |
@@ -63,11 +63,11 @@ Source documents:
 
 | Requirement                         | Status    | Current evidence                                                                                                       |
 | ----------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Total events created                | Completed | Counted on [dashboard/page.tsx](<./src/app/(dashboard)/dashboard/page.tsx>)                                            |
+| Total events created                | Completed | Counted in the organization-scoped [dashboard query](./src/server/queries/dashboard.ts)                                |
 | Active/published events             | Completed | Counted using `PUBLISHED` status                                                                                       |
 | Total registrations                 | Completed | Counted across event IDs owned by the organization                                                                     |
-| Upcoming events                     | Pending   | Events are shown in a general recent list, but they are not split/filtered into upcoming and past                      |
-| Past events                         | Pending   | No upcoming/past split is implemented                                                                                  |
+| Upcoming events                     | Completed | Session-scoped dashboard query lists future events and today's events that have not ended                              |
+| Past events                         | Completed | Session-scoped dashboard query lists earlier events and today's events that have ended                                 |
 | Recent registrations                | Completed | Last five registrations are shown on the dashboard                                                                     |
 | Quick create-event action           | Completed | Header and empty-state links open the create-event page                                                                |
 | Route-aware sidebar                 | Completed | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) shows Dashboard and highlights the current event section |
