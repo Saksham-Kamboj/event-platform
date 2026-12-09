@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
 import { eventIdSchema, eventSchema } from "@/lib/validations/event";
 import { EventModel } from "@/models/event";
+import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { FormFieldModel } from "@/models/form-field";
 import { LandingPageModel } from "@/models/landing-page";
@@ -132,16 +133,81 @@ export async function updateEvent(eventId: unknown, input: unknown) {
     ...(!registrationEnd ? { registrationEnd: 1 } : {}),
     ...(maxRegistrations === undefined ? { maxRegistrations: 1 } : {}),
   };
+  const existing = await EventModel.findOne({
+    _id: parsedEventId.data,
+    organizationId: orgId,
+  })
+    .select("registrationCount")
+    .lean();
+  if (!existing) {
+    return { ok: false as const, error: "Event not found" };
+  }
+
+  const registrationCount =
+    maxRegistrations === undefined
+      ? (existing.registrationCount ?? 0)
+      : Math.max(
+          existing.registrationCount ?? 0,
+          await RegistrationModel.countDocuments({
+            eventId: parsedEventId.data,
+          }),
+        );
+  if (maxRegistrations !== undefined && registrationCount > maxRegistrations) {
+    return {
+      ok: false as const,
+      error:
+        "Maximum registrations cannot be lower than registrations already received",
+    };
+  }
+
   const event = await EventModel.findOneAndUpdate(
-    { _id: parsedEventId.data, organizationId: orgId },
-    { $set, $unset },
+    {
+      _id: parsedEventId.data,
+      organizationId: orgId,
+      ...(maxRegistrations !== undefined
+        ? {
+            $expr: {
+              $lte: [{ $ifNull: ["$registrationCount", 0] }, maxRegistrations],
+            },
+          }
+        : {}),
+    },
+    {
+      $set,
+      $unset,
+      ...(maxRegistrations !== undefined
+        ? { $max: { registrationCount } }
+        : {}),
+    },
     { returnDocument: "after" },
   )
     .select("slug")
     .lean();
 
   if (!event) {
-    return { ok: false as const, error: "Event not found" };
+    const latest = await EventModel.findOne({
+      _id: parsedEventId.data,
+      organizationId: orgId,
+    })
+      .select("registrationCount")
+      .lean();
+    if (!latest) {
+      return { ok: false as const, error: "Event not found" };
+    }
+    if (
+      maxRegistrations !== undefined &&
+      (latest.registrationCount ?? 0) > maxRegistrations
+    ) {
+      return {
+        ok: false as const,
+        error:
+          "Maximum registrations cannot be lower than registrations already received",
+      };
+    }
+    return {
+      ok: false as const,
+      error: "Event could not be updated. Please try again.",
+    };
   }
 
   revalidatePath("/dashboard");

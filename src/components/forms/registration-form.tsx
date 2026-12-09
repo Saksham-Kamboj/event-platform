@@ -19,7 +19,12 @@ import {
   type RegistrationField,
 } from "@/lib/validations/registration-form";
 
-type Ticket = { id: string; name: string; remaining: number };
+type Ticket = {
+  id: string;
+  name: string;
+  description: string;
+  remaining: number;
+};
 type Props = {
   slug: string;
   tickets: Ticket[];
@@ -72,7 +77,15 @@ export function RegistrationForm({ slug, tickets, fields }: Props) {
           <SelectContent>
             {tickets.map((ticket) => (
               <SelectItem key={ticket.id} value={ticket.id}>
-                {ticket.name} · {ticket.remaining} left
+                <span className="flex flex-col">
+                  <span>{ticket.name}</span>
+                  {ticket.description && (
+                    <span className="text-xs text-muted-foreground">
+                      {ticket.description}
+                    </span>
+                  )}
+                </span>
+                <span className="ml-auto">{ticket.remaining} left</span>
               </SelectItem>
             ))}
           </SelectContent>

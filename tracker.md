@@ -35,7 +35,7 @@ Source documents:
 | Event creation                    | Completed                 |
 | Landing page builder              | Completed                 |
 | Dynamic registration form builder | Completed                 |
-| Ticket categories and capacity    | Partial                   |
+| Ticket categories and capacity    | Completed                 |
 | Publishing and public link        | Partial                   |
 | Participant registration          | Partial                   |
 | Event management dashboard        | Partial                   |
@@ -123,16 +123,16 @@ Source documents:
 
 ## 6. Ticket categories and capacity
 
-| Requirement                      | Status    | Current evidence                                                                                        |
-| -------------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
-| Multiple ticket categories       | Partial   | Model supports categories; event creation creates one General Admission category, but CRUD is not wired |
-| Category quantity                | Partial   | Category quantity is stored and initialized                                                             |
-| Event-wide maximum registrations | Completed | Stored and enforced with an atomic event update                                                         |
-| Registration start/end dates     | Partial   | Model/action support exists, but no settings UI                                                         |
-| Remaining seats on public page   | Completed | Ticket and event remaining seats are calculated                                                         |
-| Stop when tickets are sold out   | Completed | Category reservation uses a conditional atomic update                                                   |
-| Stop after registration end date | Completed | Server action checks `registrationEnd`                                                                  |
-| Add/edit ticket categories       | Pending   | Tickets page explicitly shows the editor as unwired                                                     |
+| Requirement                      | Status    | Current evidence                                                                                    |
+| -------------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
+| Multiple ticket categories       | Completed | Organizations can add and edit multiple named categories on the event's Tickets step                |
+| Category quantity                | Completed | Quantities are editable and cannot be reduced below tickets already sold                            |
+| Event-wide maximum registrations | Completed | Event settings enforce the cap atomically and reject lowering it below completed registrations      |
+| Registration start/end dates     | Completed | Event settings expose IST opening/closing times; the action persists and enforces both              |
+| Remaining seats on public page   | Completed | Public ticket options show remaining category capacity and respect the event-wide remaining limit   |
+| Stop when tickets are sold out   | Completed | Category reservation uses a conditional atomic update                                               |
+| Stop after registration end date | Completed | Registration action rejects requests before opening and after the close time                        |
+| Add/edit ticket categories       | Completed | Ownership-checked Zod action adds or updates categories and invalidates dashboard/public event data |
 
 ## 7. Publishing and public link
 

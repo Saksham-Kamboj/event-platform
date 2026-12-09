@@ -82,6 +82,8 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Organization dashboard with workspace stats, upcoming/past events and recent registrations
 - Step-by-step event creation and editing with validated details, registration windows, Cloudinary banner/logo/gallery uploads, a promotional video link and generated unique slug
 - Event overview and basic event setup screens
+- Ticket category editor for adding and updating free ticket types, per-category quantities, and remaining seats
+- Event-wide registration limits and scheduled opening/closing times with server-side capacity and date checks
 - Landing-page builder with editable templates, headings, banner, theme, seven configurable sections, drag-and-drop ordering and a live shared-renderer preview
 - Dynamic registration form builder with configurable field types, options, required flags, validation and Cloudinary-backed file uploads; saved fields render and validate on the public form
 - Draft-to-published action
@@ -92,7 +94,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 
 ## Remaining work / known limitations
 
-- Ticket category create/edit, registration date windows, close/unpublish/cancel/delete actions and participant search/filter/detail are not yet complete.
+- Close/unpublish/cancel/delete actions and participant search/filter/detail are not yet complete.
 - Confirmation email is not wired. Configure Resend and add a mail service before production use.
 - Full admin panel beyond organization access management, QR ticket, charts, rate limiting and automated tests are not included.
 - Registration seat counters are atomic, but ticket reservation and registration creation are not enclosed in a MongoDB transaction. The implementation rolls counters back on failure; production deployments should use a replica set transaction where available.

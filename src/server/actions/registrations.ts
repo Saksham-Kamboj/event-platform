@@ -125,7 +125,7 @@ export async function registerParticipant(
     {
       _id: ticketCategoryId,
       eventId: event._id,
-      $expr: { $lt: ["$soldCount", "$quantity"] },
+      $expr: { $lt: [{ $ifNull: ["$soldCount", 0] }, "$quantity"] },
     },
     { $inc: { soldCount: 1 } },
     { returnDocument: "after" },
@@ -134,17 +134,24 @@ export async function registerParticipant(
     return { error: "This ticket category is sold out" };
   }
 
-  const reservedEvent =
-    event.maxRegistrations === undefined || event.maxRegistrations === null
-      ? event
-      : await EventModel.findOneAndUpdate(
+  const reservedEvent = await EventModel.findOneAndUpdate(
+    {
+      _id: event._id,
+      status: "PUBLISHED",
+      $expr: {
+        $or: [
           {
-            _id: event._id,
-            $expr: { $lt: ["$registrationCount", "$maxRegistrations"] },
+            $eq: [{ $ifNull: ["$maxRegistrations", null] }, null],
           },
-          { $inc: { registrationCount: 1 } },
-          { returnDocument: "after" },
-        );
+          {
+            $lt: [{ $ifNull: ["$registrationCount", 0] }, "$maxRegistrations"],
+          },
+        ],
+      },
+    },
+    { $inc: { registrationCount: 1 } },
+    { returnDocument: "after" },
+  );
   if (!reservedEvent) {
     await TicketCategoryModel.updateOne(
       { _id: ticket._id },
@@ -199,15 +206,10 @@ export async function registerParticipant(
         { _id: ticket._id },
         { $inc: { soldCount: -1 } },
       ),
-      ...(event.maxRegistrations !== undefined &&
-      event.maxRegistrations !== null
-        ? [
-            EventModel.updateOne(
-              { _id: event._id },
-              { $inc: { registrationCount: -1 } },
-            ),
-          ]
-        : []),
+      EventModel.updateOne(
+        { _id: event._id },
+        { $inc: { registrationCount: -1 } },
+      ),
     ]);
 
     const cleanupResults = await Promise.allSettled(

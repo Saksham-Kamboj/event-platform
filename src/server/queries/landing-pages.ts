@@ -68,9 +68,11 @@ export async function getPublicLandingPage(slug: string) {
     TicketCategoryModel.find({ eventId: event._id }).sort({ order: 1 }).lean(),
     getRegistrationFields(String(event._id)),
   ]);
-  const remainingSeats = event.maxRegistrations
-    ? Math.max(0, event.maxRegistrations - event.registrationCount)
-    : null;
+  const registrationCount = event.registrationCount ?? 0;
+  const remainingSeats =
+    event.maxRegistrations !== undefined && event.maxRegistrations !== null
+      ? Math.max(0, event.maxRegistrations - registrationCount)
+      : null;
 
   return {
     event: {
@@ -90,14 +92,25 @@ export async function getPublicLandingPage(slug: string) {
       galleryImages: event.galleryImages ?? [],
       promotionalVideoUrl: event.promotionalVideoUrl ?? "",
       remainingSeats,
+      registrationCount,
     },
     landingPage: getLandingPageData(landing, event),
     tickets: tickets
-      .map((ticket) => ({
-        id: String(ticket._id),
-        name: ticket.name,
-        remaining: Math.max(0, ticket.quantity - ticket.soldCount),
-      }))
+      .map((ticket) => {
+        const categoryRemaining = Math.max(
+          0,
+          ticket.quantity - (ticket.soldCount ?? 0),
+        );
+        return {
+          id: String(ticket._id),
+          name: ticket.name,
+          description: ticket.description ?? "",
+          remaining:
+            remainingSeats === null
+              ? categoryRemaining
+              : Math.min(categoryRemaining, remainingSeats),
+        };
+      })
       .filter((ticket) => ticket.remaining > 0),
     fields,
   };

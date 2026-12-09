@@ -15,5 +15,9 @@ const ticketCategorySchema = new Schema(
   },
   { timestamps: true },
 );
+ticketCategorySchema.index(
+  { eventId: 1, name: 1 },
+  { unique: true, collation: { locale: "en", strength: 2 } },
+);
 export const TicketCategoryModel =
   models.TicketCategory || model("TicketCategory", ticketCategorySchema);
