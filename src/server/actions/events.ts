@@ -12,6 +12,7 @@ import { slugify } from "@/lib/utils";
 import { getOrganizationAccess } from "@/server/authz";
 import { revalidatePath } from "next/cache";
 import { createEventWithDefaults } from "@/server/services/event-creation";
+import { notifyEventCancellation } from "@/server/services/event-cancellation";
 function toIstDate(value: string) {
   return new Date(`${value}:00+05:30`);
 }
@@ -351,7 +352,7 @@ export async function cancelEvent(input: unknown) {
     { status: "CANCELLED" },
     { returnDocument: "after" },
   )
-    .select("slug")
+    .select("slug name date startTime organizerName contactEmail")
     .lean();
   if (!event) {
     return {
@@ -360,6 +361,7 @@ export async function cancelEvent(input: unknown) {
     };
   }
 
+  await notifyEventCancellation(event);
   revalidateEventStatus(parsedEventId.data, event.slug);
   return { ok: true as const };
 }

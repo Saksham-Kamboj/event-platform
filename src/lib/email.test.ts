@@ -133,3 +133,36 @@ test("registration email remains optional when SMTP is not configured", async ()
 
   assert.deepEqual(result, { status: "NOT_CONFIGURED" });
 });
+
+test("event cancellation email sends details through SMTP and handles failures safely", async () => {
+  resetState();
+  const sent = await email.sendEventCancellationEmail({
+    email: "attendee@example.test",
+    name: "Attendee",
+    eventName: "Gatherly Summit",
+    eventDate: "18-02-27",
+    startTime: "10:00 AM",
+    registrationCode: "GTH-1234",
+    organizerName: "Gatherly Org",
+    contactEmail: "team@gatherly.test",
+    ticketUrl: "https://gatherly.test/event/summit/success/GTH-1234",
+  });
+
+  assert.deepEqual(sent, { status: "SENT" });
+  assert.equal(state.messages[0]?.subject, "Event cancelled: Gatherly Summit");
+  assert.match(String(state.messages[0]?.text), /18-02-27/);
+  assert.match(String(state.messages[0]?.text), /10:00 AM IST/);
+  assert.match(String(state.messages[0]?.text), /GTH-1234/);
+  assert.match(String(state.messages[0]?.html), /Event Cancelled/);
+
+  state.failSend = true;
+  const failed = await email.sendEventCancellationEmail({
+    email: "attendee@example.test",
+    name: "Attendee",
+    eventName: "Gatherly Summit",
+    eventDate: "18-02-27",
+    startTime: "10:00 AM",
+    registrationCode: "GTH-1234",
+  });
+  assert.deepEqual(failed, { status: "FAILED", error: "SMTP delivery failed" });
+});

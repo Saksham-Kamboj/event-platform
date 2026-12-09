@@ -11,6 +11,52 @@ function escapeHtml(value: string) {
     .replaceAll("'", "&#39;");
 }
 
+function renderEmailShell({
+  eyebrow,
+  eyebrowColor,
+  title,
+  intro,
+  detailRows,
+  extraHtml = "",
+  ctaLabel,
+  ctaUrl,
+  ctaColor = "#4f46e5",
+}: {
+  eyebrow: string;
+  eyebrowColor: string;
+  title: string;
+  intro: string;
+  detailRows: [string, string][];
+  extraHtml?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  ctaColor?: string;
+}) {
+  const htmlRows = detailRows
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:6px 12px 6px 0;color:#64748b;font-size:13px;white-space:nowrap;vertical-align:top;">${escapeHtml(label)}</td><td style="padding:6px 0;color:#0f172a;font-size:13px;font-weight:600;word-break:break-word;">${escapeHtml(value)}</td></tr>`,
+    )
+    .join("");
+
+  return `
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#0f172a;background:#f8fafc;">
+      <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:24px;">
+        <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${eyebrowColor};">${escapeHtml(eyebrow)}</p>
+        <h1 style="margin:0 0 8px;font-size:20px;color:#0f172a;">${escapeHtml(title)}</h1>
+        <p style="margin:0 0 18px;font-size:14px;color:#475569;">${escapeHtml(intro)}</p>
+        <table style="width:100%;border-collapse:collapse;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;margin-bottom:18px;">${htmlRows}</table>
+        ${extraHtml}
+        ${
+          ctaUrl && ctaLabel
+            ? `<p style="text-align:center;margin:16px 0 0;"><a href="${escapeHtml(ctaUrl)}" style="display:inline-block;background:${ctaColor};color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 18px;border-radius:6px;">${escapeHtml(ctaLabel)}</a></p>`
+            : ""
+        }
+      </div>
+    </div>
+  `.trim();
+}
+
 export type ConfirmationEmailStatus = "SENT" | "FAILED" | "NOT_CONFIGURED";
 
 function createSmtpTransport() {
@@ -177,38 +223,21 @@ export async function sendRegistrationConfirmationEmail({
       : []),
   ];
 
-  const htmlRows = detailRows
-    .map(
-      ([label, value]) =>
-        `<tr><td style="padding:6px 12px 6px 0;color:#64748b;font-size:13px;white-space:nowrap;vertical-align:top;">${escapeHtml(label)}</td><td style="padding:6px 0;color:#0f172a;font-size:13px;font-weight:600;word-break:break-word;">${escapeHtml(value)}</td></tr>`,
-    )
-    .join("");
-
-  const html = `
-    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#0f172a;background:#f8fafc;">
-      <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:24px;">
-        <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#4f46e5;">Gatherly Ticket Pass</p>
-        <h1 style="margin:0 0 8px;font-size:20px;color:#0f172a;">${escapeHtml(eventName)}</h1>
-        <p style="margin:0 0 18px;font-size:14px;color:#475569;">Hi ${escapeHtml(name)}, your spot is confirmed. Keep this pass for event check-in.</p>
-        <table style="width:100%;border-collapse:collapse;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;margin-bottom:18px;">
-          ${htmlRows}
-        </table>
-        ${
-          qrBuffer
-            ? `<div style="text-align:center;margin:16px 0;">
-                 <img src="cid:ticket-qr" alt="QR ticket ${escapeHtml(registrationCode)}" width="160" height="160" style="display:inline-block;border:1px solid #e2e8f0;border-radius:6px;padding:6px;background:#ffffff;" />
-                 <p style="margin:6px 0 0;font-size:12px;color:#64748b;">Scan this QR code at check-in</p>
-               </div>`
-            : ""
-        }
-        ${
-          ticketUrl
-            ? `<p style="text-align:center;margin:16px 0 0;"><a href="${escapeHtml(ticketUrl)}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 18px;border-radius:6px;">View &amp; print full ticket</a></p>`
-            : ""
-        }
-      </div>
-    </div>
-  `.trim();
+  const html = renderEmailShell({
+    eyebrow: "Gatherly Ticket Pass",
+    eyebrowColor: "#4f46e5",
+    title: eventName,
+    intro: `Hi ${name}, your spot is confirmed. Keep this pass for event check-in.`,
+    detailRows,
+    extraHtml: qrBuffer
+      ? `<div style="text-align:center;margin:16px 0;">
+           <img src="cid:ticket-qr" alt="QR ticket ${escapeHtml(registrationCode)}" width="160" height="160" style="display:inline-block;border:1px solid #e2e8f0;border-radius:6px;padding:6px;background:#ffffff;" />
+           <p style="margin:6px 0 0;font-size:12px;color:#64748b;">Scan this QR code at check-in</p>
+         </div>`
+      : "",
+    ctaLabel: "View & print full ticket",
+    ctaUrl: ticketUrl,
+  });
 
   try {
     await mailer.transport.sendMail({
@@ -229,6 +258,80 @@ export async function sendRegistrationConfirmationEmail({
             ],
           }
         : {}),
+    });
+    return { status: "SENT" as const };
+  } catch {
+    return { status: "FAILED" as const, error: "SMTP delivery failed" };
+  }
+}
+
+export async function sendEventCancellationEmail({
+  email,
+  name,
+  eventName,
+  eventDate,
+  startTime,
+  registrationCode,
+  organizerName,
+  contactEmail,
+  ticketUrl,
+}: {
+  email: string;
+  name: string;
+  eventName: string;
+  eventDate: string;
+  startTime: string;
+  registrationCode: string;
+  organizerName?: string;
+  contactEmail?: string;
+  ticketUrl?: string;
+}) {
+  const mailer = createSmtpTransport();
+  if (!mailer) return { status: "NOT_CONFIGURED" as const };
+
+  const lines = [
+    `Hi ${name},`,
+    "",
+    `We are writing to let you know that ${eventName} (scheduled on ${eventDate} at ${startTime} IST) has been cancelled.`,
+    `Registration ID: ${registrationCode}`,
+    ...(organizerName ? [`Organizer: ${organizerName}`] : []),
+    ...(contactEmail ? [`Contact email: ${contactEmail}`] : []),
+    ...(ticketUrl ? ["", `View ticket status: ${ticketUrl}`] : []),
+    "",
+    "No further action is required from your side.",
+  ];
+
+  const detailRows: [string, string][] = [
+    ["Event", eventName],
+    ["Scheduled date", eventDate],
+    ["Start time", `${startTime} IST`],
+    ["Registration ID", registrationCode],
+    ...(organizerName
+      ? [["Organizer", organizerName] as [string, string]]
+      : []),
+    ...(contactEmail
+      ? [["Contact email", contactEmail] as [string, string]]
+      : []),
+  ];
+
+  const html = renderEmailShell({
+    eyebrow: "Event Cancelled",
+    eyebrowColor: "#dc2626",
+    title: eventName,
+    intro: `Hi ${name}, this event has been cancelled by the organizer.`,
+    detailRows,
+    ctaLabel: "View ticket status",
+    ctaUrl: ticketUrl,
+    ctaColor: "#0f172a",
+  });
+
+  try {
+    await mailer.transport.sendMail({
+      from: mailer.from,
+      to: email,
+      subject: `Event cancelled: ${eventName}`,
+      text: lines.join("\n"),
+      html,
     });
     return { status: "SENT" as const };
   } catch {

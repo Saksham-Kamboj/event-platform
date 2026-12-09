@@ -155,8 +155,10 @@ export function EventPublishingControls({
           <DialogHeader>
             <DialogTitle>Cancel this event?</DialogTitle>
             <DialogDescription>
-              Its public page will be taken offline and new registrations will
-              stop. Existing registration records will be preserved.
+              Its public page will display a cancelled notice, new
+              registrations will stop, and registered attendees will receive a
+              cancellation email when SMTP is configured. Existing registration
+              records will be preserved.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
