@@ -4,9 +4,19 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RegistrationFieldCard } from "@/components/forms/registration-field-card";
+import { BackIconLink } from "@/components/dashboard/back-icon-link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   DropdownMenuPicker,
   DropdownMenuPickerContent,
@@ -25,6 +35,8 @@ import {
 type Props = {
   eventId: string;
   initialFields: RegistrationField[];
+  backHref: string;
+  backLabel: string;
 };
 
 const typeLabels: Record<RegistrationFieldType, string> = {
@@ -40,11 +52,17 @@ const typeLabels: Record<RegistrationFieldType, string> = {
   file: "File upload",
 };
 
-export function RegistrationFormBuilder({ eventId, initialFields }: Props) {
+export function RegistrationFormBuilder({
+  eventId,
+  initialFields,
+  backHref,
+  backLabel,
+}: Props) {
   const router = useRouter();
   const [fields, setFields] = useState(initialFields);
   const [selectedType, setSelectedType] =
     useState<RegistrationFieldType>("text");
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -89,6 +107,7 @@ export function RegistrationFormBuilder({ eventId, initialFields }: Props) {
         order: fields.length,
       },
     ]);
+    setAddDialogOpen(false);
   }
 
   function removeField(key: string) {
@@ -133,54 +152,85 @@ export function RegistrationFormBuilder({ eventId, initialFields }: Props) {
 
   return (
     <div className="space-y-5">
-      <Card>
-        <CardHeader>
-          <CardTitle>Attendee fields</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Name, email and phone are required. Add custom questions for your
-            attendees.
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <DropdownMenuPicker
-              value={selectedType}
-              onValueChange={(value) => {
-                const nextType = registrationFieldTypes.find(
-                  (type) => type === value,
-                );
-                if (nextType) setSelectedType(nextType);
-              }}
-            >
-              <DropdownMenuPickerTrigger
-                className="w-full"
-                aria-label="New field type"
-              >
-                <DropdownMenuPickerValue />
-              </DropdownMenuPickerTrigger>
-              <DropdownMenuPickerContent>
-                {registrationFieldTypes.map((type) => (
-                  <DropdownMenuPickerItem key={type} value={type}>
-                    {typeLabels[type]}
-                  </DropdownMenuPickerItem>
-                ))}
-              </DropdownMenuPickerContent>
-            </DropdownMenuPicker>
-            <Button
-              type="button"
-              onClick={addField}
-              disabled={fields.length >= 30}
-            >
-              Add field
-            </Button>
+      <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <BackIconLink href={backHref} label={backLabel} />
+            <h1 className="text-3xl font-bold">Registration form</h1>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Custom fields can be optional, reordered and removed. Up to 30
-            fields are supported. File uploads accept PDF, JPG, PNG or WebP with
-            a 5 MB total limit per registration.
-          </p>
-        </CardContent>
-      </Card>
+          <DialogTrigger asChild>
+            <Button type="button" disabled={fields.length >= 30}>
+              Add attendee field
+            </Button>
+          </DialogTrigger>
+        </div>
+        <p className="text-muted-foreground">
+          Define the information you want to collect from attendees.
+        </p>
+        <Card>
+          <CardHeader>
+            <CardTitle>Attendee fields</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Name, email and phone are required. Add custom questions for your
+              attendees.
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add attendee field</DialogTitle>
+                <DialogDescription>
+                  Choose a field type. You can configure its label and options
+                  after adding it.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-2">
+                <span className="text-sm font-medium">Field type</span>
+                <DropdownMenuPicker
+                  value={selectedType}
+                  onValueChange={(value) => {
+                    const nextType = registrationFieldTypes.find(
+                      (type) => type === value,
+                    );
+                    if (nextType) setSelectedType(nextType);
+                  }}
+                >
+                  <DropdownMenuPickerTrigger
+                    className="w-full"
+                    aria-label="New field type"
+                  >
+                    <DropdownMenuPickerValue />
+                  </DropdownMenuPickerTrigger>
+                  <DropdownMenuPickerContent>
+                    {registrationFieldTypes.map((type) => (
+                      <DropdownMenuPickerItem key={type} value={type}>
+                        {typeLabels[type]}
+                      </DropdownMenuPickerItem>
+                    ))}
+                  </DropdownMenuPickerContent>
+                </DropdownMenuPicker>
+              </div>
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setAddDialogOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="button" onClick={addField}>
+                  Add field
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+            <p className="text-xs text-muted-foreground">
+              Custom fields can be optional, reordered and removed. Up to 30
+              fields are supported. File uploads accept PDF, JPG, PNG or WebP
+              with a 5 MB total limit per registration.
+            </p>
+          </CardContent>
+        </Card>
+      </Dialog>
 
       {errors.form && (
         <Alert variant="destructive">

@@ -15,8 +15,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { ticketCategoryInputSchema } from "@/lib/validations/ticket-category";
 import { saveTicketCategory } from "@/server/actions/ticket-categories";
+import { BackIconLink } from "@/components/dashboard/back-icon-link";
 
 type TicketCategory = {
   id: string;
@@ -34,6 +44,8 @@ type TicketField = "name" | "description" | "quantity";
 
 type Props = {
   eventId: string;
+  backHref: string;
+  backLabel: string;
   categories: TicketCategory[];
   maxRegistrations: number | null;
   registrationCount: number;
@@ -51,6 +63,8 @@ function toDraft(category: TicketCategory): TicketCategoryDraft {
 
 export function TicketCategoryEditor({
   eventId,
+  backHref,
+  backLabel,
   categories: initialCategories,
   maxRegistrations,
   registrationCount,
@@ -58,6 +72,7 @@ export function TicketCategoryEditor({
   const router = useRouter();
   const [categories, setCategories] = useState(initialCategories.map(toDraft));
   const [newCategory, setNewCategory] = useState(emptyCategory);
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<
@@ -132,6 +147,7 @@ export function TicketCategoryEditor({
       } else {
         setCategories((current) => [...current, toDraft(result.data)]);
         setNewCategory(emptyCategory);
+        setAddDialogOpen(false);
         toast.success("Ticket category added");
       }
       router.refresh();
@@ -153,291 +169,159 @@ export function TicketCategoryEditor({
       : Math.max(0, maxRegistrations - registrationCount);
 
   return (
-    <div className="space-y-5">
-      <Card>
-        <CardHeader>
-          <CardTitle>Event-wide capacity</CardTitle>
-          <CardDescription>
-            {maxRegistrations === null
-              ? `${registrationCount} registered · no event-wide limit`
-              : `${registrationCount} of ${maxRegistrations} registrations · ${remainingEventSeats} event-wide spots remaining`}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Each ticket category has its own quantity. The event-wide limit can
-            stop registrations before a category sells out.
-          </p>
-        </CardContent>
-      </Card>
+    <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <BackIconLink href={backHref} label={backLabel} />
+            <h1 className="text-3xl font-bold">Ticket categories</h1>
+          </div>
+          <DialogTrigger asChild>
+            <Button type="button" disabled={pending !== null}>
+              Add ticket category
+            </Button>
+          </DialogTrigger>
+        </div>
+        <p className="text-muted-foreground">
+          Create free ticket types and set how many seats are available in each.
+        </p>
+        <Card>
+          <CardHeader>
+            <CardTitle>Event-wide capacity</CardTitle>
+            <CardDescription>
+              {maxRegistrations === null
+                ? `${registrationCount} registered · no event-wide limit`
+                : `${registrationCount} of ${maxRegistrations} registrations · ${remainingEventSeats} event-wide spots remaining`}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Each ticket category has its own quantity. The event-wide limit
+              can stop registrations before a category sells out.
+            </p>
+          </CardContent>
+        </Card>
 
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
-      {categories.map((category) => {
-        const quantity = Number(category.quantity);
-        const remaining =
-          Number.isFinite(quantity) && quantity >= category.soldCount
-            ? quantity - category.soldCount
-            : null;
-        const id = `ticket-category-${category.id}`;
-        const saving = pending === category.id;
-
-        return (
-          <Card key={category.id}>
-            <CardHeader>
-              <CardTitle>{category.name}</CardTitle>
-              <CardDescription>
-                {category.soldCount} sold
-                {remaining === null ? "" : ` · ${remaining} remaining`}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor={`${id}-name`}>Category name</Label>
-                  <Input
-                    id={`${id}-name`}
-                    value={category.name}
-                    maxLength={80}
-                    disabled={pending !== null}
-                    aria-invalid={Boolean(fieldErrors[category.id]?.name)}
-                    aria-describedby={
-                      fieldErrors[category.id]?.name
-                        ? `${id}-name-error`
-                        : undefined
-                    }
-                    onChange={(event) =>
-                      updateCategory(
-                        category.id,
-                        "name",
-                        event.currentTarget.value,
-                      )
-                    }
-                  />
-                  {fieldErrors[category.id]?.name && (
-                    <p
-                      id={`${id}-name-error`}
-                      role="alert"
-                      className="text-sm text-destructive"
-                    >
-                      {fieldErrors[category.id].name}
-                    </p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor={`${id}-quantity`}>Ticket quantity</Label>
-                  <Input
-                    id={`${id}-quantity`}
-                    type="number"
-                    min={Math.max(category.soldCount, 1)}
-                    max={1_000_000}
-                    step={1}
-                    value={category.quantity}
-                    disabled={pending !== null}
-                    aria-invalid={Boolean(fieldErrors[category.id]?.quantity)}
-                    aria-describedby={
-                      fieldErrors[category.id]?.quantity
-                        ? `${id}-quantity-error`
-                        : undefined
-                    }
-                    onChange={(event) =>
-                      updateCategory(
-                        category.id,
-                        "quantity",
-                        event.currentTarget.value,
-                      )
-                    }
-                  />
-                  {fieldErrors[category.id]?.quantity && (
-                    <p
-                      id={`${id}-quantity-error`}
-                      role="alert"
-                      className="text-sm text-destructive"
-                    >
-                      {fieldErrors[category.id].quantity}
-                    </p>
-                  )}
-                  <p className="text-xs text-muted-foreground">
-                    Cannot be lower than {category.soldCount} tickets already
-                    sold.
-                  </p>
-                </div>
-              </div>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add ticket category</DialogTitle>
+            <DialogDescription>
+              Create another free ticket type for this event.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor={`${id}-description`}>Description</Label>
-                <Textarea
-                  id={`${id}-description`}
-                  value={category.description}
-                  maxLength={500}
-                  rows={3}
+                <Label htmlFor="new-ticket-name">Category name</Label>
+                <Input
+                  id="new-ticket-name"
+                  value={newCategory.name}
+                  maxLength={80}
                   disabled={pending !== null}
-                  aria-invalid={Boolean(fieldErrors[category.id]?.description)}
+                  aria-invalid={Boolean(fieldErrors.new?.name)}
                   aria-describedby={
-                    fieldErrors[category.id]?.description
-                      ? `${id}-description-error`
-                      : undefined
+                    fieldErrors.new?.name ? "new-ticket-name-error" : undefined
                   }
-                  onChange={(event) =>
-                    updateCategory(
-                      category.id,
-                      "description",
-                      event.currentTarget.value,
-                    )
-                  }
-                  placeholder="What does this ticket include?"
+                  onChange={(event) => {
+                    const name = event.currentTarget.value;
+                    setNewCategory((current) => ({ ...current, name }));
+                    clearFieldError("new", "name");
+                    setError("");
+                  }}
+                  placeholder="Student pass"
                 />
-                {fieldErrors[category.id]?.description && (
+                {fieldErrors.new?.name && (
                   <p
-                    id={`${id}-description-error`}
+                    id="new-ticket-name-error"
                     role="alert"
                     className="text-sm text-destructive"
                   >
-                    {fieldErrors[category.id].description}
+                    {fieldErrors.new.name}
                   </p>
                 )}
               </div>
-              <div className="flex justify-end">
-                <Button
-                  type="button"
-                  loading={saving}
+              <div className="space-y-2">
+                <Label htmlFor="new-ticket-quantity">Ticket quantity</Label>
+                <Input
+                  id="new-ticket-quantity"
+                  type="number"
+                  min={1}
+                  max={1_000_000}
+                  step={1}
+                  value={newCategory.quantity}
                   disabled={pending !== null}
-                  onClick={() =>
-                    saveCategory(
-                      {
-                        name: category.name,
-                        description: category.description,
-                        quantity: category.quantity,
-                      },
-                      category.id,
-                    )
+                  aria-invalid={Boolean(fieldErrors.new?.quantity)}
+                  aria-describedby={
+                    fieldErrors.new?.quantity
+                      ? "new-ticket-quantity-error"
+                      : undefined
                   }
-                >
-                  Save category
-                </Button>
+                  onChange={(event) => {
+                    const quantity = event.currentTarget.value;
+                    setNewCategory((current) => ({ ...current, quantity }));
+                    clearFieldError("new", "quantity");
+                    setError("");
+                  }}
+                />
+                {fieldErrors.new?.quantity && (
+                  <p
+                    id="new-ticket-quantity-error"
+                    role="alert"
+                    className="text-sm text-destructive"
+                  >
+                    {fieldErrors.new.quantity}
+                  </p>
+                )}
               </div>
-            </CardContent>
-          </Card>
-        );
-      })}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Add ticket category</CardTitle>
-          <CardDescription>
-            Create another free ticket type for this event.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="new-ticket-name">Category name</Label>
-              <Input
-                id="new-ticket-name"
-                value={newCategory.name}
-                maxLength={80}
-                disabled={pending !== null}
-                aria-invalid={Boolean(fieldErrors.new?.name)}
-                aria-describedby={
-                  fieldErrors.new?.name ? "new-ticket-name-error" : undefined
-                }
-                onChange={(event) => {
-                  const name = event.currentTarget.value;
-                  setNewCategory((current) => ({
-                    ...current,
-                    name,
-                  }));
-                  clearFieldError("new", "name");
-                  setError("");
-                }}
-                placeholder="Student pass"
-              />
-              {fieldErrors.new?.name && (
-                <p
-                  id="new-ticket-name-error"
-                  role="alert"
-                  className="text-sm text-destructive"
-                >
-                  {fieldErrors.new.name}
-                </p>
-              )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="new-ticket-quantity">Ticket quantity</Label>
-              <Input
-                id="new-ticket-quantity"
-                type="number"
-                min={1}
-                max={1_000_000}
-                step={1}
-                value={newCategory.quantity}
+              <Label htmlFor="new-ticket-description">Description</Label>
+              <Textarea
+                id="new-ticket-description"
+                value={newCategory.description}
+                maxLength={500}
+                rows={3}
                 disabled={pending !== null}
-                aria-invalid={Boolean(fieldErrors.new?.quantity)}
+                aria-invalid={Boolean(fieldErrors.new?.description)}
                 aria-describedby={
-                  fieldErrors.new?.quantity
-                    ? "new-ticket-quantity-error"
+                  fieldErrors.new?.description
+                    ? "new-ticket-description-error"
                     : undefined
                 }
                 onChange={(event) => {
-                  const quantity = event.currentTarget.value;
-                  setNewCategory((current) => ({
-                    ...current,
-                    quantity,
-                  }));
-                  clearFieldError("new", "quantity");
+                  const description = event.currentTarget.value;
+                  setNewCategory((current) => ({ ...current, description }));
+                  clearFieldError("new", "description");
                   setError("");
                 }}
+                placeholder="What does this ticket include?"
               />
-              {fieldErrors.new?.quantity && (
+              {fieldErrors.new?.description && (
                 <p
-                  id="new-ticket-quantity-error"
+                  id="new-ticket-description-error"
                   role="alert"
                   className="text-sm text-destructive"
                 >
-                  {fieldErrors.new.quantity}
+                  {fieldErrors.new.description}
                 </p>
               )}
             </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="new-ticket-description">Description</Label>
-            <Textarea
-              id="new-ticket-description"
-              value={newCategory.description}
-              maxLength={500}
-              rows={3}
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
               disabled={pending !== null}
-              aria-invalid={Boolean(fieldErrors.new?.description)}
-              aria-describedby={
-                fieldErrors.new?.description
-                  ? "new-ticket-description-error"
-                  : undefined
-              }
-              onChange={(event) => {
-                const description = event.currentTarget.value;
-                setNewCategory((current) => ({
-                  ...current,
-                  description,
-                }));
-                clearFieldError("new", "description");
-                setError("");
-              }}
-              placeholder="What does this ticket include?"
-            />
-            {fieldErrors.new?.description && (
-              <p
-                id="new-ticket-description-error"
-                role="alert"
-                className="text-sm text-destructive"
-              >
-                {fieldErrors.new.description}
-              </p>
-            )}
-          </div>
-          <div className="flex justify-end">
+              onClick={() => setAddDialogOpen(false)}
+            >
+              Cancel
+            </Button>
             <Button
               type="button"
               loading={pending === "new"}
@@ -446,9 +330,158 @@ export function TicketCategoryEditor({
             >
               Add category
             </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+          </DialogFooter>
+        </DialogContent>
+
+        {categories.map((category) => {
+          const quantity = Number(category.quantity);
+          const remaining =
+            Number.isFinite(quantity) && quantity >= category.soldCount
+              ? quantity - category.soldCount
+              : null;
+          const id = `ticket-category-${category.id}`;
+          const saving = pending === category.id;
+
+          return (
+            <Card key={category.id}>
+              <CardHeader>
+                <CardTitle>{category.name}</CardTitle>
+                <CardDescription>
+                  {category.soldCount} sold
+                  {remaining === null ? "" : ` · ${remaining} remaining`}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor={`${id}-name`}>Category name</Label>
+                    <Input
+                      id={`${id}-name`}
+                      value={category.name}
+                      maxLength={80}
+                      disabled={pending !== null}
+                      aria-invalid={Boolean(fieldErrors[category.id]?.name)}
+                      aria-describedby={
+                        fieldErrors[category.id]?.name
+                          ? `${id}-name-error`
+                          : undefined
+                      }
+                      onChange={(event) =>
+                        updateCategory(
+                          category.id,
+                          "name",
+                          event.currentTarget.value,
+                        )
+                      }
+                    />
+                    {fieldErrors[category.id]?.name && (
+                      <p
+                        id={`${id}-name-error`}
+                        role="alert"
+                        className="text-sm text-destructive"
+                      >
+                        {fieldErrors[category.id].name}
+                      </p>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor={`${id}-quantity`}>Ticket quantity</Label>
+                    <Input
+                      id={`${id}-quantity`}
+                      type="number"
+                      min={Math.max(category.soldCount, 1)}
+                      max={1_000_000}
+                      step={1}
+                      value={category.quantity}
+                      disabled={pending !== null}
+                      aria-invalid={Boolean(fieldErrors[category.id]?.quantity)}
+                      aria-describedby={
+                        fieldErrors[category.id]?.quantity
+                          ? `${id}-quantity-error`
+                          : undefined
+                      }
+                      onChange={(event) =>
+                        updateCategory(
+                          category.id,
+                          "quantity",
+                          event.currentTarget.value,
+                        )
+                      }
+                    />
+                    {fieldErrors[category.id]?.quantity && (
+                      <p
+                        id={`${id}-quantity-error`}
+                        role="alert"
+                        className="text-sm text-destructive"
+                      >
+                        {fieldErrors[category.id].quantity}
+                      </p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      Cannot be lower than {category.soldCount} tickets already
+                      sold.
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor={`${id}-description`}>Description</Label>
+                  <Textarea
+                    id={`${id}-description`}
+                    value={category.description}
+                    maxLength={500}
+                    rows={3}
+                    disabled={pending !== null}
+                    aria-invalid={Boolean(
+                      fieldErrors[category.id]?.description,
+                    )}
+                    aria-describedby={
+                      fieldErrors[category.id]?.description
+                        ? `${id}-description-error`
+                        : undefined
+                    }
+                    onChange={(event) =>
+                      updateCategory(
+                        category.id,
+                        "description",
+                        event.currentTarget.value,
+                      )
+                    }
+                    placeholder="What does this ticket include?"
+                  />
+                  {fieldErrors[category.id]?.description && (
+                    <p
+                      id={`${id}-description-error`}
+                      role="alert"
+                      className="text-sm text-destructive"
+                    >
+                      {fieldErrors[category.id].description}
+                    </p>
+                  )}
+                </div>
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    loading={saving}
+                    disabled={pending !== null}
+                    onClick={() =>
+                      saveCategory(
+                        {
+                          name: category.name,
+                          description: category.description,
+                          quantity: category.quantity,
+                        },
+                        category.id,
+                      )
+                    }
+                  >
+                    Save category
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    </Dialog>
   );
 }
