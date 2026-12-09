@@ -1,15 +1,18 @@
+import { cache } from "react";
 import { auth } from "@/auth";
 import {
   administratorScope,
   organizationScope,
 } from "@/server/authorization-scope";
 
-export async function getOrganizationAccess() {
-  const session = await auth();
-  return organizationScope(session?.user);
-}
+export const getSession = cache(async () => auth());
 
-export async function getAdminAccess() {
-  const session = await auth();
+export const getOrganizationAccess = cache(async () => {
+  const session = await getSession();
+  return organizationScope(session?.user);
+});
+
+export const getAdminAccess = cache(async () => {
+  const session = await getSession();
   return administratorScope(session?.user);
-}
+});

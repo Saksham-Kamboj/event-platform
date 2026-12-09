@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getSession } from "@/server/authz";
 import { getRoleHome, isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
 import { redirect } from "next/navigation";
@@ -8,7 +8,7 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
+  const session = await getSession();
   if (!session?.user?.orgId || !isAppRole(session.user.role))
     redirect(routes.auth.login);
   if (session.user.role !== "ADMIN") redirect(getRoleHome(session.user.role));

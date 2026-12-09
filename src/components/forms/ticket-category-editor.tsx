@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -81,7 +80,6 @@ export function TicketCategoryEditor({
   maxRegistrations,
   registrationCount,
 }: Props) {
-  const router = useRouter();
   const [categories, setCategories] = useState(initialCategories.map(toDraft));
   const [newCategory, setNewCategory] = useState(emptyCategory);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -168,7 +166,6 @@ export function TicketCategoryEditor({
         setAddDialogOpen(false);
         toast.success("Ticket category added");
       }
-      router.refresh();
     } catch (saveError) {
       const message =
         saveError instanceof Error
@@ -196,7 +193,6 @@ export function TicketCategoryEditor({
       );
       setConfirmAction(null);
       toast.success("Ticket category deleted");
-      router.refresh();
     } catch (deleteError) {
       const message =
         deleteError instanceof Error
@@ -233,7 +229,6 @@ export function TicketCategoryEditor({
       toast.success(
         isActive ? "Ticket category restored" : "Ticket category archived",
       );
-      router.refresh();
     } catch (statusError) {
       const message =
         statusError instanceof Error

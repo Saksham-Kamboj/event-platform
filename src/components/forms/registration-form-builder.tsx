@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RegistrationFieldCard } from "@/components/forms/registration-field-card";
 import { BackIconLink } from "@/components/dashboard/back-icon-link";
@@ -58,7 +57,6 @@ export function RegistrationFormBuilder({
   backHref,
   backLabel,
 }: Props) {
-  const router = useRouter();
   const [fields, setFields] = useState(initialFields);
   const [selectedType, setSelectedType] =
     useState<RegistrationFieldType>("text");
@@ -139,7 +137,6 @@ export function RegistrationFormBuilder({
         return;
       }
       toast.success("Registration form saved");
-      router.refresh();
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Could not save the form.";

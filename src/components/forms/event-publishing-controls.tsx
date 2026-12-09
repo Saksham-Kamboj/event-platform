@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   cancelEvent,
   closeEventRegistrations,
@@ -21,7 +20,6 @@ export function EventPublishingControls({
   eventId: string;
   status: EventStatus;
 }) {
-  const router = useRouter();
   const [error, setError] = useState("");
   const [pendingAction, setPendingAction] = useState<PublishingAction | null>(
     null,
@@ -52,7 +50,6 @@ export function EventPublishingControls({
         setError(result.error);
         return;
       }
-      router.refresh();
     } finally {
       setPendingAction(null);
     }

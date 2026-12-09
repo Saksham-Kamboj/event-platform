@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Power } from "lucide-react";
 import { toast } from "sonner";
 import { setOrganizationStatus } from "@/server/actions/admin";
@@ -14,7 +13,6 @@ export function OrganizationStatusMenuItem({
   organizationId: string;
   isActive: boolean;
 }) {
-  const router = useRouter();
   const [isActive, setIsActive] = useState(initialIsActive);
   const [pending, startTransition] = useTransition();
 
@@ -30,7 +28,6 @@ export function OrganizationStatusMenuItem({
           return;
         }
         setIsActive(result.data.isActive);
-        router.refresh();
       } catch {
         toast.error("Could not update the organization. Please try again.");
       }

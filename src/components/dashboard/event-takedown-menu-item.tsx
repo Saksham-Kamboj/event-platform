@@ -1,7 +1,6 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Ban } from "lucide-react";
 import { toast } from "sonner";
 import { takeDownEvent } from "@/server/actions/admin";
@@ -14,7 +13,6 @@ export function EventTakedownMenuItem({
   eventId: string;
   eventName: string;
 }) {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   function takeDown() {
@@ -34,7 +32,6 @@ export function EventTakedownMenuItem({
           return;
         }
         toast.success("Event taken down");
-        router.refresh();
       } catch {
         toast.error("Could not take down this event. Please try again.");
       }

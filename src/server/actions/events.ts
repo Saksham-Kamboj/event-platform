@@ -216,6 +216,10 @@ export async function updateEvent(eventId: unknown, input: unknown) {
     routes.dashboard.events.section(parsedEventId.data, "overview"),
   );
   revalidatePath(
+    routes.dashboard.events.section(parsedEventId.data, "details"),
+  );
+  revalidatePath(routes.dashboard.events.section(parsedEventId.data, "media"));
+  revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "settings"),
   );
   revalidatePath(routes.public.event(event.slug));

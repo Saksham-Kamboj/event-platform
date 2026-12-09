@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
 import { eventIdSchema } from "@/lib/validations/event";
@@ -5,7 +6,7 @@ import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
 import { getOrganizationAccess } from "@/server/authz";
 
-export async function getOrganizationEventOptions() {
+export const getOrganizationEventOptions = cache(async () => {
   const access = await getOrganizationAccess();
   if (!access) return null;
 
@@ -21,7 +22,7 @@ export async function getOrganizationEventOptions() {
     id: event._id.toString(),
     name: event.name,
   }));
-}
+});
 
 export async function getOrganizationEvents() {
   const access = await getOrganizationAccess();
@@ -57,7 +58,7 @@ export async function getOrganizationEvents() {
   }));
 }
 
-export async function getOwnedEvent(eventId: string) {
+export const getOwnedEvent = cache(async (eventId: string) => {
   const parsedEventId = eventIdSchema.safeParse(eventId);
   if (!parsedEventId.success) return null;
 
@@ -68,4 +69,4 @@ export async function getOwnedEvent(eventId: string) {
     _id: parsedEventId.data,
     organizationId: access.organizationId,
   }).lean();
-}
+});
