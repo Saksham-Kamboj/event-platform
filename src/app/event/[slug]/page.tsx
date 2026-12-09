@@ -27,13 +27,24 @@ export default async function PublicEventPage({
         <aside id="register" className="h-fit">
           <Card>
             <CardHeader>
-              <CardTitle>Register for free</CardTitle>
+              <CardTitle>
+                {data.event.status === "CLOSED"
+                  ? "Registration closed"
+                  : "Register for free"}
+              </CardTitle>
               <CardDescription>
-                Save your spot at {data.event.name}.
+                {data.event.status === "CLOSED"
+                  ? `Registrations for ${data.event.name} are closed.`
+                  : `Save your spot at ${data.event.name}.`}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {data.event.remainingSeats === 0 || data.tickets.length === 0 ? (
+              {data.event.status === "CLOSED" ? (
+                <p className="rounded-md bg-muted p-4 text-sm text-muted-foreground">
+                  This event is no longer accepting registrations.
+                </p>
+              ) : data.event.remainingSeats === 0 ||
+                data.tickets.length === 0 ? (
                 <p className="rounded-md bg-muted p-4 text-sm text-muted-foreground">
                   Registration is not available for this event.
                 </p>

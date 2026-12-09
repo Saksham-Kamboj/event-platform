@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventForm } from "@/components/forms/event-form";
-import { PublishButton } from "@/components/forms/publish-button";
+import { EventPublishingControls } from "@/components/forms/event-publishing-controls";
 import {
   Card,
   CardContent,
@@ -61,13 +61,37 @@ export default async function SettingsPage({
       <Card className="mt-7">
         <CardHeader>
           <CardTitle>Publishing</CardTitle>
-          <CardDescription>Current status: {event.status}</CardDescription>
+          <CardDescription>
+            {event.status === "CLOSED"
+              ? "The public page is live, but registrations are closed."
+              : event.status === "PUBLISHED"
+                ? "The public page is live and accepting registrations."
+                : event.status === "DRAFT"
+                  ? "Publish this event to make its public page available."
+                  : `Current status: ${event.status}`}
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          {event.status === "DRAFT" && <PublishButton eventId={eventId} />}
+          <EventPublishingControls eventId={eventId} status={event.status} />
           <p className="mt-4 text-sm text-muted-foreground">
             Public URL:{" "}
-            <span className="font-mono text-primary">/event/{event.slug}</span>
+            {event.status === "PUBLISHED" || event.status === "CLOSED" ? (
+              <Link
+                href={`/event/${event.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-primary underline-offset-4 hover:underline"
+              >
+                /event/{event.slug}
+              </Link>
+            ) : (
+              <span className="font-mono text-muted-foreground">
+                /event/{event.slug}{" "}
+                {event.status === "DRAFT"
+                  ? "(unavailable until published)"
+                  : "(unavailable)"}
+              </span>
+            )}
           </p>
         </CardContent>
       </Card>

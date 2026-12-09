@@ -177,7 +177,7 @@ Overview, stack and reasons, setup steps, `.env.example`, ER diagram (use dbdiag
 - Zod validation on server for all inputs, including the dynamic registration form.
 - Upload: type and size limit.
 - CSV export: escape values starting with `= + - @`.
-- Public page returns only PUBLISHED events; hide draft/cancelled.
+- Public pages return PUBLISHED and CLOSED events; hide draft/cancelled. CLOSED events remain viewable but do not accept registrations.
 - Secrets only in `.env`; `.env.example` has placeholders.
 - Rate limit not required; mention as a known limitation.
 

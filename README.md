@@ -86,15 +86,15 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Event-wide registration limits and scheduled opening/closing times with server-side capacity and date checks
 - Landing-page builder with editable templates, headings, banner, theme, seven configurable sections, drag-and-drop ordering and a live shared-renderer preview
 - Dynamic registration form builder with configurable field types, options, required flags, validation and Cloudinary-backed file uploads; saved fields render and validate on the public form
-- Draft-to-published action
-- Public pages for published events only, rendering the saved landing-page design and registration panel
+- Publish/unpublish actions and close/reopen registration controls
+- Public pages for published events; closed events remain visible without the registration form
 - Free registration with duplicate-email check, ticket capacity reservation, event-wide capacity reservation and rollback on failure
 - Registration success page with unique registration code
 - Organization-checked CSV export with spreadsheet formula escaping
 
 ## Remaining work / known limitations
 
-- Close/unpublish/cancel/delete actions and participant search/filter/detail are not yet complete.
+- Event cancellation/deletion and participant search/filter/detail are not yet complete.
 - Confirmation email is not wired. Configure Resend and add a mail service before production use.
 - Full admin panel beyond organization access management, QR ticket, charts, rate limiting and automated tests are not included.
 - Registration seat counters are atomic, but ticket reservation and registration creation are not enclosed in a MongoDB transaction. The implementation rolls counters back on failure; production deployments should use a replica set transaction where available.
@@ -106,7 +106,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Event, registration-form and participant inputs are validated with Zod on the server.
 - Registration uploads accept PDF, JPG, PNG and WebP files; content signatures are checked and uploads are limited to 5 MB total per registration.
 - Registration files use public-delivery Cloudinary URLs; do not collect sensitive documents until private delivery is configured.
-- Public pages only return events with `PUBLISHED` status.
+- Public pages return `PUBLISHED` and `CLOSED` events; draft and cancelled events remain unavailable.
 - CSV values beginning with `=`, `+`, `-` or `@` are escaped.
 - Add rate limiting, email verification and stronger operational monitoring before production use.
 
@@ -117,4 +117,4 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Full name, email and phone remain required on every registration; organizations can add, remove and configure custom fields.
 - Registrations are free.
 - Duplicate email is blocked per event.
-- Event cancellation/unpublishing should be a status change, not hard deletion, once those actions are added.
+- Event unpublishing is a status change that preserves existing registrations; cancellation should also be a status change, not hard deletion.

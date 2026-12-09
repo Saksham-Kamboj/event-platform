@@ -217,6 +217,13 @@ export async function updateEvent(eventId: unknown, input: unknown) {
   return { ok: true as const, data: { id: parsedEventId.data } };
 }
 
+function revalidateEventStatus(eventId: string, slug: string) {
+  revalidatePath("/dashboard");
+  revalidatePath(`/dashboard/events/${eventId}/overview`);
+  revalidatePath(`/dashboard/events/${eventId}/settings`);
+  revalidatePath(`/event/${slug}`);
+}
+
 export async function publishEvent(input: unknown) {
   const session = await auth();
   const orgId = session?.user?.orgId;
@@ -227,16 +234,86 @@ export async function publishEvent(input: unknown) {
   }
   await connectDB();
   const event = await EventModel.findOneAndUpdate(
-    { _id: parsedEventId.data, organizationId: orgId, status: "DRAFT" },
+    {
+      _id: parsedEventId.data,
+      organizationId: orgId,
+      status: { $in: ["DRAFT", "CLOSED"] },
+    },
     { status: "PUBLISHED" },
-    { new: true },
-  );
-  if (!event)
+    { returnDocument: "after" },
+  ).lean();
+  if (!event) {
     return {
       ok: false as const,
-      error: "Event not found or already published",
+      error: "Event not found or cannot be published",
     };
-  revalidatePath(`/dashboard/events/${parsedEventId.data}/overview`);
-  revalidatePath(`/event/${event.slug}`);
+  }
+  revalidateEventStatus(parsedEventId.data, event.slug);
+  return { ok: true as const };
+}
+
+export async function unpublishEvent(input: unknown) {
+  const session = await auth();
+  const orgId = session?.user?.orgId;
+  if (!orgId) return { ok: false as const, error: "Please sign in" };
+
+  const parsedEventId = eventIdSchema.safeParse(input);
+  if (!parsedEventId.success) {
+    return { ok: false as const, error: "Invalid event" };
+  }
+
+  await connectDB();
+  const event = await EventModel.findOneAndUpdate(
+    {
+      _id: parsedEventId.data,
+      organizationId: orgId,
+      status: { $in: ["PUBLISHED", "CLOSED"] },
+    },
+    { status: "DRAFT" },
+    { returnDocument: "after" },
+  )
+    .select("slug")
+    .lean();
+  if (!event) {
+    return {
+      ok: false as const,
+      error: "Event not found or is not currently published",
+    };
+  }
+
+  revalidateEventStatus(parsedEventId.data, event.slug);
+  return { ok: true as const };
+}
+
+export async function closeEventRegistrations(input: unknown) {
+  const session = await auth();
+  const orgId = session?.user?.orgId;
+  if (!orgId) return { ok: false as const, error: "Please sign in" };
+
+  const parsedEventId = eventIdSchema.safeParse(input);
+  if (!parsedEventId.success) {
+    return { ok: false as const, error: "Invalid event" };
+  }
+
+  await connectDB();
+  const event = await EventModel.findOneAndUpdate(
+    {
+      _id: parsedEventId.data,
+      organizationId: orgId,
+      status: "PUBLISHED",
+    },
+    { status: "CLOSED" },
+    { returnDocument: "after" },
+  )
+    .select("slug")
+    .lean();
+  if (!event) {
+    return {
+      ok: false as const,
+      error: "Event not found or registrations are already closed",
+    };
+  }
+
+  revalidateEventStatus(parsedEventId.data, event.slug);
   return { ok: true as const };
 }

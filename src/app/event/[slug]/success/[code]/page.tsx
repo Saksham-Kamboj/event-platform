@@ -11,7 +11,7 @@ export default async function SuccessPage({
 }) {
   const { slug, code } = await params;
   await connectDB();
-  const event = await EventModel.findOne({ slug, status: "PUBLISHED" }).lean();
+  const event = await EventModel.findOne({ slug }).lean();
   if (!event) notFound();
   const registration = await RegistrationModel.findOne({
     eventId: event._id,
@@ -37,9 +37,11 @@ export default async function SuccessPage({
             A confirmation email integration can be configured with Resend.
           </p>
         </div>
-        <Link href={`/event/${slug}`} className="btn btn-primary mt-7">
-          Back to event
-        </Link>
+        {(event.status === "PUBLISHED" || event.status === "CLOSED") && (
+          <Link href={`/event/${slug}`} className="btn btn-primary mt-7">
+            Back to event
+          </Link>
+        )}
       </div>
     </main>
   );

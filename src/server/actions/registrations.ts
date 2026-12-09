@@ -64,10 +64,13 @@ export async function registerParticipant(
   await connectDB();
   const event = await EventModel.findOne({
     slug: parsedSlug.data,
-    status: "PUBLISHED",
+    status: { $in: ["PUBLISHED", "CLOSED"] },
   });
   if (!event) {
     return { error: "This event is not available for registration" };
+  }
+  if (event.status === "CLOSED") {
+    return { error: "Registration is closed" };
   }
 
   const fields = await getRegistrationFields(String(event._id));
@@ -157,6 +160,15 @@ export async function registerParticipant(
       { _id: ticket._id },
       { $inc: { soldCount: -1 } },
     );
+    const latestEvent = await EventModel.findById(event._id)
+      .select("status")
+      .lean();
+    if (latestEvent?.status === "CLOSED") {
+      return { error: "Registration is closed" };
+    }
+    if (latestEvent?.status !== "PUBLISHED") {
+      return { error: "This event is no longer available for registration" };
+    }
     return { error: "All event seats are full" };
   }
 

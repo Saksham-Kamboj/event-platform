@@ -36,7 +36,7 @@ Source documents:
 | Landing page builder              | Completed                 |
 | Dynamic registration form builder | Completed                 |
 | Ticket categories and capacity    | Completed                 |
-| Publishing and public link        | Partial                   |
+| Publishing and public link        | Completed                 |
 | Participant registration          | Partial                   |
 | Event management dashboard        | Partial                   |
 | Admin panel                       | Pending                   |
@@ -136,16 +136,16 @@ Source documents:
 
 ## 7. Publishing and public link
 
-| Requirement                 | Status    | Current evidence                                                                                                                                                                   |
-| --------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unique readable public slug | Completed | Slug generation and collision suffixing in [events.ts](./src/server/actions/events.ts)                                                                                             |
-| Public page without login   | Completed | Public route reads only published events                                                                                                                                           |
-| Full public landing page    | Completed | Published event pages render saved templates, visible sections, event media and registration using [landing-page-renderer.tsx](./src/components/landing/landing-page-renderer.tsx) |
-| Fill registration form      | Completed | Public event pages render the saved dynamic registration fields                                                                                                                    |
-| Pick ticket category        | Completed | Public form submits a ticket category                                                                                                                                              |
-| Publish event               | Completed | [publish-button.tsx](./src/components/forms/publish-button.tsx) calls the publish action                                                                                           |
-| Unpublish event             | Pending   | No action/UI found                                                                                                                                                                 |
-| Close registrations         | Pending   | No action/UI found                                                                                                                                                                 |
+| Requirement                 | Status    | Current evidence                                                                                                                                                  |
+| --------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unique readable public slug | Completed | Slug generation and collision suffixing in [events.ts](./src/server/actions/events.ts)                                                                            |
+| Public page without login   | Completed | Public route serves `PUBLISHED` and `CLOSED` events; drafts and cancelled events are unavailable                                                                  |
+| Full public landing page    | Completed | Public event pages render saved templates, visible sections and event media using [landing-page-renderer.tsx](./src/components/landing/landing-page-renderer.tsx) |
+| Fill registration form      | Completed | Public event pages render the saved dynamic registration fields                                                                                                   |
+| Pick ticket category        | Completed | Public form submits a ticket category                                                                                                                             |
+| Publish event               | Completed | [event-publishing-controls.tsx](./src/components/forms/event-publishing-controls.tsx) calls the ownership-checked publish action                                  |
+| Unpublish event             | Completed | Event Settings returns published or closed events to draft; their public pages become unavailable                                                                 |
+| Close registrations         | Completed | Event Settings can close or reopen registrations while keeping the closed event page public                                                                       |
 
 ## 8. Participant registration
 
@@ -162,25 +162,25 @@ Source documents:
 
 ## 9. Event management dashboard
 
-| Requirement                                     | Status    | Current evidence                                                              |
-| ----------------------------------------------- | --------- | ----------------------------------------------------------------------------- |
-| Total registrations per event                   | Completed | Overview page counts registrations                                            |
-| Registrations per ticket category               | Pending   | Ticket category UI shows sold/quantity, but no category registration grouping |
-| Seats remaining                                 | Completed | Public and overview ticket data expose remaining capacity                     |
-| Registration chart                              | Pending   | Bonus item                                                                    |
-| View all participants                           | Completed | Participants page loads the latest 100 registrations                          |
-| View each participant's full details            | Pending   | Table lists base fields; no detail view and custom answers are not displayed  |
-| Search by name/email/phone                      | Pending   | No search controls or query logic found                                       |
-| Filter by ticket category                       | Pending   | No filter logic found                                                         |
-| Filter by registration date                     | Pending   | No date filter logic found                                                    |
-| Export participants to CSV                      | Completed | Organization-checked CSV route with formula escaping                          |
-| CSV includes ticket category and custom answers | Pending   | CSV currently exports name, email, phone, registration ID and date only       |
-| Edit event details                              | Pending   | No update action/UI found                                                     |
-| Edit landing page                               | Pending   | Placeholder builder only                                                      |
-| Edit ticket categories                          | Pending   | Placeholder only                                                              |
-| Close registrations                             | Pending   | No action/UI found                                                            |
-| Publish/unpublish                               | Partial   | Publish exists; unpublish is missing                                          |
-| Delete or cancel event                          | Pending   | No delete/cancel action or UI found                                           |
+| Requirement                                     | Status    | Current evidence                                                                |
+| ----------------------------------------------- | --------- | ------------------------------------------------------------------------------- |
+| Total registrations per event                   | Completed | Overview page counts registrations                                              |
+| Registrations per ticket category               | Pending   | Ticket category UI shows sold/quantity, but no category registration grouping   |
+| Seats remaining                                 | Completed | Public and overview ticket data expose remaining capacity                       |
+| Registration chart                              | Pending   | Bonus item                                                                      |
+| View all participants                           | Completed | Participants page loads the latest 100 registrations                            |
+| View each participant's full details            | Pending   | Table lists base fields; no detail view and custom answers are not displayed    |
+| Search by name/email/phone                      | Pending   | No search controls or query logic found                                         |
+| Filter by ticket category                       | Pending   | No filter logic found                                                           |
+| Filter by registration date                     | Pending   | No date filter logic found                                                      |
+| Export participants to CSV                      | Completed | Organization-checked CSV route with formula escaping                            |
+| CSV includes ticket category and custom answers | Pending   | CSV currently exports name, email, phone, registration ID and date only         |
+| Edit event details                              | Pending   | No update action/UI found                                                       |
+| Edit landing page                               | Pending   | Placeholder builder only                                                        |
+| Edit ticket categories                          | Pending   | Placeholder only                                                                |
+| Close registrations                             | Completed | Event Settings closes/reopens registrations; closed public pages remain visible |
+| Publish/unpublish                               | Completed | Event Settings publishes and unpublishes with ownership-checked actions         |
+| Delete or cancel event                          | Pending   | No delete/cancel action or UI found                                             |
 
 ## 10. Admin panel
 

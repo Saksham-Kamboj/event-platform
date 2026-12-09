@@ -60,7 +60,10 @@ export async function getOwnedLandingPage(eventId: string) {
 
 export async function getPublicLandingPage(slug: string) {
   await connectDB();
-  const event = await EventModel.findOne({ slug, status: "PUBLISHED" }).lean();
+  const event = await EventModel.findOne({
+    slug,
+    status: { $in: ["PUBLISHED", "CLOSED"] },
+  }).lean();
   if (!event) return null;
 
   const [landing, tickets, fields] = await Promise.all([
@@ -91,6 +94,7 @@ export async function getPublicLandingPage(slug: string) {
       logoUrl: event.logoUrl ?? "",
       galleryImages: event.galleryImages ?? [],
       promotionalVideoUrl: event.promotionalVideoUrl ?? "",
+      status: event.status,
       remainingSeats,
       registrationCount,
     },
