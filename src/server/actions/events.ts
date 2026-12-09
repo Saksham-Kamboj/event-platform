@@ -361,3 +361,79 @@ export async function cancelEvent(input: unknown) {
   revalidateEventStatus(parsedEventId.data, event.slug);
   return { ok: true as const };
 }
+
+export async function deleteDraftEvent(input: unknown) {
+  const access = await getOrganizationAccess();
+  if (!access)
+    return { ok: false as const, error: "Organization access is required" };
+
+  const parsedEventId = eventIdSchema.safeParse(input);
+  if (!parsedEventId.success) {
+    return { ok: false as const, error: "Invalid event" };
+  }
+
+  try {
+    await connectDB();
+    const event = await EventModel.findOne({
+      _id: parsedEventId.data,
+      organizationId: access.organizationId,
+      status: "DRAFT",
+    })
+      .select("slug registrationCount")
+      .lean();
+    if (!event) {
+      return {
+        ok: false as const,
+        error: "Only your draft events can be deleted",
+      };
+    }
+
+    const registrationCount = await RegistrationModel.countDocuments({
+      eventId: event._id,
+    });
+    if (registrationCount > 0 || (event.registrationCount ?? 0) > 0) {
+      return {
+        ok: false as const,
+        error:
+          "Events with registrations cannot be deleted. Cancel the event instead.",
+      };
+    }
+
+    const deletedEvent = await EventModel.findOneAndDelete({
+      _id: event._id,
+      organizationId: access.organizationId,
+      status: "DRAFT",
+      $or: [
+        { registrationCount: 0 },
+        { registrationCount: { $exists: false } },
+      ],
+    })
+      .select("_id")
+      .lean();
+    if (!deletedEvent) {
+      return {
+        ok: false as const,
+        error: "The event changed while deleting. Refresh and try again.",
+      };
+    }
+
+    const cleanupResults = await Promise.allSettled([
+      TicketCategoryModel.deleteMany({ eventId: event._id }),
+      FormFieldModel.deleteMany({ eventId: event._id }),
+      LandingPageModel.deleteOne({ eventId: event._id }),
+    ]);
+    if (cleanupResults.some((result) => result.status === "rejected")) {
+      console.error("Draft event setup cleanup failed");
+    }
+
+    revalidatePath(routes.dashboard.home);
+    revalidatePath(routes.dashboard.events.list);
+    revalidatePath(routes.public.event(event.slug));
+    return { ok: true as const };
+  } catch {
+    return {
+      ok: false as const,
+      error: "Could not delete the draft event. Please try again.",
+    };
+  }
+}

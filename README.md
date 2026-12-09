@@ -100,6 +100,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Registration success page with unique registration code and a downloadable QR ticket
 - Participant search, ticket/date filters, paginated results and a detail view of submitted custom answers
 - Organization-checked CSV export with ticket categories, custom answers and spreadsheet formula escaping
+- Organization owners can hard-delete draft events only when no registrations exist; associated setup data is removed with the draft
 - Event cancellation as an ownership-checked status change that preserves registrations
 - Shared organization and platform-admin sign-in, with role-based dashboard access
 - Admin overview with platform totals, all-organization access controls, and a paginated event review/takedown list
@@ -107,7 +108,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 
 ## Remaining work / known limitations
 
-- Hard deletion of events is not implemented; cancellation preserves event and registration records.
+- Hard deletion is limited to organization-owned draft events with zero registrations. Registered or published events are retained and cancelled/taken down instead.
 - Email confirmations require valid Resend credentials and a sender address in `.env.local`.
 - Rate limiting and broad automated tests are not included; `pnpm test` currently covers dashboard RBAC decisions.
 - Registration seat counters are atomic, but ticket reservation and registration creation are not enclosed in a MongoDB transaction. The implementation rolls counters back on failure; production deployments should use a replica set transaction where available.
@@ -117,7 +118,8 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Passwords are hashed with bcrypt.
 - Dashboard pages, queries and CSV export use the organization ID from the authenticated session.
 - Organization event routes, actions, queries, uploads and exports require an `ORG` session; event ownership is checked against the organization ID from Auth.js.
-- Admin pages, queries and mutations verify the `ADMIN` role from the Auth.js session; admin event takedown marks an event cancelled and preserves registrations.
+- Organization event deletion verifies session ownership, `DRAFT` status and zero registrations on the server.
+- Admin pages, queries and mutations verify the `ADMIN` role from the Auth.js session; admin event takedown marks an event cancelled and preserves registrations. Admins cannot hard-delete events.
 - Dashboard role access is enforced by the proxy and role-specific layouts; application links, redirects, revalidation and API URLs use the route registry in `src/lib/routes.ts`.
 - Event, registration-form, participant-filter and export inputs are validated with Zod on the server.
 - Registration uploads accept PDF, JPG, PNG and WebP files; content signatures are checked and uploads are limited to 5 MB total per registration.
@@ -134,3 +136,4 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Registrations are free.
 - Duplicate email is blocked per event.
 - Event unpublishing is a status change that preserves existing registrations; cancellation should also be a status change, not hard deletion.
+- Hard deletion is reserved for draft events with no registrations; admin moderation uses cancellation/takedown.
