@@ -257,20 +257,20 @@ Source documents:
 
 ## 15. Documentation and deliverables
 
-| Requirement                             | Status            | Current evidence                                                         |
-| --------------------------------------- | ----------------- | ------------------------------------------------------------------------ |
-| README exists                           | Completed         | [README.md](./README.md)                                                 |
-| Project overview and stack              | Completed         | README documents stack and database rationale                            |
-| Setup steps                             | Completed         | README documents installation and local run steps                        |
-| `.env.example`                          | Completed         | [.env.example](./.env.example)                                           |
-| Database/ER diagram                     | Completed         | Mermaid diagram exists in README                                         |
-| Features completed/skipped/known issues | Completed         | README includes implemented and remaining sections                       |
-| Assumptions                             | Completed         | README includes core assumptions                                         |
-| Test credentials                        | Pending           | No organization or admin test credentials are documented                 |
-| Live deployment link                    | Verify externally | No deployment link is present in the repository                          |
-| Demo video                              | Verify externally | No demo video link is present                                            |
-| GitHub repository and commit history    | Verify externally | Repository metadata could not confirm this workspace as a Git repository |
-| Seed/demo organization and event        | Pending           | No seed script or seed directory implementation found                    |
+| Requirement                             | Status            | Current evidence                                                                                                                                                |
+| --------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| README exists                           | Completed         | [README.md](./README.md)                                                                                                                                        |
+| Project overview and stack              | Completed         | README documents stack and database rationale                                                                                                                   |
+| Setup steps                             | Completed         | README documents installation and local run steps                                                                                                               |
+| `.env.example`                          | Completed         | [.env.example](./.env.example)                                                                                                                                  |
+| Database/ER diagram                     | Completed         | Mermaid diagram exists in README                                                                                                                                |
+| Features completed/skipped/known issues | Completed         | README includes implemented and remaining sections                                                                                                              |
+| Assumptions                             | Completed         | README includes core assumptions                                                                                                                                |
+| Test credentials                        | Completed         | README documents the local admin and organization credentials seeded from `.env.example`; both are explicitly development-only.                                 |
+| Live deployment link                    | Verify externally | No deployment link is present in the repository                                                                                                                 |
+| Demo video                              | Verify externally | No demo video link is present                                                                                                                                   |
+| GitHub repository and commit history    | Verify externally | Repository metadata could not confirm this workspace as a Git repository                                                                                        |
+| Seed/demo organization and event        | Completed         | [seed.ts](./scripts/seed.ts) creates the admin and, outside production, an organization, published event, ticket, default registration fields and landing page. |
 
 ## 16. Role-based access control and route registry
 
@@ -285,11 +285,10 @@ Source documents:
 
 ## Highest-priority pending items
 
-1. Prepare safe organization test credentials and demo organization/event data.
-2. Deploy the application and verify the live link.
-3. Record the required 3–5 minute demo.
-4. Add rate limiting and environment-variable validation.
-5. Finish remaining UI/UX and legacy-style migration items in sections 11–13.
+1. Deploy the application and verify the live link.
+2. Record the required 3–5 minute demo.
+3. Add rate limiting before production use.
+4. Finish remaining UI/UX and legacy-style migration items in sections 11–13.
 
 ## Bonus items
 

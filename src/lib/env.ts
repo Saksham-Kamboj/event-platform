@@ -20,6 +20,9 @@ const emailSender = optionalString.refine(
 );
 
 export const serverEnvSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
   MONGODB_URI: z
     .string()
     .trim()
@@ -45,6 +48,16 @@ export const serverEnvSchema = z.object({
     (value) => (value === "" || value === undefined ? undefined : value),
     z.string().min(8).max(72).optional(),
   ),
+  DEMO_ORG_NAME: optionalString,
+  DEMO_ORG_EMAIL: z.preprocess(
+    (value) => (value === "" || value === undefined ? undefined : value),
+    z.email().optional(),
+  ),
+  DEMO_ORG_PHONE: optionalString,
+  DEMO_ORG_PASSWORD: z.preprocess(
+    (value) => (value === "" || value === undefined ? undefined : value),
+    z.string().min(8).max(72).optional(),
+  ),
 });
 
 export const cloudinaryEnvSchema = z.object({
@@ -58,6 +71,13 @@ export const adminSeedEnvSchema = z.object({
   ADMIN_EMAIL: z.email().transform((email) => email.toLowerCase()),
   ADMIN_PHONE: z.string().trim().min(7).max(20),
   ADMIN_PASSWORD: z.string().min(8).max(72),
+});
+
+export const demoOrganizationEnvSchema = z.object({
+  DEMO_ORG_NAME: z.string().trim().min(2).max(100),
+  DEMO_ORG_EMAIL: z.email().transform((email) => email.toLowerCase()),
+  DEMO_ORG_PHONE: z.string().trim().min(7).max(20),
+  DEMO_ORG_PASSWORD: z.string().min(8).max(72),
 });
 
 export function getServerEnv() {

@@ -40,18 +40,28 @@ secret with:
 pnpm dlx auth secret
 ```
 
-To bootstrap the platform administrator, set `ADMIN_NAME`, `ADMIN_EMAIL`,
-`ADMIN_PHONE` and `ADMIN_PASSWORD` in `.env.local`, then run:
+Run the seed command to create or refresh the platform admin account. In
+development it also seeds a demo organization, a published event, its free
+ticket category, default registration fields and landing page:
 
 ```bash
 pnpm seed
 ```
 
+The local seed accounts are `admin@gatherly.local` / `DemoAdmin123!` and
+`organizer@gatherly.local` / `DemoOrg123!`. The demo event is “Gatherly
+Community Summit”. These public demo credentials are for local development
+only; replace them before using a deployed environment. In production the seed
+command creates only the admin account from `ADMIN_NAME`, `ADMIN_EMAIL`,
+`ADMIN_PHONE` and `ADMIN_PASSWORD`. You can set `DEMO_ORG_NAME`,
+`DEMO_ORG_EMAIL`, `DEMO_ORG_PHONE` and `DEMO_ORG_PASSWORD` to customize the
+development organization. Ensure the MongoDB Atlas Network Access list allows
+your current IP before running the seed command.
+
 Organization accounts and platform administrators sign in at `/login`; the
 account role determines the dashboard they can access. The legacy `/admin/login`
 URL redirects to `/login`. Platform administrators manage organization access at
-`/dashboard/admin/organizations`. Ensure the MongoDB Atlas Network Access list
-allows your current IP before running the seed command.
+`/dashboard/admin/organizations`.
 
 Open http://localhost:3000 and create an organization account. The registration
 form accepts an optional logo image, which is uploaded to Cloudinary. Then create an event, set its details,
