@@ -26,12 +26,12 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropdownMenuPicker,
+  DropdownMenuPickerContent,
+  DropdownMenuPickerItem,
+  DropdownMenuPickerTrigger,
+  DropdownMenuPickerValue,
+} from "@/components/ui/dropdown-menu";
 
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
   user: {
@@ -151,7 +151,7 @@ export function AppSidebar({
               <>
                 <SidebarMenu className="gap-1">
                   <SidebarMenuItem>
-                    <Select
+                    <DropdownMenuPicker
                       value={selectedEvent.id}
                       onValueChange={(eventId) => {
                         router.push(
@@ -160,20 +160,23 @@ export function AppSidebar({
                         closeMobileNavigation();
                       }}
                     >
-                      <SelectTrigger
+                      <DropdownMenuPickerTrigger
                         aria-label="Select event workspace"
                         className="w-full"
                       >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
+                        <DropdownMenuPickerValue />
+                      </DropdownMenuPickerTrigger>
+                      <DropdownMenuPickerContent>
                         {events.map((event) => (
-                          <SelectItem key={event.id} value={event.id}>
+                          <DropdownMenuPickerItem
+                            key={event.id}
+                            value={event.id}
+                          >
                             {event.name}
-                          </SelectItem>
+                          </DropdownMenuPickerItem>
                         ))}
-                      </SelectContent>
-                    </Select>
+                      </DropdownMenuPickerContent>
+                    </DropdownMenuPicker>
                   </SidebarMenuItem>
                 </SidebarMenu>
                 <SidebarMenu className="mt-1 gap-1">

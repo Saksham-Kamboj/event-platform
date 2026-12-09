@@ -7,12 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropdownMenuPicker,
+  DropdownMenuPickerContent,
+  DropdownMenuPickerItem,
+  DropdownMenuPickerTrigger,
+  DropdownMenuPickerValue,
+} from "@/components/ui/dropdown-menu";
 import { CommonTable } from "@/components/shared/common-table";
 import { ExportParticipantsButton } from "@/components/dashboard/export-participants-button";
 import { formatDate } from "@/lib/utils";
@@ -118,19 +118,30 @@ export default async function ParticipantsPage({
             </div>
             <div className="space-y-2">
               <Label htmlFor="participant-ticket">Ticket category</Label>
-              <Select name="ticket" defaultValue={filters.ticket ?? "all"}>
-                <SelectTrigger id="participant-ticket" className="w-full">
-                  <SelectValue placeholder="All categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All categories</SelectItem>
+              <DropdownMenuPicker
+                name="ticket"
+                defaultValue={filters.ticket ?? "all"}
+              >
+                <DropdownMenuPickerTrigger
+                  id="participant-ticket"
+                  className="w-full"
+                >
+                  <DropdownMenuPickerValue placeholder="All categories" />
+                </DropdownMenuPickerTrigger>
+                <DropdownMenuPickerContent>
+                  <DropdownMenuPickerItem value="all">
+                    All categories
+                  </DropdownMenuPickerItem>
                   {data.categories.map((category) => (
-                    <SelectItem key={category.id} value={category.id}>
+                    <DropdownMenuPickerItem
+                      key={category.id}
+                      value={category.id}
+                    >
                       {category.name}
-                    </SelectItem>
+                    </DropdownMenuPickerItem>
                   ))}
-                </SelectContent>
-              </Select>
+                </DropdownMenuPickerContent>
+              </DropdownMenuPicker>
             </div>
             <div className="space-y-2">
               <Label htmlFor="participant-from">Registered from</Label>

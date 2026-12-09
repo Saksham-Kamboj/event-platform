@@ -8,12 +8,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropdownMenuPicker,
+  DropdownMenuPickerContent,
+  DropdownMenuPickerItem,
+  DropdownMenuPickerTrigger,
+  DropdownMenuPickerValue,
+} from "@/components/ui/dropdown-menu";
 import { saveRegistrationForm } from "@/server/actions/registration-forms";
 import {
   registrationFieldTypes,
@@ -143,7 +143,7 @@ export function RegistrationFormBuilder({ eventId, initialFields }: Props) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Select
+            <DropdownMenuPicker
               value={selectedType}
               onValueChange={(value) => {
                 const nextType = registrationFieldTypes.find(
@@ -152,17 +152,20 @@ export function RegistrationFormBuilder({ eventId, initialFields }: Props) {
                 if (nextType) setSelectedType(nextType);
               }}
             >
-              <SelectTrigger className="w-full" aria-label="New field type">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
+              <DropdownMenuPickerTrigger
+                className="w-full"
+                aria-label="New field type"
+              >
+                <DropdownMenuPickerValue />
+              </DropdownMenuPickerTrigger>
+              <DropdownMenuPickerContent>
                 {registrationFieldTypes.map((type) => (
-                  <SelectItem key={type} value={type}>
+                  <DropdownMenuPickerItem key={type} value={type}>
                     {typeLabels[type]}
-                  </SelectItem>
+                  </DropdownMenuPickerItem>
                 ))}
-              </SelectContent>
-            </Select>
+              </DropdownMenuPickerContent>
+            </DropdownMenuPicker>
             <Button
               type="button"
               onClick={addField}

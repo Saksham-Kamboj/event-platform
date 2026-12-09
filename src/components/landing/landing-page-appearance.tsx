@@ -8,12 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropdownMenuPicker,
+  DropdownMenuPickerContent,
+  DropdownMenuPickerItem,
+  DropdownMenuPickerTrigger,
+  DropdownMenuPickerValue,
+} from "@/components/ui/dropdown-menu";
 import type {
   LandingFont,
   LandingPageData,
@@ -57,7 +57,7 @@ export function LandingPageAppearance({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="landing-template">Template</Label>
-            <Select
+            <DropdownMenuPicker
               value={page.template}
               onValueChange={(value) => {
                 if (value === "classic" || value === "editorial") {
@@ -68,57 +68,69 @@ export function LandingPageAppearance({
                 }
               }}
             >
-              <SelectTrigger id="landing-template" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="classic">Classic</SelectItem>
-                <SelectItem value="editorial">Editorial</SelectItem>
-              </SelectContent>
-            </Select>
+              <DropdownMenuPickerTrigger
+                id="landing-template"
+                className="w-full"
+              >
+                <DropdownMenuPickerValue />
+              </DropdownMenuPickerTrigger>
+              <DropdownMenuPickerContent>
+                <DropdownMenuPickerItem value="classic">
+                  Classic
+                </DropdownMenuPickerItem>
+                <DropdownMenuPickerItem value="editorial">
+                  Editorial
+                </DropdownMenuPickerItem>
+              </DropdownMenuPickerContent>
+            </DropdownMenuPicker>
           </div>
           <div className="space-y-2">
             <Label htmlFor="landing-font">Font</Label>
-            <Select
+            <DropdownMenuPicker
               value={page.theme.font}
               onValueChange={(value) => {
                 const font = fonts.find((option) => option === value);
                 if (font) updateTheme({ font });
               }}
             >
-              <SelectTrigger id="landing-font" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
+              <DropdownMenuPickerTrigger id="landing-font" className="w-full">
+                <DropdownMenuPickerValue />
+              </DropdownMenuPickerTrigger>
+              <DropdownMenuPickerContent>
                 {fonts.map((font) => (
-                  <SelectItem key={font} value={font}>
+                  <DropdownMenuPickerItem key={font} value={font}>
                     {font}
-                  </SelectItem>
+                  </DropdownMenuPickerItem>
                 ))}
-              </SelectContent>
-            </Select>
+              </DropdownMenuPickerContent>
+            </DropdownMenuPicker>
           </div>
           <div className="space-y-2">
             <Label htmlFor="landing-color-preset">Accent color</Label>
-            <Select
+            <DropdownMenuPicker
               value={isPreset ? page.theme.primary : "custom"}
               onValueChange={(value) => {
                 const color = colors.find((option) => option.value === value);
                 if (color) updateTheme({ primary: color.value });
               }}
             >
-              <SelectTrigger id="landing-color-preset" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
+              <DropdownMenuPickerTrigger
+                id="landing-color-preset"
+                className="w-full"
+              >
+                <DropdownMenuPickerValue />
+              </DropdownMenuPickerTrigger>
+              <DropdownMenuPickerContent>
                 {colors.map((color) => (
-                  <SelectItem key={color.value} value={color.value}>
+                  <DropdownMenuPickerItem key={color.value} value={color.value}>
                     {color.name}
-                  </SelectItem>
+                  </DropdownMenuPickerItem>
                 ))}
-                <SelectItem value="custom">Custom color</SelectItem>
-              </SelectContent>
-            </Select>
+                <DropdownMenuPickerItem value="custom">
+                  Custom color
+                </DropdownMenuPickerItem>
+              </DropdownMenuPickerContent>
+            </DropdownMenuPicker>
           </div>
           <div className="space-y-2">
             <Label htmlFor="landing-custom-color">Custom accent</Label>

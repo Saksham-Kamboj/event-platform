@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
-import { CheckIcon, ChevronRightIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 
 function DropdownMenu({
   ...props
@@ -253,6 +253,205 @@ function DropdownMenuSubContent({
   );
 }
 
+type PickerOption = { value: string; label: React.ReactNode };
+type PickerContextValue = {
+  value: string;
+  setValue: (value: string) => void;
+  options: PickerOption[];
+  disabled: boolean;
+};
+
+const PickerContext = React.createContext<PickerContextValue | null>(null);
+
+function collectPickerOptions(children: React.ReactNode): PickerOption[] {
+  const options: PickerOption[] = [];
+  React.Children.forEach(children, (child) => {
+    if (
+      !React.isValidElement<{ value?: string; children?: React.ReactNode }>(
+        child,
+      )
+    ) {
+      return;
+    }
+    if (typeof child.props.value === "string") {
+      options.push({ value: child.props.value, label: child.props.children });
+    } else if (child.props.children) {
+      options.push(...collectPickerOptions(child.props.children));
+    }
+  });
+  return options;
+}
+
+function usePickerContext() {
+  const context = React.useContext(PickerContext);
+  if (!context) {
+    throw new Error("Picker items must be used inside DropdownMenuPicker");
+  }
+  return context;
+}
+
+function DropdownMenuPicker({
+  children,
+  value,
+  defaultValue = "",
+  onValueChange,
+  name,
+  required,
+  disabled = false,
+}: {
+  children: React.ReactNode;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  name?: string;
+  required?: boolean;
+  disabled?: boolean;
+}) {
+  const [localValue, setLocalValue] = React.useState(defaultValue);
+  const selectedValue = value ?? localValue;
+  const options = collectPickerOptions(children);
+  const setValue = (nextValue: string) => {
+    if (value === undefined) setLocalValue(nextValue);
+    onValueChange?.(nextValue);
+  };
+
+  return (
+    <PickerContext.Provider
+      value={{
+        value: selectedValue,
+        setValue,
+        options,
+        disabled,
+      }}
+    >
+      <DropdownMenu>
+        {children}
+        {name && (
+          <input
+            type="hidden"
+            name={name}
+            value={selectedValue}
+            data-required={required || undefined}
+          />
+        )}
+      </DropdownMenu>
+    </PickerContext.Provider>
+  );
+}
+
+function DropdownMenuPickerGroup({ children }: { children: React.ReactNode }) {
+  return <DropdownMenuGroup>{children}</DropdownMenuGroup>;
+}
+
+function DropdownMenuPickerValue({
+  placeholder,
+  className,
+}: {
+  placeholder?: string;
+  className?: string;
+}) {
+  const { value, options } = usePickerContext();
+  const selected = options.find((option) => option.value === value);
+  return (
+    <span className={cn("min-w-0 truncate", className)}>
+      {selected?.label ?? placeholder ?? value}
+    </span>
+  );
+}
+
+function DropdownMenuPickerTrigger({
+  className,
+  size = "default",
+  children,
+  disabled,
+  ...props
+}: React.ComponentProps<"button"> & { size?: "sm" | "default" }) {
+  const picker = usePickerContext();
+  return (
+    <DropdownMenuTrigger asChild>
+      <button
+        type="button"
+        data-size={size}
+        disabled={disabled ?? picker.disabled}
+        className={cn(
+          "flex h-8 w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-transparent py-1 pr-2 pl-2.5 text-sm whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=sm]:h-7 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        <ChevronDownIcon
+          className="size-4 text-muted-foreground"
+          aria-hidden="true"
+        />
+      </button>
+    </DropdownMenuTrigger>
+  );
+}
+
+function DropdownMenuPickerContent({
+  className,
+  children,
+  align = "start",
+  side,
+}: {
+  className?: string;
+  children: React.ReactNode;
+  align?: "start" | "center" | "end";
+  side?: "top" | "right" | "bottom" | "left";
+}) {
+  return (
+    <DropdownMenuContent
+      align={align}
+      side={side}
+      className={cn("max-h-72 min-w-36 overflow-y-auto", className)}
+    >
+      {children}
+    </DropdownMenuContent>
+  );
+}
+
+function DropdownMenuPickerLabel({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <DropdownMenuLabel className={className}>{children}</DropdownMenuLabel>
+  );
+}
+
+function DropdownMenuPickerItem({
+  value,
+  children,
+  className,
+  disabled,
+}: {
+  value: string;
+  children: React.ReactNode;
+  className?: string;
+  disabled?: boolean;
+}) {
+  const context = usePickerContext();
+  const selected = context.value === value;
+  return (
+    <DropdownMenuItem
+      disabled={disabled}
+      onSelect={() => context.setValue(value)}
+      className={cn("w-full justify-between", className)}
+    >
+      {children}
+      {selected && <CheckIcon aria-hidden="true" />}
+    </DropdownMenuItem>
+  );
+}
+
+function DropdownMenuPickerSeparator({ className }: { className?: string }) {
+  return <DropdownMenuSeparator className={className} />;
+}
+
 export {
   DropdownMenu,
   DropdownMenuPortal,
@@ -269,4 +468,12 @@ export {
   DropdownMenuSub,
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
+  DropdownMenuPicker,
+  DropdownMenuPickerContent,
+  DropdownMenuPickerGroup,
+  DropdownMenuPickerItem,
+  DropdownMenuPickerLabel,
+  DropdownMenuPickerSeparator,
+  DropdownMenuPickerTrigger,
+  DropdownMenuPickerValue,
 };

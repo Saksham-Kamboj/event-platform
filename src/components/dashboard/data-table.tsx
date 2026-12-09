@@ -69,17 +69,15 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuPicker,
+  DropdownMenuPickerContent,
+  DropdownMenuPickerGroup,
+  DropdownMenuPickerItem,
+  DropdownMenuPickerTrigger,
+  DropdownMenuPickerValue,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
   Table,
@@ -277,23 +275,25 @@ const columns = columnHelper.columns([
           <Label htmlFor={`${row.original.id}-reviewer`} className="sr-only">
             Reviewer
           </Label>
-          <Select>
-            <SelectTrigger
+          <DropdownMenuPicker>
+            <DropdownMenuPickerTrigger
               className="w-38 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate"
               size="sm"
               id={`${row.original.id}-reviewer`}
             >
-              <SelectValue placeholder="Assign reviewer" />
-            </SelectTrigger>
-            <SelectContent align="end">
-              <SelectGroup>
-                <SelectItem value="Eddie Lake">Eddie Lake</SelectItem>
-                <SelectItem value="Jamik Tashpulatov">
+              <DropdownMenuPickerValue placeholder="Assign reviewer" />
+            </DropdownMenuPickerTrigger>
+            <DropdownMenuPickerContent align="end">
+              <DropdownMenuPickerGroup>
+                <DropdownMenuPickerItem value="Eddie Lake">
+                  Eddie Lake
+                </DropdownMenuPickerItem>
+                <DropdownMenuPickerItem value="Jamik Tashpulatov">
                   Jamik Tashpulatov
-                </SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+                </DropdownMenuPickerItem>
+              </DropdownMenuPickerGroup>
+            </DropdownMenuPickerContent>
+          </DropdownMenuPicker>
         </>
       );
     },
@@ -426,23 +426,31 @@ export function DataTable({
         <Label htmlFor="view-selector" className="sr-only">
           View
         </Label>
-        <Select defaultValue="outline">
-          <SelectTrigger
+        <DropdownMenuPicker defaultValue="outline">
+          <DropdownMenuPickerTrigger
             className="flex w-fit @4xl/main:hidden"
             size="sm"
             id="view-selector"
           >
-            <SelectValue placeholder="Select a view" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="outline">Outline</SelectItem>
-              <SelectItem value="past-performance">Past Performance</SelectItem>
-              <SelectItem value="key-personnel">Key Personnel</SelectItem>
-              <SelectItem value="focus-documents">Focus Documents</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+            <DropdownMenuPickerValue placeholder="Select a view" />
+          </DropdownMenuPickerTrigger>
+          <DropdownMenuPickerContent>
+            <DropdownMenuPickerGroup>
+              <DropdownMenuPickerItem value="outline">
+                Outline
+              </DropdownMenuPickerItem>
+              <DropdownMenuPickerItem value="past-performance">
+                Past Performance
+              </DropdownMenuPickerItem>
+              <DropdownMenuPickerItem value="key-personnel">
+                Key Personnel
+              </DropdownMenuPickerItem>
+              <DropdownMenuPickerItem value="focus-documents">
+                Focus Documents
+              </DropdownMenuPickerItem>
+            </DropdownMenuPickerGroup>
+          </DropdownMenuPickerContent>
+        </DropdownMenuPicker>
         <TabsList className="hidden **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-md **:data-[slot=badge]:bg-muted-foreground/30 **:data-[slot=badge]:px-1 @4xl/main:flex">
           <TabsTrigger value="outline">Outline</TabsTrigger>
           <TabsTrigger value="past-performance">
@@ -562,25 +570,34 @@ export function DataTable({
               <Label htmlFor="rows-per-page" className="text-sm font-medium">
                 Rows per page
               </Label>
-              <Select
+              <DropdownMenuPicker
                 value={`${table.state.pagination.pageSize}`}
                 onValueChange={(value) => {
                   table.setPageSize(Number(value));
                 }}
               >
-                <SelectTrigger size="sm" className="w-20" id="rows-per-page">
-                  <SelectValue placeholder={table.state.pagination.pageSize} />
-                </SelectTrigger>
-                <SelectContent side="top">
-                  <SelectGroup>
+                <DropdownMenuPickerTrigger
+                  size="sm"
+                  className="w-20"
+                  id="rows-per-page"
+                >
+                  <DropdownMenuPickerValue
+                    placeholder={`${table.state.pagination.pageSize}`}
+                  />
+                </DropdownMenuPickerTrigger>
+                <DropdownMenuPickerContent side="top">
+                  <DropdownMenuPickerGroup>
                     {[10, 20, 30, 40, 50].map((pageSize) => (
-                      <SelectItem key={pageSize} value={`${pageSize}`}>
+                      <DropdownMenuPickerItem
+                        key={pageSize}
+                        value={`${pageSize}`}
+                      >
                         {pageSize}
-                      </SelectItem>
+                      </DropdownMenuPickerItem>
                     ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+                  </DropdownMenuPickerGroup>
+                </DropdownMenuPickerContent>
+              </DropdownMenuPicker>
             </div>
             <div className="flex w-fit items-center justify-center text-sm font-medium">
               Page {table.state.pagination.pageIndex + 1} of{" "}
@@ -752,46 +769,60 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-3">
                 <Label htmlFor="type">Type</Label>
-                <Select defaultValue={item.type}>
-                  <SelectTrigger id="type" className="w-full">
-                    <SelectValue placeholder="Select a type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="Table of Contents">
+                <DropdownMenuPicker defaultValue={item.type}>
+                  <DropdownMenuPickerTrigger id="type" className="w-full">
+                    <DropdownMenuPickerValue placeholder="Select a type" />
+                  </DropdownMenuPickerTrigger>
+                  <DropdownMenuPickerContent>
+                    <DropdownMenuPickerGroup>
+                      <DropdownMenuPickerItem value="Table of Contents">
                         Table of Contents
-                      </SelectItem>
-                      <SelectItem value="Executive Summary">
+                      </DropdownMenuPickerItem>
+                      <DropdownMenuPickerItem value="Executive Summary">
                         Executive Summary
-                      </SelectItem>
-                      <SelectItem value="Technical Approach">
+                      </DropdownMenuPickerItem>
+                      <DropdownMenuPickerItem value="Technical Approach">
                         Technical Approach
-                      </SelectItem>
-                      <SelectItem value="Design">Design</SelectItem>
-                      <SelectItem value="Capabilities">Capabilities</SelectItem>
-                      <SelectItem value="Focus Documents">
+                      </DropdownMenuPickerItem>
+                      <DropdownMenuPickerItem value="Design">
+                        Design
+                      </DropdownMenuPickerItem>
+                      <DropdownMenuPickerItem value="Capabilities">
+                        Capabilities
+                      </DropdownMenuPickerItem>
+                      <DropdownMenuPickerItem value="Focus Documents">
                         Focus Documents
-                      </SelectItem>
-                      <SelectItem value="Narrative">Narrative</SelectItem>
-                      <SelectItem value="Cover Page">Cover Page</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
+                      </DropdownMenuPickerItem>
+                      <DropdownMenuPickerItem value="Narrative">
+                        Narrative
+                      </DropdownMenuPickerItem>
+                      <DropdownMenuPickerItem value="Cover Page">
+                        Cover Page
+                      </DropdownMenuPickerItem>
+                    </DropdownMenuPickerGroup>
+                  </DropdownMenuPickerContent>
+                </DropdownMenuPicker>
               </div>
               <div className="flex flex-col gap-3">
                 <Label htmlFor="status">Status</Label>
-                <Select defaultValue={item.status}>
-                  <SelectTrigger id="status" className="w-full">
-                    <SelectValue placeholder="Select a status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="Done">Done</SelectItem>
-                      <SelectItem value="In Progress">In Progress</SelectItem>
-                      <SelectItem value="Not Started">Not Started</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
+                <DropdownMenuPicker defaultValue={item.status}>
+                  <DropdownMenuPickerTrigger id="status" className="w-full">
+                    <DropdownMenuPickerValue placeholder="Select a status" />
+                  </DropdownMenuPickerTrigger>
+                  <DropdownMenuPickerContent>
+                    <DropdownMenuPickerGroup>
+                      <DropdownMenuPickerItem value="Done">
+                        Done
+                      </DropdownMenuPickerItem>
+                      <DropdownMenuPickerItem value="In Progress">
+                        In Progress
+                      </DropdownMenuPickerItem>
+                      <DropdownMenuPickerItem value="Not Started">
+                        Not Started
+                      </DropdownMenuPickerItem>
+                    </DropdownMenuPickerGroup>
+                  </DropdownMenuPickerContent>
+                </DropdownMenuPicker>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -806,20 +837,24 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
             </div>
             <div className="flex flex-col gap-3">
               <Label htmlFor="reviewer">Reviewer</Label>
-              <Select defaultValue={item.reviewer}>
-                <SelectTrigger id="reviewer" className="w-full">
-                  <SelectValue placeholder="Select a reviewer" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="Eddie Lake">Eddie Lake</SelectItem>
-                    <SelectItem value="Jamik Tashpulatov">
+              <DropdownMenuPicker defaultValue={item.reviewer}>
+                <DropdownMenuPickerTrigger id="reviewer" className="w-full">
+                  <DropdownMenuPickerValue placeholder="Select a reviewer" />
+                </DropdownMenuPickerTrigger>
+                <DropdownMenuPickerContent>
+                  <DropdownMenuPickerGroup>
+                    <DropdownMenuPickerItem value="Eddie Lake">
+                      Eddie Lake
+                    </DropdownMenuPickerItem>
+                    <DropdownMenuPickerItem value="Jamik Tashpulatov">
                       Jamik Tashpulatov
-                    </SelectItem>
-                    <SelectItem value="Emily Whalen">Emily Whalen</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+                    </DropdownMenuPickerItem>
+                    <DropdownMenuPickerItem value="Emily Whalen">
+                      Emily Whalen
+                    </DropdownMenuPickerItem>
+                  </DropdownMenuPickerGroup>
+                </DropdownMenuPickerContent>
+              </DropdownMenuPicker>
             </div>
           </form>
         </div>

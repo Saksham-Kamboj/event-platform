@@ -18,12 +18,12 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropdownMenuPicker,
+  DropdownMenuPickerContent,
+  DropdownMenuPickerItem,
+  DropdownMenuPickerTrigger,
+  DropdownMenuPickerValue,
+} from "@/components/ui/dropdown-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 export const description = "An interactive area chart";
@@ -175,26 +175,26 @@ export function ChartAreaInteractive() {
             <ToggleGroupItem value="30d">Last 30 days</ToggleGroupItem>
             <ToggleGroupItem value="7d">Last 7 days</ToggleGroupItem>
           </ToggleGroup>
-          <Select value={timeRange} onValueChange={setTimeRange}>
-            <SelectTrigger
+          <DropdownMenuPicker value={timeRange} onValueChange={setTimeRange}>
+            <DropdownMenuPickerTrigger
               className="flex w-40 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden"
               size="sm"
               aria-label="Select a value"
             >
-              <SelectValue placeholder="Last 3 months" />
-            </SelectTrigger>
-            <SelectContent className="rounded-md">
-              <SelectItem value="90d" className="rounded-md">
+              <DropdownMenuPickerValue placeholder="Last 3 months" />
+            </DropdownMenuPickerTrigger>
+            <DropdownMenuPickerContent className="rounded-md">
+              <DropdownMenuPickerItem value="90d" className="rounded-md">
                 Last 3 months
-              </SelectItem>
-              <SelectItem value="30d" className="rounded-md">
+              </DropdownMenuPickerItem>
+              <DropdownMenuPickerItem value="30d" className="rounded-md">
                 Last 30 days
-              </SelectItem>
-              <SelectItem value="7d" className="rounded-md">
+              </DropdownMenuPickerItem>
+              <DropdownMenuPickerItem value="7d" className="rounded-md">
                 Last 7 days
-              </SelectItem>
-            </SelectContent>
-          </Select>
+              </DropdownMenuPickerItem>
+            </DropdownMenuPickerContent>
+          </DropdownMenuPicker>
         </CardAction>
       </CardHeader>
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">

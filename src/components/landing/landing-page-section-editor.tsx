@@ -21,12 +21,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropdownMenuPicker,
+  DropdownMenuPickerContent,
+  DropdownMenuPickerItem,
+  DropdownMenuPickerTrigger,
+  DropdownMenuPickerValue,
+} from "@/components/ui/dropdown-menu";
 import { LandingSectionCard } from "@/components/landing/landing-section-card";
 import { createDefaultLandingSection } from "@/lib/landing-page-defaults";
 import {
@@ -107,7 +107,7 @@ export function LandingPageSectionEditor({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Select
+          <DropdownMenuPicker
             value={selectedType}
             onValueChange={(value) => {
               const nextType = landingSectionTypes.find(
@@ -116,17 +116,20 @@ export function LandingPageSectionEditor({
               if (nextType) setSelectedType(nextType);
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Section type">
-              <SelectValue placeholder="Choose a section to add" />
-            </SelectTrigger>
-            <SelectContent>
+            <DropdownMenuPickerTrigger
+              className="w-full"
+              aria-label="Section type"
+            >
+              <DropdownMenuPickerValue placeholder="Choose a section to add" />
+            </DropdownMenuPickerTrigger>
+            <DropdownMenuPickerContent>
               {availableTypes.map((type) => (
-                <SelectItem key={type} value={type}>
+                <DropdownMenuPickerItem key={type} value={type}>
                   {landingSectionLabels[type]}
-                </SelectItem>
+                </DropdownMenuPickerItem>
               ))}
-            </SelectContent>
-          </Select>
+            </DropdownMenuPickerContent>
+          </DropdownMenuPicker>
           <Button
             type="button"
             onClick={addSection}

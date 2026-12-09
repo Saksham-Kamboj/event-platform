@@ -7,12 +7,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropdownMenuPicker,
+  DropdownMenuPickerContent,
+  DropdownMenuPickerItem,
+  DropdownMenuPickerTrigger,
+  DropdownMenuPickerValue,
+} from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import {
   registrationFieldTypes,
@@ -162,7 +162,7 @@ export function RegistrationFieldCard({
             <Label htmlFor={`registration-field-${field.key}-type`}>
               Field type
             </Label>
-            <Select
+            <DropdownMenuPicker
               value={field.type}
               disabled={isDefault}
               onValueChange={(value) => {
@@ -172,20 +172,20 @@ export function RegistrationFieldCard({
                 if (nextType) updateType(nextType);
               }}
             >
-              <SelectTrigger
+              <DropdownMenuPickerTrigger
                 id={`registration-field-${field.key}-type`}
                 className="w-full"
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
+                <DropdownMenuPickerValue />
+              </DropdownMenuPickerTrigger>
+              <DropdownMenuPickerContent>
                 {registrationFieldTypes.map((type) => (
-                  <SelectItem key={type} value={type}>
+                  <DropdownMenuPickerItem key={type} value={type}>
                     {typeLabels[type]}
-                  </SelectItem>
+                  </DropdownMenuPickerItem>
                 ))}
-              </SelectContent>
-            </Select>
+              </DropdownMenuPickerContent>
+            </DropdownMenuPicker>
           </div>
         </div>
         {error && (

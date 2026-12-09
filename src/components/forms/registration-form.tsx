@@ -5,12 +5,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropdownMenuPicker,
+  DropdownMenuPickerContent,
+  DropdownMenuPickerItem,
+  DropdownMenuPickerTrigger,
+  DropdownMenuPickerValue,
+} from "@/components/ui/dropdown-menu";
 import { RegistrationFieldInput } from "@/components/forms/registration-field-input";
 import { registerParticipant } from "@/server/actions/registrations";
 import {
@@ -70,13 +70,17 @@ export function RegistrationForm({ slug, tickets, fields }: Props) {
       ))}
       <div className="space-y-2">
         <Label htmlFor="ticket-category">Ticket category</Label>
-        <Select name="ticketCategoryId" required defaultValue={tickets[0]?.id}>
-          <SelectTrigger id="ticket-category" className="w-full">
-            <SelectValue placeholder="Choose a ticket" />
-          </SelectTrigger>
-          <SelectContent>
+        <DropdownMenuPicker
+          name="ticketCategoryId"
+          required
+          defaultValue={tickets[0]?.id}
+        >
+          <DropdownMenuPickerTrigger id="ticket-category" className="w-full">
+            <DropdownMenuPickerValue placeholder="Choose a ticket" />
+          </DropdownMenuPickerTrigger>
+          <DropdownMenuPickerContent>
             {tickets.map((ticket) => (
-              <SelectItem key={ticket.id} value={ticket.id}>
+              <DropdownMenuPickerItem key={ticket.id} value={ticket.id}>
                 <span className="flex flex-col">
                   <span>{ticket.name}</span>
                   {ticket.description && (
@@ -86,10 +90,10 @@ export function RegistrationForm({ slug, tickets, fields }: Props) {
                   )}
                 </span>
                 <span className="ml-auto">{ticket.remaining} left</span>
-              </SelectItem>
+              </DropdownMenuPickerItem>
             ))}
-          </SelectContent>
-        </Select>
+          </DropdownMenuPickerContent>
+        </DropdownMenuPicker>
       </div>
       {state.error && (
         <Alert variant="destructive">

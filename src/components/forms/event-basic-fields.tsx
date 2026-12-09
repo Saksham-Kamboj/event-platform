@@ -3,12 +3,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropdownMenuPicker,
+  DropdownMenuPickerContent,
+  DropdownMenuPickerItem,
+  DropdownMenuPickerTrigger,
+  DropdownMenuPickerValue,
+} from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { EventFieldError } from "@/components/forms/event-field-error";
 import type {
@@ -53,28 +53,28 @@ export function EventBasicFields({ values, errors }: Props) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="event-category">Category</Label>
-          <Select name="category" defaultValue={values.category}>
-            <SelectTrigger
+          <DropdownMenuPicker name="category" defaultValue={values.category}>
+            <DropdownMenuPickerTrigger
               id="event-category"
               className="w-full"
               aria-invalid={Boolean(errors.category)}
               aria-describedby="event-category-error"
             >
-              <SelectValue placeholder="Choose a category" />
-            </SelectTrigger>
-            <SelectContent>
+              <DropdownMenuPickerValue placeholder="Choose a category" />
+            </DropdownMenuPickerTrigger>
+            <DropdownMenuPickerContent>
               {values.category && !categories.includes(values.category) && (
-                <SelectItem value={values.category}>
+                <DropdownMenuPickerItem value={values.category}>
                   {values.category}
-                </SelectItem>
+                </DropdownMenuPickerItem>
               )}
               {categories.map((category) => (
-                <SelectItem key={category} value={category}>
+                <DropdownMenuPickerItem key={category} value={category}>
                   {category}
-                </SelectItem>
+                </DropdownMenuPickerItem>
               ))}
-            </SelectContent>
-          </Select>
+            </DropdownMenuPickerContent>
+          </DropdownMenuPicker>
           <EventFieldError
             id="event-category-error"
             message={errors.category}
@@ -113,19 +113,23 @@ export function EventBasicFields({ values, errors }: Props) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="event-mode">Event mode</Label>
-          <Select name="mode" defaultValue={values.mode}>
-            <SelectTrigger
+          <DropdownMenuPicker name="mode" defaultValue={values.mode}>
+            <DropdownMenuPickerTrigger
               id="event-mode"
               className="w-full"
               aria-invalid={Boolean(errors.mode)}
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="OFFLINE">In person</SelectItem>
-              <SelectItem value="ONLINE">Online</SelectItem>
-            </SelectContent>
-          </Select>
+              <DropdownMenuPickerValue />
+            </DropdownMenuPickerTrigger>
+            <DropdownMenuPickerContent>
+              <DropdownMenuPickerItem value="OFFLINE">
+                In person
+              </DropdownMenuPickerItem>
+              <DropdownMenuPickerItem value="ONLINE">
+                Online
+              </DropdownMenuPickerItem>
+            </DropdownMenuPickerContent>
+          </DropdownMenuPicker>
         </div>
         <div className="space-y-2">
           <Label htmlFor="event-start">Start time</Label>
