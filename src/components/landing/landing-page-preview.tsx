@@ -27,6 +27,7 @@ export function LandingPagePreview({ event, landingPage }: Props) {
           <LandingPageRenderer
             event={event}
             landingPage={landingPage}
+            preview
             registrationPanel={
               <aside id="register" className="h-fit">
                 <Card>

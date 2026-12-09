@@ -21,6 +21,7 @@ type Props = {
   event: LandingEventData;
   landingPage: LandingPageData;
   registrationPanel?: ReactNode;
+  preview?: boolean;
 };
 
 function getContrastColor(hex: string) {
@@ -35,6 +36,7 @@ export function LandingPageRenderer({
   event,
   landingPage,
   registrationPanel,
+  preview = false,
 }: Props) {
   const { theme } = landingPage;
   const style: CSSProperties & {
@@ -64,7 +66,9 @@ export function LandingPageRenderer({
         </header>
       )}
       {landingPage.template === "classic" ? (
-        <section className="relative isolate overflow-hidden bg-(--landing-primary) px-6 py-16 text-white md:py-24">
+        <section
+          className={`relative isolate overflow-hidden bg-(--landing-primary) px-6 text-white ${preview ? "py-10 md:py-12" : "py-16 md:py-24"}`}
+        >
           {heroImage && (
             <>
               <Image
@@ -81,12 +85,19 @@ export function LandingPageRenderer({
               />
             </>
           )}
-          <HeroDetails event={event} landingPage={landingPage} />
+          <HeroDetails event={event} landingPage={landingPage} preview={preview} />
         </section>
       ) : (
-        <section className="bg-card px-6 py-12 md:py-16">
-          <div className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2">
-            <HeroDetails event={event} landingPage={landingPage} editorial />
+        <section className={`bg-card px-6 ${preview ? "py-8" : "py-12 md:py-16"}`}>
+          <div
+            className={`mx-auto grid max-w-6xl items-center ${preview ? "gap-5" : "gap-8 md:grid-cols-2"}`}
+          >
+            <HeroDetails
+              event={event}
+              landingPage={landingPage}
+              editorial
+              preview={preview}
+            />
             <div className="relative aspect-video overflow-hidden rounded-lg bg-muted">
               {heroImage ? (
                 <Image
@@ -104,8 +115,10 @@ export function LandingPageRenderer({
           </div>
         </section>
       )}
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-10">
+      <div
+        className={`mx-auto grid max-w-6xl px-6 ${preview ? "gap-6 py-7" : "gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_360px]"}`}
+      >
+        <div className={preview ? "space-y-6" : "space-y-10"}>
           {landingPage.sections
             .filter((section) => section.visible)
             .map((section) => (
@@ -140,7 +153,9 @@ export function LandingPageRenderer({
         </div>
         {registrationPanel}
       </div>
-      <footer className="border-t border-border px-6 py-8 text-center text-xs text-muted-foreground">
+      <footer
+        className={`border-t border-border px-6 text-center text-xs text-muted-foreground ${preview ? "py-5" : "py-8"}`}
+      >
         Powered by Gatherly
       </footer>
     </main>
@@ -151,11 +166,20 @@ function HeroDetails({
   event,
   landingPage,
   editorial = false,
+  preview = false,
 }: {
   event: LandingEventData;
   landingPage: LandingPageData;
   editorial?: boolean;
+  preview?: boolean;
 }) {
+  const titleSize = preview
+    ? "text-3xl md:text-4xl"
+    : "text-4xl md:text-6xl";
+  const titleSpacing = preview ? "mt-4" : "mt-6";
+  const descriptionSpacing = preview ? "mt-4" : "mt-5";
+  const detailsSpacing = preview ? "mt-6" : "mt-8";
+  const actionsSpacing = preview ? "mt-6" : "mt-7";
   return (
     <div
       className={`relative mx-auto w-full max-w-6xl ${editorial ? "" : "text-white"}`}
@@ -165,16 +189,18 @@ function HeroDetails({
       >
         {event.category}
       </span>
-      <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-tight md:text-6xl">
+      <h1
+        className={`${titleSpacing} max-w-3xl font-bold leading-tight ${titleSize}`}
+      >
         {landingPage.headline}
       </h1>
       <p
-        className={`mt-5 max-w-2xl text-lg leading-8 ${editorial ? "text-muted-foreground" : "text-white/85"}`}
+        className={`${descriptionSpacing} max-w-2xl text-lg leading-8 ${editorial ? "text-muted-foreground" : "text-white/85"}`}
       >
         {landingPage.subheading}
       </p>
       <div
-        className={`mt-8 flex flex-wrap gap-5 text-sm ${editorial ? "text-muted-foreground" : "text-white/85"}`}
+        className={`${detailsSpacing} flex flex-wrap gap-5 text-sm ${editorial ? "text-muted-foreground" : "text-white/85"}`}
       >
         <span className="flex items-center gap-2">
           <CalendarDays aria-hidden="true" size={17} />
@@ -192,7 +218,7 @@ function HeroDetails({
             </span>
           )}
       </div>
-      <div className="mt-7 flex flex-wrap gap-3">
+      <div className={`${actionsSpacing} flex flex-wrap gap-3`}>
         <Link
           href="#register"
           className="inline-flex items-center gap-2 rounded-md bg-(--landing-primary) px-4 py-2 text-sm font-semibold text-(--landing-primary-foreground) hover:opacity-90"
