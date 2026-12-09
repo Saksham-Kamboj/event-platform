@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/card";
 import { getAdminEvents } from "@/server/queries/admin";
 import { routes } from "@/lib/routes";
+import { formatDate } from "@/lib/utils";
 
 type AdminEventsPageProps = {
   searchParams: Promise<{ page?: string | string[] }>;
@@ -72,7 +73,7 @@ export default async function AdminEventsPage({
     {
       id: "date",
       header: "Event date",
-      cell: (event) => new Date(event.date).toLocaleDateString("en-IN"),
+      cell: (event) => formatDate(event.date),
     },
     {
       id: "registrations",

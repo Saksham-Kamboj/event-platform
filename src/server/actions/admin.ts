@@ -11,6 +11,7 @@ import { OrganizationModel } from "@/models/organization";
 import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { getAdminAccess } from "@/server/authz";
+import { notifyEventCancellation } from "@/server/services/event-cancellation";
 
 const organizationStatusSchema = z.object({
   organizationId: z.string().regex(/^[\da-f]{24}$/i),
@@ -73,7 +74,7 @@ export async function takeDownEvent(input: unknown) {
       { status: "CANCELLED" },
       { returnDocument: "after" },
     )
-      .select("slug")
+      .select("slug name date startTime organizerName contactEmail")
       .lean();
     if (!event)
       return {
@@ -81,6 +82,7 @@ export async function takeDownEvent(input: unknown) {
         error: "This event is no longer available for takedown.",
       };
 
+    await notifyEventCancellation(event);
     revalidatePath(routes.dashboard.admin.home);
     revalidatePath(routes.dashboard.admin.events);
     revalidatePath(routes.public.event(event.slug));

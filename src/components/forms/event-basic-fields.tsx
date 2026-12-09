@@ -11,6 +11,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { EventFieldError } from "@/components/forms/event-field-error";
+import {
+  IstDateInput,
+  IstTimeInput,
+} from "@/components/forms/ist-date-time-inputs";
 import type {
   EventFormErrors,
   EventFormValues,
@@ -100,14 +104,13 @@ export function EventBasicFields({ values, errors }: Props) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="event-date">Date</Label>
-          <Input
+          <IstDateInput
             id="event-date"
-            type="date"
             name="date"
             required
             defaultValue={values.date}
-            aria-invalid={Boolean(errors.date)}
-            aria-describedby="event-date-error"
+            ariaInvalid={Boolean(errors.date)}
+            ariaDescribedBy="event-date-error"
           />
           <EventFieldError id="event-date-error" message={errors.date} />
         </div>
@@ -133,27 +136,25 @@ export function EventBasicFields({ values, errors }: Props) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="event-start">Start time</Label>
-          <Input
+          <IstTimeInput
             id="event-start"
-            type="time"
             name="startTime"
             required
             defaultValue={values.startTime}
-            aria-invalid={Boolean(errors.startTime)}
-            aria-describedby="event-start-error"
+            ariaInvalid={Boolean(errors.startTime)}
+            ariaDescribedBy="event-start-error"
           />
           <EventFieldError id="event-start-error" message={errors.startTime} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="event-end">End time</Label>
-          <Input
+          <IstTimeInput
             id="event-end"
-            type="time"
             name="endTime"
             required
             defaultValue={values.endTime}
-            aria-invalid={Boolean(errors.endTime)}
-            aria-describedby="event-end-error"
+            ariaInvalid={Boolean(errors.endTime)}
+            ariaDescribedBy="event-end-error"
           />
           <EventFieldError id="event-end-error" message={errors.endTime} />
         </div>

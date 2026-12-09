@@ -15,6 +15,8 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 
+import { formatDate } from "@/lib/utils";
+
 type Props = {
   data: { date: string; registrations: number }[];
 };
@@ -27,10 +29,7 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 function formatDay(value: string) {
-  return new Date(`${value}T00:00:00`).toLocaleDateString("en-IN", {
-    month: "short",
-    day: "numeric",
-  });
+  return formatDate(`${value}T00:00:00+05:30`);
 }
 
 export function RegistrationTrendChart({ data }: Props) {
@@ -48,7 +47,7 @@ export function RegistrationTrendChart({ data }: Props) {
         {hasRegistrations ? (
           <ChartContainer
             config={chartConfig}
-            className="h-[280px] w-full"
+            className="h-70 w-full"
             aria-label="Daily registrations over the last 30 days"
           >
             <AreaChart data={data} accessibilityLayer>
@@ -78,7 +77,7 @@ export function RegistrationTrendChart({ data }: Props) {
             </AreaChart>
           </ChartContainer>
         ) : (
-          <div className="flex h-[280px] items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">
+          <div className="flex h-70 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">
             No registrations in the last 30 days.
           </div>
         )}

@@ -63,9 +63,25 @@ export async function getPublicLandingPage(slug: string) {
   await connectDB();
   const event = await EventModel.findOne({
     slug,
-    status: { $in: publicEventStatuses },
+    status: { $in: [...publicEventStatuses, "CANCELLED"] },
   }).lean();
   if (!event) return null;
+
+  if (event.status === "CANCELLED") {
+    return {
+      cancelled: true as const,
+      event: {
+        id: String(event._id),
+        name: event.name,
+        slug: event.slug,
+        date: event.date.toISOString(),
+        startTime: event.startTime,
+        organizerName: event.organizerName,
+        contactEmail: event.contactEmail,
+        status: event.status,
+      },
+    };
+  }
 
   const [landing, tickets, fields] = await Promise.all([
     LandingPageModel.findOne({ eventId: event._id }).lean(),
@@ -84,6 +100,7 @@ export async function getPublicLandingPage(slug: string) {
       : null;
 
   return {
+    cancelled: false as const,
     event: {
       id: String(event._id),
       name: event.name,

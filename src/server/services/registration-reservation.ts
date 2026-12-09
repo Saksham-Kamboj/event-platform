@@ -8,8 +8,11 @@ import type { RegistrationFieldSnapshot } from "@/server/services/registration-f
 
 export type RegistrationEvent = {
   id: string;
+  organizationId?: string;
   slug: string;
   name: string;
+  category?: string;
+  mode?: "ONLINE" | "OFFLINE";
   date: Date;
   startTime: string;
   endTime: string;
@@ -19,6 +22,9 @@ export type RegistrationEvent = {
   maxRegistrations?: number | null;
   venue?: string;
   meetingLink?: string;
+  organizerName?: string;
+  contactEmail?: string;
+  contactPhone?: string;
 };
 
 export type RegistrationTicket = { id: string; name: string };
@@ -202,7 +208,7 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
     async getEvent(slug, session) {
       const query = EventModel.findOne({ slug })
         .select(
-          "name slug date startTime endTime status registrationStart registrationEnd maxRegistrations registrationCount venue meetingLink",
+          "organizationId name slug category mode date startTime endTime status registrationStart registrationEnd maxRegistrations registrationCount venue meetingLink organizerName contactEmail contactPhone",
         )
         .lean();
       if (session) query.session(session);
@@ -210,8 +216,11 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
       if (!event) return null;
       return {
         id: event._id.toString(),
+        organizationId: event.organizationId?.toString(),
         slug: event.slug,
         name: event.name,
+        category: event.category,
+        mode: event.mode,
         date: event.date,
         startTime: event.startTime,
         endTime: event.endTime,
@@ -221,6 +230,9 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
         maxRegistrations: event.maxRegistrations,
         venue: event.venue,
         meetingLink: event.meetingLink,
+        organizerName: event.organizerName,
+        contactEmail: event.contactEmail,
+        contactPhone: event.contactPhone,
       };
     },
     async hasDuplicate(eventId, email, session) {
@@ -289,7 +301,18 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
     },
     async createRegistration(input, session) {
       const [registration] = await RegistrationModel.create(
-        [input],
+        [
+          {
+            eventId: input.eventId,
+            ticketCategoryId: input.ticketId,
+            registrationCode: input.registrationCode,
+            name: input.name,
+            email: input.email,
+            phone: input.phone,
+            answers: input.answers,
+            formFieldSnapshots: input.formFieldSnapshots ?? [],
+          },
+        ],
         session ? { session } : {},
       );
       return {

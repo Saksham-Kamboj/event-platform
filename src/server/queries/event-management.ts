@@ -1,4 +1,5 @@
 import { Types, type QueryFilter } from "mongoose";
+import QRCode from "qrcode";
 import { z } from "zod";
 import { eventIdSchema } from "@/lib/validations/event";
 import {
@@ -120,6 +121,14 @@ export async function getEventManagementOverview(eventId: string) {
 
 type ParticipantFilter = QueryFilter<Registration>;
 
+async function createRegistrationQrDataUrl(registrationCode: string) {
+  return QRCode.toDataURL(registrationCode, {
+    errorCorrectionLevel: "M",
+    margin: 1,
+    width: 200,
+  });
+}
+
 function buildRegistrationFilter(
   eventId: Types.ObjectId,
   filters: ParticipantFilters,
@@ -179,20 +188,36 @@ export async function getEventParticipants(eventId: string, input: unknown) {
   const categoryNames = new Map(
     categories.map((category) => [String(category._id), category.name]),
   );
+  const qrCodes = await Promise.all(
+    registrations.map((registration) =>
+      createRegistrationQrDataUrl(registration.registrationCode),
+    ),
+  );
 
   return {
-    event: { id: String(event._id), name: event.name },
+    event: {
+      id: String(event._id),
+      name: event.name,
+      date: event.date.toISOString(),
+      startTime: event.startTime,
+      endTime: event.endTime,
+      location:
+        event.mode === "ONLINE"
+          ? event.meetingLink || "Online event"
+          : event.venue || "Venue TBA",
+    },
     filters: { ...filters, page },
     categories: categories.map((category) => ({
       id: String(category._id),
       name: category.name,
     })),
-    participants: registrations.map((registration) => ({
+    participants: registrations.map((registration, index) => ({
       id: String(registration._id),
       name: registration.name,
       email: registration.email,
       phone: registration.phone,
       registrationCode: registration.registrationCode,
+      qrCode: qrCodes[index] ?? "",
       ticketCategory:
         categoryNames.get(String(registration.ticketCategoryId)) ??
         "Unknown ticket",
@@ -243,7 +268,7 @@ export async function getEventParticipantDetails(
   }).lean();
   if (!registration) return null;
 
-  const [ticket, fields] = await Promise.all([
+  const [ticket, fields, qrCode] = await Promise.all([
     TicketCategoryModel.findOne({
       _id: registration.ticketCategoryId,
       eventId: event._id,
@@ -251,6 +276,7 @@ export async function getEventParticipantDetails(
       .select("name")
       .lean(),
     getRegistrationFields(String(event._id)),
+    createRegistrationQrDataUrl(registration.registrationCode),
   ]);
   const parsedAnswers = answerRecordSchema.safeParse(registration.answers);
   const answers = parsedAnswers.success ? parsedAnswers.data : {};
@@ -261,14 +287,27 @@ export async function getEventParticipantDetails(
   });
 
   return {
-    event: { id: String(event._id), name: event.name },
+    event: {
+      id: String(event._id),
+      name: event.name,
+      date: event.date.toISOString(),
+      startTime: event.startTime,
+      endTime: event.endTime,
+      location:
+        event.mode === "ONLINE"
+          ? event.meetingLink || "Online event"
+          : event.venue || "Venue TBA",
+    },
     participant: {
       id: String(registration._id),
       name: registration.name,
       email: registration.email,
       phone: registration.phone,
       registrationCode: registration.registrationCode,
+      qrCode,
       ticketCategory: ticket?.name ?? "Unknown ticket",
+      confirmationEmailStatus:
+        registration.confirmationEmailStatus ?? "PENDING",
       createdAt: registration.createdAt.toISOString(),
     },
     answers: answerFields.map((field) => {

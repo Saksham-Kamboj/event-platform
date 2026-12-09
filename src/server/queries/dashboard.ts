@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/db";
 import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
+import { TicketCategoryModel } from "@/models/ticket-category";
 import { getOrganizationAccess } from "@/server/authz";
 
 export type DashboardEventSummary = {
@@ -13,8 +14,12 @@ export type DashboardEventSummary = {
 
 export type DashboardRegistrationSummary = {
   id: string;
+  eventId: string;
+  eventName: string;
   name: string;
   email: string;
+  ticketCategory: string;
+  registrationCode: string;
   createdAt: string;
 };
 
@@ -79,11 +84,37 @@ export async function getOrganizationDashboardData() {
       : await Promise.all([
           RegistrationModel.countDocuments({ eventId: { $in: eventIds } }),
           RegistrationModel.find({ eventId: { $in: eventIds } })
-            .select("name email createdAt")
+            .select(
+              "eventId ticketCategoryId name email registrationCode createdAt",
+            )
             .sort({ createdAt: -1 })
             .limit(5)
             .lean(),
         ]);
+
+  const recentEventIds = Array.from(
+    new Set(recentRegistrationRows.map((row) => String(row.eventId))),
+  );
+  const recentTicketIds = Array.from(
+    new Set(recentRegistrationRows.map((row) => String(row.ticketCategoryId))),
+  );
+  const [recentEvents, recentTickets] =
+    recentRegistrationRows.length === 0
+      ? [[], []]
+      : await Promise.all([
+          EventModel.find({ _id: { $in: recentEventIds } })
+            .select("name")
+            .lean(),
+          TicketCategoryModel.find({ _id: { $in: recentTicketIds } })
+            .select("name")
+            .lean(),
+        ]);
+  const eventNameById = new Map(
+    recentEvents.map((event) => [String(event._id), event.name]),
+  );
+  const ticketNameById = new Map(
+    recentTickets.map((ticket) => [String(ticket._id), ticket.name]),
+  );
 
   return {
     greetingName: access.name?.split(" ")[0] ?? "there",
@@ -106,8 +137,14 @@ export async function getOrganizationDashboardData() {
     })),
     recentRegistrations: recentRegistrationRows.map((registration) => ({
       id: registration._id.toString(),
+      eventId: String(registration.eventId),
+      eventName: eventNameById.get(String(registration.eventId)) ?? "Event",
       name: registration.name,
       email: registration.email,
+      ticketCategory:
+        ticketNameById.get(String(registration.ticketCategoryId)) ??
+        "Unknown ticket",
+      registrationCode: registration.registrationCode,
       createdAt: registration.createdAt.toISOString(),
     })),
   };

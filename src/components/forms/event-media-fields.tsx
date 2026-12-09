@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EventFieldError } from "@/components/forms/event-field-error";
+import { IstDateTimeInput } from "@/components/forms/ist-date-time-inputs";
 import { EventGalleryField } from "@/components/forms/event-gallery-field";
 import type {
   EventFormErrors,
@@ -47,13 +48,12 @@ export function EventMediaFields({ values, errors, onUploadPending }: Props) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="registration-start">Registration opens</Label>
-          <Input
+          <IstDateTimeInput
             id="registration-start"
             name="registrationStart"
-            type="datetime-local"
             defaultValue={values.registrationStart}
-            aria-invalid={Boolean(errors.registrationStart)}
-            aria-describedby="registration-start-error"
+            ariaInvalid={Boolean(errors.registrationStart)}
+            ariaDescribedBy="registration-start-error"
           />
           <EventFieldError
             id="registration-start-error"
@@ -62,13 +62,12 @@ export function EventMediaFields({ values, errors, onUploadPending }: Props) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="registration-end">Registration closes</Label>
-          <Input
+          <IstDateTimeInput
             id="registration-end"
             name="registrationEnd"
-            type="datetime-local"
             defaultValue={values.registrationEnd}
-            aria-invalid={Boolean(errors.registrationEnd)}
-            aria-describedby="registration-end-error"
+            ariaInvalid={Boolean(errors.registrationEnd)}
+            ariaDescribedBy="registration-end-error"
           />
           <EventFieldError
             id="registration-end-error"

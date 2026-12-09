@@ -5,7 +5,7 @@ import { OrganizationIdentity } from "@/components/dashboard/organization-identi
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/utils";
 import { routes } from "@/lib/routes";
 import type { getPublishedEvents } from "@/server/queries/public-events";
 
@@ -56,7 +56,7 @@ export function PublishedEventShowcase({
             <span className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
               <span className="flex items-center gap-2">
                 <CalendarDays aria-hidden="true" className="size-4" />
-                {formatDate(event.date)} · {event.startTime}
+                {formatDate(event.date)} · {formatTime(event.startTime)}
               </span>
               <span className="flex items-center gap-2">
                 <MapPin aria-hidden="true" className="size-4" />
@@ -147,7 +147,7 @@ export function PublishedEventsSection({
                   <div className="grid gap-1 text-sm text-muted-foreground">
                     <span className="flex items-center gap-2">
                       <CalendarDays aria-hidden="true" className="size-4" />
-                      {formatDate(event.date)} · {event.startTime}
+                      {formatDate(event.date)} · {formatTime(event.startTime)}
                     </span>
                     <span className="flex items-center gap-2">
                       <MapPin aria-hidden="true" className="size-4" />

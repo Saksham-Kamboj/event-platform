@@ -18,7 +18,7 @@ export function EventTakedownMenuItem({
   function takeDown() {
     if (
       !window.confirm(
-        `Take down "${eventName}"? Its public page will be removed, and existing registrations will be preserved.`,
+        `Take down "${eventName}"? Its public page will show a cancelled notice, registered attendees will be notified if email is configured, and existing registrations will be preserved.`,
       )
     ) {
       return;

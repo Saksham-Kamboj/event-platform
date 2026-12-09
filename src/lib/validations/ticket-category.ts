@@ -14,8 +14,6 @@ export const ticketCategoryInputSchema = z.object({
   ),
 });
 
-export type TicketCategoryInput = z.infer<typeof ticketCategoryInputSchema>;
-
 export const ticketCategoryStatusSchema = z.object({
   isActive: z.boolean(),
 });

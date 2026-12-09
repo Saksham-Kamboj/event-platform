@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
+import { getServerEnv } from "@/lib/env";
 import { routes } from "@/lib/routes";
+import { formatDate, formatTime } from "@/lib/utils";
 import {
   createRegistrationSchema,
   getRegistrationFormValues,
@@ -12,6 +14,7 @@ import {
   maxRegistrationUploadSize,
 } from "@/lib/validations/registration-form";
 import { EventModel } from "@/models/event";
+import { OrganizationModel } from "@/models/organization";
 import { RegistrationModel } from "@/models/registration";
 import { acceptsRegistrations, publicEventStatuses } from "@/lib/event-status";
 import {
@@ -223,7 +226,10 @@ export async function registerParticipant(
     if (isDuplicateKeyError(error)) {
       return { error: "This email is already registered for the event" };
     }
-    console.error("Participant registration could not be saved");
+    console.error(
+      "Participant registration could not be saved:",
+      error instanceof Error ? error.message : "Unknown error",
+    );
     return { error: "Registration failed. Please try again." };
   }
 
@@ -232,16 +238,38 @@ export async function registerParticipant(
 
   let confirmationEmailStatus: ConfirmationEmailStatus;
   try {
+    const organization = reservedEvent.organizationId
+      ? await OrganizationModel.findById(reservedEvent.organizationId)
+          .select("name")
+          .lean()
+      : null;
+    const authUrl = getServerEnv().AUTH_URL;
+    const ticketUrl = authUrl
+      ? new URL(
+          routes.public.registrationSuccess(parsedSlug.data, registrationCode),
+          authUrl,
+        ).toString()
+      : undefined;
+
     const emailResult = await sendRegistrationConfirmationEmail({
       email: email.toLowerCase(),
       name,
+      participantPhone: phone,
       eventName: reservedEvent.name,
-      eventDate: reservedEvent.date.toISOString().slice(0, 10),
-      startTime: reservedEvent.startTime,
+      eventCategory: reservedEvent.category,
+      eventDate: formatDate(reservedEvent.date),
+      startTime: formatTime(reservedEvent.startTime),
+      endTime: formatTime(reservedEvent.endTime),
+      eventMode: reservedEvent.mode,
       ticketName: ticket.name,
       registrationCode,
       venue: reservedEvent.venue,
       meetingLink: reservedEvent.meetingLink,
+      organizationName: organization?.name,
+      organizerName: reservedEvent.organizerName,
+      contactEmail: reservedEvent.contactEmail,
+      contactPhone: reservedEvent.contactPhone,
+      ticketUrl,
     });
     confirmationEmailStatus = emailResult.status;
     if (emailResult.status === "FAILED") {
