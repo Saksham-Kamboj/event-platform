@@ -310,7 +310,7 @@ Items below are the remaining gaps from [Gatherly_Updated_Implementation_Plan.md
 
 | Plan section | Status | Remaining work and evidence |
 | ------------ | ------ | --------------------------- |
-| 4.1 Install, lint, tests and production build | Partial | TypeScript, ESLint and the current automated tests have passed using installed Node tools. `pnpm install --frozen-lockfile`, the package scripts and production build have not been verified in a pnpm-enabled environment after the latest changes. |
+| 4.1 Install, lint, tests and production build | Partial | Locally, lint/typecheck and build passed; all 37 tests passed with a temporary preload workaround for Node 26's failing `os.userInfo()`. Frozen pnpm install remains unverified because pnpm/Corepack are unavailable in this environment. |
 | 5.1 Private registration files | Partial | Authenticated delivery, ownership-checked download proxy and legacy migration are implemented; migration found 0 Cloudinary URLs in 3 registrations. Add authorized-owner/admin success, expiry and private-file integration coverage; verify existing public event images in production. |
 | 5.2 Rate limiting | Partial | Shared MongoDB fixed-window limits and core unit tests exist. Make limits configurable, return 429/Retry-After for applicable actions, verify trusted proxy handling, and cover lookup/reset/verification routes when added. |
 | 5.3 Password reset | Pending | Add generic reset request, hashed single-use expiring tokens, atomic consumption, Resend delivery, session invalidation, rate limiting and lifecycle/account-enumeration tests. |
