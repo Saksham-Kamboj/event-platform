@@ -48,7 +48,7 @@ export function OrganizationStatusToggle({
         type="button"
         size="sm"
         variant={isActive ? "outline" : "default"}
-        disabled={pending}
+        loading={pending}
         onClick={toggleStatus}
         aria-label={`${isActive ? "Deactivate" : "Activate"} ${organizationName}`}
       >

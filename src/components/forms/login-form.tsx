@@ -90,7 +90,7 @@ export function LoginForm({ created = false }: LoginFormProps) {
         </Field>
         {error && <FieldError>{error}</FieldError>}
         <Field>
-          <Button type="submit" size="lg" className="w-full" disabled={pending}>
+          <Button type="submit" size="lg" className="w-full" loading={pending}>
             {pending ? "Signing in…" : "Sign in"}
           </Button>
         </Field>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTransition } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -10,6 +11,8 @@ export default function DashboardError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const [pending, startTransition] = useTransition();
+
   return (
     <main className="flex min-h-full items-center justify-center p-6">
       <Card className="w-full max-w-lg p-6">
@@ -21,7 +24,12 @@ export default function DashboardError({
               address under Network Access, then try again.
             </AlertDescription>
           </Alert>
-          <Button onClick={reset}>Try again</Button>
+          <Button
+            loading={pending}
+            onClick={() => startTransition(() => reset())}
+          >
+            Try again
+          </Button>
         </CardContent>
       </Card>
     </main>

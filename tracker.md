@@ -195,15 +195,15 @@ Source documents:
 
 ## 11. UI/UX
 
-| Requirement                    | Status  | Current evidence                                                                                    |
-| ------------------------------ | ------- | --------------------------------------------------------------------------------------------------- |
-| Professional responsive layout | Partial | Tailwind responsive classes and mobile/desktop navigation exist                                     |
-| Client and server validation   | Partial | Zod and HTML validation exist on key forms; dynamic form validation is missing                      |
-| Loading states                 | Partial | Global and event loading files exist                                                                |
-| Empty states                   | Partial | Dashboard, participants and ticket placeholders exist                                               |
-| Clear error messages           | Partial | Key forms/actions show errors; some flows remain placeholder UI                                     |
-| Easy navigation                | Partial | Dashboard and event-section links follow the current route; remaining flows still need feature work |
-| Mobile navigation              | Partial | Desktop sidebar is hidden on mobile, but a dedicated mobile menu is absent                          |
+| Requirement                    | Status  | Current evidence                                                                                          |
+| ------------------------------ | ------- | --------------------------------------------------------------------------------------------------------- |
+| Professional responsive layout | Partial | Tailwind responsive classes and mobile/desktop navigation exist                                           |
+| Client and server validation   | Partial | Zod and HTML validation exist on key forms; dynamic form validation is missing                            |
+| Loading states                 | Partial | Shared buttons show a spinner while implemented actions are pending; global and event loading files exist |
+| Empty states                   | Partial | Dashboard, participants and ticket placeholders exist                                                     |
+| Clear error messages           | Partial | Key forms/actions show errors; some flows remain placeholder UI                                           |
+| Easy navigation                | Partial | Dashboard and event-section links follow the current route; remaining flows still need feature work       |
+| Mobile navigation              | Partial | Desktop sidebar is hidden on mobile, but a dedicated mobile menu is absent                                |
 
 ## 12. shadcn/ui
 

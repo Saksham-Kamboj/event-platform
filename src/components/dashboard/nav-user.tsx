@@ -1,6 +1,8 @@
 "use client";
 
+import { useFormStatus } from "react-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +25,21 @@ import {
   BellIcon,
   LogOutIcon,
 } from "lucide-react";
+
+function LogoutSubmitButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <Button
+      type="submit"
+      variant="ghost"
+      className="w-full justify-start"
+      loading={pending}
+    >
+      Log out
+    </Button>
+  );
+}
 
 export function NavUser({
   user,
@@ -98,9 +115,7 @@ export function NavUser({
             <DropdownMenuItem>
               <LogOutIcon />
               <form action={signOutAction} className="flex-1">
-                <button type="submit" className="w-full text-left">
-                  Log out
-                </button>
+                <LogoutSubmitButton />
               </form>
             </DropdownMenuItem>
           </DropdownMenuContent>

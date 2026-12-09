@@ -10,17 +10,20 @@ export function PublishButton({ eventId }: { eventId: string }) {
   const [pending, setPending] = useState(false);
   async function publish() {
     setPending(true);
-    const result = await publishEvent(eventId);
-    setPending(false);
-    if (!result.ok) {
-      setError(result.error);
-      return;
+    try {
+      const result = await publishEvent(eventId);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      router.refresh();
+    } finally {
+      setPending(false);
     }
-    router.refresh();
   }
   return (
     <div>
-      <Button onClick={publish} disabled={pending}>
+      <Button onClick={publish} loading={pending}>
         {pending ? "Publishing…" : "Publish event"}
       </Button>
       {error && (

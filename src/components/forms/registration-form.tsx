@@ -15,13 +15,16 @@ export function RegistrationForm({ slug, tickets }: Props) {
   async function submit(form: FormData) {
     setPending(true);
     setError("");
-    const result = await registerParticipant(slug, Object.fromEntries(form));
-    setPending(false);
-    if (!result.ok) {
-      setError(result.error);
-      return;
+    try {
+      const result = await registerParticipant(slug, Object.fromEntries(form));
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      router.push(`/event/${slug}/success/${result.data.code}`);
+    } finally {
+      setPending(false);
     }
-    router.push(`/event/${slug}/success/${result.data.code}`);
   }
   return (
     <form action={submit} className="space-y-4">
@@ -55,7 +58,8 @@ export function RegistrationForm({ slug, tickets }: Props) {
       <Button
         type="submit"
         className="w-full"
-        disabled={pending || tickets.length === 0}
+        disabled={tickets.length === 0}
+        loading={pending}
       >
         {pending ? "Registering…" : "Complete registration"}
       </Button>

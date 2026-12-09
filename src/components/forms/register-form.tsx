@@ -108,7 +108,7 @@ export function RegisterForm() {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-      <Button type="submit" disabled={pending} className="w-full">
+      <Button type="submit" loading={pending} className="w-full">
         {pending ? "Creating account…" : "Create organization"}
       </Button>
       <p className="text-center text-sm text-muted-foreground">

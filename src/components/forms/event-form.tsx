@@ -17,18 +17,21 @@ export function EventForm() {
     setPending(true);
     setError("");
     const data = Object.fromEntries(form);
-    const result = await createEvent({
-      ...data,
-      maxRegistrations: data.maxRegistrations
-        ? Number(data.maxRegistrations)
-        : undefined,
-    });
-    setPending(false);
-    if (!result.ok) {
-      setError(result.error);
-      return;
+    try {
+      const result = await createEvent({
+        ...data,
+        maxRegistrations: data.maxRegistrations
+          ? Number(data.maxRegistrations)
+          : undefined,
+      });
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      router.push(`/dashboard/events/${result.data.id}/overview`);
+    } finally {
+      setPending(false);
     }
-    router.push(`/dashboard/events/${result.data.id}/overview`);
   }
   return (
     <Card className="p-6">
@@ -142,7 +145,7 @@ export function EventForm() {
           <Button variant="outline" asChild>
             <Link href="/dashboard">Cancel</Link>
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             {pending ? "Creating…" : "Create event"}
           </Button>
         </div>

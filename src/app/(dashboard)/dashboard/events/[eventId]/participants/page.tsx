@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/db";
 import { RegistrationModel } from "@/models/registration";
 import { formatDate } from "@/lib/utils";
 import { CommonTable } from "@/components/shared/common-table";
+import { ExportParticipantsButton } from "@/components/dashboard/export-participants-button";
 
 type Participant = {
   id: string;
@@ -52,12 +53,7 @@ export default async function ParticipantsPage({
             {people.length} recent registrations
           </p>
         </div>
-        <a
-          className="btn btn-primary"
-          href={`/api/events/${eventId}/participants/export`}
-        >
-          Export CSV
-        </a>
+        <ExportParticipantsButton eventId={eventId} />
       </div>
       <div className="mt-7">
         <CommonTable
