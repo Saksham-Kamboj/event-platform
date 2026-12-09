@@ -28,22 +28,10 @@ function required<T>(result: { success: boolean; data?: T; error?: Error }) {
 async function seedAdmin(environment: ReturnType<typeof getServerEnv>) {
   const admin = required(
     adminSeedEnvSchema.safeParse({
-      ADMIN_NAME:
-        environment.ADMIN_NAME ??
-        (environment.NODE_ENV === "production"
-          ? undefined
-          : "Gatherly Platform Admin"),
-      ADMIN_EMAIL:
-        environment.ADMIN_EMAIL ??
-        (environment.NODE_ENV === "production"
-          ? undefined
-          : "admin@gatherly.local"),
-      ADMIN_PHONE:
-        environment.ADMIN_PHONE ??
-        (environment.NODE_ENV === "production" ? undefined : "+1 555 010 1000"),
-      ADMIN_PASSWORD:
-        environment.ADMIN_PASSWORD ??
-        (environment.NODE_ENV === "production" ? undefined : "DemoAdmin123!"),
+      ADMIN_NAME: environment.ADMIN_NAME,
+      ADMIN_EMAIL: environment.ADMIN_EMAIL,
+      ADMIN_PHONE: environment.ADMIN_PHONE,
+      ADMIN_PASSWORD: environment.ADMIN_PASSWORD,
     }),
   );
   if (
@@ -93,10 +81,10 @@ async function seedDemoOrganization(
 ) {
   const demoOrg = required(
     demoOrganizationEnvSchema.safeParse({
-      DEMO_ORG_NAME: environment.DEMO_ORG_NAME ?? "Gatherly Demo Organization",
-      DEMO_ORG_EMAIL: environment.DEMO_ORG_EMAIL ?? "organizer@gatherly.local",
-      DEMO_ORG_PHONE: environment.DEMO_ORG_PHONE ?? "+1 555 010 2000",
-      DEMO_ORG_PASSWORD: environment.DEMO_ORG_PASSWORD ?? "DemoOrg123!",
+      DEMO_ORG_NAME: environment.DEMO_ORG_NAME,
+      DEMO_ORG_EMAIL: environment.DEMO_ORG_EMAIL,
+      DEMO_ORG_PHONE: environment.DEMO_ORG_PHONE,
+      DEMO_ORG_PASSWORD: environment.DEMO_ORG_PASSWORD,
     }),
   );
   const existing = await OrganizationModel.findOne({

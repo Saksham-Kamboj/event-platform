@@ -1,5 +1,6 @@
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { LoginForm } from "@/components/forms/login-form";
+import { getDemoLoginAccounts } from "@/lib/env";
 
 export default async function LoginPage({
   searchParams,
@@ -7,10 +8,11 @@ export default async function LoginPage({
   searchParams: Promise<{ created?: string }>;
 }) {
   const { created } = await searchParams;
+  const demoAccounts = getDemoLoginAccounts();
 
   return (
     <AuthLayout footer="Secure sign-in to your Gatherly workspace.">
-      <LoginForm created={created === "1"} />
+      <LoginForm created={created === "1"} demoAccounts={demoAccounts} />
     </AuthLayout>
   );
 }

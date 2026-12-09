@@ -48,15 +48,15 @@ ticket category, default registration fields and landing page:
 pnpm seed
 ```
 
-The local seed accounts are `admin@gatherly.local` / `DemoAdmin123!` and
-`organizer@gatherly.local` / `DemoOrg123!`. The demo event is “Gatherly
-Community Summit”. These public demo credentials are for local development
-only; replace them before using a deployed environment. In production the seed
-command creates only the admin account from `ADMIN_NAME`, `ADMIN_EMAIL`,
-`ADMIN_PHONE` and `ADMIN_PASSWORD`. You can set `DEMO_ORG_NAME`,
-`DEMO_ORG_EMAIL`, `DEMO_ORG_PHONE` and `DEMO_ORG_PASSWORD` to customize the
-development organization. Ensure the MongoDB Atlas Network Access list allows
-your current IP before running the seed command.
+Development login buttons fill the exact `ADMIN_EMAIL` / `ADMIN_PASSWORD` and
+`DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` values from `.env.local`; a button is
+shown only when both fields for that account are set. The seed uses those same
+values and requires all admin fields plus the demo organization fields in
+development. The `.env.example` credentials are local-only examples; replace
+them before using a deployed environment. In production the seed creates only
+the admin account. The demo event is “Gatherly Community Summit”. Ensure the
+MongoDB Atlas Network Access list allows your current IP before running the
+seed command.
 
 Organization accounts and platform administrators sign in at `/login`; the
 account role determines the dashboard they can access. The legacy `/admin/login`

@@ -18,11 +18,16 @@ import { Input } from "@/components/ui/input";
 
 type LoginFormProps = {
   created?: boolean;
+  demoAccounts?: { label: string; email: string; password: string }[];
 };
 
-export function LoginForm({ created = false }: LoginFormProps) {
+export function LoginForm({
+  created = false,
+  demoAccounts = [],
+}: LoginFormProps) {
   const router = useRouter();
   const [error, setError] = useState("");
+  const [credentials, setCredentials] = useState({ email: "", password: "" });
   const [pending, startTransition] = useTransition();
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -73,6 +78,13 @@ export function LoginForm({ created = false }: LoginFormProps) {
             type="email"
             autoComplete="email"
             placeholder="you@company.com"
+            value={credentials.email}
+            onChange={(event) =>
+              setCredentials((current) => ({
+                ...current,
+                email: event.currentTarget.value,
+              }))
+            }
             required
           />
         </Field>
@@ -84,6 +96,13 @@ export function LoginForm({ created = false }: LoginFormProps) {
             type="password"
             autoComplete="current-password"
             placeholder="Enter your password"
+            value={credentials.password}
+            onChange={(event) =>
+              setCredentials((current) => ({
+                ...current,
+                password: event.currentTarget.value,
+              }))
+            }
             required
           />
         </Field>
@@ -93,6 +112,33 @@ export function LoginForm({ created = false }: LoginFormProps) {
             {pending ? "Signing in…" : "Sign in"}
           </Button>
         </Field>
+        {demoAccounts.length > 0 && (
+          <Field className="gap-2">
+            <FieldDescription className="text-center">
+              Or fill a demo account
+            </FieldDescription>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {demoAccounts.map((account) => (
+                <Button
+                  key={account.label}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => {
+                    setError("");
+                    setCredentials({
+                      email: account.email,
+                      password: account.password,
+                    });
+                  }}
+                >
+                  Use {account.label}
+                </Button>
+              ))}
+            </div>
+          </Field>
+        )}
         <FieldDescription className="text-center">
           New to Gatherly?{" "}
           <Link

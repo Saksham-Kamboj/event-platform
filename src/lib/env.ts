@@ -80,6 +80,28 @@ export const demoOrganizationEnvSchema = z.object({
   DEMO_ORG_PASSWORD: z.string().min(8).max(72),
 });
 
+export function getDemoLoginAccounts() {
+  const environment = getServerEnv();
+  if (environment.NODE_ENV === "production") return [];
+
+  const accounts: { label: string; email: string; password: string }[] = [];
+  if (environment.ADMIN_EMAIL && environment.ADMIN_PASSWORD) {
+    accounts.push({
+      label: "Platform admin",
+      email: environment.ADMIN_EMAIL,
+      password: environment.ADMIN_PASSWORD,
+    });
+  }
+  if (environment.DEMO_ORG_EMAIL && environment.DEMO_ORG_PASSWORD) {
+    accounts.push({
+      label: "Organization",
+      email: environment.DEMO_ORG_EMAIL,
+      password: environment.DEMO_ORG_PASSWORD,
+    });
+  }
+  return accounts;
+}
+
 export function getServerEnv() {
   const parsed = serverEnvSchema.safeParse(process.env);
   if (!parsed.success) {
