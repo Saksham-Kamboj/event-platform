@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,36 +22,34 @@ type LoginFormProps = {
 export function LoginForm({ created = false }: LoginFormProps) {
   const router = useRouter();
   const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
+  const [pending, startTransition] = useTransition();
 
-  async function submit(form: FormData) {
-    setPending(true);
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
     setError("");
 
-    let result;
-    try {
-      result = await signIn("credentials", {
-        email: form.get("email"),
-        password: form.get("password"),
-        redirect: false,
-      });
-    } catch {
-      setError("Unable to sign in right now. Please try again.");
-      return;
-    } finally {
-      setPending(false);
-    }
+    startTransition(async () => {
+      try {
+        const result = await signIn("credentials", {
+          email: form.get("email"),
+          password: form.get("password"),
+          redirect: false,
+        });
+        if (result?.error) {
+          setError("Email or password is incorrect");
+          return;
+        }
 
-    if (result?.error) {
-      setError("Email or password is incorrect");
-      return;
-    }
-
-    router.push("/dashboard");
+        router.push("/dashboard");
+      } catch {
+        setError("Unable to sign in right now. Please try again.");
+      }
+    });
   }
 
   return (
-    <form action={submit} className="w-full">
+    <form onSubmit={submit} className="w-full">
       <FieldGroup>
         <div className="flex flex-col items-center gap-2 text-center">
           <h1 className="text-2xl font-bold">Welcome back</h1>
