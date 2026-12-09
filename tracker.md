@@ -44,7 +44,7 @@ Source documents:
 | RBAC and route registry           | Completed                 |
 | UI/UX                             | Completed                 |
 | shadcn/ui setup and usage         | Completed                 |
-| Deliverables and deployment       | Pending/verify externally |
+| Deliverables and deployment       | Partial                   |
 
 ## 1. Organization registration and authentication
 
@@ -124,7 +124,7 @@ Source documents:
 | Basic server validation              | Completed | The registration action builds a Zod schema from saved fields and validates before reserving ticket capacity                                 |
 | Custom validation rules              | Completed | Text length and numeric range rules are configurable and enforced by the generated Zod schema                                                |
 | Public form appears dynamically      | Completed | The public page loads saved fields and renders matching inputs through [registration-form.tsx](./src/components/forms/registration-form.tsx) |
-| File upload fields                   | Completed | Public file fields validate PDF/JPG/PNG/WebP content and a 5 MB total limit, then upload to Cloudinary and save secure URLs                  |
+| File upload fields                   | Completed | Public file fields validate PDF/JPG/PNG/WebP content and a 5 MB total limit, then upload to authenticated Cloudinary delivery and save private file metadata. |
 
 ## 6. Ticket categories and capacity
 
@@ -138,12 +138,14 @@ Source documents:
 | Stop when tickets are sold out   | Completed | Category reservation uses a conditional atomic update                                               |
 | Stop after registration end date | Completed | Registration action rejects requests before opening and after the close time                        |
 | Add/edit ticket categories       | Completed | Ownership-checked Zod action adds or updates categories and invalidates dashboard/public event data |
+| Safe category archive/delete lifecycle | Pending | Categories have add/edit only; no zero-registration delete, sold-category archive, inactive-category guard or lifecycle tests were found. |
 
 ## 7. Publishing and public link
 
 | Requirement                 | Status    | Current evidence                                                                                                                                                  |
 | --------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unique readable public slug | Completed | Slug generation and collision suffixing in [events.ts](./src/server/actions/events.ts)                                                                            |
+| Concurrent slug collision retries and tests | Partial | Creation retries duplicate-key collisions up to five times; concurrent collision, exhaustion and slug-update tests are not present. |
 | Public page without login   | Completed | Public route serves `PUBLISHED` and `CLOSED` events; drafts and cancelled events are unavailable                                                                  |
 | Published event discovery   | Completed | Homepage lists every `PUBLISHED` event with its organizer and a direct link to the public registration page                                                       |
 | Full public landing page    | Completed | Public event pages render saved templates, visible sections and event media using [landing-page-renderer.tsx](./src/components/landing/landing-page-renderer.tsx) |
@@ -204,7 +206,8 @@ Source documents:
 | Requirement                      | Status    | Current evidence                                                                                                                                                                                       |
 | -------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Professional responsive layout   | Completed | Landing, auth and dashboard layouts adapt across screen widths with Tailwind grid/flex breakpoints and shared shadcn components                                                                        |
-| Responsive viewport verification | Completed | User verified the responsive UI and confirmed it works across the checked screen sizes.                                                                                                                |
+| Responsive viewport verification | Partial | User confirmed responsive behavior, but the plan's 375px/768px/1280px flow-by-flow checklist and evidence are not recorded.                                                                            |
+| Accessibility audit               | Pending | The plan's keyboard, focus, labeling, error announcement and contrast checks have not been recorded.                                                                                                    |
 | Consistent compact spacing       | Completed | Shared cards and field groups use reduced spacing defaults; page gaps and paddings are aligned to a compact Tailwind spacing rhythm across screens                                                     |
 | Client and server validation     | Completed | Organization, event, ticket and dynamic registration forms validate in the browser; server actions independently validate with Zod                                                                     |
 | Loading states                   | Completed | Global, dashboard and event-route skeletons use shadcn Skeleton; shared Buttons expose pending spinners for actions                                                                                    |
@@ -244,7 +247,7 @@ Source documents:
 | File upload type and size limits                            | Completed                     | Organization logos, event images and registration attachments validate file type and size; registration attachments also check file signatures and total upload size.                                                                                                                                 |
 | MongoDB transaction for ticket reservation and registration | Completed with fallback limit | [registration-reservation.ts](./src/server/services/registration-reservation.ts) commits reservations and registration together when transactions are available; standalone MongoDB uses compensating rollback, which is not crash-safe.                                                              |
 | Private delivery for sensitive registration uploads         | Completed                     | New uploads use authenticated Cloudinary delivery and owner/admin-only streamed downloads. The migration dry run and apply scanned 3 registrations and found 0 Cloudinary URLs, so there were no legacy public attachments to convert. |
-| Rate limiting                                               | Completed                     | MongoDB-backed fixed windows protect login, organization signup, event registration and organization image upload; identifiers are HMAC-hashed and bucket records expire through a TTL index.                                                                                                         |
+| Rate limiting                                               | Partial                       | MongoDB-backed fixed windows cover login, signup, event registration and image uploads. Limits are hard-coded, server actions do not return HTTP 429/Retry-After, and reset/verification/lookup routes are not covered.                                                                                  |
 
 ## 14. Database design
 
@@ -260,6 +263,7 @@ Source documents:
 | Organization/event indexes            | Completed | Organization and event indexes exist; additional review may be needed |
 | Registration unique event/email index | Completed | Unique compound index in the registration model                       |
 | Registration event/date index         | Completed | Compound index exists                                                 |
+| Production query/index audit and safe index rollout | Partial | Core indexes exist; `{eventId, order}`, participant/admin query patterns, duplicate-index review and an explicit production index-check process remain to be verified. |
 
 ## 15. Documentation and deliverables
 
@@ -274,7 +278,7 @@ Source documents:
 | Assumptions                             | Completed         | README includes core assumptions                                                                                                                                |
 | Test credentials                        | Completed         | README documents the local admin and organization credentials seeded from `.env.example`; both are explicitly development-only.                                 |
 | Live deployment link                    | Verified externally | [Production site](https://gatherly-event-platform.vercel.app/) returned 200; homepage and both published event pages rendered, login/register returned 200, and unauthenticated dashboard access redirected to login. |
-| Demo video                              | Verify externally | No demo video link is present                                                                                                                                   |
+| Demo video                              | Pending | No demo video link is present                                                                                                                                   |
 | GitHub repository and commit history    | Completed         | Git remote `origin` points to [Saksham-Kamboj/event-platform](https://github.com/Saksham-Kamboj/event-platform); commit history is present locally.             |
 | Seed/demo organization and event        | Completed         | [seed.ts](./scripts/seed.ts) creates the admin and, outside production, an organization, published event, ticket, default registration fields and landing page. |
 
@@ -291,9 +295,45 @@ Source documents:
 
 ## Highest-priority pending items
 
-1. Record the required demo video.
+1. Complete and record `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test` and `pnpm build` in a pnpm-enabled environment; current environment lacked the pnpm command, so only direct TypeScript/ESLint/test commands have been run.
+2. Implement the plan's missing P1 work: password reset, email verification (if in scope), ticket archive/delete safeguards, concurrent-slug tests, event SEO metadata, streamed CSV export and admin audit logs.
+3. Complete P2 hardening: index/query audit, historical registration-form snapshots, structured observability, email idempotency/reliability, upload extension/signature test coverage and performance review.
+4. Finish the plan's accessibility audit, record responsive checks at 375px/768px/1280px, and run the full organizer-to-participant end-to-end journey.
+5. Complete production deployment verification for build, registration/email, Cloudinary upload/private download, rate-limit behavior and safe logs.
+6. Record and link the required demo video.
 
-The production smoke check passed and the legacy-file migration found no Cloudinary URLs to update in the three scanned registrations. MongoDB multi-document transactions are used where supported; standalone fallback behavior and its process-crash limitation are documented in README. The GitHub repository and commit history are confirmed in the local Git metadata.
+The basic production smoke check passed and the legacy-file migration found no Cloudinary URLs to update in the three scanned registrations. The broader deployment checks above remain open. MongoDB multi-document transactions are used where supported; standalone fallback behavior and its process-crash limitation are documented in README. The GitHub repository and commit history are confirmed in the local Git metadata.
+
+## Updated implementation plan follow-ups
+
+Items below are the remaining gaps from [Gatherly_Updated_Implementation_Plan.md](./Gatherly_Updated_Implementation_Plan.md). P0 workflows 4.2–4.5 are implemented; event creation/registration use transactions where supported and a documented best-effort fallback otherwise.
+
+| Plan section | Status | Remaining work and evidence |
+| ------------ | ------ | --------------------------- |
+| 4.1 Install, lint, tests and production build | Partial | TypeScript, ESLint and the current automated tests have passed using installed Node tools. `pnpm install --frozen-lockfile`, the package scripts and production build have not been verified in a pnpm-enabled environment after the latest changes. |
+| 5.1 Private registration files | Partial | Authenticated delivery, ownership-checked download proxy and legacy migration are implemented; migration found 0 Cloudinary URLs in 3 registrations. Add authorized-owner/admin success, expiry and private-file integration coverage; verify existing public event images in production. |
+| 5.2 Rate limiting | Partial | Shared MongoDB fixed-window limits and core unit tests exist. Make limits configurable, return 429/Retry-After for applicable actions, verify trusted proxy handling, and cover lookup/reset/verification routes when added. |
+| 5.3 Password reset | Pending | Add generic reset request, hashed single-use expiring tokens, atomic consumption, Resend delivery, session invalidation, rate limiting and lifecycle/account-enumeration tests. |
+| 5.4 Email verification | Pending / scope decision | Decide whether to implement; if included, add hashed expiring single-use tokens, verification/resend flow, retryable provider failure behavior and tests. |
+| 5.5 Ticket category lifecycle | Pending | Add safe delete/archive rules, sold-category history preservation, inactive-category registration checks, UI confirmation and lifecycle tests. |
+| 5.6 Concurrent slug handling | Partial | Duplicate-key retry exists; add unit/integration tests for concurrent collisions, bounded retry exhaustion and slug behavior on edits. |
+| 5.7 SEO/social metadata | Pending | Add event-specific canonical, Open Graph and Twitter metadata; verify draft/cancelled pages stay hidden from crawlers and inspect generated metadata. |
+| 5.8 CSV scalability/safety | Partial | Authorization and formula escaping exist, but export currently materializes registrations in memory. Stream/batch with stable ordering, cursor cleanup, robust control-prefix escaping and CSV edge/scale tests. |
+| 5.9 Admin audit logs | Pending | Add append-only admin action records, admin-only filters/pagination and authorization tests without sensitive data. |
+| 6.1 Index/data integrity review | Partial | Review indexes against sort/filter patterns, remove duplicate patterns safely, add missing event/order indexes and document a non-destructive production index check. |
+| 6.2 Form schema history | Pending | Persist a field snapshot/version per registration so renamed/removed fields retain historical labels/types in details and exports; add change-after-registration tests. |
+| 6.3 Observability/error handling | Partial | Add request correlation IDs, structured safe logs and monitoring/retry paths for DB, upload, registration and email failures. |
+| 6.4 Email reliability | Partial | Resend confirmation and delivery status exist; add retry/idempotency protection, safe provider message tracking and verify sandbox/production sender behavior. |
+| 6.5 Upload hardening | Partial | Type/signature/size and ownership checks exist; verify extension agreement, failure cleanup and spoofed/oversized/unauthorized cases with tests. |
+| 6.6 Performance review | Partial | Audit pagination, projections, `.lean()`, N+1 queries, admin summary work, image sizing and revalidation against real query patterns. |
+| 7.1 Responsive verification | Partial | User confirmed responsive behavior; record the requested 375px, 768px and 1280px checks for each listed flow. |
+| 7.2 Accessibility | Pending | Audit programmatic labels, required/error announcements, dialog focus, keyboard navigation, contrast, status cues and loading announcements. |
+| 8.1 Unit test plan | Partial | Add missing slug, dynamic schema, CSV escaping, upload spoof/size and token lifecycle tests alongside covered reservation/rate-limit behavior. |
+| 8.2 Integration test plan | Partial | Current tests use service/unit and mocked direct-boundary calls; add database-backed coverage for registration, ticket lifecycle, private file success, CSV content and admin actions/audit. |
+| 8.3 Full E2E assignment journey | Pending | Run/document organizer creation through public registration, email/QR, participant management, CSV, close-registration and admin/cross-org checks. |
+| 9.1 Environment documentation | Partial | Validate `.env.example` required/optional status and ensure README documents each variable without exposing values. |
+| 9.2 Full production verification | Partial | Basic GET smoke passed. Still verify production build, Atlas access/least privilege, Auth.js configuration, media uploads/private downloads, email delivery, registration and rate limits. |
+| 9.3 Submission | Partial | Repository, README and live URL are present; create and link the required 3–5 minute demo video. |
 
 ## Bonus items
 
