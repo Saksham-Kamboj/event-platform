@@ -98,9 +98,7 @@ export default async function ParticipantsPage({
               from: filters.from
                 ? formatDate(`${filters.from}T00:00:00+05:30`)
                 : "",
-              to: filters.to
-                ? formatDate(`${filters.to}T00:00:00+05:30`)
-                : "",
+              to: filters.to ? formatDate(`${filters.to}T00:00:00+05:30`) : "",
             }}
           />
         </CardContent>

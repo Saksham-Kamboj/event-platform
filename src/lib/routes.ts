@@ -50,7 +50,9 @@ export const routes = {
       home: "/dashboard/admin",
       organizations: adminOrganizationsPath,
       organizationsPage: (page: number) =>
-        page > 1 ? `${adminOrganizationsPath}?page=${page}` : adminOrganizationsPath,
+        page > 1
+          ? `${adminOrganizationsPath}?page=${page}`
+          : adminOrganizationsPath,
       events: adminEventsPath,
       eventsPage: (page: number) =>
         page > 1 ? `${adminEventsPath}?page=${page}` : adminEventsPath,

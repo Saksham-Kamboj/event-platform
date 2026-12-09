@@ -113,7 +113,6 @@ export type LandingPageData = z.infer<typeof landingPageSchema>;
 export type LandingSection = LandingPageData["sections"][number];
 export type LandingSectionItem = LandingSection["data"]["items"][number];
 export type LandingFont = LandingPageData["theme"]["font"];
-export type LandingTemplate = LandingPageData["template"];
 
 export type LandingEventData = {
   id?: string;

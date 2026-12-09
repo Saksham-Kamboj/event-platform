@@ -306,7 +306,8 @@ export async function getEventParticipantDetails(
       registrationCode: registration.registrationCode,
       qrCode,
       ticketCategory: ticket?.name ?? "Unknown ticket",
-      confirmationEmailStatus: registration.confirmationEmailStatus ?? "PENDING",
+      confirmationEmailStatus:
+        registration.confirmationEmailStatus ?? "PENDING",
       createdAt: registration.createdAt.toISOString(),
     },
     answers: answerFields.map((field) => {

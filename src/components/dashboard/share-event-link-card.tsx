@@ -53,7 +53,10 @@ export function ShareEventLinkCard({
 
   async function shareUrl() {
     const url = getResolvedUrl();
-    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    if (
+      typeof navigator !== "undefined" &&
+      typeof navigator.share === "function"
+    ) {
       try {
         await navigator.share({
           title: eventName,
@@ -95,12 +98,7 @@ export function ShareEventLinkCard({
             onFocus={(event) => event.currentTarget.select()}
           />
           <div className="flex shrink-0 flex-wrap justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={copyUrl}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={copyUrl}>
               {copied ? (
                 <Check aria-hidden="true" />
               ) : (

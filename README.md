@@ -49,23 +49,7 @@ pnpm seed
 ```
 
 New registration attachments use Cloudinary authenticated delivery and can
-only be downloaded through the signed-in event workspace. To convert existing
-public Cloudinary attachment URLs, configure the same Cloudinary credentials
-and MongoDB URI used by the app and inspect the dry-run summary:
-
-```bash
-pnpm migrate:registration-files
-```
-
-After reviewing the eligible count, explicitly apply the migration:
-
-```bash
-pnpm migrate:registration-files -- --apply
-```
-
-The script changes matching assets to authenticated delivery and replaces their
-registration answers with private file metadata. Existing attachments are not
-private until migration completes and Cloudinary cache invalidation takes effect.
+only be downloaded through the signed-in event workspace.
 
 Login buttons fill the exact `ADMIN_EMAIL` / `ADMIN_PASSWORD` and
 `DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` values from the server environment; each

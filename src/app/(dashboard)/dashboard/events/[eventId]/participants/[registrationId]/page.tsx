@@ -73,7 +73,9 @@ export default async function ParticipantDetailsPage({
                 </dd>
               </div>
               <div>
-                <dt className="text-sm text-muted-foreground">Event schedule</dt>
+                <dt className="text-sm text-muted-foreground">
+                  Event schedule
+                </dt>
                 <dd className="mt-1 font-medium">
                   {formatDate(data.event.date)} ·{" "}
                   {formatTime(data.event.startTime)} –{" "}
