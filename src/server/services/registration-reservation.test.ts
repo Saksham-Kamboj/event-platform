@@ -76,7 +76,9 @@ function createAdapter(
       return state.event.slug === slug ? state.event : null;
     },
     async hasDuplicate(_eventId, email) {
-      return state.registrations.some((registration) => registration.email === email);
+      return state.registrations.some(
+        (registration) => registration.email === email,
+      );
     },
     async reserveTicket(_eventId, ticketId) {
       if (ticketId !== "ticket-1" || state.ticketSold >= state.ticketQuantity) {
@@ -87,7 +89,8 @@ function createAdapter(
     },
     async reserveEvent(event, now) {
       if (event.status !== "PUBLISHED") return false;
-      if (event.registrationStart && event.registrationStart > now) return false;
+      if (event.registrationStart && event.registrationStart > now)
+        return false;
       if (event.registrationEnd && event.registrationEnd < now) return false;
       if (
         event.maxRegistrations !== undefined &&
@@ -120,7 +123,9 @@ function createAdapter(
   return adapter;
 }
 
-function input(overrides: Partial<Parameters<typeof reserveRegistration>[1]> = {}) {
+function input(
+  overrides: Partial<Parameters<typeof reserveRegistration>[1]> = {},
+) {
   return {
     slug: "test-event",
     ticketId: "ticket-1",
@@ -141,11 +146,17 @@ test("simultaneous registrations cannot oversell the last ticket", async () => {
     reserveRegistration(adapter, input()),
     reserveRegistration(
       adapter,
-      input({ email: "another@example.com", registrationCode: "GT123456-ABCD5678" }),
+      input({
+        email: "another@example.com",
+        registrationCode: "GT123456-ABCD5678",
+      }),
     ),
   ]);
 
-  assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+  assert.equal(
+    results.filter((result) => result.status === "fulfilled").length,
+    1,
+  );
   assert.equal(state.ticketSold, 1);
   assert.equal(state.eventRegistrations, 1);
   assert.equal(state.registrations.length, 1);
@@ -158,11 +169,17 @@ test("event-wide capacity is enforced when ticket capacity is larger", async () 
     reserveRegistration(adapter, input()),
     reserveRegistration(
       adapter,
-      input({ email: "another@example.com", registrationCode: "GT123456-ABCD5678" }),
+      input({
+        email: "another@example.com",
+        registrationCode: "GT123456-ABCD5678",
+      }),
     ),
   ]);
 
-  assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+  assert.equal(
+    results.filter((result) => result.status === "fulfilled").length,
+    1,
+  );
   assert.equal(state.ticketSold, 1);
   assert.equal(state.eventRegistrations, 1);
   assert.equal(state.registrations.length, 1);
@@ -173,10 +190,16 @@ test("simultaneous duplicate emails create one registration", async () => {
   const adapter = createAdapter(state);
   const results = await Promise.allSettled([
     reserveRegistration(adapter, input()),
-    reserveRegistration(adapter, input({ registrationCode: "GT123456-ABCD5678" })),
+    reserveRegistration(
+      adapter,
+      input({ registrationCode: "GT123456-ABCD5678" }),
+    ),
   ]);
 
-  assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+  assert.equal(
+    results.filter((result) => result.status === "fulfilled").length,
+    1,
+  );
   assert.equal(state.registrations.length, 1);
 });
 
@@ -191,7 +214,9 @@ test("invalid tickets and unavailable events do not reserve capacity", async () 
   );
   for (const status of ["DRAFT", "CLOSED", "CANCELLED"] as const) {
     const unavailable = createState({ status });
-    await assert.rejects(reserveRegistration(createAdapter(unavailable), input()));
+    await assert.rejects(
+      reserveRegistration(createAdapter(unavailable), input()),
+    );
     assert.equal(unavailable.ticketSold, 0);
     assert.equal(unavailable.eventRegistrations, 0);
   }

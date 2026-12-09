@@ -89,7 +89,10 @@ test("reset request stores only a hash and sets a 30 minute expiry", async () =>
   assert.ok(token);
   assert.equal(state.tokenHash, hashPasswordResetToken(token));
   assert.notEqual(state.tokenHash, token);
-  assert.equal(state.expiresAt?.getTime(), now.getTime() + passwordResetLifetimeMs);
+  assert.equal(
+    state.expiresAt?.getTime(),
+    now.getTime() + passwordResetLifetimeMs,
+  );
 });
 
 test("unknown and known email requests return the same generic response", async () => {
@@ -114,7 +117,12 @@ test("unknown and known email requests return the same generic response", async 
 test("expired reset tokens are rejected", async () => {
   const { store, token } = await issueTestToken();
   const expired = new Date(now.getTime() + passwordResetLifetimeMs);
-  const changed = await completePasswordReset(token, "new-hash", store, expired);
+  const changed = await completePasswordReset(
+    token,
+    "new-hash",
+    store,
+    expired,
+  );
   assert.equal(changed, false);
 });
 
@@ -128,9 +136,15 @@ test("invalid reset tokens are rejected", async () => {
 
 test("a valid token resets the password once and cannot be reused", async () => {
   const { state, store, token } = await issueTestToken();
-  assert.equal(await completePasswordReset(token, "new-hash", store, now), true);
+  assert.equal(
+    await completePasswordReset(token, "new-hash", store, now),
+    true,
+  );
   assert.equal(state.passwordHash, "new-hash");
-  assert.equal(await completePasswordReset(token, "another-hash", store, now), false);
+  assert.equal(
+    await completePasswordReset(token, "another-hash", store, now),
+    false,
+  );
 });
 
 test("email delivery failure clears the newly issued token", async () => {

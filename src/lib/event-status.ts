@@ -10,7 +10,9 @@ export type EventStatus = (typeof eventStatuses)[number];
 export const publicEventStatuses = ["PUBLISHED", "CLOSED"] as const;
 
 export function isPublicEventStatus(status: EventStatus) {
-  return publicEventStatuses.includes(status as (typeof publicEventStatuses)[number]);
+  return publicEventStatuses.includes(
+    status as (typeof publicEventStatuses)[number],
+  );
 }
 
 export function acceptsRegistrations(status: EventStatus) {

@@ -19,7 +19,10 @@ export async function getPublishedEvents() {
     .select("name email logoUrl")
     .lean();
   const organizationsById = new Map(
-    organizations.map((organization) => [organization._id.toString(), organization]),
+    organizations.map((organization) => [
+      organization._id.toString(),
+      organization,
+    ]),
   );
 
   return events.map((event) => {

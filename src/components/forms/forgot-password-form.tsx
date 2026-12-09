@@ -43,8 +43,9 @@ export function ForgotPasswordForm() {
         <div className="grid gap-1.5">
           <h1 className="text-2xl font-bold">Check your inbox</h1>
           <p className="text-sm text-muted-foreground">
-            If a Gatherly account uses <span className="font-medium text-foreground">{email}</span>,
-            a password reset link is on its way.
+            If a Gatherly account uses{" "}
+            <span className="font-medium text-foreground">{email}</span>, a
+            password reset link is on its way.
           </p>
         </div>
         <div className="rounded-md border bg-muted/50 p-3 text-left text-sm text-muted-foreground">

@@ -10,7 +10,7 @@ completing and hardening the existing project. It is intended to be
 given to Codex or another coding agent together with the current
 repository.
 
-------------------------------------------------------------------------
+---
 
 ## 1. Instructions for the coding agent
 
@@ -50,72 +50,75 @@ results. - Tests added and test coverage areas. - Remaining risks and
 manual verification steps. - Deployment and demo status (do not claim
 completion unless verified).
 
-------------------------------------------------------------------------
+---
 
 ## 2. Existing project baseline
 
 The existing tracker reports the following core modules as implemented:
 
--   Organization registration, login/logout, profile and account
-    activation.
--   Organization dashboard and event list.
--   Event creation/editing, media uploads and event lifecycle.
--   Landing-page builder with templates, sections, theme, preview and
-    drag-and-drop.
--   Dynamic registration form builder, server-side validation and file
-    fields.
--   Ticket categories, registration windows and capacity checks.
--   Public event pages, publishing and unpublishing.
--   Participant registration, confirmation email and QR ticket.
--   Participant search, filters, details and CSV export.
--   Admin panel and role-based access control.
--   Mongoose models, environment validation, shadcn/ui and Tailwind
-    styling.
--   RBAC access-matrix tests.
+- Organization registration, login/logout, profile and account
+  activation.
+- Organization dashboard and event list.
+- Event creation/editing, media uploads and event lifecycle.
+- Landing-page builder with templates, sections, theme, preview and
+  drag-and-drop.
+- Dynamic registration form builder, server-side validation and file
+  fields.
+- Ticket categories, registration windows and capacity checks.
+- Public event pages, publishing and unpublishing.
+- Participant registration, confirmation email and QR ticket.
+- Participant search, filters, details and CSV export.
+- Admin panel and role-based access control.
+- Mongoose models, environment validation, shadcn/ui and Tailwind
+  styling.
+- RBAC access-matrix tests.
 
 The tracker also identifies these items as incomplete or production
 follow-ups:
 
--   MongoDB transaction protection for multi-document workflows.
--   Private delivery for sensitive participant uploads.
--   Rate limiting and abuse protection.
--   Responsive visual verification at required viewport sizes.
--   Full automated test coverage.
--   Live deployment and demo video verification.
--   Admin audit history.
--   Some SEO/social metadata and large-export hardening.
+- MongoDB transaction protection for multi-document workflows.
+- Private delivery for sensitive participant uploads.
+- Rate limiting and abuse protection.
+- Responsive visual verification at required viewport sizes.
+- Full automated test coverage.
+- Live deployment and demo video verification.
+- Admin audit history.
+- Some SEO/social metadata and large-export hardening.
 
 **Important correction:** The tracker says upload content-signature
 validation and slug collision suffixing are already implemented. Verify
 those implementations and preserve them. Do not re-add them blindly. Add
 missing edge-case handling and tests only if needed.
 
-------------------------------------------------------------------------
+---
 
 ## 3. Priority definitions
 
-  -----------------------------------------------------------------------
-  Priority                            Meaning
-  ----------------------------------- -----------------------------------
-  P0 -- Release blocker               Must be fixed and verified before
-                                      considering the project
-                                      submission-ready.
+---
 
-  P1 -- Important                     Strongly recommended for a reliable
-                                      and secure application.
+Priority Meaning
 
-  P2 -- Production hardening          Important before real users,
-                                      sensitive data or larger traffic.
+---
 
-  P3 -- Polish                        Quality improvements that should
-                                      not destabilize completed core
-                                      functionality.
-  -----------------------------------------------------------------------
+P0 -- Release blocker Must be fixed and verified before
+considering the project
+submission-ready.
+
+P1 -- Important Strongly recommended for a reliable
+and secure application.
+
+P2 -- Production hardening Important before real users,
+sensitive data or larger traffic.
+
+P3 -- Polish Quality improvements that should
+not destabilize completed core
+functionality.
+-----------------------------------------------------------------------
 
 Do not spend time adding unrelated new features until P0 work is
 complete.
 
-------------------------------------------------------------------------
+---
 
 # 4. P0 -- Release blockers
 
@@ -126,7 +129,7 @@ package-manager configuration.
 
 Run:
 
-``` bash
+```bash
 node --version
 pnpm --version
 pnpm install --frozen-lockfile
@@ -137,18 +140,18 @@ pnpm build
 
 Requirements:
 
--   Use the package manager and lockfile already committed by the
-    project.
--   Do not regenerate or replace the lockfile without a reason.
--   Resolve TypeScript errors, ESLint errors, build errors and failing
-    tests.
--   Do not hide errors using `any`, `@ts-ignore`, broad eslint disables
-    or unsafe casts.
--   If the environment cannot access the package registry, record the
-    exact network error and do not claim the build passed.
--   Add a documented Node.js and pnpm version requirement if it is not
-    already present.
--   Ensure CI uses the same install/build commands.
+- Use the package manager and lockfile already committed by the
+  project.
+- Do not regenerate or replace the lockfile without a reason.
+- Resolve TypeScript errors, ESLint errors, build errors and failing
+  tests.
+- Do not hide errors using `any`, `@ts-ignore`, broad eslint disables
+  or unsafe casts.
+- If the environment cannot access the package registry, record the
+  exact network error and do not claim the build passed.
+- Add a documented Node.js and pnpm version requirement if it is not
+  already present.
+- Ensure CI uses the same install/build commands.
 
 **Acceptance criteria** - Frozen dependency installation succeeds in a
 network-enabled environment. - Lint, tests and production build all
@@ -207,8 +210,7 @@ publication/registration state and date window. 2. Rechecking the
 selected ticket belongs to the event and is active/available. 3.
 Enforcing the unique event/email registration rule. 4. Reserving one
 ticket seat. 5. Reserving one event-wide seat when an event maximum
-exists. 6. Creating the registration and its unique registration code.
-7. Committing all changes together.
+exists. 6. Creating the registration and its unique registration code. 7. Committing all changes together.
 
 Use conditional updates so capacity cannot be exceeded under concurrent
 requests. Do not use a read-then-write capacity check.
@@ -270,25 +272,28 @@ actions and APIs, not only route redirects.
 
 Expected behavior:
 
-  -----------------------------------------------------------------------
-  Event state       Organizer         Public event page Accept
-                    dashboard                           registrations
-  ----------------- ----------------- ----------------- -----------------
-  DRAFT             Visible           Not available     No
+---
 
-  PUBLISHED and     Visible           Available         Yes, subject to
-  open                                                  dates/capacity
+Event state Organizer Public event page Accept
+dashboard registrations
 
-  CLOSED            Visible           Available with    No
-                                      closed state      
+---
 
-  CANCELLED         Visible with      Not available or  No
-                    cancelled state   clear             
-                                      cancellation      
-                                      page,             
-                                      consistently      
-                                      documented        
-  -----------------------------------------------------------------------
+DRAFT Visible Not available No
+
+PUBLISHED and Visible Available Yes, subject to
+open dates/capacity
+
+CLOSED Visible Available with No
+closed state
+
+CANCELLED Visible with Not available or No
+cancelled state clear  
+cancellation  
+page,  
+consistently  
+documented
+-----------------------------------------------------------------------
 
 Requirements: - Recheck status inside the registration action; do not
 rely on public page state. - Prevent direct registration against draft,
@@ -301,7 +306,7 @@ removes public discoverability without deleting registration records.
 URL access and registration submission. - A visitor cannot register by
 calling a server action directly when registration is closed.
 
-------------------------------------------------------------------------
+---
 
 # 5. P1 -- Important security and feature improvements
 
@@ -316,22 +321,22 @@ other sensitive participant information.
 
 Implement private/authenticated file delivery:
 
--   Store Cloudinary `public_id`, resource type, format and metadata
-    needed for controlled retrieval.
--   Do not expose permanent public delivery URLs for sensitive uploads.
--   Generate short-lived signed delivery URLs on the server only after
-    authorization.
--   Before returning a file, verify the signed-in user owns the event or
-    has an authorized admin role.
--   Do not allow a participant to use a guessed registration ID to
-    retrieve another participant's file.
--   Do not log signed URLs or sensitive answer contents.
--   Keep public event banners, logos and non-sensitive marketing images
-    public if appropriate; do not make all media private unnecessarily.
--   Provide a migration/compatibility plan for existing uploaded files
-    and old stored URLs.
--   If private delivery cannot be configured safely, disable sensitive
-    file collection rather than silently storing public links.
+- Store Cloudinary `public_id`, resource type, format and metadata
+  needed for controlled retrieval.
+- Do not expose permanent public delivery URLs for sensitive uploads.
+- Generate short-lived signed delivery URLs on the server only after
+  authorization.
+- Before returning a file, verify the signed-in user owns the event or
+  has an authorized admin role.
+- Do not allow a participant to use a guessed registration ID to
+  retrieve another participant's file.
+- Do not log signed URLs or sensitive answer contents.
+- Keep public event banners, logos and non-sensitive marketing images
+  public if appropriate; do not make all media private unnecessarily.
+- Provide a migration/compatibility plan for existing uploaded files
+  and old stored URLs.
+- If private delivery cannot be configured safely, disable sensitive
+  file collection rather than silently storing public links.
 
 **Acceptance criteria** - Unauthorized users cannot access registration
 attachments. - Authorized organization owners can view files belonging
@@ -380,17 +385,17 @@ and account-enumeration protection.
 
 Implement verification for newly registered organizations:
 
--   Generate a secure single-use verification token and store its hash.
--   Expire the token.
--   Send a verification email through the existing email service.
--   Verify token server-side and atomically.
--   Prevent token replay.
--   Provide resend flow with rate limiting.
--   Decide and document whether unverified organizations can access the
-    dashboard; if restricted, show a clear verification screen.
--   Do not break the seeded demo organization.
--   Keep email provider failure recoverable; do not create a state where
-    the user cannot request another verification email.
+- Generate a secure single-use verification token and store its hash.
+- Expire the token.
+- Send a verification email through the existing email service.
+- Verify token server-side and atomically.
+- Prevent token replay.
+- Provide resend flow with rate limiting.
+- Decide and document whether unverified organizations can access the
+  dashboard; if restricted, show a clear verification screen.
+- Do not break the seeded demo organization.
+- Keep email provider failure recoverable; do not create a state where
+  the user cannot request another verification email.
 
 Add tests for valid, invalid, expired and reused tokens.
 
@@ -450,21 +455,21 @@ metadata in page source and a social preview debugger.
 Preserve current authorization and formula-injection escaping. Improve
 large dataset behavior:
 
--   Avoid loading every registration into one large in-memory array.
--   Use cursor/batched reads or a streaming response.
--   Keep stable ordering (for example, createdAt then `_id`).
--   Include participant identity, ticket category and dynamic answer
-    columns.
--   Define behavior for fields added/removed after older registrations
-    were submitted.
--   Escape CSV delimiters, quotes, line breaks and formula-leading
-    characters (`=`, `+`, `-`, `@`, and relevant whitespace/control
-    prefixes).
--   Set correct CSV content type and download filename.
--   Handle client disconnect and database cursor cleanup.
--   Add tests for empty exports, Unicode, commas, quotes, newlines,
-    formula injection and large batches.
--   Do not silently truncate exports.
+- Avoid loading every registration into one large in-memory array.
+- Use cursor/batched reads or a streaming response.
+- Keep stable ordering (for example, createdAt then `_id`).
+- Include participant identity, ticket category and dynamic answer
+  columns.
+- Define behavior for fields added/removed after older registrations
+  were submitted.
+- Escape CSV delimiters, quotes, line breaks and formula-leading
+  characters (`=`, `+`, `-`, `@`, and relevant whitespace/control
+  prefixes).
+- Set correct CSV content type and download filename.
+- Handle client disconnect and database cursor cleanup.
+- Add tests for empty exports, Unicode, commas, quotes, newlines,
+  formula injection and large batches.
+- Do not silently truncate exports.
 
 **Acceptance criteria** - Export is organization-owned and
 event-owned. - Large exports do not require loading all records into
@@ -487,7 +492,7 @@ application code. - Only admins can view audit history. - Add filters by
 action, actor, target and date. - Add pagination. - Add tests proving
 organization accounts cannot read or write audit records.
 
-------------------------------------------------------------------------
+---
 
 # 6. P2 -- Production hardening
 
@@ -581,7 +586,7 @@ appropriate image dimensions. - Avoid unnecessary refetch/revalidation.
 Do not add caching to private data unless cache keys and authorization
 boundaries are correct.
 
-------------------------------------------------------------------------
+---
 
 # 7. P3 -- UI/UX and accessibility polish
 
@@ -626,16 +631,16 @@ submission and loading states are announced appropriately.
 
 Preserve the existing Tailwind CSS v4 and shadcn/ui requirement.
 
--   Use existing shared components and theme tokens.
--   Do not introduce new one-off CSS button/input/card implementations.
--   Keep the established indigo/violet brand and current visual
-    language.
--   Reuse shared form, table, dialog, alert, badge and empty-state
-    components.
--   Keep spacing and border radius consistent.
--   Do not redesign already approved screens without a usability reason.
+- Use existing shared components and theme tokens.
+- Do not introduce new one-off CSS button/input/card implementations.
+- Keep the established indigo/violet brand and current visual
+  language.
+- Reuse shared form, table, dialog, alert, badge and empty-state
+  components.
+- Keep spacing and border radius consistent.
+- Do not redesign already approved screens without a usability reason.
 
-------------------------------------------------------------------------
+---
 
 # 8. Automated test plan
 
@@ -691,7 +696,7 @@ Automate or manually execute the full assignment journey:
 
 Document which steps are automated and which are manual.
 
-------------------------------------------------------------------------
+---
 
 # 9. Deployment and submission checklist
 
@@ -730,165 +735,172 @@ egress or private networking when available.
 
 ## 9.3 Required hiring-assignment deliverables
 
--   GitHub repository URL and accessible reviewer permissions.
--   README with stack rationale, setup, `.env.example`, database/ER
-    diagram, test credentials, completed/skipped features, known issues
-    and assumptions.
--   Live deployment URL, if available.
--   3--5 minute demo video showing the complete organizer-to-participant
-    journey.
--   Honest list of features not completed.
--   Meaningful Git history; do not fabricate commits.
+- GitHub repository URL and accessible reviewer permissions.
+- README with stack rationale, setup, `.env.example`, database/ER
+  diagram, test credentials, completed/skipped features, known issues
+  and assumptions.
+- Live deployment URL, if available.
+- 3--5 minute demo video showing the complete organizer-to-participant
+  journey.
+- Honest list of features not completed.
+- Meaningful Git history; do not fabricate commits.
 
-------------------------------------------------------------------------
+---
 
 # 10. Implementation sequence
 
 Follow this sequence. Do not work on all tasks in parallel if they
 modify the same workflows.
 
-  -----------------------------------------------------------------------------------
+---
+
                   Order Task                 Priority         Completion evidence
-  --------------------- -------------------- ---------------- -----------------------
+
+---
+
                       1 Install dependencies P0               Saved command results
-                        and run baseline                      
-                        lint/test/build                       
+                        and run baseline
+                        lint/test/build
 
                       2 Audit current code   P0               Gap list with file
                         against this                          references
-                        document and tracker                  
+                        document and tracker
 
                       3 Fix event creation   P0               Failure-injection tests
-                        atomicity/cleanup                     
+                        atomicity/cleanup
 
                       4 Harden registration  P0               Concurrency and
                         transaction and                       rollback tests
-                        capacity consistency                  
+                        capacity consistency
 
                       5 Audit server-side    P0               RBAC action/API tests
-                        organization/admin                    
-                        authorization                         
+                        organization/admin
+                        authorization
 
                       6 Verify event status  P0               Status matrix tests
-                        and public                            
-                        registration rules                    
+                        and public
+                        registration rules
 
                       7 Protect sensitive    P1               Unauthorized access
                         registration uploads                  tests
 
                       8 Add distributed rate P1               Rate-limit tests
-                        limiting                              
+                        limiting
 
                       9 Add safe password    P1               Token lifecycle tests
-                        reset                                 
+                        reset
 
                      10 Add email            P1               Verification tests
-                        verification if                       
-                        compatible with                       
-                        assignment                            
+                        verification if
+                        compatible with
+                        assignment
 
                      11 Add safe ticket      P1               Historical registration
                         category                              tests
-                        archive/delete                        
+                        archive/delete
 
                      12 Harden concurrent    P1               Duplicate-key retry
                         slug collision                        tests
-                        handling                              
+                        handling
 
                      13 Add event SEO and    P1               Metadata inspection
-                        social metadata                       
+                        social metadata
 
                      14 Stream/batch CSV     P1               Large export tests
-                        export                                
+                        export
 
                      15 Add admin audit logs P1               Admin-only audit tests
 
                      16 Review indexes,      P2               Schema/test evidence
-                        historical form                       
-                        schema and                            
-                        observability                         
+                        historical form
+                        schema and
+                        observability
 
                      17 Verify responsive    P3               Viewport
                         and accessibility                     checklist/screenshots
-                        behavior                              
+                        behavior
 
                      18 Deploy and run       P0               Live URL and smoke
                         production smoke                      results
-                        test                                  
+                        test
 
                      19 Record demo video    P0               Submission links
-                        and finalize                          
-                        README/tracker                        
-  -----------------------------------------------------------------------------------
+                        and finalize
+                        README/tracker
 
-------------------------------------------------------------------------
+---
+
+---
 
 # 11. Definition of done
 
 A task is complete only when all applicable conditions are met:
 
--   Code is implemented in the existing architecture.
--   Server-side validation and authorization are present.
--   Relevant tests are added or updated.
--   Tests pass locally or the environment blocker is recorded honestly.
--   Lint and TypeScript checks pass.
--   Production build passes.
--   UI has loading, empty, success and error states where applicable.
--   Mobile behavior is checked where the task affects UI.
--   No secrets or sensitive personal data are logged or committed.
--   `tracker.md` and `README.md` reflect the actual state.
--   No unrelated existing feature has regressed.
+- Code is implemented in the existing architecture.
+- Server-side validation and authorization are present.
+- Relevant tests are added or updated.
+- Tests pass locally or the environment blocker is recorded honestly.
+- Lint and TypeScript checks pass.
+- Production build passes.
+- UI has loading, empty, success and error states where applicable.
+- Mobile behavior is checked where the task affects UI.
+- No secrets or sensitive personal data are logged or committed.
+- `tracker.md` and `README.md` reflect the actual state.
+- No unrelated existing feature has regressed.
 
 ## Final status format
 
 Use this format in the final response:
 
-  ----------------------------------------------------------------------------
-  Area                         Status                  Evidence
-  ---------------------------- ----------------------- -----------------------
-  Event creation consistency   Complete / Partial /    Test names and result
-                               Blocked                 
+---
 
-  Registration consistency     Complete / Partial /    Test names and result
-                               Blocked                 
+Area Status Evidence
 
-  Authorization                Complete / Partial /    Test names and result
-                               Blocked                 
+---
 
-  Private uploads              Complete / Partial /    Access-control test
-                               Blocked                 
+Event creation consistency Complete / Partial / Test names and result
+Blocked
 
-  Rate limiting                Complete / Partial /    Test/configuration
-                               Blocked                 
+Registration consistency Complete / Partial / Test names and result
+Blocked
 
-  Password reset               Complete / Partial /    Token tests
-                               Blocked                 
+Authorization Complete / Partial / Test names and result
+Blocked
 
-  Email verification           Complete / Partial /    Token tests
-                               Blocked                 
+Private uploads Complete / Partial / Access-control test
+Blocked
 
-  Ticket lifecycle             Complete / Partial /    Test names and result
-                               Blocked                 
+Rate limiting Complete / Partial / Test/configuration
+Blocked
 
-  Slug collision handling      Complete / Partial /    Concurrency test
-                               Blocked                 
+Password reset Complete / Partial / Token tests
+Blocked
 
-  SEO/social metadata          Complete / Partial /    Metadata evidence
-                               Blocked                 
+Email verification Complete / Partial / Token tests
+Blocked
 
-  CSV export                   Complete / Partial /    Large export test
-                               Blocked                 
+Ticket lifecycle Complete / Partial / Test names and result
+Blocked
 
-  Admin audit logs             Complete / Partial /    Authorization test
-                               Blocked                 
+Slug collision handling Complete / Partial / Concurrency test
+Blocked
 
-  Responsive/accessibility     Complete / Partial /    Viewport/checklist
-                               Blocked                 evidence
+SEO/social metadata Complete / Partial / Metadata evidence
+Blocked
 
-  Lint/typecheck/tests/build   Pass / Fail / Not run   Exact command output
+CSV export Complete / Partial / Large export test
+Blocked
 
-  Deployment/demo              Verified / Pending      Actual links
-  ----------------------------------------------------------------------------
+Admin audit logs Complete / Partial / Authorization test
+Blocked
+
+Responsive/accessibility Complete / Partial / Viewport/checklist
+Blocked evidence
+
+Lint/typecheck/tests/build Pass / Fail / Not run Exact command output
+
+Deployment/demo Verified / Pending Actual links
+----------------------------------------------------------------------------
 
 **Do not report a percentage increase or mark all work complete merely
 because code was generated. Report only verified outcomes.**

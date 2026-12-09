@@ -5,7 +5,10 @@ import { headers } from "next/headers";
 import { connectDB } from "@/lib/db";
 import { getServerEnv } from "@/lib/env";
 import { routes } from "@/lib/routes";
-import { passwordResetRequestSchema, passwordResetSchema } from "@/lib/validations/auth";
+import {
+  passwordResetRequestSchema,
+  passwordResetSchema,
+} from "@/lib/validations/auth";
 import { OrganizationModel } from "@/models/organization";
 import { checkRateLimit, getClientIp } from "@/server/rate-limit";
 import {
@@ -32,7 +35,12 @@ const passwordResetStore: PasswordResetStore = {
   async saveToken(accountId, tokenHash, expiresAt) {
     const result = await OrganizationModel.updateOne(
       { _id: accountId, isActive: true, role: { $in: ["ORG", "ADMIN"] } },
-      { $set: { passwordResetTokenHash: tokenHash, passwordResetExpiresAt: expiresAt } },
+      {
+        $set: {
+          passwordResetTokenHash: tokenHash,
+          passwordResetExpiresAt: expiresAt,
+        },
+      },
     );
     return result.modifiedCount === 1;
   },
@@ -67,12 +75,16 @@ function genericRequestResult() {
   return { ok: true as const, message: passwordResetResponse };
 }
 
+function errorResult(error: string) {
+  return { ok: false as const, error };
+}
+
 export async function requestPasswordReset(formData: FormData) {
   const parsed = passwordResetRequestSchema.safeParse({
     email: formData.get("email"),
   });
   if (!parsed.success) {
-    return { ok: false as const, error: "Enter a valid email address." };
+    return errorResult("Enter a valid email address.");
   }
 
   try {
@@ -91,7 +103,11 @@ export async function requestPasswordReset(formData: FormData) {
         windowSeconds: 60 * 60,
       }),
     ]);
-    if (!ipLimit.allowed || !emailLimit.allowed) return genericRequestResult();
+    if (!ipLimit.allowed || !emailLimit.allowed) {
+      return errorResult(
+        "Too many reset requests. Please wait before trying again.",
+      );
+    }
 
     await connectDB();
     const environment = getServerEnv();
@@ -99,8 +115,12 @@ export async function requestPasswordReset(formData: FormData) {
       parsed.data.email,
       passwordResetStore,
       async (account, token) => {
-        if (!environment.AUTH_URL) throw new Error("AUTH_URL is not configured");
-        const resetUrl = new URL(routes.auth.resetPassword, environment.AUTH_URL);
+        if (!environment.AUTH_URL)
+          throw new Error("AUTH_URL is not configured");
+        const resetUrl = new URL(
+          routes.auth.resetPassword,
+          environment.AUTH_URL,
+        );
         resetUrl.searchParams.set("token", token);
         await sendPasswordResetEmail({
           email: account.email,
@@ -115,7 +135,9 @@ export async function requestPasswordReset(formData: FormData) {
       "Password reset request failed:",
       error instanceof Error ? error.name : "Unknown error",
     );
-    return genericRequestResult();
+    return errorResult(
+      "We couldn't process your request right now. Please try again later.",
+    );
   }
 }
 
@@ -126,10 +148,9 @@ export async function resetPassword(formData: FormData) {
     confirmPassword: formData.get("confirmPassword"),
   });
   if (!parsed.success) {
-    return {
-      ok: false as const,
-      error: parsed.error.issues[0]?.message ?? "Check your password details.",
-    };
+    return errorResult(
+      parsed.error.issues[0]?.message ?? "Check your password details.",
+    );
   }
 
   try {
@@ -141,7 +162,7 @@ export async function resetPassword(formData: FormData) {
       windowSeconds: 15 * 60,
     });
     if (!limit.allowed) {
-      return { ok: false as const, error: "Too many attempts. Try again later." };
+      return errorResult("Too many attempts. Try again later.");
     }
 
     await connectDB();
@@ -152,10 +173,9 @@ export async function resetPassword(formData: FormData) {
       passwordResetStore,
     );
     if (!updated) {
-      return {
-        ok: false as const,
-        error: "This reset link is invalid or has expired. Request a new one.",
-      };
+      return errorResult(
+        "This reset link is invalid or has expired. Request a new one.",
+      );
     }
     return { ok: true as const };
   } catch (error) {
@@ -163,9 +183,8 @@ export async function resetPassword(formData: FormData) {
       "Password reset failed:",
       error instanceof Error ? error.name : "Unknown error",
     );
-    return {
-      ok: false as const,
-      error: "Could not reset your password. Request a new link and try again.",
-    };
+    return errorResult(
+      "Could not reset your password. Request a new link and try again.",
+    );
   }
 }

@@ -36,13 +36,14 @@ function isDuplicateKey(error: unknown) {
 function makeAdapter(
   input: CreateEventRecordsInput,
   session: ClientSession | null,
-  onCreated: (event: Awaited<ReturnType<typeof EventModel.create>>[number]) => void,
+  onCreated: (
+    event: Awaited<ReturnType<typeof EventModel.create>>[number],
+  ) => void,
 ) {
   return {
-    transaction: <T>(work: (activeSession: ClientSession | null) => Promise<T>) =>
-      session
-        ? session.withTransaction(() => work(session))
-        : work(null),
+    transaction: <T>(
+      work: (activeSession: ClientSession | null) => Promise<T>,
+    ) => (session ? session.withTransaction(() => work(session)) : work(null)),
     async createEvent(activeSession: ClientSession | null) {
       const [event] = await EventModel.create(
         [
@@ -58,7 +59,10 @@ function makeAdapter(
       onCreated(event);
       return event;
     },
-    async createDefaultTicket(event: { _id: unknown }, activeSession: ClientSession | null) {
+    async createDefaultTicket(
+      event: { _id: unknown },
+      activeSession: ClientSession | null,
+    ) {
       await TicketCategoryModel.create(
         [
           {
@@ -71,7 +75,10 @@ function makeAdapter(
         activeSession ? { session: activeSession } : {},
       );
     },
-    async createDefaultFields(event: { _id: unknown }, activeSession: ClientSession | null) {
+    async createDefaultFields(
+      event: { _id: unknown },
+      activeSession: ClientSession | null,
+    ) {
       await FormFieldModel.insertMany(
         defaultRegistrationFields.map((field) => ({
           ...field,
@@ -110,7 +117,10 @@ async function cleanupIncompleteEvent(
     TicketCategoryModel.deleteMany({ eventId: event._id }),
     FormFieldModel.deleteMany({ eventId: event._id }),
     LandingPageModel.deleteOne({ eventId: event._id }),
-    EventModel.deleteOne({ _id: event._id, organizationId: event.organizationId }),
+    EventModel.deleteOne({
+      _id: event._id,
+      organizationId: event.organizationId,
+    }),
   ]);
   if (results.some((result) => result.status === "rejected")) {
     console.error("Event setup rollback was incomplete", {

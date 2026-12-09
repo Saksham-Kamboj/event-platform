@@ -41,7 +41,11 @@ export class RegistrationReservationError extends Error {
 export type RegistrationReservationAdapter<Session> = {
   transaction<T>(work: (session: Session) => Promise<T>): Promise<T>;
   getEvent(slug: string, session: Session): Promise<RegistrationEvent | null>;
-  hasDuplicate(eventId: string, email: string, session: Session): Promise<boolean>;
+  hasDuplicate(
+    eventId: string,
+    email: string,
+    session: Session,
+  ): Promise<boolean>;
   reserveTicket(
     eventId: string,
     ticketId: string,
@@ -134,7 +138,10 @@ export async function reserveRegistration<Session>(
         if (!acceptsRegistrations(latestEvent.status)) {
           throw new RegistrationReservationError("REGISTRATION_CLOSED");
         }
-        if (latestEvent.registrationStart && latestEvent.registrationStart > now) {
+        if (
+          latestEvent.registrationStart &&
+          latestEvent.registrationStart > now
+        ) {
           throw new RegistrationReservationError("REGISTRATION_NOT_OPEN");
         }
         if (latestEvent.registrationEnd && latestEvent.registrationEnd < now) {
