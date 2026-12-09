@@ -700,12 +700,10 @@ Document which steps are automated and which are manual.
 Verify `.env.example` contains placeholders only. Document each variable
 and whether it is required.
 
-Likely variables include: - `MONGODB_URI` - `AUTH_SECRET` - `AUTH_URL`
-or the version-appropriate Auth.js URL configuration -
-`NEXT_PUBLIC_APP_URL` - `RESEND_API_KEY` - `EMAIL_FROM` - Cloudinary
-credentials - Admin seed credentials, if the seed process requires
-them - Rate-limit provider credentials, if a distributed provider is
-selected
+Likely variables include `MONGODB_URI`, `AUTH_SECRET`, optional Auth.js URL
+configuration, `RESEND_API_KEY`, `EMAIL_FROM`, Cloudinary credentials, admin
+seed credentials and rate-limit provider credentials if a distributed provider
+is selected.
 
 Rules: - Never commit `.env.local`. - Never put private credentials in
 `NEXT_PUBLIC_*`. - Validate required variables at startup using the

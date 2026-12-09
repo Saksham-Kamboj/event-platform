@@ -32,7 +32,6 @@ export const serverEnvSchema = z.object({
     }),
   AUTH_SECRET: optionalSecret,
   AUTH_URL: optionalUrl,
-  NEXT_PUBLIC_APP_URL: optionalUrl,
   CLOUDINARY_CLOUD_NAME: optionalString,
   CLOUDINARY_API_KEY: optionalString,
   CLOUDINARY_API_SECRET: optionalString,

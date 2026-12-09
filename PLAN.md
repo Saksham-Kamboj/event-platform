@@ -321,9 +321,6 @@ MONGODB_URI=
 AUTH_SECRET=            # generate: pnpm dlx auth secret
 AUTH_URL=http://localhost:3000
 
-# App
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-
 # Email (Resend or SMTP sandbox)
 RESEND_API_KEY=
 EMAIL_FROM="Events <onboarding@resend.dev>"
