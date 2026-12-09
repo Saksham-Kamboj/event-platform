@@ -65,7 +65,7 @@ export function LandingPageRenderer({
         </div>
       </header>
       {landingPage.template === "classic" ? (
-        <section className="relative isolate overflow-hidden bg-[var(--landing-primary)] px-6 py-16 text-white md:py-24">
+        <section className="relative isolate overflow-hidden bg-(--landing-primary) px-6 py-16 text-white md:py-24">
           {heroImage && (
             <>
               <Image
@@ -99,7 +99,7 @@ export function LandingPageRenderer({
                   className="object-cover"
                 />
               ) : (
-                <div className="absolute inset-0 bg-[var(--landing-primary)]/15" />
+                <div className="absolute inset-0 bg-(--landing-primary)/15" />
               )}
             </div>
           </div>
@@ -162,7 +162,7 @@ function HeroDetails({
       className={`relative mx-auto w-full max-w-6xl ${editorial ? "" : "text-white"}`}
     >
       <span
-        className={`rounded-md px-3 py-1 text-xs font-semibold ${editorial ? "bg-[var(--landing-primary)]/10 text-[var(--landing-primary)]" : "bg-white/15"}`}
+        className={`rounded-md px-3 py-1 text-xs font-semibold ${editorial ? "bg-(--landing-primary)/10 text-(--landing-primary)" : "bg-white/15"}`}
       >
         {event.category}
       </span>
@@ -196,7 +196,7 @@ function HeroDetails({
       <div className="mt-7 flex flex-wrap gap-3">
         <Link
           href="#register"
-          className="inline-flex items-center gap-2 rounded-md bg-[var(--landing-primary)] px-4 py-2 text-sm font-semibold text-[var(--landing-primary-foreground)] hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-md bg-(--landing-primary) px-4 py-2 text-sm font-semibold text-(--landing-primary-foreground) hover:opacity-90"
         >
           Register for free
         </Link>
