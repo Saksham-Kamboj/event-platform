@@ -62,17 +62,17 @@ Source documents:
 
 ## 2. Organization dashboard
 
-| Requirement                         | Status    | Current evidence                                                                                                       |
-| ----------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Total events created                | Completed | Counted in the organization-scoped [dashboard query](./src/server/queries/dashboard.ts)                                |
-| Active/published events             | Completed | Counted using `PUBLISHED` status                                                                                       |
-| Total registrations                 | Completed | Counted across event IDs owned by the organization                                                                     |
-| Upcoming events                     | Completed | Session-scoped dashboard query lists future events and today's events that have not ended                              |
-| Past events                         | Completed | Session-scoped dashboard query lists earlier events and today's events that have ended                                 |
-| Recent registrations                | Completed | Last five registrations are shown on the dashboard                                                                     |
-| Quick create-event action           | Completed | Header and empty-state links open the create-event page                                                                |
-| Route-aware sidebar                 | Completed | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) shows Dashboard and highlights the current event section |
-| Dashboard database failure recovery | Completed | [dashboard error boundary](<./src/app/(dashboard)/dashboard/error.tsx>) explains Atlas IP access and lets users retry  |
+| Requirement                         | Status    | Current evidence                                                                                                                                                        |
+| ----------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Total events created                | Completed | Counted in the organization-scoped [dashboard query](./src/server/queries/dashboard.ts)                                                                                 |
+| Active/published events             | Completed | Counted using `PUBLISHED` status                                                                                                                                        |
+| Total registrations                 | Completed | Counted across event IDs owned by the organization                                                                                                                      |
+| Upcoming events                     | Completed | Session-scoped dashboard query lists future events and today's events that have not ended                                                                               |
+| Past events                         | Completed | Session-scoped dashboard query lists earlier events and today's events that have ended                                                                                  |
+| Recent registrations                | Completed | Last five registrations are shown on the dashboard                                                                                                                      |
+| Quick create-event action           | Completed | Header and empty-state links open the create-event page                                                                                                                 |
+| Route-aware sidebar                 | Completed | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) renders role-aware menus defined in [app-sidebar-data.ts](./src/components/dashboard/app-sidebar-data.ts) |
+| Dashboard database failure recovery | Completed | [dashboard error boundary](<./src/app/(dashboard)/dashboard/error.tsx>) explains Atlas IP access and lets users retry                                                   |
 
 ## 3. Event creation
 
@@ -203,7 +203,7 @@ Source documents:
 | Loading states                 | Completed | Global, dashboard and event-route skeletons use shadcn Skeleton; shared Buttons expose pending spinners for actions                |
 | Empty states                   | Completed | Dashboard, participants, ticket setup and admin lists show explanatory empty states with relevant next actions                     |
 | Clear error messages           | Completed | Field-level errors, inline Alerts and Sonner toasts are mounted globally; route error boundaries provide retry actions             |
-| Easy navigation                | Completed | Event setup stepper, event-section links, dashboard anchor and event-context sidebar links lead to relevant screens                |
+| Easy navigation                | Completed | Stable Dashboard/Events links, the event workspace sidebar group and setup stepper lead to each relevant screen                    |
 | Mobile navigation              | Completed | Dashboard sidebar uses the shadcn Sheet on mobile and the header trigger opens it; navigation is scoped to the current event       |
 
 ## 12. shadcn/ui
@@ -271,14 +271,14 @@ Source documents:
 
 ## 16. Role-based access control and route registry
 
-| Requirement                                     | Status    | Current evidence                                                                                                                                              |
-| ----------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Role-specific sidebar menus                     | Completed | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) shows platform menus to admins and workspace/event menus to organizations                       |
-| Centralized route constants                     | Completed | [routes.ts](./src/lib/routes.ts) provides application URLs for links, redirects, revalidation and API requests; Next.js proxy matchers remain static literals |
-| Role-specific dashboard route protection        | Completed | [proxy.ts](./src/proxy.ts), the dashboard layout and role-specific admin/events layouts enforce dashboard route access                                        |
-| Server-side role and resource authorization     | Completed | [authz.ts](./src/server/authz.ts) guards organization actions/queries; admin queries/actions and both upload/export APIs require the matching role            |
-| Cross-role and cross-organization access denied | Completed | Organization reads/writes filter by the Auth.js organization ID; server authorization rejects cross-role access                                               |
-| RBAC access-matrix tests                        | Completed | `pnpm test` runs seven role/path cases in [rbac.test.ts](./src/lib/rbac.test.ts)                                                                              |
+| Requirement                                     | Status    | Current evidence                                                                                                                                                                                                |
+| ----------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Role-specific sidebar menus                     | Completed | [app-sidebar-data.ts](./src/components/dashboard/app-sidebar-data.ts) defines admin, organization and selected-event navigation items rendered by [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) |
+| Centralized route constants                     | Completed | [routes.ts](./src/lib/routes.ts) provides application URLs for links, redirects, revalidation and API requests; Next.js proxy matchers remain static literals                                                   |
+| Role-specific dashboard route protection        | Completed | [proxy.ts](./src/proxy.ts), the dashboard layout and role-specific admin/events layouts enforce dashboard route access                                                                                          |
+| Server-side role and resource authorization     | Completed | [authz.ts](./src/server/authz.ts) guards organization actions/queries; admin queries/actions and both upload/export APIs require the matching role                                                              |
+| Cross-role and cross-organization access denied | Completed | Organization reads/writes filter by the Auth.js organization ID; server authorization rejects cross-role access                                                                                                 |
+| RBAC access-matrix tests                        | Completed | `pnpm test` runs seven role/path cases in [rbac.test.ts](./src/lib/rbac.test.ts)                                                                                                                                |
 
 ## Highest-priority pending items
 
