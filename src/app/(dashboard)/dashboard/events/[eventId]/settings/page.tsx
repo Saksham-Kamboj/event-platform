@@ -68,7 +68,9 @@ export default async function SettingsPage({
                 ? "The public page is live and accepting registrations."
                 : event.status === "DRAFT"
                   ? "Publish this event to make its public page available."
-                  : `Current status: ${event.status}`}
+                  : event.status === "CANCELLED"
+                    ? "This event is cancelled and is not publicly available."
+                    : `Current status: ${event.status}`}
           </CardDescription>
         </CardHeader>
         <CardContent>

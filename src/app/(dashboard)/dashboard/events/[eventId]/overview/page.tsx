@@ -1,24 +1,27 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Users, Ticket, ExternalLink } from "lucide-react";
-import { getOwnedEvent } from "@/server/queries/events";
-import { connectDB } from "@/lib/db";
-import { RegistrationModel } from "@/models/registration";
-import { TicketCategoryModel } from "@/models/ticket-category";
+import {
+  CalendarDays,
+  Users,
+  Ticket,
+  ExternalLink,
+  Armchair,
+} from "lucide-react";
+import { RegistrationTrendChart } from "@/components/dashboard/registration-trend-chart";
+import { CommonTable } from "@/components/shared/common-table";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
+import { getEventManagementOverview } from "@/server/queries/event-management";
+
 export default async function EventOverview({
   params,
 }: {
   params: Promise<{ eventId: string }>;
 }) {
   const { eventId } = await params;
-  const event = await getOwnedEvent(eventId);
-  if (!event) notFound();
-  await connectDB();
-  const [registrations, tickets] = await Promise.all([
-    RegistrationModel.countDocuments({ eventId }),
-    TicketCategoryModel.find({ eventId }).sort({ order: 1 }).lean(),
-  ]);
+  const data = await getEventManagementOverview(eventId);
+  if (!data) notFound();
   const tabs = [
     "overview",
     "builder",
@@ -35,20 +38,28 @@ export default async function EventOverview({
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <span className="rounded-md bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-            {event.status}
+            {data.event.status}
           </span>
-          <h1 className="mt-3 text-3xl font-bold">{event.name}</h1>
+          <h1 className="mt-3 text-3xl font-bold">{data.event.name}</h1>
           <p className="mt-2 text-sm text-slate-500">
-            {formatDate(event.date)} · {event.startTime} · {event.mode}
+            {formatDate(data.event.date)} · {data.event.startTime}
           </p>
         </div>
-        <Link
-          href={`/event/${event.slug}`}
-          target="_blank"
-          className="btn btn-secondary"
-        >
-          Preview public page <ExternalLink size={15} />
-        </Link>
+        {data.event.status === "PUBLISHED" || data.event.status === "CLOSED" ? (
+          <Button asChild variant="outline">
+            <Link
+              href={`/event/${data.event.slug}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Preview public page <ExternalLink aria-hidden="true" />
+            </Link>
+          </Button>
+        ) : (
+          <Button variant="outline" disabled>
+            Public page unavailable
+          </Button>
+        )}
       </div>
       <nav className="mt-7 flex gap-5 overflow-x-auto border-b border-slate-200 text-sm">
         {tabs.map((tab) => (
@@ -61,22 +72,77 @@ export default async function EventOverview({
           </Link>
         ))}
       </nav>
-      <div className="mt-7 grid gap-4 sm:grid-cols-3">
+      <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Registrations", value: registrations, icon: Users },
-          { label: "Ticket categories", value: tickets.length, icon: Ticket },
+          {
+            label: "Registrations",
+            value: data.event.registrationCount,
+            icon: Users,
+          },
+          {
+            label: "Ticket categories",
+            value: data.tickets.length,
+            icon: Ticket,
+          },
           {
             label: "Capacity",
-            value: event.maxRegistrations ?? "Unlimited",
+            value: data.event.maxRegistrations ?? "Unlimited",
             icon: CalendarDays,
           },
+          {
+            label: "Seats remaining",
+            value: data.event.remaining ?? "Unlimited",
+            icon: Armchair,
+          },
         ].map(({ label, value, icon: Icon }) => (
-          <div className="surface p-5" key={label}>
-            <Icon className="text-indigo-600" size={19} />
-            <p className="mt-3 text-sm text-slate-500">{label}</p>
-            <p className="mt-1 text-2xl font-bold">{value}</p>
-          </div>
+          <Card key={label}>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between text-sm font-medium text-muted-foreground">
+                {label}
+                <Icon aria-hidden="true" className="size-4 text-primary" />
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-2xl font-bold">{value}</CardContent>
+          </Card>
         ))}
+      </div>
+      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+        <RegistrationTrendChart data={data.chartData} />
+        <Card>
+          <CardHeader>
+            <CardTitle>Registrations by ticket</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <CommonTable
+              rows={data.tickets}
+              getRowKey={(ticket) => ticket.id}
+              columns={[
+                {
+                  id: "ticket",
+                  header: "Ticket category",
+                  cell: (ticket) => ticket.name,
+                  cellClassName: "font-medium",
+                },
+                {
+                  id: "registrations",
+                  header: "Registrations",
+                  cell: (ticket) => ticket.registrations,
+                },
+                {
+                  id: "capacity",
+                  header: "Capacity",
+                  cell: (ticket) => ticket.quantity,
+                },
+                {
+                  id: "remaining",
+                  header: "Remaining",
+                  cell: (ticket) => ticket.remaining,
+                },
+              ]}
+              emptyMessage="No ticket categories yet."
+            />
+          </CardContent>
+        </Card>
       </div>
       <div className="surface mt-6 p-6">
         <h2 className="font-bold">Next steps</h2>

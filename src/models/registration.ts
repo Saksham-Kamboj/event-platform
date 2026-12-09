@@ -1,4 +1,4 @@
-import { model, models, Schema } from "mongoose";
+import { model, models, Schema, type InferSchemaType } from "mongoose";
 const registrationSchema = new Schema(
   {
     eventId: {
@@ -29,3 +29,4 @@ registrationSchema.index({ eventId: 1, email: 1 }, { unique: true });
 registrationSchema.index({ eventId: 1, createdAt: -1 });
 export const RegistrationModel =
   models.Registration || model("Registration", registrationSchema);
+export type Registration = InferSchemaType<typeof registrationSchema>;

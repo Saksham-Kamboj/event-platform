@@ -1,63 +1,162 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getOwnedEvent } from "@/server/queries/events";
-import { connectDB } from "@/lib/db";
-import { RegistrationModel } from "@/models/registration";
-import { formatDate } from "@/lib/utils";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { CommonTable } from "@/components/shared/common-table";
 import { ExportParticipantsButton } from "@/components/dashboard/export-participants-button";
+import { formatDate } from "@/lib/utils";
+import { participantFiltersSchema } from "@/lib/validations/participants";
+import { getEventParticipants } from "@/server/queries/event-management";
 
-type Participant = {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  registrationCode: string;
-  createdAt: Date;
+type Props = {
+  params: Promise<{ eventId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
+
+function getPageHref(
+  eventId: string,
+  filters: {
+    q?: string;
+    ticket?: string;
+    from?: string;
+    to?: string;
+  },
+  page: number,
+) {
+  const search = new URLSearchParams();
+  if (filters.q) search.set("q", filters.q);
+  if (filters.ticket) search.set("ticket", filters.ticket);
+  if (filters.from) search.set("from", filters.from);
+  if (filters.to) search.set("to", filters.to);
+  if (page > 1) search.set("page", String(page));
+
+  const query = search.toString();
+  return `/dashboard/events/${eventId}/participants${query ? `?${query}` : ""}`;
+}
 
 export default async function ParticipantsPage({
   params,
-}: {
-  params: Promise<{ eventId: string }>;
-}) {
-  const { eventId } = await params;
-  const event = await getOwnedEvent(eventId);
-  if (!event) notFound();
-  await connectDB();
-  const people = await RegistrationModel.find({ eventId })
-    .sort({ createdAt: -1 })
-    .limit(100)
-    .lean();
-  const participants: Participant[] = people.map((person) => ({
-    id: person._id.toString(),
-    name: person.name,
-    email: person.email,
-    phone: person.phone,
-    registrationCode: person.registrationCode,
-    createdAt: person.createdAt,
-  }));
+  searchParams,
+}: Props) {
+  const [{ eventId }, rawSearchParams] = await Promise.all([
+    params,
+    searchParams,
+  ]);
+  const parsedFilters = participantFiltersSchema.safeParse(rawSearchParams);
+  const filters = parsedFilters.success
+    ? parsedFilters.data
+    : participantFiltersSchema.parse({});
+  const data = await getEventParticipants(eventId, filters);
+  if (!data) notFound();
+
+  const firstItem = data.total === 0 ? 0 : (data.page - 1) * data.pageSize + 1;
+  const lastItem = Math.min(data.page * data.pageSize, data.total);
 
   return (
     <>
       <Link
         href={`/dashboard/events/${eventId}/overview`}
-        className="text-sm text-indigo-600"
+        className="text-sm text-primary hover:underline"
       >
-        ← {event.name}
+        ← {data.event.name}
       </Link>
-      <div className="mt-4 flex items-end justify-between">
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Participants</h1>
-          <p className="mt-2 text-slate-500">
-            {people.length} recent registrations
+          <p className="mt-2 text-muted-foreground">
+            Showing {firstItem}–{lastItem} of {data.total} registrations
           </p>
         </div>
         <ExportParticipantsButton eventId={eventId} />
       </div>
-      <div className="mt-7">
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Find participants</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {!parsedFilters.success && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertDescription>
+                One or more filters are invalid. Review them or clear all
+                filters.
+              </AlertDescription>
+            </Alert>
+          )}
+          <form
+            action={`/dashboard/events/${eventId}/participants`}
+            method="get"
+            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5"
+          >
+            <div className="space-y-2 xl:col-span-2">
+              <Label htmlFor="participant-search">Name, email or phone</Label>
+              <Input
+                id="participant-search"
+                name="q"
+                defaultValue={filters.q}
+                maxLength={100}
+                placeholder="Search participants"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="participant-ticket">Ticket category</Label>
+              <Select name="ticket" defaultValue={filters.ticket ?? "all"}>
+                <SelectTrigger id="participant-ticket" className="w-full">
+                  <SelectValue placeholder="All categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All categories</SelectItem>
+                  {data.categories.map((category) => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="participant-from">Registered from</Label>
+              <Input
+                id="participant-from"
+                name="from"
+                type="date"
+                defaultValue={filters.from}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="participant-to">Registered to</Label>
+              <Input
+                id="participant-to"
+                name="to"
+                type="date"
+                defaultValue={filters.to}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2 sm:col-span-2 xl:col-span-5">
+              <Button type="submit">Apply filters</Button>
+              <Button asChild variant="outline">
+                <Link href={`/dashboard/events/${eventId}/participants`}>
+                  Clear filters
+                </Link>
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <div className="mt-6">
         <CommonTable
-          rows={participants}
+          rows={data.participants}
           getRowKey={(participant) => participant.id}
           columns={[
             {
@@ -77,6 +176,11 @@ export default async function ParticipantsPage({
               cell: (participant) => participant.phone,
             },
             {
+              id: "ticket",
+              header: "Ticket",
+              cell: (participant) => participant.ticketCategory,
+            },
+            {
               id: "registration",
               header: "Registration ID",
               cell: (participant) => participant.registrationCode,
@@ -88,10 +192,56 @@ export default async function ParticipantsPage({
               cell: (participant) => formatDate(participant.createdAt),
               cellClassName: "text-muted-foreground",
             },
+            {
+              id: "details",
+              header: "Details",
+              cell: (participant) => (
+                <Button asChild variant="outline" size="sm">
+                  <Link
+                    href={`/dashboard/events/${eventId}/participants/${participant.id}`}
+                  >
+                    View
+                  </Link>
+                </Button>
+              ),
+            },
           ]}
-          emptyMessage="No participants yet."
+          emptyMessage="No participants match these filters."
         />
       </div>
+
+      {data.pageCount > 1 && (
+        <nav
+          aria-label="Participant pages"
+          className="mt-5 flex items-center justify-between gap-3"
+        >
+          <p className="text-sm text-muted-foreground">
+            Page {data.page} of {data.pageCount}
+          </p>
+          <div className="flex gap-2">
+            {data.page > 1 && (
+              <Button asChild variant="outline" size="sm">
+                <Link
+                  href={getPageHref(eventId, filters, data.page - 1)}
+                  rel="prev"
+                >
+                  Previous
+                </Link>
+              </Button>
+            )}
+            {data.page < data.pageCount && (
+              <Button asChild variant="outline" size="sm">
+                <Link
+                  href={getPageHref(eventId, filters, data.page + 1)}
+                  rel="next"
+                >
+                  Next
+                </Link>
+              </Button>
+            )}
+          </div>
+        </nav>
+      )}
     </>
   );
 }

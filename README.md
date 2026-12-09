@@ -81,6 +81,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Admin-seeded organization activation and deactivation
 - Credentials login/logout and protected dashboard routes
 - Organization dashboard with workspace stats, upcoming/past events and recent registrations
+- Event overview with per-ticket registration counts, remaining capacity and a 30-day registration chart
 - Step-by-step event creation and editing with validated details, registration windows, Cloudinary banner/logo/gallery uploads, a promotional video link and generated unique slug
 - Event overview and basic event setup screens
 - Ticket category editor for adding and updating free ticket types, per-category quantities, and remaining seats
@@ -92,20 +93,22 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Free registration with duplicate-email check, ticket capacity reservation, event-wide capacity reservation and rollback on failure
 - Registration confirmation email through Resend when configured, with delivery status on the success page
 - Registration success page with unique registration code and a downloadable QR ticket
-- Organization-checked CSV export with spreadsheet formula escaping
+- Participant search, ticket/date filters, paginated results and a detail view of submitted custom answers
+- Organization-checked CSV export with ticket categories, custom answers and spreadsheet formula escaping
+- Event cancellation as an ownership-checked status change that preserves registrations
 
 ## Remaining work / known limitations
 
-- Event cancellation/deletion and participant search/filter/detail are not yet complete.
+- Hard deletion of events is not implemented; cancellation preserves event and registration records.
 - Email confirmations require valid Resend credentials and a sender address in `.env.local`.
-- Full admin panel beyond organization access management, charts, rate limiting and automated tests are not included.
+- Full admin panel beyond organization access management, rate limiting and automated tests are not included.
 - Registration seat counters are atomic, but ticket reservation and registration creation are not enclosed in a MongoDB transaction. The implementation rolls counters back on failure; production deployments should use a replica set transaction where available.
 
 ## Security notes
 
 - Passwords are hashed with bcrypt.
 - Dashboard pages, queries and CSV export use the organization ID from the authenticated session.
-- Event, registration-form and participant inputs are validated with Zod on the server.
+- Event, registration-form, participant-filter and export inputs are validated with Zod on the server.
 - Registration uploads accept PDF, JPG, PNG and WebP files; content signatures are checked and uploads are limited to 5 MB total per registration.
 - Registration files use public-delivery Cloudinary URLs; do not collect sensitive documents until private delivery is configured.
 - Public pages return `PUBLISHED` and `CLOSED` events; draft and cancelled events remain unavailable.

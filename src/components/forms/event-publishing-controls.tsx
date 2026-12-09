@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  cancelEvent,
   closeEventRegistrations,
   publishEvent,
   unpublishEvent,
@@ -11,7 +12,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 type EventStatus = "DRAFT" | "PUBLISHED" | "CLOSED" | "CANCELLED";
-type PublishingAction = "publish" | "unpublish" | "close";
+type PublishingAction = "publish" | "unpublish" | "close" | "cancel";
 
 export function EventPublishingControls({
   eventId,
@@ -27,6 +28,15 @@ export function EventPublishingControls({
   );
 
   async function runAction(action: PublishingAction) {
+    if (
+      action === "cancel" &&
+      !window.confirm(
+        "Cancel this event? Its public page will be taken offline, and existing registrations will be kept.",
+      )
+    ) {
+      return;
+    }
+
     setError("");
     setPendingAction(action);
     try {
@@ -35,7 +45,9 @@ export function EventPublishingControls({
           ? await publishEvent(eventId)
           : action === "unpublish"
             ? await unpublishEvent(eventId)
-            : await closeEventRegistrations(eventId);
+            : action === "close"
+              ? await closeEventRegistrations(eventId)
+              : await cancelEvent(eventId);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -103,6 +115,16 @@ export function EventPublishingControls({
                 : "Unpublish event"}
             </Button>
           </>
+        )}
+        {status !== "CANCELLED" && (
+          <Button
+            variant="destructive"
+            onClick={() => runAction("cancel")}
+            disabled={pendingAction !== null}
+            loading={pendingAction === "cancel"}
+          >
+            {pendingAction === "cancel" ? "Cancelling…" : "Cancel event"}
+          </Button>
         )}
       </div>
       {error && (

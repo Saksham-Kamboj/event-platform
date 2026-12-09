@@ -317,3 +317,36 @@ export async function closeEventRegistrations(input: unknown) {
   revalidateEventStatus(parsedEventId.data, event.slug);
   return { ok: true as const };
 }
+
+export async function cancelEvent(input: unknown) {
+  const session = await auth();
+  const orgId = session?.user?.orgId;
+  if (!orgId) return { ok: false as const, error: "Please sign in" };
+
+  const parsedEventId = eventIdSchema.safeParse(input);
+  if (!parsedEventId.success) {
+    return { ok: false as const, error: "Invalid event" };
+  }
+
+  await connectDB();
+  const event = await EventModel.findOneAndUpdate(
+    {
+      _id: parsedEventId.data,
+      organizationId: orgId,
+      status: { $in: ["DRAFT", "PUBLISHED", "CLOSED"] },
+    },
+    { status: "CANCELLED" },
+    { returnDocument: "after" },
+  )
+    .select("slug")
+    .lean();
+  if (!event) {
+    return {
+      ok: false as const,
+      error: "Event not found or is already cancelled",
+    };
+  }
+
+  revalidateEventStatus(parsedEventId.data, event.slug);
+  return { ok: true as const };
+}
