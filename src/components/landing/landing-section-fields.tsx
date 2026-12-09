@@ -19,6 +19,10 @@ type Props = {
   onUploadPending: (kind: CloudinaryMediaKind, pending: boolean) => void;
 };
 
+function getErrorId(path: string) {
+  return `landing-error-${path.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+}
+
 function getItemLabels(type: LandingSection["type"]) {
   switch (type) {
     case "schedule":
@@ -40,6 +44,10 @@ export function LandingSectionFields({
   onUploadPending,
 }: Props) {
   const dataPath = `sections.${index}.data`;
+  const titleErrorId = getErrorId(`${dataPath}.title`);
+  const contentErrorId = getErrorId(`${dataPath}.content`);
+  const linkErrorId = getErrorId(`${dataPath}.linkUrl`);
+  const emailErrorId = getErrorId(`${dataPath}.email`);
   const itemLabels = getItemLabels(section.type);
   const hasItems = ["schedule", "speakers", "sponsors", "faq"].includes(
     section.type,
@@ -78,7 +86,7 @@ export function LandingSectionFields({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="space-y-2">
         <Label htmlFor={`section-${section.id}-title`}>Section heading</Label>
         <Input
@@ -86,10 +94,17 @@ export function LandingSectionFields({
           value={section.data.title}
           maxLength={120}
           aria-invalid={Boolean(errors[`${dataPath}.title`])}
+          aria-describedby={
+            errors[`${dataPath}.title`] ? titleErrorId : undefined
+          }
           onChange={(event) => updateData({ title: event.currentTarget.value })}
         />
         {errors[`${dataPath}.title`] && (
-          <p role="alert" className="text-sm text-destructive">
+          <p
+            id={titleErrorId}
+            role="alert"
+            className="text-sm text-destructive"
+          >
             {errors[`${dataPath}.title`]}
           </p>
         )}
@@ -104,12 +119,19 @@ export function LandingSectionFields({
             maxLength={5000}
             rows={4}
             aria-invalid={Boolean(errors[`${dataPath}.content`])}
+            aria-describedby={
+              errors[`${dataPath}.content`] ? contentErrorId : undefined
+            }
             onChange={(event) =>
               updateData({ content: event.currentTarget.value })
             }
           />
           {errors[`${dataPath}.content`] && (
-            <p role="alert" className="text-sm text-destructive">
+            <p
+              id={contentErrorId}
+              role="alert"
+              className="text-sm text-destructive"
+            >
               {errors[`${dataPath}.content`]}
             </p>
           )}
@@ -140,12 +162,19 @@ export function LandingSectionFields({
             value={section.data.linkUrl ?? ""}
             placeholder="https://maps.example.com/..."
             aria-invalid={Boolean(errors[`${dataPath}.linkUrl`])}
+            aria-describedby={
+              errors[`${dataPath}.linkUrl`] ? linkErrorId : undefined
+            }
             onChange={(event) =>
               updateData({ linkUrl: event.currentTarget.value })
             }
           />
           {errors[`${dataPath}.linkUrl`] && (
-            <p role="alert" className="text-sm text-destructive">
+            <p
+              id={linkErrorId}
+              role="alert"
+              className="text-sm text-destructive"
+            >
               {errors[`${dataPath}.linkUrl`]}
             </p>
           )}
@@ -162,10 +191,22 @@ export function LandingSectionFields({
               maxLength={5000}
               rows={3}
               aria-invalid={Boolean(errors[`${dataPath}.content`])}
+              aria-describedby={
+                errors[`${dataPath}.content`] ? contentErrorId : undefined
+              }
               onChange={(event) =>
                 updateData({ content: event.currentTarget.value })
               }
             />
+            {errors[`${dataPath}.content`] && (
+              <p
+                id={contentErrorId}
+                role="alert"
+                className="text-sm text-destructive"
+              >
+                {errors[`${dataPath}.content`]}
+              </p>
+            )}
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
@@ -177,12 +218,19 @@ export function LandingSectionFields({
                 type="email"
                 value={section.data.email ?? ""}
                 aria-invalid={Boolean(errors[`${dataPath}.email`])}
+                aria-describedby={
+                  errors[`${dataPath}.email`] ? emailErrorId : undefined
+                }
                 onChange={(event) =>
                   updateData({ email: event.currentTarget.value })
                 }
               />
               {errors[`${dataPath}.email`] && (
-                <p role="alert" className="text-sm text-destructive">
+                <p
+                  id={emailErrorId}
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
                   {errors[`${dataPath}.email`]}
                 </p>
               )}
@@ -236,12 +284,21 @@ export function LandingSectionFields({
                     value={item.title}
                     maxLength={120}
                     aria-invalid={Boolean(errors[`${itemPath}.title`])}
+                    aria-describedby={
+                      errors[`${itemPath}.title`]
+                        ? getErrorId(`${itemPath}.title`)
+                        : undefined
+                    }
                     onChange={(event) =>
                       updateItem(itemIndex, "title", event.currentTarget.value)
                     }
                   />
                   {errors[`${itemPath}.title`] && (
-                    <p role="alert" className="text-sm text-destructive">
+                    <p
+                      id={getErrorId(`${itemPath}.title`)}
+                      role="alert"
+                      className="text-sm text-destructive"
+                    >
                       {errors[`${itemPath}.title`]}
                     </p>
                   )}
@@ -294,6 +351,11 @@ export function LandingSectionFields({
                         type="url"
                         value={item.linkUrl ?? ""}
                         aria-invalid={Boolean(errors[`${itemPath}.linkUrl`])}
+                        aria-describedby={
+                          errors[`${itemPath}.linkUrl`]
+                            ? getErrorId(`${itemPath}.linkUrl`)
+                            : undefined
+                        }
                         onChange={(event) =>
                           updateItem(
                             itemIndex,
@@ -302,6 +364,15 @@ export function LandingSectionFields({
                           )
                         }
                       />
+                      {errors[`${itemPath}.linkUrl`] && (
+                        <p
+                          id={getErrorId(`${itemPath}.linkUrl`)}
+                          role="alert"
+                          className="text-sm text-destructive"
+                        >
+                          {errors[`${itemPath}.linkUrl`]}
+                        </p>
+                      )}
                     </div>
                   </>
                 )}

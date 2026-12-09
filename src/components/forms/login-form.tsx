@@ -56,7 +56,7 @@ export function LoginForm({
 
   return (
     <form onSubmit={submit} className="w-full">
-      <FieldGroup className="gap-4">
+      <FieldGroup className="gap-2">
         <div className="flex flex-col items-center gap-2 text-center">
           <h1 className="text-2xl font-bold">Welcome back</h1>
           <p className="text-balance text-muted-foreground">

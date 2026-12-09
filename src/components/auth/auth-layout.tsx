@@ -12,7 +12,7 @@ type Props = {
 export function AuthLayout({ children, footer }: Props) {
   return (
     <main className="flex h-svh items-center justify-center overflow-hidden bg-muted p-2 sm:p-3">
-      <div className="flex max-h-full h-[90vh] w-full max-w-5xl flex-col">
+      <div className="flex h-full max-h-full w-full max-w-5xl flex-col">
         <div className="mb-2 shrink-0 text-center md:hidden">
           <Link
             href="/"
@@ -71,7 +71,7 @@ export function AuthLayout({ children, footer }: Props) {
                 </div>
               </div>
             </div>
-            <div className="min-h-0 overflow-y-auto p-4 sm:p-4 lg:p-4 md:col-start-2 md:row-start-1">
+            <div className="min-h-0 overflow-y-auto p-3 md:col-start-2 md:row-start-1">
               <div className="flex min-h-full flex-col justify-center">
                 {children}
               </div>

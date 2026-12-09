@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type ProfileFormProps = {
   profile: {
@@ -84,8 +85,8 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       }}
       className="space-y-4"
     >
-      <FieldGroup className="gap-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+      <FieldGroup className="gap-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="profile-name">Name</FieldLabel>
             <Input
@@ -97,8 +98,15 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               minLength={2}
               maxLength={100}
               aria-invalid={Boolean(fieldErrors.name)}
+              aria-describedby={
+                fieldErrors.name ? "profile-name-error" : undefined
+              }
             />
-            {fieldErrors.name && <FieldError>{fieldErrors.name}</FieldError>}
+            {fieldErrors.name && (
+              <FieldError id="profile-name-error">
+                {fieldErrors.name}
+              </FieldError>
+            )}
           </Field>
           <Field>
             <FieldLabel htmlFor="profile-email">Email</FieldLabel>
@@ -110,8 +118,15 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               defaultValue={profile.email}
               required
               aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={
+                fieldErrors.email ? "profile-email-error" : undefined
+              }
             />
-            {fieldErrors.email && <FieldError>{fieldErrors.email}</FieldError>}
+            {fieldErrors.email && (
+              <FieldError id="profile-email-error">
+                {fieldErrors.email}
+              </FieldError>
+            )}
           </Field>
           <Field>
             <FieldLabel htmlFor="profile-phone">Phone</FieldLabel>
@@ -125,8 +140,15 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               minLength={7}
               maxLength={20}
               aria-invalid={Boolean(fieldErrors.phone)}
+              aria-describedby={
+                fieldErrors.phone ? "profile-phone-error" : undefined
+              }
             />
-            {fieldErrors.phone && <FieldError>{fieldErrors.phone}</FieldError>}
+            {fieldErrors.phone && (
+              <FieldError id="profile-phone-error">
+                {fieldErrors.phone}
+              </FieldError>
+            )}
           </Field>
           <Field>
             <FieldLabel htmlFor="profile-logo">Logo</FieldLabel>
@@ -136,12 +158,19 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               aria-invalid={Boolean(fieldErrors.logoFile)}
+              aria-describedby={
+                fieldErrors.logoFile
+                  ? "profile-logo-hint profile-logo-error"
+                  : "profile-logo-hint"
+              }
             />
-            <FieldDescription>
+            <FieldDescription id="profile-logo-hint">
               Optional. JPG, PNG or WebP, up to 5 MB. Saved to Cloudinary.
             </FieldDescription>
             {fieldErrors.logoFile && (
-              <FieldError>{fieldErrors.logoFile}</FieldError>
+              <FieldError id="profile-logo-error">
+                {fieldErrors.logoFile}
+              </FieldError>
             )}
           </Field>
         </div>
@@ -155,20 +184,23 @@ export function ProfileForm({ profile }: ProfileFormProps) {
             rows={3}
             placeholder="Tell people about your organization"
             aria-invalid={Boolean(fieldErrors.description)}
+            aria-describedby={
+              fieldErrors.description ? "profile-description-error" : undefined
+            }
           />
           {fieldErrors.description && (
-            <FieldError>{fieldErrors.description}</FieldError>
+            <FieldError id="profile-description-error">
+              {fieldErrors.description}
+            </FieldError>
           )}
         </Field>
         {profile.logoUrl && (
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            <input
-              name="removeLogo"
-              type="checkbox"
-              className="size-4 accent-primary"
-            />
-            Remove current logo
-          </label>
+          <Field orientation="horizontal" className="items-center">
+            <Checkbox id="profile-remove-logo" name="removeLogo" />
+            <FieldLabel htmlFor="profile-remove-logo">
+              Remove current logo
+            </FieldLabel>
+          </Field>
         )}
         {error && <FieldError>{error}</FieldError>}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">

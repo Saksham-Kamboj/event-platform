@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useState } from "react";
 import { routes } from "@/lib/routes";
 import { toast } from "sonner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -112,7 +111,9 @@ export function CloudinaryImageField({
         disabled={uploading || disabled}
         className="cursor-pointer"
         aria-invalid={Boolean(fieldError || uploadError)}
-        aria-describedby={`${inputId}-error`}
+        aria-describedby={
+          fieldError || uploadError ? `${inputId}-error` : undefined
+        }
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
@@ -120,7 +121,10 @@ export function CloudinaryImageField({
         }}
       />
       {inputName && <input type="hidden" name={inputName} value={url} />}
-      <EventFieldError id={`${inputId}-error`} message={fieldError} />
+      <EventFieldError
+        id={`${inputId}-error`}
+        message={fieldError || uploadError}
+      />
       <p className="text-xs text-muted-foreground">
         JPG, PNG or WebP; up to 5 MB.
       </p>
@@ -128,11 +132,6 @@ export function CloudinaryImageField({
         <Button type="button" size="sm" variant="outline" loading disabled>
           Uploading…
         </Button>
-      )}
-      {uploadError && (
-        <Alert variant="destructive">
-          <AlertDescription>{uploadError}</AlertDescription>
-        </Alert>
       )}
       {showPreview && url && (
         <div className="space-y-2">

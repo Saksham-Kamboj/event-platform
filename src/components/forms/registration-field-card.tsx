@@ -37,7 +37,7 @@ type Props = {
   field: RegistrationField;
   index: number;
   total: number;
-  error?: string;
+  fieldErrors: Record<string, string>;
   onChange: (field: RegistrationField) => void;
   onMove: (from: number, to: number) => void;
   onRemove: (key: string) => void;
@@ -55,13 +55,20 @@ export function RegistrationFieldCard({
   field,
   index,
   total,
-  error,
+  fieldErrors,
   onChange,
   onMove,
   onRemove,
 }: Props) {
   const isDefault = isDefaultField(field.key);
   const labelId = `registration-field-${field.key}-label`;
+  const labelErrorId = `${labelId}-error`;
+  const optionsErrorId = `${labelId}-options-error`;
+  const validationErrorId = `${labelId}-validation-error`;
+  const minErrorId = `${labelId}-min-error`;
+  const maxErrorId = `${labelId}-max-error`;
+  const minLengthErrorId = `${labelId}-min-length-error`;
+  const maxLengthErrorId = `${labelId}-max-length-error`;
 
   function updateValidation(
     key: keyof RegistrationField["validation"],
@@ -144,15 +151,16 @@ export function RegistrationFieldCard({
           )}
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+      <CardContent className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor={labelId}>Field label</Label>
             <Input
               id={labelId}
               value={field.label}
               maxLength={100}
-              aria-invalid={Boolean(error)}
+              aria-invalid={Boolean(fieldErrors.label)}
+              aria-describedby={fieldErrors.label ? labelErrorId : undefined}
               onChange={(event) =>
                 onChange({ ...field, label: event.currentTarget.value })
               }
@@ -188,9 +196,22 @@ export function RegistrationFieldCard({
             </DropdownMenuPicker>
           </div>
         </div>
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
+        {fieldErrors.label && (
+          <p
+            id={labelErrorId}
+            role="alert"
+            className="text-sm text-destructive"
+          >
+            {fieldErrors.label}
+          </p>
+        )}
+        {fieldErrors.validation && (
+          <p
+            id={validationErrorId}
+            role="alert"
+            className="text-sm text-destructive"
+          >
+            {fieldErrors.validation}
           </p>
         )}
         <div className="flex items-start gap-2">
@@ -222,7 +243,12 @@ export function RegistrationFieldCard({
               id={`registration-field-${field.key}-options`}
               rows={4}
               value={field.options.join("\n")}
-              aria-invalid={Boolean(error?.includes("option"))}
+              aria-invalid={Boolean(fieldErrors.options)}
+              aria-describedby={
+                fieldErrors.options
+                  ? `${labelId}-options-hint ${optionsErrorId}`
+                  : `${labelId}-options-hint`
+              }
               onChange={(event) =>
                 onChange({
                   ...field,
@@ -233,13 +259,25 @@ export function RegistrationFieldCard({
                 })
               }
             />
-            <p className="text-xs text-muted-foreground">
+            <p
+              id={`${labelId}-options-hint`}
+              className="text-xs text-muted-foreground"
+            >
               Add up to 20 unique options.
             </p>
+            {fieldErrors.options && (
+              <p
+                id={optionsErrorId}
+                role="alert"
+                className="text-sm text-destructive"
+              >
+                {fieldErrors.options}
+              </p>
+            )}
           </div>
         )}
         {field.type === "number" && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={`registration-field-${field.key}-min`}>
                 Minimum value
@@ -248,10 +286,27 @@ export function RegistrationFieldCard({
                 id={`registration-field-${field.key}-min`}
                 type="number"
                 value={field.validation.min ?? ""}
+                aria-invalid={Boolean(fieldErrors["validation.min"])}
+                aria-describedby={
+                  fieldErrors["validation.min"]
+                    ? minErrorId
+                    : fieldErrors.validation
+                      ? validationErrorId
+                      : undefined
+                }
                 onChange={(event) =>
                   updateValidation("min", event.currentTarget.value)
                 }
               />
+              {fieldErrors["validation.min"] && (
+                <p
+                  id={minErrorId}
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
+                  {fieldErrors["validation.min"]}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor={`registration-field-${field.key}-max`}>
@@ -261,10 +316,27 @@ export function RegistrationFieldCard({
                 id={`registration-field-${field.key}-max`}
                 type="number"
                 value={field.validation.max ?? ""}
+                aria-invalid={Boolean(fieldErrors["validation.max"])}
+                aria-describedby={
+                  fieldErrors["validation.max"]
+                    ? maxErrorId
+                    : fieldErrors.validation
+                      ? validationErrorId
+                      : undefined
+                }
                 onChange={(event) =>
                   updateValidation("max", event.currentTarget.value)
                 }
               />
+              {fieldErrors["validation.max"] && (
+                <p
+                  id={maxErrorId}
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
+                  {fieldErrors["validation.max"]}
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -274,7 +346,7 @@ export function RegistrationFieldCard({
           </p>
         )}
         {["text", "textarea", "email", "phone"].includes(field.type) && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={`registration-field-${field.key}-min-length`}>
                 Minimum length
@@ -286,10 +358,27 @@ export function RegistrationFieldCard({
                 max={5000}
                 step={1}
                 value={field.validation.minLength ?? ""}
+                aria-invalid={Boolean(fieldErrors["validation.minLength"])}
+                aria-describedby={
+                  fieldErrors["validation.minLength"]
+                    ? minLengthErrorId
+                    : fieldErrors.validation
+                      ? validationErrorId
+                      : undefined
+                }
                 onChange={(event) =>
                   updateValidation("minLength", event.currentTarget.value)
                 }
               />
+              {fieldErrors["validation.minLength"] && (
+                <p
+                  id={minLengthErrorId}
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
+                  {fieldErrors["validation.minLength"]}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor={`registration-field-${field.key}-max-length`}>
@@ -302,10 +391,27 @@ export function RegistrationFieldCard({
                 max={5000}
                 step={1}
                 value={field.validation.maxLength ?? ""}
+                aria-invalid={Boolean(fieldErrors["validation.maxLength"])}
+                aria-describedby={
+                  fieldErrors["validation.maxLength"]
+                    ? maxLengthErrorId
+                    : fieldErrors.validation
+                      ? validationErrorId
+                      : undefined
+                }
                 onChange={(event) =>
                   updateValidation("maxLength", event.currentTarget.value)
                 }
               />
+              {fieldErrors["validation.maxLength"] && (
+                <p
+                  id={maxLengthErrorId}
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
+                  {fieldErrors["validation.maxLength"]}
+                </p>
+              )}
             </div>
           </div>
         )}

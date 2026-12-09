@@ -69,7 +69,7 @@ export function RegisterForm() {
       }}
       className="w-full"
     >
-      <FieldGroup className="gap-3">
+      <FieldGroup className="gap-2">
         <div className="flex flex-col items-center gap-2 text-center">
           <h1 className="text-2xl font-bold">Create your organization</h1>
           <p className="text-balance text-muted-foreground">

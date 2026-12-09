@@ -106,7 +106,7 @@ export function LandingSectionCard({
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3">
         <div className="flex items-center gap-2">
           <Checkbox
             id={`section-${section.id}-visible`}

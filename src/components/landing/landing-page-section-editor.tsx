@@ -108,7 +108,7 @@ export function LandingPageSectionEditor({
           order.
         </p>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row">
           <DropdownMenuPicker
             value={selectedType}

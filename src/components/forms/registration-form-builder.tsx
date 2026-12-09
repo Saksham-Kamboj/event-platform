@@ -175,7 +175,7 @@ export function RegistrationFormBuilder({
               attendees.
             </p>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3">
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Add attendee field</DialogTitle>
@@ -243,15 +243,14 @@ export function RegistrationFormBuilder({
           field={field}
           index={index}
           total={fields.length}
-          error={
-            errors[`${index}.label`] ??
-            errors[`${index}.options`] ??
-            errors[`${index}.validation.min`] ??
-            errors[`${index}.validation.max`] ??
-            errors[`${index}.validation.minLength`] ??
-            errors[`${index}.validation.maxLength`] ??
-            errors[`${index}.validation`]
-          }
+          fieldErrors={Object.fromEntries(
+            Object.entries(errors)
+              .filter(([path]) => path.startsWith(`${index}.`))
+              .map(([path, message]) => [
+                path.slice(String(index).length + 1),
+                message,
+              ]),
+          )}
           onChange={updateField}
           onMove={moveField}
           onRemove={removeField}

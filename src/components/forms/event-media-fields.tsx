@@ -22,7 +22,7 @@ export function EventMediaFields({ values, errors, onUploadPending }: Props) {
       <CardHeader>
         <CardTitle>Registration and media</CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">
+      <CardContent className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="event-max">Maximum registrations</Label>
           <Input

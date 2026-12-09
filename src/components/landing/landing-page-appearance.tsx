@@ -52,8 +52,8 @@ export function LandingPageAppearance({
       <CardHeader>
         <CardTitle>Page appearance</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+      <CardContent className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="landing-template">Template</Label>
             <DropdownMenuPicker
@@ -138,7 +138,11 @@ export function LandingPageAppearance({
               type="color"
               value={page.theme.primary}
               aria-invalid={Boolean(errors["theme.primary"])}
-              aria-describedby="landing-custom-color-error"
+              aria-describedby={
+                errors["theme.primary"]
+                  ? "landing-custom-color-error"
+                  : undefined
+              }
               className="h-10 cursor-pointer p-1"
               onChange={(event) =>
                 updateTheme({ primary: event.currentTarget.value })
@@ -162,7 +166,9 @@ export function LandingPageAppearance({
             value={page.headline}
             maxLength={120}
             aria-invalid={Boolean(errors.headline)}
-            aria-describedby="landing-headline-error"
+            aria-describedby={
+              errors.headline ? "landing-headline-error" : undefined
+            }
             onChange={(event) =>
               onChange({ ...page, headline: event.currentTarget.value })
             }
@@ -185,7 +191,9 @@ export function LandingPageAppearance({
             maxLength={600}
             rows={3}
             aria-invalid={Boolean(errors.subheading)}
-            aria-describedby="landing-subheading-error"
+            aria-describedby={
+              errors.subheading ? "landing-subheading-error" : undefined
+            }
             onChange={(event) =>
               onChange({ ...page, subheading: event.currentTarget.value })
             }

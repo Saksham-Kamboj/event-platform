@@ -18,7 +18,7 @@ export function EventContactFields({ values, errors }: Props) {
       <CardHeader>
         <CardTitle>Location and organizer</CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">
+      <CardContent className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="event-venue">Venue / location</Label>
           <Input

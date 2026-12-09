@@ -59,7 +59,7 @@ export function RegistrationForm({ slug, tickets, fields }: Props) {
     <form
       action={formAction}
       onSubmit={validateBeforeSubmit}
-      className="space-y-4"
+      className="space-y-2"
     >
       {fields.map((field) => (
         <RegistrationFieldInput

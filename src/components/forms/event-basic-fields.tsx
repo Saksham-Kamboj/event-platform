@@ -35,7 +35,7 @@ export function EventBasicFields({ values, errors }: Props) {
       <CardHeader>
         <CardTitle>Event details</CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">
+      <CardContent className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="event-name">Event name</Label>
           <Input

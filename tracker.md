@@ -42,7 +42,7 @@ Source documents:
 | Event management dashboard        | Completed                 |
 | Admin panel                       | Completed                 |
 | RBAC and route registry           | Completed                 |
-| UI/UX                             | Partial                   |
+| UI/UX                             | Completed                 |
 | shadcn/ui setup and usage         | Completed                 |
 | Deliverables and deployment       | Pending/verify externally |
 
@@ -199,17 +199,17 @@ Source documents:
 
 ## 11. UI/UX
 
-| Requirement                    | Status    | Current evidence                                                                                                                                                                                       |
-| ------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Professional responsive layout | Completed | Landing, auth and dashboard layouts adapt across screen widths with Tailwind grid/flex breakpoints and shared shadcn components                                                                        |
-| Responsive viewport verification | Partial | Responsive layouts are implemented, but the planned visual checks at 375px, 768px and 1280px are not recorded as completed.                                                                            |
-| Consistent compact spacing     | Completed | Shared cards and field groups use reduced spacing defaults; page gaps and paddings are aligned to a compact Tailwind spacing rhythm across screens                                                     |
-| Client and server validation   | Completed | Organization, event, ticket and dynamic registration forms validate in the browser; server actions independently validate with Zod                                                                     |
-| Loading states                 | Completed | Global, dashboard and event-route skeletons use shadcn Skeleton; shared Buttons expose pending spinners for actions                                                                                    |
-| Empty states                   | Completed | Dashboard, participants, ticket setup and admin lists show explanatory empty states with relevant next actions                                                                                         |
-| Clear error messages           | Completed | Field-level errors, inline Alerts and Sonner toasts are mounted globally; route error boundaries provide retry actions                                                                                 |
-| Easy navigation                | Completed | Dashboard routes, root-linked Gatherly sidebar logo with divider, ordered event workspace, persistent event selector, route-aware breadcrumbs and signed-in homepage identity lead to relevant screens |
-| Mobile navigation              | Completed | Dashboard sidebar uses the shadcn Sheet on mobile and the header trigger opens it; navigation is scoped to the current event                                                                           |
+| Requirement                      | Status    | Current evidence                                                                                                                                                                                       |
+| -------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Professional responsive layout   | Completed | Landing, auth and dashboard layouts adapt across screen widths with Tailwind grid/flex breakpoints and shared shadcn components                                                                        |
+| Responsive viewport verification | Completed | User verified the responsive UI and confirmed it works across the checked screen sizes.                                                                                                                |
+| Consistent compact spacing       | Completed | Shared cards and field groups use reduced spacing defaults; page gaps and paddings are aligned to a compact Tailwind spacing rhythm across screens                                                     |
+| Client and server validation     | Completed | Organization, event, ticket and dynamic registration forms validate in the browser; server actions independently validate with Zod                                                                     |
+| Loading states                   | Completed | Global, dashboard and event-route skeletons use shadcn Skeleton; shared Buttons expose pending spinners for actions                                                                                    |
+| Empty states                     | Completed | Dashboard, participants, ticket setup and admin lists show explanatory empty states with relevant next actions                                                                                         |
+| Clear error messages             | Completed | Field-level errors, inline Alerts and Sonner toasts are mounted globally; route error boundaries provide retry actions                                                                                 |
+| Easy navigation                  | Completed | Dashboard routes, root-linked Gatherly sidebar logo with divider, ordered event workspace, persistent event selector, route-aware breadcrumbs and signed-in homepage identity lead to relevant screens |
+| Mobile navigation                | Completed | Dashboard sidebar uses the shadcn Sheet on mobile and the header trigger opens it; navigation is scoped to the current event                                                                           |
 
 ## 12. shadcn/ui
 
@@ -230,19 +230,19 @@ Source documents:
 
 ## 13. Security and data handling
 
-| Requirement                               | Status                          | Current evidence                                                                                                                                                                                   |
-| ----------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Password hashing                          | Completed                       | Registration hashes passwords with bcrypt; login verifies the hash.                                                                                                                                |
-| Server-side organization ownership checks | Completed                       | Organization actions and queries derive access from the Auth.js session and scope event resources by `organizationId`; CSV export checks ownership too.                                            |
-| Zod validation on server inputs           | Completed                       | Auth, profile, event, admin, ticket, registration-form, landing-page, upload, export and registration inputs are validated at their server boundary.                                               |
-| Secrets outside source code               | Completed                       | `.env*` is ignored except `.env.example`; configuration uses environment variables and no live secret value is committed.                                                                          |
-| Validated environment variables           | Completed                       | [env.ts](./src/lib/env.ts) defines a shared Zod schema for database, Auth.js, app URL, Cloudinary, email and seed-admin settings; database, upload, email and seed code consume its parsed values. |
-| CSV formula escaping                      | Completed                       | [route.ts](./src/app/api/events/[eventId]/participants/export/route.ts) escapes values beginning with `=`, `+`, `-` and `@`.                                                                       |
-| Public page status handling               | Completed                       | [landing-pages.ts](./src/server/queries/landing-pages.ts) serves `PUBLISHED` and `CLOSED`; draft and cancelled events are excluded. Registration actions reject closed events.                     |
-| File upload type and size limits          | Completed                       | Organization logos, event images and registration attachments validate file type and size; registration attachments also check file signatures and total upload size.                              |
-| MongoDB transaction for ticket reservation and registration | Not required / known limitation | Seat counters are rolled back if registration persistence fails; README recommends MongoDB replica-set transactions for production deployments where available.                                      |
-| Private delivery for sensitive registration uploads | Not required / known limitation | Registration files currently use public-delivery Cloudinary URLs; configure private delivery before collecting sensitive documents.                                                                     |
-| Rate limiting                             | Not required / known limitation | The assignment plan excludes rate limiting; add it before production if abuse protection is required.                                                                                              |
+| Requirement                                                 | Status                          | Current evidence                                                                                                                                                                                   |
+| ----------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Password hashing                                            | Completed                       | Registration hashes passwords with bcrypt; login verifies the hash.                                                                                                                                |
+| Server-side organization ownership checks                   | Completed                       | Organization actions and queries derive access from the Auth.js session and scope event resources by `organizationId`; CSV export checks ownership too.                                            |
+| Zod validation on server inputs                             | Completed                       | Auth, profile, event, admin, ticket, registration-form, landing-page, upload, export and registration inputs are validated at their server boundary.                                               |
+| Secrets outside source code                                 | Completed                       | `.env*` is ignored except `.env.example`; configuration uses environment variables and no live secret value is committed.                                                                          |
+| Validated environment variables                             | Completed                       | [env.ts](./src/lib/env.ts) defines a shared Zod schema for database, Auth.js, app URL, Cloudinary, email and seed-admin settings; database, upload, email and seed code consume its parsed values. |
+| CSV formula escaping                                        | Completed                       | [route.ts](./src/app/api/events/[eventId]/participants/export/route.ts) escapes values beginning with `=`, `+`, `-` and `@`.                                                                       |
+| Public page status handling                                 | Completed                       | [landing-pages.ts](./src/server/queries/landing-pages.ts) serves `PUBLISHED` and `CLOSED`; draft and cancelled events are excluded. Registration actions reject closed events.                     |
+| File upload type and size limits                            | Completed                       | Organization logos, event images and registration attachments validate file type and size; registration attachments also check file signatures and total upload size.                              |
+| MongoDB transaction for ticket reservation and registration | Not required / known limitation | Seat counters are rolled back if registration persistence fails; README recommends MongoDB replica-set transactions for production deployments where available.                                    |
+| Private delivery for sensitive registration uploads         | Not required / known limitation | Registration files currently use public-delivery Cloudinary URLs; configure private delivery before collecting sensitive documents.                                                                |
+| Rate limiting                                               | Not required / known limitation | The assignment plan excludes rate limiting; add it before production if abuse protection is required.                                                                                              |
 
 ## 14. Database design
 
@@ -273,7 +273,7 @@ Source documents:
 | Test credentials                        | Completed         | README documents the local admin and organization credentials seeded from `.env.example`; both are explicitly development-only.                                 |
 | Live deployment link                    | Verify externally | No deployment link is present in the repository                                                                                                                 |
 | Demo video                              | Verify externally | No demo video link is present                                                                                                                                   |
-| GitHub repository and commit history    | Completed        | Git remote `origin` points to [Saksham-Kamboj/event-platform](https://github.com/Saksham-Kamboj/event-platform); commit history is present locally.                  |
+| GitHub repository and commit history    | Completed         | Git remote `origin` points to [Saksham-Kamboj/event-platform](https://github.com/Saksham-Kamboj/event-platform); commit history is present locally.             |
 | Seed/demo organization and event        | Completed         | [seed.ts](./scripts/seed.ts) creates the admin and, outside production, an organization, published event, ticket, default registration fields and landing page. |
 
 ## 16. Role-based access control and route registry
@@ -292,7 +292,6 @@ Source documents:
 1. Deploy the application and verify the live link.
 2. Record the required 3–5 minute demo.
 3. Add rate limiting before production use.
-4. Complete and record responsive visual checks at 375px, 768px and 1280px.
 
 The registration transaction and private Cloudinary delivery items above are production follow-ups, not assignment blockers. The GitHub repository and commit history are confirmed in the local Git metadata.
 
