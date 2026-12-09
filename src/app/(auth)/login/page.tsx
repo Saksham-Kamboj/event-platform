@@ -9,7 +9,7 @@ export default async function LoginPage({
   const { created } = await searchParams;
 
   return (
-    <AuthLayout footer="Secure sign-in for your Gatherly organization workspace.">
+    <AuthLayout footer="Secure sign-in to your Gatherly workspace.">
       <LoginForm created={created === "1"} />
     </AuthLayout>
   );

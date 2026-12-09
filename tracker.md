@@ -47,18 +47,18 @@ Source documents:
 
 ## 1. Organization registration and authentication
 
-| Requirement                                        | Status    | Current evidence                                                                                                                                                                                    |
-| -------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Organization sign-up: name, email, phone, password | Completed | [register-form.tsx](./src/components/forms/register-form.tsx), [auth.ts](./src/server/actions/auth.ts), [auth.ts](./src/lib/validations/auth.ts)                                                    |
-| Optional organization description                  | Completed | Registration action stores the description                                                                                                                                                          |
-| Organization logo in sign-up                       | Completed | Optional JPG, PNG or WebP logo is validated and uploaded to Cloudinary during registration; its secure URL is saved with the organization                                                           |
-| Password hashing                                   | Completed | bcrypt with 12 rounds in [auth.ts](./src/server/actions/auth.ts)                                                                                                                                    |
-| Duplicate organization email check                 | Completed | Registration action checks for an existing organization                                                                                                                                             |
-| Login                                              | Completed | Auth.js credentials flow in [auth.ts](./src/auth.ts); login and registration share the responsive layout in [auth-layout.tsx](./src/components/auth/auth-layout.tsx)                                |
-| Logout                                             | Completed | Sign-out form in [layout.tsx](<./src/app/(dashboard)/dashboard/layout.tsx>)                                                                                                                         |
-| Route protection                                   | Completed | The proxy and nested dashboard layouts enforce role-specific routes; organization pages are guarded by the `ORG` role and admin pages by `ADMIN`                                                    |
-| Organization-only dashboard and event access       | Completed | Dashboard queries filter by `organizationId`; [events.ts](./src/server/queries/events.ts) loads only owned events                                                                                   |
-| Organization account activation/deactivation       | Completed | Admin bootstrap via `pnpm seed`; role-checked [organizations page](<./src/app/(dashboard)/dashboard/admin/organizations/page.tsx>) and server action manage status. Sessions recheck active status. |
+| Requirement                                        | Status    | Current evidence                                                                                                                                                                                        |
+| -------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organization sign-up: name, email, phone, password | Completed | [register-form.tsx](./src/components/forms/register-form.tsx), [auth.ts](./src/server/actions/auth.ts), [auth.ts](./src/lib/validations/auth.ts)                                                        |
+| Optional organization description                  | Completed | Registration action stores the description                                                                                                                                                              |
+| Organization logo in sign-up                       | Completed | Optional JPG, PNG or WebP logo is validated and uploaded to Cloudinary during registration; its secure URL is saved with the organization                                                               |
+| Password hashing                                   | Completed | bcrypt with 12 rounds in [auth.ts](./src/server/actions/auth.ts)                                                                                                                                        |
+| Duplicate organization email check                 | Completed | Registration action checks for an existing organization                                                                                                                                                 |
+| Login                                              | Completed | Shared Auth.js credentials flow in [auth.ts](./src/auth.ts) identifies the account role; login and registration share the responsive layout in [auth-layout.tsx](./src/components/auth/auth-layout.tsx) |
+| Logout                                             | Completed | Sign-out form in [layout.tsx](<./src/app/(dashboard)/dashboard/layout.tsx>)                                                                                                                             |
+| Route protection                                   | Completed | The proxy and nested dashboard layouts enforce role-specific routes; organization pages are guarded by the `ORG` role and admin pages by `ADMIN`                                                        |
+| Organization-only dashboard and event access       | Completed | Dashboard queries filter by `organizationId`; [events.ts](./src/server/queries/events.ts) loads only owned events                                                                                       |
+| Organization account activation/deactivation       | Completed | Admin bootstrap via `pnpm seed`; role-checked [organizations page](<./src/app/(dashboard)/dashboard/admin/organizations/page.tsx>) and server action manage status. Sessions recheck active status.     |
 
 ## 2. Organization dashboard
 
@@ -186,14 +186,14 @@ Source documents:
 
 ## 10. Admin panel
 
-| Requirement                       | Status    | Current evidence                                                                                                    |
-| --------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------- |
-| Separate admin login              | Completed | `/admin/login` uses an administrator-only Auth.js credentials provider; organization sign-in rejects admin accounts |
-| View all organizations            | Completed | Role-checked admin query and organization table at `/dashboard/admin/organizations`                                 |
-| View all events                   | Completed | Admin event list at `/dashboard/admin/events`, paginated across the platform                                        |
-| View platform registration totals | Completed | Admin overview reports organization, event and registration counts                                                  |
-| Activate/deactivate organizations | Completed | Admin-only action updates organization access; Auth.js sessions recheck active status                               |
-| Take down inappropriate events    | Completed | Admin-only action sets published/closed events to `CANCELLED`, hides the public page and preserves registrations    |
+| Requirement                       | Status    | Current evidence                                                                                                                                                          |
+| --------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Admin login                       | Completed | Organizations and admins use the shared `/login` form; Auth.js assigns the role and dashboard access is enforced server-side. Legacy `/admin/login` redirects to `/login` |
+| View all organizations            | Completed | Role-checked admin query and organization table at `/dashboard/admin/organizations`                                                                                       |
+| View all events                   | Completed | Admin event list at `/dashboard/admin/events`, paginated across the platform                                                                                              |
+| View platform registration totals | Completed | Admin overview reports organization, event and registration counts                                                                                                        |
+| Activate/deactivate organizations | Completed | Admin-only action updates organization access; Auth.js sessions recheck active status                                                                                     |
+| Take down inappropriate events    | Completed | Admin-only action sets published/closed events to `CANCELLED`, hides the public page and preserves registrations                                                          |
 
 ## 11. UI/UX
 

@@ -4,7 +4,6 @@ import { useState, useTransition, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getRoleHome } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -19,13 +18,9 @@ import { Input } from "@/components/ui/input";
 
 type LoginFormProps = {
   created?: boolean;
-  adminOnly?: boolean;
 };
 
-export function LoginForm({
-  created = false,
-  adminOnly = false,
-}: LoginFormProps) {
+export function LoginForm({ created = false }: LoginFormProps) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -37,20 +32,17 @@ export function LoginForm({
 
     startTransition(async () => {
       try {
-        const result = await signIn(
-          adminOnly ? "admin-credentials" : "credentials",
-          {
-            email: form.get("email"),
-            password: form.get("password"),
-            redirect: false,
-          },
-        );
+        const result = await signIn("credentials", {
+          email: form.get("email"),
+          password: form.get("password"),
+          redirect: false,
+        });
         if (result?.error) {
           setError("Email or password is incorrect");
           return;
         }
 
-        router.push(getRoleHome(adminOnly ? "ADMIN" : "ORG"));
+        router.push(routes.dashboard.home);
       } catch {
         setError("Unable to sign in right now. Please try again.");
       }
@@ -61,13 +53,9 @@ export function LoginForm({
     <form onSubmit={submit} className="w-full">
       <FieldGroup className="gap-4">
         <div className="flex flex-col items-center gap-2 text-center">
-          <h1 className="text-2xl font-bold">
-            {adminOnly ? "Platform administrator" : "Welcome back"}
-          </h1>
+          <h1 className="text-2xl font-bold">Welcome back</h1>
           <p className="text-balance text-muted-foreground">
-            {adminOnly
-              ? "Sign in to manage the Gatherly platform."
-              : "Sign in to your Gatherly organizer account."}
+            Sign in to your Gatherly account.
           </p>
         </div>
         {created && (
@@ -106,34 +94,13 @@ export function LoginForm({
           </Button>
         </Field>
         <FieldDescription className="text-center">
-          {adminOnly ? (
-            <>
-              Organization account?{" "}
-              <Link
-                className="font-medium text-primary"
-                href={routes.auth.login}
-              >
-                Sign in here
-              </Link>
-            </>
-          ) : (
-            <>
-              New to Gatherly?{" "}
-              <Link
-                className="font-medium text-primary"
-                href={routes.auth.register}
-              >
-                Create an account
-              </Link>
-              <span className="mx-1">·</span>
-              <Link
-                className="font-medium text-primary"
-                href={routes.auth.adminLogin}
-              >
-                Platform admin
-              </Link>
-            </>
-          )}
+          New to Gatherly?{" "}
+          <Link
+            className="font-medium text-primary"
+            href={routes.auth.register}
+          >
+            Create an account
+          </Link>
         </FieldDescription>
       </FieldGroup>
     </form>

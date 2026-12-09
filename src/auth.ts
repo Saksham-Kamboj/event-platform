@@ -9,10 +9,8 @@ import { routes } from "@/lib/routes";
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
   pages: { signIn: routes.auth.login },
-  providers: (["ORG", "ADMIN"] as const).map((role) =>
+  providers: [
     Credentials({
-      id: role === "ADMIN" ? "admin-credentials" : "credentials",
-      name: role === "ADMIN" ? "Platform administrator" : "Organization",
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
@@ -24,7 +22,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const user = await OrganizationModel.findOne({
           email: parsed.data.email,
         }).select("+passwordHash");
-        if (!user || !user.isActive || user.role !== role) return null;
+        if (!user || !user.isActive) return null;
         const valid = await bcrypt.compare(
           parsed.data.password,
           user.passwordHash,
@@ -38,7 +36,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         };
       },
     }),
-  ),
+  ],
   callbacks: {
     jwt({ token, user }) {
       if (user) {

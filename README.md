@@ -44,8 +44,9 @@ To bootstrap the platform administrator, set `ADMIN_NAME`, `ADMIN_EMAIL`,
 pnpm seed
 ```
 
-Organization accounts sign in at `/login`. Platform administrators sign in at
-`/admin/login` and manage organization access at
+Organization accounts and platform administrators sign in at `/login`; the
+account role determines the dashboard they can access. The legacy `/admin/login`
+URL redirects to `/login`. Platform administrators manage organization access at
 `/dashboard/admin/organizations`. Ensure the MongoDB Atlas Network Access list
 allows your current IP before running the seed command.
 
@@ -100,7 +101,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Participant search, ticket/date filters, paginated results and a detail view of submitted custom answers
 - Organization-checked CSV export with ticket categories, custom answers and spreadsheet formula escaping
 - Event cancellation as an ownership-checked status change that preserves registrations
-- Separate organization and platform-admin sign-in, with role-specific credentials
+- Shared organization and platform-admin sign-in, with role-based dashboard access
 - Admin overview with platform totals, all-organization access controls, and a paginated event review/takedown list
 - Responsive dashboard navigation, route loading skeletons, field-level registration validation, and global form feedback toasts
 

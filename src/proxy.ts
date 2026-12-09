@@ -5,6 +5,10 @@ import { routes } from "@/lib/routes";
 export default auth((request) => {
   const user = request.auth?.user;
   const path = request.nextUrl.pathname;
+  if (path === routes.auth.adminLogin) {
+    return Response.redirect(new URL(routes.auth.login, request.nextUrl));
+  }
+
   const isDashboardPath =
     path === routes.dashboard.home ||
     path.startsWith(`${routes.dashboard.home}/`);
@@ -22,9 +26,7 @@ export default auth((request) => {
   }
 
   if (
-    (path === routes.auth.login ||
-      path === routes.auth.register ||
-      path === routes.auth.adminLogin) &&
+    (path === routes.auth.login || path === routes.auth.register) &&
     user?.orgId &&
     isAppRole(user.role)
   )
