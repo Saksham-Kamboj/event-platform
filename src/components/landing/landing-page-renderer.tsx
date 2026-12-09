@@ -49,9 +49,9 @@ export function LandingPageRenderer({
 
   return (
     <main className="min-h-screen bg-background text-foreground" style={style}>
-      <header className="border-b border-border bg-card px-6 py-4">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 font-semibold">
-          {event.logoUrl && (
+      {event.logoUrl && (
+        <header className="border-b border-border bg-card px-6 py-4">
+          <div className="mx-auto flex max-w-6xl items-center">
             <Image
               src={event.logoUrl}
               alt={`${event.name} logo`}
@@ -60,10 +60,9 @@ export function LandingPageRenderer({
               unoptimized
               className="size-10 rounded-md object-cover"
             />
-          )}
-          <span>{event.name}</span>
-        </div>
-      </header>
+          </div>
+        </header>
+      )}
       {landingPage.template === "classic" ? (
         <section className="relative isolate overflow-hidden bg-(--landing-primary) px-6 py-16 text-white md:py-24">
           {heroImage && (
