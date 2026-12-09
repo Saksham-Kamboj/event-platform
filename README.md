@@ -99,6 +99,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Event cancellation as an ownership-checked status change that preserves registrations
 - Separate organization and platform-admin sign-in, with role-specific credentials
 - Admin overview with platform totals, all-organization access controls, and a paginated event review/takedown list
+- Responsive dashboard navigation, route loading skeletons, field-level registration validation, and global form feedback toasts
 
 ## Remaining work / known limitations
 

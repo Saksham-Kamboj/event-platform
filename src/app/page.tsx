@@ -6,126 +6,148 @@ import {
   Globe2,
   Ticket,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white">
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
+    <main className="min-h-svh bg-background">
+      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
         <Link href="/" className="text-2xl font-bold">
-          Gatherly<span className="text-indigo-600">.</span>
+          Gatherly<span className="text-primary">.</span>
         </Link>
-        <nav className="flex items-center gap-3">
-          <Link href="/login" className="btn btn-secondary">
-            Log in
-          </Link>
-          <Link href="/register" className="btn btn-primary">
-            Get started <ArrowRight size={16} />
-          </Link>
+        <nav aria-label="Main navigation" className="flex items-center gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link href="/login">Log in</Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link href="/register">
+              Get started <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
         </nav>
       </header>
-      <section className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-2 lg:py-28">
+
+      <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:py-24">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">
-            <span className="h-2 w-2 rounded-full bg-indigo-600" /> THE EVENT
-            PLATFORM FOR TEAMS
-          </div>
-          <h1 className="mt-6 text-5xl font-bold leading-tight tracking-tight text-slate-950 md:text-6xl">
+          <Badge variant="secondary" className="gap-2 px-3 py-1.5">
+            <span
+              aria-hidden="true"
+              className="size-2 rounded-full bg-primary"
+            />
+            THE EVENT PLATFORM FOR TEAMS
+          </Badge>
+          <h1 className="mt-6 text-4xl leading-tight font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
             Bring your next big event{" "}
-            <span className="text-indigo-600">to life.</span>
+            <span className="text-primary">to life.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
+          <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">
             Create beautiful event pages, collect registrations and manage every
             attendee — all from one simple workspace.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/register" className="btn btn-primary px-5 py-3">
-              Create your first event <ArrowRight size={17} />
-            </Link>
-            <Link href="/login" className="btn btn-secondary px-5 py-3">
-              Explore dashboard
-            </Link>
+            <Button asChild size="lg">
+              <Link href="/register">
+                Create your first event <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/login">Explore dashboard</Link>
+            </Button>
           </div>
-          <div className="mt-10 flex flex-wrap gap-5 text-sm text-slate-500">
+          <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground">
             <span className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-600" /> Free
-              registrations
+              <CheckCircle2
+                aria-hidden="true"
+                className="size-4 text-accent-foreground"
+              />
+              Free registrations
             </span>
             <span className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-600" /> No code
-              required
+              <CheckCircle2
+                aria-hidden="true"
+                className="size-4 text-accent-foreground"
+              />
+              No code required
             </span>
           </div>
         </div>
-        <div className="relative">
-          <div className="absolute -inset-5 rounded-2xl bg-indigo-100/70 blur-2xl" />
-          <div className="relative rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl shadow-indigo-100">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div>
-                <p className="text-xs text-slate-500">EVENT OVERVIEW</p>
-                <p className="mt-1 font-semibold">Your workspace</p>
-              </div>
-              <span className="rounded-md bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                Live preview
-              </span>
+
+        <Card
+          variant="interactive"
+          className="relative gap-0 overflow-hidden p-4 shadow-xl sm:p-5"
+        >
+          <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border p-0 pb-4">
+            <div>
+              <p className="text-xs text-muted-foreground">EVENT OVERVIEW</p>
+              <p className="mt-1 font-semibold">Your workspace</p>
             </div>
-            <div className="grid grid-cols-3 gap-3 py-5">
+            <Badge variant="success">Live preview</Badge>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="grid grid-cols-1 gap-3 py-5 sm:grid-cols-3">
               {[
                 ["Events", "12"],
                 ["Registrations", "1,284"],
                 ["Published", "08"],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-xl bg-slate-50 p-3">
-                  <p className="text-xs text-slate-500">{label}</p>
-                  <p className="mt-2 text-2xl font-bold">{value}</p>
-                </div>
+                <Card key={label} variant="muted" className="gap-1 p-3">
+                  <p className="text-xs text-muted-foreground">{label}</p>
+                  <p className="text-2xl font-bold">{value}</p>
+                </Card>
               ))}
             </div>
-            <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-700 p-6 text-white">
-              <p className="text-xs font-semibold tracking-widest text-indigo-100">
+            <div className="overflow-hidden rounded-lg bg-linear-to-br from-primary via-primary to-chart-5 p-5 text-primary-foreground sm:p-6">
+              <p className="text-xs font-semibold tracking-widest opacity-80">
                 FEATURED EVENT
               </p>
-              <h3 className="mt-5 text-3xl font-bold">
-                Future of Work
-                <br />
-                Summit 2027
-              </h3>
-              <p className="mt-3 text-sm text-indigo-100">
+              <h2 className="mt-5 text-2xl font-bold sm:text-3xl">
+                Future of Work Summit 2027
+              </h2>
+              <p className="mt-3 text-sm opacity-85">
                 Ideas, people and possibilities — together.
               </p>
-              <div className="mt-8 flex items-center justify-between">
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
                 <span className="flex items-center gap-2 text-sm">
-                  <CalendarDays size={16} /> 18 Feb 2027
+                  <CalendarDays aria-hidden="true" className="size-4" />
+                  18 Feb 2027
                 </span>
-                <span className="rounded-lg bg-white px-3 py-2 text-xs font-bold text-indigo-700">
+                <span className="rounded-md bg-card px-3 py-2 text-xs font-bold text-primary">
                   Register now
                 </span>
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-100 p-4">
-              <div className="flex items-center gap-3">
-                <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600">
-                  <Ticket size={18} />
-                </div>
-                <div>
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-border p-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="rounded-md bg-accent p-2 text-accent-foreground">
+                  <Ticket aria-hidden="true" className="size-5" />
+                </span>
+                <div className="min-w-0">
                   <p className="text-sm font-semibold">Registration activity</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     Live attendee management
                   </p>
                 </div>
               </div>
-              <Globe2 className="text-slate-400" />
+              <Globe2
+                aria-hidden="true"
+                className="size-5 shrink-0 text-muted-foreground"
+              />
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </section>
-      <section className="border-t border-slate-100 bg-slate-50 py-14">
-        <div className="mx-auto max-w-7xl px-6 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600">
+
+      <section className="border-t border-border bg-muted/50 py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
+          <p className="text-sm font-semibold uppercase tracking-widest text-primary">
             Everything in one place
           </p>
-          <h2 className="mt-3 text-3xl font-bold">
+          <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
             From first idea to final attendee
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-slate-600">
+          <p className="mx-auto mt-3 max-w-2xl text-base text-muted-foreground">
             A clear workflow for creating, publishing and managing events
             without juggling multiple tools.
           </p>

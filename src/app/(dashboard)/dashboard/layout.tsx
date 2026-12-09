@@ -43,7 +43,7 @@ export default async function DashboardLayout({
               : "Gatherly workspace"
           }
         />
-        <div className="mx-auto min-h-0 w-full max-w-7xl flex-1 overflow-y-auto p-3">
+        <div className="min-h-0 w-full min-w-0 flex-1 overflow-y-auto p-3">
           {children}
         </div>
       </SidebarInset>

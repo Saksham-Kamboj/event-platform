@@ -9,7 +9,14 @@ import {
 } from "lucide-react";
 import { RegistrationTrendChart } from "@/components/dashboard/registration-trend-chart";
 import { CommonTable } from "@/components/shared/common-table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
 import { getEventManagementOverview } from "@/server/queries/event-management";
@@ -32,16 +39,23 @@ export default async function EventOverview({
   ];
   return (
     <>
-      <Link href="/dashboard" className="text-sm text-indigo-600">
+      <Link
+        href="/dashboard#events"
+        className="text-sm text-primary hover:underline"
+      >
         ← All events
       </Link>
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="rounded-md bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+          <Badge
+            variant={
+              data.event.status === "PUBLISHED" ? "success" : "secondary"
+            }
+          >
             {data.event.status}
-          </span>
+          </Badge>
           <h1 className="mt-3 text-3xl font-bold">{data.event.name}</h1>
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-muted-foreground">
             {formatDate(data.event.date)} · {data.event.startTime}
           </p>
         </div>
@@ -61,12 +75,16 @@ export default async function EventOverview({
           </Button>
         )}
       </div>
-      <nav className="mt-7 flex gap-5 overflow-x-auto border-b border-slate-200 text-sm">
+      <nav
+        aria-label="Event sections"
+        className="mt-7 flex gap-5 overflow-x-auto border-b border-border text-sm"
+      >
         {tabs.map((tab) => (
           <Link
             key={tab}
             href={`/dashboard/events/${eventId}/${tab}`}
-            className={`border-b-2 pb-3 capitalize ${tab === "overview" ? "border-indigo-600 font-semibold text-indigo-600" : "border-transparent text-slate-500"}`}
+            aria-current={tab === "overview" ? "page" : undefined}
+            className={`border-b-2 px-1 pb-3 capitalize ${tab === "overview" ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
           >
             {tab}
           </Link>
@@ -113,40 +131,58 @@ export default async function EventOverview({
             <CardTitle>Registrations by ticket</CardTitle>
           </CardHeader>
           <CardContent>
-            <CommonTable
-              rows={data.tickets}
-              getRowKey={(ticket) => ticket.id}
-              columns={[
-                {
-                  id: "ticket",
-                  header: "Ticket category",
-                  cell: (ticket) => ticket.name,
-                  cellClassName: "font-medium",
-                },
-                {
-                  id: "registrations",
-                  header: "Registrations",
-                  cell: (ticket) => ticket.registrations,
-                },
-                {
-                  id: "capacity",
-                  header: "Capacity",
-                  cell: (ticket) => ticket.quantity,
-                },
-                {
-                  id: "remaining",
-                  header: "Remaining",
-                  cell: (ticket) => ticket.remaining,
-                },
-              ]}
-              emptyMessage="No ticket categories yet."
-            />
+            {data.tickets.length > 0 ? (
+              <CommonTable
+                rows={data.tickets}
+                getRowKey={(ticket) => ticket.id}
+                columns={[
+                  {
+                    id: "ticket",
+                    header: "Ticket category",
+                    cell: (ticket) => ticket.name,
+                    cellClassName: "font-medium",
+                  },
+                  {
+                    id: "registrations",
+                    header: "Registrations",
+                    cell: (ticket) => ticket.registrations,
+                  },
+                  {
+                    id: "capacity",
+                    header: "Capacity",
+                    cell: (ticket) => ticket.quantity,
+                  },
+                  {
+                    id: "remaining",
+                    header: "Remaining",
+                    cell: (ticket) => ticket.remaining,
+                  },
+                ]}
+                emptyMessage="No ticket categories yet."
+              />
+            ) : (
+              <div className="rounded-lg bg-muted/60 px-4 py-8 text-center">
+                <p className="text-sm text-muted-foreground">
+                  No ticket categories have been added to this event.
+                </p>
+                <Button asChild size="sm" variant="outline" className="mt-4">
+                  <Link href={`/dashboard/events/${eventId}/tickets`}>
+                    Set up tickets
+                  </Link>
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
-      <div className="surface mt-6 p-6">
-        <h2 className="font-bold">Next steps</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Next steps</CardTitle>
+          <CardDescription>
+            Continue setting up your event or review its attendees.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2">
           {[
             {
               name: "Design your landing page",
@@ -172,14 +208,14 @@ export default async function EventOverview({
             <Link
               key={item.href}
               href={`/dashboard/events/${eventId}/${item.href}`}
-              className="rounded-xl border border-slate-200 p-4 hover:border-indigo-300"
+              className="rounded-lg border border-border p-4 transition-colors hover:border-primary/40 hover:bg-muted/40"
             >
               <p className="font-semibold">{item.name} →</p>
-              <p className="mt-1 text-sm text-slate-500">{item.desc}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{item.desc}</p>
             </Link>
           ))}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </>
   );
 }

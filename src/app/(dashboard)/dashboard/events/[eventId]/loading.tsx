@@ -1,13 +1,32 @@
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+
 export default function Loading() {
   return (
-    <div className="animate-pulse">
-      <div className="h-8 w-64 rounded bg-slate-200" />
-      <div className="mt-7 h-12 rounded bg-slate-200" />
-      <div className="mt-7 grid gap-4 md:grid-cols-3">
-        {[1, 2, 3].map((n) => (
-          <div key={n} className="h-32 rounded-xl bg-slate-200" />
+    <div
+      role="status"
+      aria-label="Loading event workspace"
+      className="space-y-6"
+    >
+      <Skeleton className="h-8 w-64 max-w-full" />
+      <Skeleton className="h-12 w-full" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[1, 2, 3, 4].map((index) => (
+          <Card key={index}>
+            <CardHeader>
+              <Skeleton className="h-4 w-28" />
+            </CardHeader>
+            <CardContent>
+              <Skeleton className="h-8 w-20" />
+            </CardContent>
+          </Card>
         ))}
       </div>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <Skeleton className="h-72" />
+        <Skeleton className="h-72" />
+      </div>
+      <span className="sr-only">Loading event workspace…</span>
     </div>
   );
 }

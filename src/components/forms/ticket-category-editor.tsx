@@ -30,6 +30,7 @@ type TicketCategory = {
 type TicketCategoryDraft = Omit<TicketCategory, "quantity"> & {
   quantity: string;
 };
+type TicketField = "name" | "description" | "quantity";
 
 type Props = {
   eventId: string;
@@ -59,17 +60,25 @@ export function TicketCategoryEditor({
   const [newCategory, setNewCategory] = useState(emptyCategory);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<
+    Record<string, Partial<Record<TicketField, string>>>
+  >({});
 
-  function updateCategory(
-    id: string,
-    key: "name" | "description" | "quantity",
-    value: string,
-  ) {
+  function clearFieldError(categoryId: string, field: TicketField) {
+    setFieldErrors((current) => {
+      const nextErrors = { ...current[categoryId] };
+      delete nextErrors[field];
+      return { ...current, [categoryId]: nextErrors };
+    });
+  }
+
+  function updateCategory(id: string, key: TicketField, value: string) {
     setCategories((current) =>
       current.map((category) =>
         category.id === id ? { ...category, [key]: value } : category,
       ),
     );
+    clearFieldError(id, key);
     setError("");
   }
 
@@ -80,14 +89,30 @@ export function TicketCategoryEditor({
     setError("");
     const parsed = ticketCategoryInputSchema.safeParse(category);
     if (!parsed.success) {
-      const message =
-        parsed.error.issues[0]?.message ?? "Check the ticket category";
-      setError(message);
-      toast.error(message);
+      const key = categoryId ?? "new";
+      const nextErrors: Partial<Record<TicketField, string>> = {};
+      for (const issue of parsed.error.issues) {
+        const field = issue.path[0];
+        if (
+          (field === "name" ||
+            field === "description" ||
+            field === "quantity") &&
+          !nextErrors[field]
+        ) {
+          nextErrors[field] = issue.message;
+        }
+      }
+      setFieldErrors((current) => ({ ...current, [key]: nextErrors }));
+      toast.error("Please review the highlighted ticket fields.");
       return;
     }
 
     const pendingKey = categoryId ?? "new";
+    setFieldErrors((current) => {
+      const nextErrors = { ...current };
+      delete nextErrors[pendingKey];
+      return nextErrors;
+    });
     setPending(pendingKey);
     try {
       const result = await saveTicketCategory(eventId, categoryId, parsed.data);
@@ -179,6 +204,12 @@ export function TicketCategoryEditor({
                     value={category.name}
                     maxLength={80}
                     disabled={pending !== null}
+                    aria-invalid={Boolean(fieldErrors[category.id]?.name)}
+                    aria-describedby={
+                      fieldErrors[category.id]?.name
+                        ? `${id}-name-error`
+                        : undefined
+                    }
                     onChange={(event) =>
                       updateCategory(
                         category.id,
@@ -187,6 +218,15 @@ export function TicketCategoryEditor({
                       )
                     }
                   />
+                  {fieldErrors[category.id]?.name && (
+                    <p
+                      id={`${id}-name-error`}
+                      role="alert"
+                      className="text-sm text-destructive"
+                    >
+                      {fieldErrors[category.id].name}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor={`${id}-quantity`}>Ticket quantity</Label>
@@ -198,6 +238,12 @@ export function TicketCategoryEditor({
                     step={1}
                     value={category.quantity}
                     disabled={pending !== null}
+                    aria-invalid={Boolean(fieldErrors[category.id]?.quantity)}
+                    aria-describedby={
+                      fieldErrors[category.id]?.quantity
+                        ? `${id}-quantity-error`
+                        : undefined
+                    }
                     onChange={(event) =>
                       updateCategory(
                         category.id,
@@ -206,6 +252,15 @@ export function TicketCategoryEditor({
                       )
                     }
                   />
+                  {fieldErrors[category.id]?.quantity && (
+                    <p
+                      id={`${id}-quantity-error`}
+                      role="alert"
+                      className="text-sm text-destructive"
+                    >
+                      {fieldErrors[category.id].quantity}
+                    </p>
+                  )}
                   <p className="text-xs text-muted-foreground">
                     Cannot be lower than {category.soldCount} tickets already
                     sold.
@@ -220,6 +275,12 @@ export function TicketCategoryEditor({
                   maxLength={500}
                   rows={3}
                   disabled={pending !== null}
+                  aria-invalid={Boolean(fieldErrors[category.id]?.description)}
+                  aria-describedby={
+                    fieldErrors[category.id]?.description
+                      ? `${id}-description-error`
+                      : undefined
+                  }
                   onChange={(event) =>
                     updateCategory(
                       category.id,
@@ -229,6 +290,15 @@ export function TicketCategoryEditor({
                   }
                   placeholder="What does this ticket include?"
                 />
+                {fieldErrors[category.id]?.description && (
+                  <p
+                    id={`${id}-description-error`}
+                    role="alert"
+                    className="text-sm text-destructive"
+                  >
+                    {fieldErrors[category.id].description}
+                  </p>
+                )}
               </div>
               <div className="flex justify-end">
                 <Button
@@ -270,16 +340,30 @@ export function TicketCategoryEditor({
                 value={newCategory.name}
                 maxLength={80}
                 disabled={pending !== null}
+                aria-invalid={Boolean(fieldErrors.new?.name)}
+                aria-describedby={
+                  fieldErrors.new?.name ? "new-ticket-name-error" : undefined
+                }
                 onChange={(event) => {
                   const name = event.currentTarget.value;
                   setNewCategory((current) => ({
                     ...current,
                     name,
                   }));
+                  clearFieldError("new", "name");
                   setError("");
                 }}
                 placeholder="Student pass"
               />
+              {fieldErrors.new?.name && (
+                <p
+                  id="new-ticket-name-error"
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
+                  {fieldErrors.new.name}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="new-ticket-quantity">Ticket quantity</Label>
@@ -291,15 +375,31 @@ export function TicketCategoryEditor({
                 step={1}
                 value={newCategory.quantity}
                 disabled={pending !== null}
+                aria-invalid={Boolean(fieldErrors.new?.quantity)}
+                aria-describedby={
+                  fieldErrors.new?.quantity
+                    ? "new-ticket-quantity-error"
+                    : undefined
+                }
                 onChange={(event) => {
                   const quantity = event.currentTarget.value;
                   setNewCategory((current) => ({
                     ...current,
                     quantity,
                   }));
+                  clearFieldError("new", "quantity");
                   setError("");
                 }}
               />
+              {fieldErrors.new?.quantity && (
+                <p
+                  id="new-ticket-quantity-error"
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
+                  {fieldErrors.new.quantity}
+                </p>
+              )}
             </div>
           </div>
           <div className="space-y-2">
@@ -310,16 +410,32 @@ export function TicketCategoryEditor({
               maxLength={500}
               rows={3}
               disabled={pending !== null}
+              aria-invalid={Boolean(fieldErrors.new?.description)}
+              aria-describedby={
+                fieldErrors.new?.description
+                  ? "new-ticket-description-error"
+                  : undefined
+              }
               onChange={(event) => {
                 const description = event.currentTarget.value;
                 setNewCategory((current) => ({
                   ...current,
                   description,
                 }));
+                clearFieldError("new", "description");
                 setError("");
               }}
               placeholder="What does this ticket include?"
             />
+            {fieldErrors.new?.description && (
+              <p
+                id="new-ticket-description-error"
+                role="alert"
+                className="text-sm text-destructive"
+              >
+                {fieldErrors.new.description}
+              </p>
+            )}
           </div>
           <div className="flex justify-end">
             <Button

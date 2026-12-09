@@ -22,6 +22,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
@@ -31,6 +32,11 @@ type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
 
 export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
   const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
+  function closeMobileNavigation() {
+    if (isMobile) setOpenMobile(false);
+  }
+
   const [route, section, routeEventId, routeEventSection] = pathname
     .split("/")
     .filter(Boolean);
@@ -79,24 +85,28 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
               eventSection !== undefined &&
               ["overview", "builder", "form"].includes(eventSection),
           },
-          {
-            title: "Participants",
-            url: eventHref ? `${eventHref}/participants` : eventListHref,
-            icon: Users,
-            isActive: eventSection === "participants",
-          },
-          {
-            title: "Tickets",
-            url: eventHref ? `${eventHref}/tickets` : eventListHref,
-            icon: Ticket,
-            isActive: eventSection === "tickets",
-          },
-          {
-            title: "Settings",
-            url: eventHref ? `${eventHref}/settings` : eventListHref,
-            icon: Settings,
-            isActive: eventSection === "settings",
-          },
+          ...(eventHref
+            ? [
+                {
+                  title: "Participants",
+                  url: `${eventHref}/participants`,
+                  icon: Users,
+                  isActive: eventSection === "participants",
+                },
+                {
+                  title: "Tickets",
+                  url: `${eventHref}/tickets`,
+                  icon: Ticket,
+                  isActive: eventSection === "tickets",
+                },
+                {
+                  title: "Settings",
+                  url: `${eventHref}/settings`,
+                  icon: Settings,
+                  isActive: eventSection === "settings",
+                },
+              ]
+            : []),
         ];
 
   return (
@@ -108,7 +118,7 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
               asChild
               className="data-[slot=sidebar-menu-button]:p-1.5!"
             >
-              <Link href="/dashboard">
+              <Link href="/dashboard" onClick={closeMobileNavigation}>
                 <Command className="size-5!" />
                 <span className="text-base font-semibold">Gatherly</span>
               </Link>
@@ -126,6 +136,7 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
               >
                 <Link
                   href="/dashboard/events/new"
+                  onClick={closeMobileNavigation}
                   aria-current={
                     pathname === "/dashboard/events/new" ? "page" : undefined
                   }
@@ -148,6 +159,7 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
                 >
                   <Link
                     href={item.url}
+                    onClick={closeMobileNavigation}
                     aria-current={item.isActive ? "page" : undefined}
                   >
                     <item.icon />

@@ -3,6 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { registerOrganization } from "@/server/actions/auth";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,33 +15,59 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { registerSchema } from "@/lib/validations/auth";
 
 export function RegisterForm() {
   const router = useRouter();
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setError("");
+    setFieldErrors({});
+
+    const parsed = registerSchema.safeParse(Object.fromEntries(form.entries()));
+    if (!parsed.success) {
+      const nextErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? "");
+        if (key && !nextErrors[key]) nextErrors[key] = issue.message;
+      }
+      setFieldErrors(nextErrors);
+      toast.error("Please review the highlighted fields.");
+      return;
+    }
 
     startTransition(async () => {
       try {
-        const result = await registerOrganization(Object.fromEntries(form));
+        const result = await registerOrganization(parsed.data);
         if (!result.ok) {
           setError(result.error);
+          toast.error(result.error);
           return;
         }
 
         router.push("/login?created=1");
       } catch {
-        setError("Unable to create your account right now. Please try again.");
+        const message =
+          "Unable to create your account right now. Please try again.";
+        setError(message);
+        toast.error(message);
       }
     });
   }
   return (
-    <form onSubmit={submit} className="w-full">
+    <form
+      onSubmit={submit}
+      onChange={() => {
+        setError("");
+        setFieldErrors({});
+      }}
+      className="w-full"
+    >
       <FieldGroup className="gap-4">
         <div className="flex flex-col items-center gap-2 text-center">
           <h1 className="text-2xl font-bold">Create your organization</h1>
@@ -56,8 +83,19 @@ export function RegisterForm() {
             autoComplete="organization"
             required
             minLength={2}
+            aria-invalid={Boolean(fieldErrors.organizationName)}
+            aria-describedby={
+              fieldErrors.organizationName
+                ? "organization-name-error"
+                : undefined
+            }
             placeholder="Acme Events"
           />
+          {fieldErrors.organizationName && (
+            <FieldError id="organization-name-error">
+              {fieldErrors.organizationName}
+            </FieldError>
+          )}
         </Field>
         <Field>
           <FieldLabel htmlFor="organization-email">Work email</FieldLabel>
@@ -67,8 +105,17 @@ export function RegisterForm() {
             type="email"
             autoComplete="email"
             required
+            aria-invalid={Boolean(fieldErrors.email)}
+            aria-describedby={
+              fieldErrors.email ? "organization-email-error" : undefined
+            }
             placeholder="you@company.com"
           />
+          {fieldErrors.email && (
+            <FieldError id="organization-email-error">
+              {fieldErrors.email}
+            </FieldError>
+          )}
         </Field>
         <Field>
           <FieldLabel htmlFor="organization-phone">Phone</FieldLabel>
@@ -80,8 +127,17 @@ export function RegisterForm() {
             required
             minLength={7}
             maxLength={20}
+            aria-invalid={Boolean(fieldErrors.phone)}
+            aria-describedby={
+              fieldErrors.phone ? "organization-phone-error" : undefined
+            }
             placeholder="+91 98765 43210"
           />
+          {fieldErrors.phone && (
+            <FieldError id="organization-phone-error">
+              {fieldErrors.phone}
+            </FieldError>
+          )}
         </Field>
         <Field>
           <FieldLabel htmlFor="organization-logo">
@@ -91,8 +147,17 @@ export function RegisterForm() {
             id="organization-logo"
             name="logoUrl"
             type="url"
+            aria-invalid={Boolean(fieldErrors.logoUrl)}
+            aria-describedby={
+              fieldErrors.logoUrl ? "organization-logo-error" : undefined
+            }
             placeholder="https://example.com/logo.png"
           />
+          {fieldErrors.logoUrl && (
+            <FieldError id="organization-logo-error">
+              {fieldErrors.logoUrl}
+            </FieldError>
+          )}
         </Field>
         <Field>
           <FieldLabel htmlFor="organization-password">Password</FieldLabel>
@@ -104,8 +169,17 @@ export function RegisterForm() {
             required
             minLength={8}
             maxLength={72}
+            aria-invalid={Boolean(fieldErrors.password)}
+            aria-describedby={
+              fieldErrors.password ? "organization-password-error" : undefined
+            }
             placeholder="8 to 72 characters"
           />
+          {fieldErrors.password && (
+            <FieldError id="organization-password-error">
+              {fieldErrors.password}
+            </FieldError>
+          )}
         </Field>
         <Field>
           <FieldLabel htmlFor="organization-description">
@@ -118,8 +192,19 @@ export function RegisterForm() {
             id="organization-description"
             name="description"
             rows={2}
+            aria-invalid={Boolean(fieldErrors.description)}
+            aria-describedby={
+              fieldErrors.description
+                ? "organization-description-error"
+                : undefined
+            }
             placeholder="Tell attendees about your organization"
           />
+          {fieldErrors.description && (
+            <FieldError id="organization-description-error">
+              {fieldErrors.description}
+            </FieldError>
+          )}
         </Field>
         {error && <FieldError>{error}</FieldError>}
         <Field>

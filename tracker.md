@@ -195,15 +195,15 @@ Source documents:
 
 ## 11. UI/UX
 
-| Requirement                    | Status  | Current evidence                                                                                          |
-| ------------------------------ | ------- | --------------------------------------------------------------------------------------------------------- |
-| Professional responsive layout | Partial | Tailwind responsive classes and mobile/desktop navigation exist                                           |
-| Client and server validation   | Partial | Zod and HTML validation exist on key forms; dynamic form validation is missing                            |
-| Loading states                 | Partial | Shared buttons show a spinner while implemented actions are pending; global and event loading files exist |
-| Empty states                   | Partial | Dashboard, participants and ticket placeholders exist                                                     |
-| Clear error messages           | Partial | Key forms/actions show errors; some flows remain placeholder UI                                           |
-| Easy navigation                | Partial | Dashboard and event-section links follow the current route; remaining flows still need feature work       |
-| Mobile navigation              | Partial | Desktop sidebar is hidden on mobile, but a dedicated mobile menu is absent                                |
+| Requirement                    | Status    | Current evidence                                                                                                                   |
+| ------------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Professional responsive layout | Completed | Landing, auth and dashboard layouts adapt across screen widths with Tailwind grid/flex breakpoints and shared shadcn components    |
+| Client and server validation   | Completed | Organization, event, ticket and dynamic registration forms validate in the browser; server actions independently validate with Zod |
+| Loading states                 | Completed | Global, dashboard and event-route skeletons use shadcn Skeleton; shared Buttons expose pending spinners for actions                |
+| Empty states                   | Completed | Dashboard, participants, ticket setup and admin lists show explanatory empty states with relevant next actions                     |
+| Clear error messages           | Completed | Field-level errors, inline Alerts and Sonner toasts are mounted globally; route error boundaries provide retry actions             |
+| Easy navigation                | Completed | Event setup stepper, event-section links, dashboard anchor and event-context sidebar links lead to relevant screens                |
+| Mobile navigation              | Completed | Dashboard sidebar uses the shadcn Sheet on mobile and the header trigger opens it; navigation is scoped to the current event       |
 
 ## 12. shadcn/ui
 
@@ -219,8 +219,8 @@ Source documents:
 | shadcn Select/Table/Badge                              | Completed | Used across forms and dashboard lists; [common table](./src/components/shared/common-table.tsx) provides an automatic Sr. No. column                        |
 | shadcn dashboard-01 layout                             | Completed | Uses the block sidebar, mobile sheet, fixed header and independently scrollable content in [dashboard layout](<./src/app/(dashboard)/dashboard/layout.tsx>) |
 | Minimal global corner radius                           | Completed | The `--radius` token in [globals.css](./src/app/globals.css) is 4px and component badges use the same subtle radius                                         |
-| Tailwind utilities used everywhere for layout/styling  | Partial   | Tailwind is used throughout, but legacy custom CSS helpers remain for some controls/cards                                                                   |
-| Full application migrated away from plain CSS controls | Partial   | Core forms use shadcn; several dashboard/public screens still use existing custom classes and native elements                                               |
+| Tailwind utilities used everywhere for layout/styling  | Completed | Layout and responsive styling use Tailwind utilities; global CSS is limited to theme tokens and framework setup                                             |
+| Full application migrated away from plain CSS controls | Completed | Legacy `.btn`, `.field`, `.label` and `.surface` helpers were removed; interactive controls and cards use shared shadcn/ui primitives                       |
 
 ## 13. Security and data handling
 

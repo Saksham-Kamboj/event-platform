@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Users } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -61,6 +62,12 @@ export default async function ParticipantsPage({
 
   const firstItem = data.total === 0 ? 0 : (data.page - 1) * data.pageSize + 1;
   const lastItem = Math.min(data.page * data.pageSize, data.total);
+  const hasFilters = Boolean(
+    data.filters.q ||
+    data.filters.ticket ||
+    data.filters.from ||
+    data.filters.to,
+  );
 
   return (
     <>
@@ -155,59 +162,90 @@ export default async function ParticipantsPage({
       </Card>
 
       <div className="mt-6">
-        <CommonTable
-          rows={data.participants}
-          getRowKey={(participant) => participant.id}
-          columns={[
-            {
-              id: "participant",
-              header: "Participant",
-              cell: (participant) => participant.name,
-              cellClassName: "font-semibold",
-            },
-            {
-              id: "email",
-              header: "Email",
-              cell: (participant) => participant.email,
-            },
-            {
-              id: "phone",
-              header: "Phone",
-              cell: (participant) => participant.phone,
-            },
-            {
-              id: "ticket",
-              header: "Ticket",
-              cell: (participant) => participant.ticketCategory,
-            },
-            {
-              id: "registration",
-              header: "Registration ID",
-              cell: (participant) => participant.registrationCode,
-              cellClassName: "font-mono text-xs",
-            },
-            {
-              id: "date",
-              header: "Date",
-              cell: (participant) => formatDate(participant.createdAt),
-              cellClassName: "text-muted-foreground",
-            },
-            {
-              id: "details",
-              header: "Details",
-              cell: (participant) => (
-                <Button asChild variant="outline" size="sm">
-                  <Link
-                    href={`/dashboard/events/${eventId}/participants/${participant.id}`}
-                  >
-                    View
-                  </Link>
-                </Button>
-              ),
-            },
-          ]}
-          emptyMessage="No participants match these filters."
-        />
+        {data.participants.length > 0 ? (
+          <CommonTable
+            rows={data.participants}
+            getRowKey={(participant) => participant.id}
+            columns={[
+              {
+                id: "participant",
+                header: "Participant",
+                cell: (participant) => participant.name,
+                cellClassName: "font-semibold",
+              },
+              {
+                id: "email",
+                header: "Email",
+                cell: (participant) => participant.email,
+              },
+              {
+                id: "phone",
+                header: "Phone",
+                cell: (participant) => participant.phone,
+              },
+              {
+                id: "ticket",
+                header: "Ticket",
+                cell: (participant) => participant.ticketCategory,
+              },
+              {
+                id: "registration",
+                header: "Registration ID",
+                cell: (participant) => participant.registrationCode,
+                cellClassName: "font-mono text-xs",
+              },
+              {
+                id: "date",
+                header: "Date",
+                cell: (participant) => formatDate(participant.createdAt),
+                cellClassName: "text-muted-foreground",
+              },
+              {
+                id: "details",
+                header: "Details",
+                cell: (participant) => (
+                  <Button asChild variant="outline" size="sm">
+                    <Link
+                      href={`/dashboard/events/${eventId}/participants/${participant.id}`}
+                    >
+                      View
+                    </Link>
+                  </Button>
+                ),
+              },
+            ]}
+            emptyMessage="No participants match these filters."
+          />
+        ) : (
+          <Card variant="muted">
+            <CardContent className="flex flex-col items-center px-6 py-10 text-center">
+              <span className="rounded-lg bg-accent p-3 text-accent-foreground">
+                <Users aria-hidden="true" className="size-6" />
+              </span>
+              <h2 className="mt-4 font-semibold">
+                {hasFilters
+                  ? "No participants match these filters"
+                  : "No registrations yet"}
+              </h2>
+              <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                {hasFilters
+                  ? "Try a different search or clear the filters to see all registrations."
+                  : "Participant details will appear here after someone registers for this event."}
+              </p>
+              <Button asChild variant="outline" className="mt-4">
+                <Link
+                  href={
+                    hasFilters
+                      ? `/dashboard/events/${eventId}/participants`
+                      : `/dashboard/events/${eventId}/overview`
+                  }
+                >
+                  {hasFilters ? "Clear filters" : "Back to event overview"}
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       {data.pageCount > 1 && (

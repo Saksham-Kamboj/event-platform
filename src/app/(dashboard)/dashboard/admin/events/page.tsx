@@ -117,12 +117,26 @@ export default async function AdminEventsPage({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <CommonTable
-          rows={data.events}
-          columns={columns}
-          getRowKey={(event) => event.id}
-          emptyMessage="No events have been created yet."
-        />
+        {data.events.length > 0 ? (
+          <CommonTable
+            rows={data.events}
+            columns={columns}
+            getRowKey={(event) => event.id}
+            emptyMessage="No events have been created yet."
+          />
+        ) : (
+          <div className="rounded-lg bg-muted/60 px-6 py-10 text-center">
+            <p className="font-medium">No events have been created yet.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Review organizations to see which teams can start publishing.
+            </p>
+            <Button asChild variant="outline" className="mt-4">
+              <Link href="/dashboard/admin/organizations">
+                Review organizations
+              </Link>
+            </Button>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             {data.total.toLocaleString("en-IN")} events · Page {data.page} of{" "}
