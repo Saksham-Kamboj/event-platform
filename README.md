@@ -85,6 +85,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Credentials login/logout and protected dashboard routes
 - Organization dashboard with workspace stats, upcoming/past events and recent registrations
 - Organization event list with links to each event's management workspace
+- Dynamic dashboard breadcrumbs show the current admin or organization route and event name
 - Persistent event-workspace selector keeps event tools available across organization pages
 - Event overview with per-ticket registration counts, remaining capacity and a 30-day registration chart
 - Step-by-step event creation and editing with validated details, registration windows, Cloudinary banner/logo/gallery uploads, a promotional video link and generated unique slug

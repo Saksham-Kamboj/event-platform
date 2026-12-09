@@ -58,6 +58,7 @@ Indigo, Emerald, Rose, Amber, Slate. Fonts: Inter, Poppins, Playfair Display, Je
 UI rules:
 
 - Dashboard: sidebar on desktop, sheet on mobile.
+- Dashboard header shows a route-aware breadcrumb below its title; organization event routes include the selected event name.
 - Every list has a skeleton loader and an empty state with a CTA.
 - Every form shows field-level errors plus a toast on success or failure.
 - Event creation is a stepper: Details -> Media -> Tickets -> Form -> Landing page -> Publish.

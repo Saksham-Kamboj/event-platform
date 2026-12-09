@@ -204,7 +204,7 @@ Source documents:
 | Loading states                 | Completed | Global, dashboard and event-route skeletons use shadcn Skeleton; shared Buttons expose pending spinners for actions                |
 | Empty states                   | Completed | Dashboard, participants, ticket setup and admin lists show explanatory empty states with relevant next actions                     |
 | Clear error messages           | Completed | Field-level errors, inline Alerts and Sonner toasts are mounted globally; route error boundaries provide retry actions             |
-| Easy navigation                | Completed | Dashboard/Events routes, a persistent event selector and event workspace links lead to each relevant screen                        |
+| Easy navigation                | Completed | Dashboard routes, persistent event selector, workspace links and route-aware header breadcrumbs lead to each relevant screen       |
 | Mobile navigation              | Completed | Dashboard sidebar uses the shadcn Sheet on mobile and the header trigger opens it; navigation is scoped to the current event       |
 
 ## 12. shadcn/ui

@@ -31,7 +31,7 @@ export default async function DashboardLayout({
       style={
         {
           "--sidebar-width": "calc(var(--spacing) * 72)",
-          "--header-height": "calc(var(--spacing) * 12)",
+          "--header-height": "calc(var(--spacing) * 16)",
         } as React.CSSProperties
       }
     >
@@ -52,6 +52,8 @@ export default async function DashboardLayout({
               ? "Platform administration"
               : "Gatherly workspace"
           }
+          role={session.user.role}
+          events={events}
         />
         <div className="min-h-0 w-full min-w-0 flex-1 overflow-y-auto p-3">
           {children}
