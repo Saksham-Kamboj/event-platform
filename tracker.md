@@ -243,7 +243,7 @@ Source documents:
 | Public page status handling                                 | Completed                     | [event-status.ts](./src/lib/event-status.ts) defines the shared visibility/registration matrix; public pages and registration actions apply it, with direct matrix tests.                                                                                                                             |
 | File upload type and size limits                            | Completed                     | Organization logos, event images and registration attachments validate file type and size; registration attachments also check file signatures and total upload size.                                                                                                                                 |
 | MongoDB transaction for ticket reservation and registration | Completed with fallback limit | [registration-reservation.ts](./src/server/services/registration-reservation.ts) commits reservations and registration together when transactions are available; standalone MongoDB uses compensating rollback, which is not crash-safe.                                                              |
-| Private delivery for sensitive registration uploads         | Partial                       | New uploads use Cloudinary authenticated delivery, owner/admin-only streamed downloads and no-store headers. [Migration script](./scripts/migrate-registration-files.ts) converts matching legacy URLs, but must be explicitly run and Cloudinary cache invalidation must complete for existing data. |
+| Private delivery for sensitive registration uploads         | Completed                     | New uploads use authenticated Cloudinary delivery and owner/admin-only streamed downloads. The migration dry run and apply scanned 3 registrations and found 0 Cloudinary URLs, so there were no legacy public attachments to convert. |
 | Rate limiting                                               | Completed                     | MongoDB-backed fixed windows protect login, organization signup, event registration and organization image upload; identifiers are HMAC-hashed and bucket records expire through a TTL index.                                                                                                         |
 
 ## 14. Database design
@@ -273,7 +273,7 @@ Source documents:
 | Features completed/skipped/known issues | Completed         | README includes implemented and remaining sections                                                                                                              |
 | Assumptions                             | Completed         | README includes core assumptions                                                                                                                                |
 | Test credentials                        | Completed         | README documents the local admin and organization credentials seeded from `.env.example`; both are explicitly development-only.                                 |
-| Live deployment link                    | Verify externally | No deployment link is present in the repository                                                                                                                 |
+| Live deployment link                    | Verified externally | [Production site](https://gatherly-event-platform.vercel.app/) returned 200; homepage and both published event pages rendered, login/register returned 200, and unauthenticated dashboard access redirected to login. |
 | Demo video                              | Verify externally | No demo video link is present                                                                                                                                   |
 | GitHub repository and commit history    | Completed         | Git remote `origin` points to [Saksham-Kamboj/event-platform](https://github.com/Saksham-Kamboj/event-platform); commit history is present locally.             |
 | Seed/demo organization and event        | Completed         | [seed.ts](./scripts/seed.ts) creates the admin and, outside production, an organization, published event, ticket, default registration fields and landing page. |
@@ -291,11 +291,9 @@ Source documents:
 
 ## Highest-priority pending items
 
-1. Run a read-only production smoke check; the current fetch tool could not access the deployed domain, so production behavior remains unverified here.
-2. Record the required demo video.
-3. Run the legacy registration-file migration and confirm Cloudinary invalidation has propagated.
+1. Record the required demo video.
 
-Legacy registration-file migration remains a production follow-up. MongoDB multi-document transactions are used where supported; standalone fallback behavior and its process-crash limitation are documented in README. The GitHub repository and commit history are confirmed in the local Git metadata.
+The production smoke check passed and the legacy-file migration found no Cloudinary URLs to update in the three scanned registrations. MongoDB multi-document transactions are used where supported; standalone fallback behavior and its process-crash limitation are documented in README. The GitHub repository and commit history are confirmed in the local Git metadata.
 
 ## Bonus items
 

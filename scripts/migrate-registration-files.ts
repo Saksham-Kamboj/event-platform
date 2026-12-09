@@ -81,6 +81,9 @@ async function main() {
   let eligible = 0;
   let migrated = 0;
   let skipped = 0;
+  let cloudinaryUrls = 0;
+  let registrationFolderUrls = 0;
+  let otherCloudinaryAccounts = 0;
   const cursor = RegistrationModel.find({})
     .select("eventId answers")
     .lean()
@@ -93,6 +96,22 @@ async function main() {
     const answers = registration.answers as Record<string, unknown>;
     for (const [key, value] of Object.entries(answers)) {
       if (typeof value !== "string") continue;
+      try {
+        const url = new URL(value);
+        const segments = url.pathname.split("/").filter(Boolean);
+        if (url.hostname === "res.cloudinary.com") {
+          cloudinaryUrls += 1;
+          if (
+            url.pathname.includes("/gatherly/events/") &&
+            url.pathname.includes("/registrations/")
+          ) {
+            registrationFolderUrls += 1;
+          }
+          if (segments[0] !== cloudName) otherCloudinaryAccounts += 1;
+        }
+      } catch {
+        // Non-URL registration answers are expected and ignored.
+      }
       const parsed = parseLegacyCloudinaryUrl(
         value,
         String(registration.eventId),
@@ -155,6 +174,9 @@ async function main() {
       eligible,
       migrated,
       skipped,
+      cloudinaryUrls,
+      registrationFolderUrls,
+      otherCloudinaryAccounts,
     }),
   );
 }
