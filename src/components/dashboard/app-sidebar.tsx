@@ -95,7 +95,7 @@ export function AppSidebar({
       <SidebarContent>
         {user.role !== "ADMIN" && (
           <SidebarGroup>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1">
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
@@ -119,7 +119,7 @@ export function AppSidebar({
           </SidebarGroup>
         )}
         <SidebarGroup>
-          <SidebarMenu>
+          <SidebarMenu className="gap-1">
             {navItems.map((item) => (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton
@@ -145,16 +145,13 @@ export function AppSidebar({
             <SidebarGroupLabel>Event workspace</SidebarGroupLabel>
             {selectedEvent ? (
               <>
-                <SidebarMenu>
+                <SidebarMenu className="gap-1">
                   <SidebarMenuItem>
                     <Select
                       value={selectedEvent.id}
                       onValueChange={(eventId) => {
                         router.push(
-                          routes.dashboard.events.section(
-                            eventId,
-                            "overview",
-                          ),
+                          routes.dashboard.events.section(eventId, "overview"),
                         );
                         closeMobileNavigation();
                       }}
@@ -175,7 +172,7 @@ export function AppSidebar({
                     </Select>
                   </SidebarMenuItem>
                 </SidebarMenu>
-                <SidebarMenu>
+                <SidebarMenu className="mt-1 gap-1">
                   {eventNavItems.map((item) => (
                     <SidebarMenuItem key={item.section}>
                       <SidebarMenuButton
