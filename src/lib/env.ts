@@ -82,7 +82,6 @@ export const demoOrganizationEnvSchema = z.object({
 
 export function getDemoLoginAccounts() {
   const environment = getServerEnv();
-  if (environment.NODE_ENV === "production") return [];
 
   const accounts: { label: string; email: string; password: string }[] = [];
   if (environment.ADMIN_EMAIL && environment.ADMIN_PASSWORD) {

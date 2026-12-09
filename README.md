@@ -48,13 +48,15 @@ ticket category, default registration fields and landing page:
 pnpm seed
 ```
 
-Development login buttons fill the exact `ADMIN_EMAIL` / `ADMIN_PASSWORD` and
-`DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` values from `.env.local`; a button is
-shown only when both fields for that account are set. The seed uses those same
-values and requires all admin fields plus the demo organization fields in
-development. The `.env.example` credentials are local-only examples; replace
-them before using a deployed environment. In production the seed creates only
-the admin account. The demo event is “Gatherly Community Summit”. Ensure the
+Login buttons fill the exact `ADMIN_EMAIL` / `ADMIN_PASSWORD` and
+`DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` values from the server environment; each
+button is shown only when both fields for that account are set, including in
+production. These values are sent to the login page to prefill credentials, so
+use only dedicated demo accounts and never expose a real administrator account.
+The seed uses those same values and creates the demo organization and event only
+outside production. The `.env.example` credentials are local-only examples;
+replace them before using a deployed environment. In production the seed creates
+only the admin account. The demo event is “Gatherly Community Summit”. Ensure the
 MongoDB Atlas Network Access list allows your current IP before running the
 seed command.
 
