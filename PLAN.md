@@ -177,6 +177,7 @@ Overview, stack and reasons, setup steps, `.env.example`, ER diagram (use dbdiag
 
 - bcrypt hash, min password rules, no password in logs or responses.
 - Ownership check on every dashboard query and action.
+- Account profile reads and updates use only the signed-in account ID and role from the Auth.js session; profile updates are validated with Zod.
 - Organization owners may hard-delete their draft or cancelled events only when they have zero registrations. Admins may hard-delete cancelled events only when they have zero registrations. Events with registrations use cancellation/takedown and retain their records.
 - Zod validation on server for all inputs, including the dynamic registration form.
 - Upload: type and size limit.

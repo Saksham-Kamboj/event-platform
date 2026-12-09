@@ -107,6 +107,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Organization owners can hard-delete their draft or cancelled events when no registrations exist; administrators can delete cancelled events with no registrations, and associated setup data is removed
 - Event cancellation as an ownership-checked status change that preserves registrations
 - Shared organization and platform-admin sign-in, with role-based dashboard access
+- Shared profile page for organization and admin accounts, with editable account details and Cloudinary logo updates
 - Admin overview with platform totals, all-organization access controls, and a paginated event review/takedown list
 - Responsive dashboard navigation, route loading skeletons, field-level registration validation, and global form feedback toasts
 
@@ -124,6 +125,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Organization event routes, actions, queries, uploads and exports require an `ORG` session; event ownership is checked against the organization ID from Auth.js.
 - Organization event deletion verifies session ownership, `DRAFT` or `CANCELLED` status and zero registrations on the server.
 - Admin pages, queries and mutations verify the `ADMIN` role from the Auth.js session; admin event takedown marks an event cancelled and preserves registrations. Admins can delete only cancelled events with zero registrations.
+- Profile reads and updates use the signed-in account ID and role from the Auth.js session; users cannot submit another account ID. Profile fields and optional logo files are validated on the server.
 - Dashboard role access is enforced by the proxy and role-specific layouts; application links, redirects, revalidation and API URLs use the route registry in `src/lib/routes.ts`.
 - Event, registration-form, participant-filter and export inputs are validated with Zod on the server.
 - Registration uploads accept PDF, JPG, PNG and WebP files; content signatures are checked and uploads are limited to 5 MB total per registration.

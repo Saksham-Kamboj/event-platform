@@ -1,8 +1,9 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import Link from "next/link";
+import { routes } from "@/lib/routes";
 import { OrganizationIdentity } from "@/components/dashboard/organization-identity";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,20 +23,23 @@ import {
   EllipsisVerticalIcon,
   CircleUserRoundIcon,
   LogOutIcon,
+  LoaderCircleIcon,
 } from "lucide-react";
 
 function LogoutSubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <Button
-      type="submit"
-      variant="ghost"
-      className="w-full justify-start"
-      loading={pending}
-    >
-      Log out
-    </Button>
+    <DropdownMenuItem asChild variant="destructive">
+      <button type="submit" disabled={pending} className="w-full">
+        {pending ? (
+          <LoaderCircleIcon className="animate-spin" />
+        ) : (
+          <LogOutIcon />
+        )}
+        {pending ? "Logging out…" : "Log out"}
+      </button>
+    </DropdownMenuItem>
   );
 }
 
@@ -88,18 +92,17 @@ export function NavUser({
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <CircleUserRoundIcon />
-                Account
+              <DropdownMenuItem asChild>
+                <Link href={routes.dashboard.profile}>
+                  <CircleUserRoundIcon />
+                  Profile
+                </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <LogOutIcon />
-              <form action={signOutAction} className="flex-1">
-                <LogoutSubmitButton />
-              </form>
-            </DropdownMenuItem>
+            <form action={signOutAction} className="contents">
+              <LogoutSubmitButton />
+            </form>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

@@ -21,6 +21,7 @@ export const routes = {
   },
   dashboard: {
     home: "/dashboard",
+    profile: "/dashboard/profile",
     events: {
       base: "/dashboard/events",
       list: "/dashboard/events",

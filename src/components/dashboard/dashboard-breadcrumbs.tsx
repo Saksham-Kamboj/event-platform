@@ -45,6 +45,12 @@ function getBreadcrumbItems(
 ): BreadcrumbItemData[] {
   const segments = pathname.split("/").filter(Boolean);
   if (role === "ADMIN") {
+    if (segments[2] === "profile") {
+      return [
+        { label: "Overview", href: routes.dashboard.admin.home },
+        { label: "Profile" },
+      ];
+    }
     if (segments[2] === "organizations") {
       return [
         { label: "Overview", href: routes.dashboard.admin.home },
@@ -64,6 +70,9 @@ function getBreadcrumbItems(
     label: "Dashboard",
     href: routes.dashboard.home,
   };
+  if (segments[1] === "profile") {
+    return [dashboardItem, { label: "Profile" }];
+  }
   if (segments[1] !== "events") return [{ label: "Dashboard" }];
   if (segments.length === 2) {
     return [dashboardItem, { label: "Events" }];

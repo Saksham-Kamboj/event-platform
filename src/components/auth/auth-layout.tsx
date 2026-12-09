@@ -14,7 +14,10 @@ export function AuthLayout({ children, footer }: Props) {
     <main className="flex h-svh items-center justify-center overflow-hidden bg-muted p-2 sm:p-3">
       <div className="flex max-h-full h-[90vh] w-full max-w-5xl flex-col">
         <div className="mb-2 shrink-0 text-center md:hidden">
-          <Link href="/" className="text-xl font-bold tracking-tight">
+          <Link
+            href="/"
+            className="text-xl font-bold tracking-tight cursor-pointer"
+          >
             Gatherly<span className="text-primary">.</span>
           </Link>
         </div>
@@ -24,10 +27,13 @@ export function AuthLayout({ children, footer }: Props) {
               <div className="absolute -top-16 -right-16 size-64 rounded-md bg-violet-400/20 blur-3xl" />
               <div className="absolute -bottom-20 -left-16 size-72 rounded-md bg-indigo-300/20 blur-3xl" />
               <div className="relative flex h-full min-h-0 flex-col justify-between p-5 text-white lg:p-7">
-                <div className="flex items-center gap-2 text-sm font-semibold tracking-[0.2em]">
+                <Link
+                  href="/"
+                  className="flex items-center gap-2 text-xl font-semibold tracking-[0.2em]"
+                >
                   <Sparkles aria-hidden="true" className="size-4" />
                   GATHERLY
-                </div>
+                </Link>
                 <div className="my-3">
                   <p className="text-sm font-medium text-indigo-200">
                     YOUR EVENTS, IN GOOD COMPANY

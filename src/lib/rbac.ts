@@ -29,6 +29,10 @@ export function authorizeDashboardPath(
       : { allowed: true as const };
   }
 
+  if (pathname === routes.dashboard.profile) {
+    return { allowed: true as const };
+  }
+
   if (isWithinRoute(pathname, routes.dashboard.admin.home)) {
     return role === "ADMIN"
       ? { allowed: true as const }
