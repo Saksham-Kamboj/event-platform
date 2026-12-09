@@ -7,6 +7,7 @@ import { EventModel } from "@/models/event";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { FormFieldModel } from "@/models/form-field";
 import { LandingPageModel } from "@/models/landing-page";
+import { createDefaultLandingPage } from "@/lib/landing-page-defaults";
 import { slugify } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
 function toIstDate(value: string) {
@@ -78,18 +79,12 @@ export async function createEvent(input: unknown) {
       ]),
       LandingPageModel.create({
         eventId: event._id,
-        headline: event.name,
-        subheading: event.description,
-        sections: [
-          {
-            id: "about",
-            type: "about",
-            visible: true,
-            data: { title: "About the event", content: event.description },
-          },
-          { id: "schedule", type: "schedule", visible: true, data: {} },
-          { id: "venue", type: "venue", visible: true, data: {} },
-        ],
+        ...createDefaultLandingPage({
+          name: event.name,
+          description: event.description,
+          venue: event.venue,
+          bannerUrl: event.bannerUrl,
+        }),
       }),
     ]);
     revalidatePath("/dashboard");

@@ -1,0 +1,123 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
+import { LandingPageAppearance } from "@/components/landing/landing-page-appearance";
+import { LandingPagePreview } from "@/components/landing/landing-page-preview";
+import { LandingPageSectionEditor } from "@/components/landing/landing-page-section-editor";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { saveLandingPage } from "@/server/actions/landing-pages";
+import {
+  landingPageSchema,
+  type LandingEventData,
+  type LandingPageData,
+} from "@/lib/validations/landing-page";
+
+type Props = {
+  eventId: string;
+  event: LandingEventData;
+  initialPage: LandingPageData;
+};
+
+export function LandingPageBuilder({ eventId, event, initialPage }: Props) {
+  const router = useRouter();
+  const [page, setPage] = useState(initialPage);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  function updatePage(updatedPage: LandingPageData) {
+    setPage(updatedPage);
+    setErrors({});
+    setSaveError("");
+  }
+
+  function updateSections(sections: LandingPageData["sections"]) {
+    updatePage({ ...page, sections });
+  }
+
+  function onUploadPending(_kind: CloudinaryMediaKind, pending: boolean) {
+    setUploading(pending);
+  }
+
+  async function save() {
+    setSaveError("");
+    const parsed = landingPageSchema.safeParse(page);
+    if (!parsed.success) {
+      const fieldErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const path = issue.path.join(".");
+        if (path && !fieldErrors[path]) fieldErrors[path] = issue.message;
+      }
+      setErrors(fieldErrors);
+      toast.error("Please fix the highlighted landing page fields.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const result = await saveLandingPage(eventId, parsed.data);
+      if (!result.ok) {
+        setSaveError(result.error);
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success("Landing page saved");
+      router.refresh();
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Could not save the landing page.";
+      setSaveError(message);
+      toast.error(message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <div className="space-y-5">
+        <LandingPageAppearance
+          page={page}
+          errors={errors}
+          onChange={updatePage}
+          onUploadPending={onUploadPending}
+        />
+        <LandingPageSectionEditor
+          sections={page.sections}
+          errors={errors}
+          onChange={updateSections}
+        />
+        {saveError && (
+          <Alert variant="destructive">
+            <AlertDescription>{saveError}</AlertDescription>
+          </Alert>
+        )}
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button asChild variant="outline">
+            <Link href={`/dashboard/events/${eventId}/overview`}>Cancel</Link>
+          </Button>
+          <Button
+            type="button"
+            loading={saving}
+            disabled={saving || uploading}
+            onClick={save}
+          >
+            Save landing page
+          </Button>
+        </div>
+      </div>
+      <div className="xl:sticky xl:top-4">
+        <LandingPagePreview event={event} landingPage={page} />
+      </div>
+    </div>
+  );
+}

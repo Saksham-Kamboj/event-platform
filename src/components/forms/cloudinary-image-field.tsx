@@ -26,7 +26,7 @@ type Props = {
   label: string;
   initialUrl: string;
   fieldError?: string;
-  fieldName?: string;
+  fieldName?: string | null;
   showPreview?: boolean;
   disabled?: boolean;
   onUploaded?: (url: string) => void;
@@ -48,9 +48,9 @@ export function CloudinaryImageField({
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const id = `event-${kind}-upload`;
-  const inputName =
-    fieldName ??
-    (kind === "banner" ? "bannerUrl" : kind === "logo" ? "logoUrl" : undefined);
+  const defaultFieldName =
+    kind === "banner" ? "bannerUrl" : kind === "logo" ? "logoUrl" : undefined;
+  const inputName = fieldName === undefined ? defaultFieldName : fieldName;
 
   async function upload(file: File) {
     setUploading(true);

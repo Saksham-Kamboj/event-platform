@@ -33,7 +33,7 @@ Source documents:
 | Organization auth                 | Completed                 |
 | Organization dashboard            | Completed                 |
 | Event creation                    | Completed                 |
-| Landing page builder              | Partial                   |
+| Landing page builder              | Completed                 |
 | Dynamic registration form builder | Pending                   |
 | Ticket categories and capacity    | Partial                   |
 | Publishing and public link        | Partial                   |
@@ -91,18 +91,18 @@ Source documents:
 
 ## 4. Landing page builder
 
-| Requirement                                                   | Status  | Current evidence                                                                                                                   |
-| ------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| At least one layout/template                                  | Partial | A classic template default exists; no template selection UI is implemented                                                         |
-| Add or edit page headings and description                     | Partial | Headline/subheading are stored in the model and public page reads them, but the builder has no edit controls                       |
-| Custom banners and images                                     | Pending | No upload or image editing implementation found                                                                                    |
-| About section                                                 | Partial | Default about section and public rendering exist                                                                                   |
-| Schedule, speakers, sponsors, venue, FAQ and contact sections | Pending | Section types exist in the model, but only outline/placeholders are visible in the builder; public rendering is not section-driven |
-| Reorder sections                                              | Pending | Section order is supported by document structure, but no add/remove/up/down controls or persistence exist                          |
-| Basic colors and fonts                                        | Pending | Default theme fields exist, but no customization UI or public theme application exists                                             |
-| Preview before publishing                                     | Partial | Builder includes a static preview mock, but it is not driven from saved landing-page data                                          |
-| Two or more templates                                         | Pending | Bonus item                                                                                                                         |
-| Drag-and-drop reorder                                         | Pending | Bonus item                                                                                                                         |
+| Requirement                                                   | Status    | Current evidence                                                                                              |
+| ------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------- |
+| At least one layout/template                                  | Completed | Classic and editorial templates are selectable in the builder                                                 |
+| Add or edit page headings and description                     | Completed | Headline and subheading are edited, validated, saved and rendered from landing-page data                      |
+| Custom banners and images                                     | Completed | Banner URL and Cloudinary upload controls plus section, speaker and sponsor image URLs are supported          |
+| About section                                                 | Completed | Editable about section is rendered by the shared public-page renderer                                         |
+| Schedule, speakers, sponsors, venue, FAQ and contact sections | Completed | All seven section types have type-specific fields and public rendering                                        |
+| Reorder sections                                              | Completed | Sections can be added, removed, hidden and reordered; changes are saved by an ownership-checked server action |
+| Basic colors and fonts                                        | Completed | Accent color and font families are saved and applied to both preview and public page                          |
+| Preview before publishing                                     | Completed | Live preview uses the same renderer as the published event page                                               |
+| Two or more templates                                         | Completed | Classic and editorial templates are available                                                                 |
+| Drag-and-drop reorder                                         | Completed | Keyboard-, mouse- and touch-operable drag-and-drop plus arrow controls                                        |
 
 ## 5. Dynamic registration form builder
 
@@ -136,16 +136,16 @@ Source documents:
 
 ## 7. Publishing and public link
 
-| Requirement                 | Status    | Current evidence                                                                                   |
-| --------------------------- | --------- | -------------------------------------------------------------------------------------------------- |
-| Unique readable public slug | Completed | Slug generation and collision suffixing in [events.ts](./src/server/actions/events.ts)             |
-| Public page without login   | Completed | Public route reads only published events                                                           |
-| Full public landing page    | Partial   | Basic hero, description, event details and fixed About section; flexible sections are not rendered |
-| Fill registration form      | Completed | Fixed base form is public                                                                          |
-| Pick ticket category        | Completed | Public form submits a ticket category                                                              |
-| Publish event               | Completed | [publish-button.tsx](./src/components/forms/publish-button.tsx) calls the publish action           |
-| Unpublish event             | Pending   | No action/UI found                                                                                 |
-| Close registrations         | Pending   | No action/UI found                                                                                 |
+| Requirement                 | Status    | Current evidence                                                                                                                                                                   |
+| --------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unique readable public slug | Completed | Slug generation and collision suffixing in [events.ts](./src/server/actions/events.ts)                                                                                             |
+| Public page without login   | Completed | Public route reads only published events                                                                                                                                           |
+| Full public landing page    | Completed | Published event pages render saved templates, visible sections, event media and registration using [landing-page-renderer.tsx](./src/components/landing/landing-page-renderer.tsx) |
+| Fill registration form      | Completed | Fixed base form is public                                                                                                                                                          |
+| Pick ticket category        | Completed | Public form submits a ticket category                                                                                                                                              |
+| Publish event               | Completed | [publish-button.tsx](./src/components/forms/publish-button.tsx) calls the publish action                                                                                           |
+| Unpublish event             | Pending   | No action/UI found                                                                                                                                                                 |
+| Close registrations         | Pending   | No action/UI found                                                                                                                                                                 |
 
 ## 8. Participant registration
 
