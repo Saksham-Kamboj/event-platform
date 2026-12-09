@@ -54,6 +54,7 @@ Source documents:
 | Optional organization description                  | Completed | Registration action stores the description                                                                                                                                                                                                |
 | Organization logo in sign-up                       | Completed | Optional JPG, PNG or WebP logo is validated and uploaded to Cloudinary during registration; its secure URL is saved with the organization                                                                                                 |
 | Password hashing                                   | Completed | bcrypt with 12 rounds in [auth.ts](./src/server/actions/auth.ts)                                                                                                                                                                          |
+| Password reset                                     | Completed | Generic forgot-password response, IP/email limits, hashed 30-minute single-use token, atomic password update, Resend email and session-version invalidation are implemented and tested. |
 | Duplicate organization email check                 | Completed | Registration action checks for an existing organization                                                                                                                                                                                   |
 | Login                                              | Completed | Shared Auth.js credentials flow identifies the account role; configured demo buttons fill server-environment credentials in any deployment when both account fields are set.                                                              |
 | Logout                                             | Completed | Sign-out form in [layout.tsx](<./src/app/(dashboard)/dashboard/layout.tsx>)                                                                                                                                                               |
@@ -247,7 +248,7 @@ Source documents:
 | File upload type and size limits                            | Completed                     | Organization logos, event images and registration attachments validate file type and size; registration attachments also check file signatures and total upload size.                                                                                                                                 |
 | MongoDB transaction for ticket reservation and registration | Completed with fallback limit | [registration-reservation.ts](./src/server/services/registration-reservation.ts) commits reservations and registration together when transactions are available; standalone MongoDB uses compensating rollback, which is not crash-safe.                                                              |
 | Private delivery for sensitive registration uploads         | Completed                     | New uploads use authenticated Cloudinary delivery and owner/admin-only streamed downloads. The migration dry run and apply scanned 3 registrations and found 0 Cloudinary URLs, so there were no legacy public attachments to convert. |
-| Rate limiting                                               | Partial                       | MongoDB-backed fixed windows cover login, signup, event registration and image uploads. Limits are hard-coded, server actions do not return HTTP 429/Retry-After, and reset/verification/lookup routes are not covered.                                                                                  |
+| Rate limiting                                               | Partial                       | MongoDB-backed fixed windows cover login, signup, event registration, image uploads and password reset. Limits are hard-coded; server actions use safe responses rather than HTTP 429/Retry-After, and verification/lookup routes are not covered. |
 
 ## 14. Database design
 
@@ -296,7 +297,7 @@ Source documents:
 ## Highest-priority pending items
 
 1. Complete and record `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test` and `pnpm build` in a pnpm-enabled environment; current environment lacked the pnpm command, so only direct TypeScript/ESLint/test commands have been run.
-2. Implement the plan's missing P1 work: password reset, email verification (if in scope), ticket archive/delete safeguards, concurrent-slug tests, event SEO metadata, streamed CSV export and admin audit logs.
+2. Implement the plan's remaining P1 work: email verification (if in scope), ticket archive/delete safeguards, concurrent-slug tests, event SEO metadata, streamed CSV export and admin audit logs.
 3. Complete P2 hardening: index/query audit, historical registration-form snapshots, structured observability, email idempotency/reliability, upload extension/signature test coverage and performance review.
 4. Finish the plan's accessibility audit, record responsive checks at 375px/768px/1280px, and run the full organizer-to-participant end-to-end journey.
 5. Complete production deployment verification for build, registration/email, Cloudinary upload/private download, rate-limit behavior and safe logs.
@@ -310,10 +311,10 @@ Items below are the remaining gaps from [Gatherly_Updated_Implementation_Plan.md
 
 | Plan section | Status | Remaining work and evidence |
 | ------------ | ------ | --------------------------- |
-| 4.1 Install, lint, tests and production build | Partial | Locally, lint/typecheck and build passed; all 37 tests passed with a temporary preload workaround for Node 26's failing `os.userInfo()`. Frozen pnpm install remains unverified because pnpm/Corepack are unavailable in this environment. |
+| 4.1 Install, lint, tests and production build | Partial | Locally, lint/typecheck and build passed; all automated tests passed with a temporary preload workaround for Node 26's failing `os.userInfo()`. Frozen pnpm install remains unverified because pnpm/Corepack are unavailable in this environment. |
 | 5.1 Private registration files | Partial | Authenticated delivery, ownership-checked download proxy and legacy migration are implemented; migration found 0 Cloudinary URLs in 3 registrations. Add authorized-owner/admin success, expiry and private-file integration coverage; verify existing public event images in production. |
-| 5.2 Rate limiting | Partial | Shared MongoDB fixed-window limits and core unit tests exist. Make limits configurable, return 429/Retry-After for applicable actions, verify trusted proxy handling, and cover lookup/reset/verification routes when added. |
-| 5.3 Password reset | Pending | Add generic reset request, hashed single-use expiring tokens, atomic consumption, Resend delivery, session invalidation, rate limiting and lifecycle/account-enumeration tests. |
+| 5.2 Rate limiting | Partial | Shared MongoDB fixed-window limits now cover password reset too. Make limits configurable, verify trusted proxy handling, and cover lookup/verification routes when added. |
+| 5.3 Password reset | Completed | `/forgot-password` and `/reset-password` support generic account-safe responses, SHA-256 token hashes expiring after 30 minutes, atomic one-time password update, Resend delivery, IP/email rate limits and JWT session-version invalidation. Lifecycle and account-enumeration tests pass. |
 | 5.4 Email verification | Pending / scope decision | Decide whether to implement; if included, add hashed expiring single-use tokens, verification/resend flow, retryable provider failure behavior and tests. |
 | 5.5 Ticket category lifecycle | Pending | Add safe delete/archive rules, sold-category history preservation, inactive-category registration checks, UI confirmation and lifecycle tests. |
 | 5.6 Concurrent slug handling | Partial | Duplicate-key retry exists; add unit/integration tests for concurrent collisions, bounded retry exhaustion and slug behavior on edits. |

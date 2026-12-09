@@ -84,6 +84,11 @@ account role determines the dashboard they can access. The legacy `/admin/login`
 URL redirects to `/login`. Platform administrators manage organization access at
 `/dashboard/admin/organizations`.
 
+Forgot-password requests use the configured Resend sender and `AUTH_URL` to
+build reset links. Tokens are stored as hashes, expire after 30 minutes, and can
+only be used once. The response is the same whether or not the email belongs to
+an account.
+
 Open http://localhost:3000 and create an organization account. The registration
 form accepts an optional logo image, which is uploaded to Cloudinary. Then create an event, set its details,
 and publish it from Event Settings. The generated public URL is

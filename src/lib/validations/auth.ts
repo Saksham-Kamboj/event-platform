@@ -32,3 +32,18 @@ export const loginSchema = z.object({
   email: z.string().trim().email().toLowerCase(),
   password: z.string().min(1),
 });
+
+export const passwordResetRequestSchema = z.object({
+  email: z.string().trim().email().toLowerCase(),
+});
+
+export const passwordResetSchema = z
+  .object({
+    token: z.string().regex(/^[a-f\d]{64}$/i),
+    password: z.string().min(8).max(72),
+    confirmPassword: z.string().min(1),
+  })
+  .refine((input) => input.password === input.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });

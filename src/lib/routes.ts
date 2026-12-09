@@ -25,6 +25,8 @@ export const routes = {
     loginCreated: "/login?created=1",
     register: "/register",
     adminLogin: "/admin/login",
+    forgotPassword: "/forgot-password",
+    resetPassword: "/reset-password",
   },
   dashboard: {
     home: "/dashboard",

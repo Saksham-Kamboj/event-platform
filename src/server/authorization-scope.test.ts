@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   applyActiveAccountToSession,
   administratorScope,
+  isSessionVersionCurrent,
   organizationScope,
 } from "@/server/authorization-scope";
 
@@ -23,6 +24,12 @@ test("administrator scope only comes from an administrator session", () => {
   assert.deepEqual(administratorScope({ role: "ADMIN", orgId: "admin-id" }), {
     administratorId: "admin-id",
   });
+});
+
+test("password reset invalidates earlier session versions", () => {
+  assert.equal(isSessionVersionCurrent(undefined, 0), true);
+  assert.equal(isSessionVersionCurrent(2, 2), true);
+  assert.equal(isSessionVersionCurrent(1, 2), false);
 });
 
 test("inactive or missing accounts lose all privileged session identity", () => {

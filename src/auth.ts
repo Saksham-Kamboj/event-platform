@@ -5,7 +5,10 @@ import { connectDB } from "@/lib/db";
 import { OrganizationModel } from "@/models/organization";
 import { loginSchema } from "@/lib/validations/auth";
 import { routes } from "@/lib/routes";
-import { applyActiveAccountToSession } from "@/server/authorization-scope";
+import {
+  applyActiveAccountToSession,
+  isSessionVersionCurrent,
+} from "@/server/authorization-scope";
 import { checkRateLimit, getClientIp } from "@/server/rate-limit";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -39,7 +42,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         await connectDB();
         const user = await OrganizationModel.findOne({
           email: parsed.data.email,
-        }).select("+passwordHash");
+        }).select("+passwordHash +sessionVersion");
         if (!user || !user.isActive) return null;
         const valid = await bcrypt.compare(
           parsed.data.password,
@@ -51,6 +54,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           name: user.name,
           email: user.email,
           role: user.role,
+          sessionVersion: user.sessionVersion ?? 0,
         };
       },
     }),
@@ -60,6 +64,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.orgId = user.id;
         token.role = user.role;
+        token.sessionVersion = user.sessionVersion ?? 0;
       }
       return token;
     },
@@ -69,8 +74,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (token.orgId) {
         await connectDB();
         const organization = await OrganizationModel.findById(token.orgId)
-          .select("name email logoUrl role isActive")
+          .select("name email logoUrl role isActive sessionVersion")
           .lean();
+        if (
+          organization &&
+          !isSessionVersionCurrent(
+            typeof token.sessionVersion === "number"
+              ? token.sessionVersion
+              : undefined,
+            organization.sessionVersion,
+          )
+        ) {
+          return applyActiveAccountToSession(session, null);
+        }
         return applyActiveAccountToSession(
           session,
           organization &&

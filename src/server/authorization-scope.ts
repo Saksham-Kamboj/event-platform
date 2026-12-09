@@ -58,3 +58,10 @@ export function administratorScope(user: SessionUser) {
   if (user?.role !== "ADMIN" || !user.orgId) return null;
   return { administratorId: user.orgId };
 }
+
+export function isSessionVersionCurrent(
+  tokenVersion: number | undefined,
+  accountVersion: number | undefined,
+) {
+  return (tokenVersion ?? 0) === (accountVersion ?? 0);
+}
