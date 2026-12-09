@@ -25,6 +25,8 @@ export const routes = {
     loginCreated: "/login?created=1",
     register: "/register",
     adminLogin: "/admin/login",
+    forgotPassword: "/forgot-password",
+    resetPassword: "/reset-password",
   },
   dashboard: {
     home: "/dashboard",
@@ -60,5 +62,11 @@ export const routes = {
     upload: "/api/upload",
     participantExport: (eventId: string) =>
       `/api/events/${encodePathSegment(eventId)}/participants/export`,
+    participantFile: (
+      eventId: string,
+      registrationId: string,
+      fieldKey: string,
+    ) =>
+      `/api/events/${encodePathSegment(eventId)}/participants/${encodePathSegment(registrationId)}/files/${encodePathSegment(fieldKey)}`,
   },
 } as const;

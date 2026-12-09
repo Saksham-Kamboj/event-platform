@@ -8,11 +8,10 @@ import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { FormFieldModel } from "@/models/form-field";
 import { LandingPageModel } from "@/models/landing-page";
-import { createDefaultLandingPage } from "@/lib/landing-page-defaults";
-import { defaultRegistrationFields } from "@/lib/validations/registration-form";
 import { slugify } from "@/lib/utils";
 import { getOrganizationAccess } from "@/server/authz";
 import { revalidatePath } from "next/cache";
+import { createEventWithDefaults } from "@/server/services/event-creation";
 function toIstDate(value: string) {
   return new Date(`${value}:00+05:30`);
 }
@@ -30,55 +29,54 @@ export async function createEvent(input: unknown) {
     };
   try {
     await connectDB();
-    const base = slugify(parsed.data.name);
-    let slug = base;
-    let suffix = 1;
-    while (await EventModel.exists({ slug })) {
-      slug = `${base}-${suffix++}`;
+    const base = slugify(parsed.data.name) || "event";
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const slug = attempt === 0 ? base : `${base}-${attempt}`;
+      if (await EventModel.exists({ slug })) continue;
+
+      try {
+        const event = await createEventWithDefaults({
+          eventData: {
+            ...parsed.data,
+            registrationStart: parsed.data.registrationStart
+              ? toIstDate(parsed.data.registrationStart)
+              : undefined,
+            registrationEnd: parsed.data.registrationEnd
+              ? toIstDate(parsed.data.registrationEnd)
+              : undefined,
+          },
+          organizationId: orgId,
+          slug,
+          ticketQuantity: parsed.data.maxRegistrations ?? 100,
+        });
+        revalidatePath(routes.dashboard.home);
+        return {
+          ok: true as const,
+          data: { id: event.id, slug: event.slug },
+        };
+      } catch (error) {
+        if (!isDuplicateKeyError(error)) throw error;
+      }
     }
-    const event = await EventModel.create({
-      ...parsed.data,
-      registrationStart: parsed.data.registrationStart
-        ? toIstDate(parsed.data.registrationStart)
-        : undefined,
-      registrationEnd: parsed.data.registrationEnd
-        ? toIstDate(parsed.data.registrationEnd)
-        : undefined,
-      slug,
-      organizationId: orgId,
-      status: "DRAFT",
-    });
-    await Promise.all([
-      TicketCategoryModel.create({
-        eventId: event._id,
-        name: "General Admission",
-        quantity: parsed.data.maxRegistrations ?? 100,
-        order: 0,
-      }),
-      FormFieldModel.insertMany(
-        defaultRegistrationFields.map((field) => ({
-          ...field,
-          eventId: event._id,
-        })),
-      ),
-      LandingPageModel.create({
-        eventId: event._id,
-        ...createDefaultLandingPage({
-          name: event.name,
-          description: event.description,
-          venue: event.venue,
-          bannerUrl: event.bannerUrl,
-        }),
-      }),
-    ]);
-    revalidatePath(routes.dashboard.home);
-    return { ok: true as const, data: { id: event.id, slug: event.slug } };
+    return {
+      ok: false as const,
+      error: "Could not create a unique event link. Please try again.",
+    };
   } catch {
     return {
       ok: false as const,
       error: "Could not create event. Please try again.",
     };
   }
+}
+
+function isDuplicateKeyError(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === 11000
+  );
 }
 
 export async function updateEvent(eventId: unknown, input: unknown) {

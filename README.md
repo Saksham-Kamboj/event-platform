@@ -30,9 +30,10 @@ pnpm dev
 
 Set `MONGODB_URI` and `AUTH_SECRET` in `.env.local`. Set
 `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to
-enable event, landing-page section image and registration file uploads. Set `RESEND_API_KEY` and
-`EMAIL_FROM` to send registration confirmations. Optional integrations can be
-left blank. Server environment variables are validated with Zod in
+enable event, landing-page section image and registration file uploads. Configure
+`SMTP_HOST`, `SMTP_PORT`, optional `SMTP_USER`/`SMTP_PASSWORD`, `SMTP_SECURE` and
+`EMAIL_FROM` to send confirmation and password reset emails through Nodemailer.
+Optional integrations can be left blank. Server environment variables are validated with Zod in
 `src/lib/env.ts` when the server configuration is accessed. Generate an auth
 secret with:
 
@@ -47,6 +48,25 @@ ticket category, default registration fields and landing page:
 ```bash
 pnpm seed
 ```
+
+New registration attachments use Cloudinary authenticated delivery and can
+only be downloaded through the signed-in event workspace. To convert existing
+public Cloudinary attachment URLs, configure the same Cloudinary credentials
+and MongoDB URI used by the app and inspect the dry-run summary:
+
+```bash
+pnpm migrate:registration-files
+```
+
+After reviewing the eligible count, explicitly apply the migration:
+
+```bash
+pnpm migrate:registration-files -- --apply
+```
+
+The script changes matching assets to authenticated delivery and replaces their
+registration answers with private file metadata. Existing attachments are not
+private until migration completes and Cloudinary cache invalidation takes effect.
 
 Login buttons fill the exact `ADMIN_EMAIL` / `ADMIN_PASSWORD` and
 `DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` values from the server environment; each
@@ -65,6 +85,11 @@ account role determines the dashboard they can access. The legacy `/admin/login`
 URL redirects to `/login`. Platform administrators manage organization access at
 `/dashboard/admin/organizations`.
 
+Forgot-password requests use the configured SMTP sender and `AUTH_URL` to build
+reset links. Tokens are stored as hashes, expire after 30 minutes, and can
+only be used once. The response is the same whether or not the email belongs to
+an account.
+
 Open http://localhost:3000 and create an organization account. The registration
 form accepts an optional logo image, which is uploaded to Cloudinary. Then create an event, set its details,
 and publish it from Event Settings. The generated public URL is
@@ -73,7 +98,11 @@ and publish it from Event Settings. The generated public URL is
 ## Code quality checks
 
 `pnpm lint` runs ESLint followed by the strict TypeScript check, so TypeScript errors such as implicit `any` parameters fail the lint command too. Run `pnpm typecheck` to run the TypeScript check by itself.
-Run `pnpm test` to verify the dashboard role-access matrix.
+Run `pnpm test` to run dashboard role and session-scope tests, direct server
+action/API authorization tests, event-status tests, event-setup rollback tests,
+inactive-account session refresh tests, and registration concurrency/rollback
+tests. The direct API/action tests use Node's experimental test module mocking,
+so run them with a Node version that supports `--experimental-test-module-mocks`.
 
 ## Environment variables
 
@@ -116,7 +145,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Publish/unpublish actions and close/reopen registration controls
 - Public pages for published events; closed events remain visible without the registration form
 - Free registration with duplicate-email check, ticket capacity reservation, event-wide capacity reservation and rollback on failure
-- Registration confirmation email through Resend when configured, with delivery status on the success page
+- Registration confirmation email through Nodemailer SMTP when configured, with delivery status on the success page
 - Registration success page with unique registration code and a downloadable QR ticket
 - Participant search, ticket/date filters, paginated results and a detail view of submitted custom answers
 - Organization-checked CSV export with ticket categories, custom answers and spreadsheet formula escaping
@@ -130,9 +159,9 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 ## Remaining work / known limitations
 
 - Hard deletion is limited to draft or cancelled events with zero registrations. Organization owners can delete their own events; administrators can delete cancelled events. Events with registrations are retained and cancelled/taken down instead.
-- Email confirmations require valid Resend credentials and a sender address in `.env.local`.
-- Rate limiting and broad automated tests are not included; `pnpm test` currently covers dashboard RBAC decisions.
-- Registration seat counters are atomic, but ticket reservation and registration creation are not enclosed in a MongoDB transaction. The implementation rolls counters back on failure; production deployments should use a replica set transaction where available.
+- Email confirmations and password resets require valid SMTP settings and a sender address in `.env.local`.
+- Full database-backed integration tests are not included. The automated unit suite covers role/scope policies, status rules, event setup failure cleanup, registration concurrency and rollback behavior, and fixed-window rate-limit behavior.
+- Event creation and participant registration use MongoDB transactions when the database supports them. Standalone local MongoDB falls back to compensating cleanup/rollback; that fallback is best-effort and is not equivalent to a transaction if the process stops mid-operation. Use a replica-set MongoDB deployment for crash-safe multi-document consistency.
 
 ## Security notes
 
@@ -145,10 +174,11 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Dashboard role access is enforced by the proxy and role-specific layouts; application links, redirects, revalidation and API URLs use the route registry in `src/lib/routes.ts`.
 - Event, registration-form, participant-filter and export inputs are validated with Zod on the server.
 - Registration uploads accept PDF, JPG, PNG and WebP files; content signatures are checked and uploads are limited to 5 MB total per registration.
-- Registration files use public-delivery Cloudinary URLs; do not collect sensitive documents until private delivery is configured.
+- New registration files use Cloudinary authenticated delivery; downloads require an active admin or the event-owning organization session and stream through a no-store endpoint. Existing public attachment URLs require the documented migration before being considered private.
+- Login attempts, organization signups, public event registrations and authenticated image uploads use shared MongoDB fixed-window rate limits. Limits are 8 credential attempts and 30 attempts per IP per 15 minutes; 5 organization signups per IP per hour; 12 event registrations per IP/event and 5 per IP/email/event per hour; and 30 image uploads per organization/IP per 15 minutes with a 100 per organization hourly cap. Buckets contain HMAC identifiers and expire automatically; storage failures fail closed for these operations.
 - Public pages return `PUBLISHED` and `CLOSED` events; draft and cancelled events remain unavailable.
 - CSV values beginning with `=`, `+`, `-` or `@` are escaped.
-- Add rate limiting, email verification and stronger operational monitoring before production use.
+- Add email verification and stronger operational monitoring before production use.
 
 ## Assumptions
 

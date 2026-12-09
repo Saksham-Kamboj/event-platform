@@ -5,6 +5,11 @@ import { connectDB } from "@/lib/db";
 import { OrganizationModel } from "@/models/organization";
 import { loginSchema } from "@/lib/validations/auth";
 import { routes } from "@/lib/routes";
+import {
+  applyActiveAccountToSession,
+  isSessionVersionCurrent,
+} from "@/server/authorization-scope";
+import { checkRateLimit, getClientIp } from "@/server/rate-limit";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
@@ -15,13 +20,29 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(raw) {
+      async authorize(raw, request) {
         const parsed = loginSchema.safeParse(raw);
         if (!parsed.success) return null;
+        const ip = getClientIp(request.headers);
+        const [ipLimit, credentialLimit] = await Promise.all([
+          checkRateLimit({
+            scope: "login-ip",
+            identity: ip,
+            limit: 30,
+            windowSeconds: 15 * 60,
+          }),
+          checkRateLimit({
+            scope: "login-credential",
+            identity: `${ip}:${parsed.data.email}`,
+            limit: 8,
+            windowSeconds: 15 * 60,
+          }),
+        ]);
+        if (!ipLimit.allowed || !credentialLimit.allowed) return null;
         await connectDB();
         const user = await OrganizationModel.findOne({
           email: parsed.data.email,
-        }).select("+passwordHash");
+        }).select("+passwordHash +sessionVersion");
         if (!user || !user.isActive) return null;
         const valid = await bcrypt.compare(
           parsed.data.password,
@@ -33,6 +54,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           name: user.name,
           email: user.email,
           role: user.role,
+          sessionVersion: user.sessionVersion ?? 0,
         };
       },
     }),
@@ -42,27 +64,46 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.orgId = user.id;
         token.role = user.role;
+        token.sessionVersion = user.sessionVersion ?? 0;
       }
       return token;
     },
     async session({ session, token }) {
-      if (session.user && token.orgId) {
+      if (!session.user) return session;
+
+      if (token.orgId) {
         await connectDB();
         const organization = await OrganizationModel.findById(token.orgId)
-          .select("name email logoUrl role isActive")
+          .select("name email logoUrl role isActive sessionVersion")
           .lean();
         if (
-          organization?.isActive &&
-          (organization.role === "ORG" || organization.role === "ADMIN")
+          organization &&
+          !isSessionVersionCurrent(
+            typeof token.sessionVersion === "number"
+              ? token.sessionVersion
+              : undefined,
+            organization.sessionVersion,
+          )
         ) {
-          session.user.orgId = organization._id.toString();
-          session.user.role = organization.role;
-          session.user.name = organization.name;
-          session.user.email = organization.email;
-          session.user.logoUrl = organization.logoUrl ?? null;
+          return applyActiveAccountToSession(session, null);
         }
+        return applyActiveAccountToSession(
+          session,
+          organization &&
+            (organization.role === "ORG" || organization.role === "ADMIN")
+            ? {
+                id: organization._id.toString(),
+                name: organization.name,
+                email: organization.email,
+                role: organization.role,
+                isActive: organization.isActive,
+                logoUrl: organization.logoUrl,
+              }
+            : null,
+        );
       }
-      return session;
+
+      return applyActiveAccountToSession(session, null);
     },
   },
 });

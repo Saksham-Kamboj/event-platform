@@ -29,22 +29,22 @@ Source documents:
 
 ## Executive summary
 
-| Area                              | Status                    |
-| --------------------------------- | ------------------------- |
-| Organization auth                 | Completed                 |
-| Organization dashboard            | Completed                 |
-| Event creation                    | Completed                 |
-| Landing page builder              | Completed                 |
-| Dynamic registration form builder | Completed                 |
-| Ticket categories and capacity    | Completed                 |
-| Publishing and public link        | Completed                 |
-| Participant registration          | Completed                 |
-| Event management dashboard        | Completed                 |
-| Admin panel                       | Completed                 |
-| RBAC and route registry           | Completed                 |
-| UI/UX                             | Completed                 |
-| shadcn/ui setup and usage         | Completed                 |
-| Deliverables and deployment       | Pending/verify externally |
+| Area                              | Status    |
+| --------------------------------- | --------- |
+| Organization auth                 | Completed |
+| Organization dashboard            | Completed |
+| Event creation                    | Completed |
+| Landing page builder              | Completed |
+| Dynamic registration form builder | Completed |
+| Ticket categories and capacity    | Completed |
+| Publishing and public link        | Completed |
+| Participant registration          | Completed |
+| Event management dashboard        | Completed |
+| Admin panel                       | Completed |
+| RBAC and route registry           | Completed |
+| UI/UX                             | Completed |
+| shadcn/ui setup and usage         | Completed |
+| Deliverables and deployment       | Partial   |
 
 ## 1. Organization registration and authentication
 
@@ -54,8 +54,9 @@ Source documents:
 | Optional organization description                  | Completed | Registration action stores the description                                                                                                                                                                                                |
 | Organization logo in sign-up                       | Completed | Optional JPG, PNG or WebP logo is validated and uploaded to Cloudinary during registration; its secure URL is saved with the organization                                                                                                 |
 | Password hashing                                   | Completed | bcrypt with 12 rounds in [auth.ts](./src/server/actions/auth.ts)                                                                                                                                                                          |
+| Password reset                                     | Completed | Generic forgot-password response, IP/email limits, hashed 30-minute single-use token, atomic password update, Nodemailer SMTP email and session-version invalidation are implemented and tested.                                          |
 | Duplicate organization email check                 | Completed | Registration action checks for an existing organization                                                                                                                                                                                   |
-| Login                                              | Completed | Shared Auth.js credentials flow identifies the account role; configured demo buttons fill server-environment credentials in any deployment when both account fields are set.                                                                 |
+| Login                                              | Completed | Shared Auth.js credentials flow identifies the account role; configured demo buttons fill server-environment credentials in any deployment when both account fields are set.                                                              |
 | Logout                                             | Completed | Sign-out form in [layout.tsx](<./src/app/(dashboard)/dashboard/layout.tsx>)                                                                                                                                                               |
 | Route protection                                   | Completed | The proxy and nested dashboard layouts enforce role-specific routes; organization pages are guarded by the `ORG` role and admin pages by `ADMIN`                                                                                          |
 | Organization-only dashboard and event access       | Completed | Dashboard queries filter by `organizationId`; [events.ts](./src/server/queries/events.ts) loads only owned events                                                                                                                         |
@@ -79,19 +80,20 @@ Source documents:
 
 ## 3. Event creation
 
-| Requirement                               | Status    | Current evidence                                                                                                                           |
-| ----------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Event name, description and category      | Completed | [event-form.tsx](./src/components/forms/event-form.tsx) and [event.ts](./src/lib/validations/event.ts)                                     |
-| Date and start/end time                   | Completed | Event form and event model                                                                                                                 |
-| Venue/location and online/offline mode    | Completed | Form fields and event model                                                                                                                |
-| Organizer details and contact information | Completed | Organizer name, email and phone are collected                                                                                              |
-| Maximum registration limit                | Completed | Stored and enforced during registration                                                                                                    |
-| Registration start/end dates              | Completed | Create/edit form validates IST date windows; registration action enforces them                                                             |
-| Event banner and logo                     | Completed | Authenticated upload route stores JPG/PNG/WebP assets in the session organization's Cloudinary folder; the public event page displays them |
-| Multiple event images                     | Completed | Up to eight JPG/PNG/WebP gallery images are uploaded to Cloudinary, validated and displayed on the public event page                       |
-| Promotional video link                    | Completed | Optional HTTP(S) URL is validated, saved with the event and displayed as a public video link                                               |
-| Event edit action                         | Completed | Ownership-scoped update action and form are available in event settings                                                                    |
-| Step-by-step event creation flow          | Completed | Creation uses Details and Media steps, then guides through Tickets, Form, Landing page and Publish                                         |
+| Requirement                               | Status    | Current evidence                                                                                                                                                                                                                               |
+| ----------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Event name, description and category      | Completed | [event-form.tsx](./src/components/forms/event-form.tsx) and [event.ts](./src/lib/validations/event.ts)                                                                                                                                         |
+| Date and start/end time                   | Completed | Event form and event model                                                                                                                                                                                                                     |
+| Venue/location and online/offline mode    | Completed | Form fields and event model                                                                                                                                                                                                                    |
+| Organizer details and contact information | Completed | Organizer name, email and phone are collected                                                                                                                                                                                                  |
+| Maximum registration limit                | Completed | Stored and enforced during registration                                                                                                                                                                                                        |
+| Registration start/end dates              | Completed | Create/edit form validates IST date windows; registration action enforces them                                                                                                                                                                 |
+| Event banner and logo                     | Completed | Authenticated upload route stores JPG/PNG/WebP assets in the session organization's Cloudinary folder; the public event page displays them                                                                                                     |
+| Multiple event images                     | Completed | Up to eight JPG/PNG/WebP gallery images are uploaded to Cloudinary, validated and displayed on the public event page                                                                                                                           |
+| Promotional video link                    | Completed | Optional HTTP(S) URL is validated, saved with the event and displayed as a public video link                                                                                                                                                   |
+| Event edit action                         | Completed | Ownership-scoped update action and form are available in event settings                                                                                                                                                                        |
+| Step-by-step event creation flow          | Completed | Creation uses Details and Media steps, then guides through Tickets, Form, Landing page and Publish                                                                                                                                             |
+| Atomic default setup records              | Completed | [event-creation.ts](./src/server/services/event-creation.ts) creates the event, default ticket, identity fields and landing page in one transaction; standalone MongoDB uses compensating cleanup. Failure injection covers each child record. |
 
 ## 4. Landing page builder
 
@@ -110,60 +112,62 @@ Source documents:
 
 ## 5. Dynamic registration form builder
 
-| Requirement                          | Status    | Current evidence                                                                                                                             |
-| ------------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Default name, email and phone fields | Completed | Created automatically in [events.ts](./src/server/actions/events.ts)                                                                         |
-| Add/remove custom fields             | Completed | Fields can be added, removed and reordered in the form builder and saved by an ownership-checked action                                      |
-| Required/optional fields             | Completed | Custom fields can be marked required or optional; identity fields remain required                                                            |
-| Short and long text fields           | Completed | Short text and textarea fields are configurable and rendered on the public form                                                              |
-| Email, phone and number fields       | Completed | Email and phone formats and numeric ranges are validated on both client and server                                                           |
-| Dropdown, radio and checkbox fields  | Completed | Single- and multiple-choice controls use configured options                                                                                  |
-| Date fields                          | Completed | Date inputs are rendered and checked as valid calendar dates                                                                                 |
-| Custom field options                 | Completed | Dropdown, radio and checkbox choices are editable and server-validated                                                                       |
-| Basic server validation              | Completed | The registration action builds a Zod schema from saved fields and validates before reserving ticket capacity                                 |
-| Custom validation rules              | Completed | Text length and numeric range rules are configurable and enforced by the generated Zod schema                                                |
-| Public form appears dynamically      | Completed | The public page loads saved fields and renders matching inputs through [registration-form.tsx](./src/components/forms/registration-form.tsx) |
-| File upload fields                   | Completed | Public file fields validate PDF/JPG/PNG/WebP content and a 5 MB total limit, then upload to Cloudinary and save secure URLs                  |
+| Requirement                          | Status    | Current evidence                                                                                                                                              |
+| ------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default name, email and phone fields | Completed | Created automatically in [events.ts](./src/server/actions/events.ts)                                                                                          |
+| Add/remove custom fields             | Completed | Fields can be added, removed and reordered in the form builder and saved by an ownership-checked action                                                       |
+| Required/optional fields             | Completed | Custom fields can be marked required or optional; identity fields remain required                                                                             |
+| Short and long text fields           | Completed | Short text and textarea fields are configurable and rendered on the public form                                                                               |
+| Email, phone and number fields       | Completed | Email and phone formats and numeric ranges are validated on both client and server                                                                            |
+| Dropdown, radio and checkbox fields  | Completed | Single- and multiple-choice controls use configured options                                                                                                   |
+| Date fields                          | Completed | Date inputs are rendered and checked as valid calendar dates                                                                                                  |
+| Custom field options                 | Completed | Dropdown, radio and checkbox choices are editable and server-validated                                                                                        |
+| Basic server validation              | Completed | The registration action builds a Zod schema from saved fields and validates before reserving ticket capacity                                                  |
+| Custom validation rules              | Completed | Text length and numeric range rules are configurable and enforced by the generated Zod schema                                                                 |
+| Public form appears dynamically      | Completed | The public page loads saved fields and renders matching inputs through [registration-form.tsx](./src/components/forms/registration-form.tsx)                  |
+| File upload fields                   | Completed | Public file fields validate PDF/JPG/PNG/WebP content and a 5 MB total limit, then upload to authenticated Cloudinary delivery and save private file metadata. |
 
 ## 6. Ticket categories and capacity
 
-| Requirement                      | Status    | Current evidence                                                                                    |
-| -------------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
-| Multiple ticket categories       | Completed | Organizations can add and edit multiple named categories on the event's Tickets step                |
-| Category quantity                | Completed | Quantities are editable and cannot be reduced below tickets already sold                            |
-| Event-wide maximum registrations | Completed | Event settings enforce the cap atomically and reject lowering it below completed registrations      |
-| Registration start/end dates     | Completed | Event settings expose IST opening/closing times; the action persists and enforces both              |
-| Remaining seats on public page   | Completed | Public ticket options show remaining category capacity and respect the event-wide remaining limit   |
-| Stop when tickets are sold out   | Completed | Category reservation uses a conditional atomic update                                               |
-| Stop after registration end date | Completed | Registration action rejects requests before opening and after the close time                        |
-| Add/edit ticket categories       | Completed | Ownership-checked Zod action adds or updates categories and invalidates dashboard/public event data |
+| Requirement                            | Status    | Current evidence                                                                                                                          |
+| -------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Multiple ticket categories             | Completed | Organizations can add and edit multiple named categories on the event's Tickets step                                                      |
+| Category quantity                      | Completed | Quantities are editable and cannot be reduced below tickets already sold                                                                  |
+| Event-wide maximum registrations       | Completed | Event settings enforce the cap atomically and reject lowering it below completed registrations                                            |
+| Registration start/end dates           | Completed | Event settings expose IST opening/closing times; the action persists and enforces both                                                    |
+| Remaining seats on public page         | Completed | Public ticket options show remaining category capacity and respect the event-wide remaining limit                                         |
+| Stop when tickets are sold out         | Completed | Category reservation uses a conditional atomic update                                                                                     |
+| Stop after registration end date       | Completed | Registration action rejects requests before opening and after the close time                                                              |
+| Add/edit ticket categories             | Completed | Ownership-checked Zod action adds or updates categories and invalidates dashboard/public event data                                       |
+| Safe category archive/delete lifecycle | Pending   | Categories have add/edit only; no zero-registration delete, sold-category archive, inactive-category guard or lifecycle tests were found. |
 
 ## 7. Publishing and public link
 
-| Requirement                 | Status    | Current evidence                                                                                                                                                  |
-| --------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unique readable public slug | Completed | Slug generation and collision suffixing in [events.ts](./src/server/actions/events.ts)                                                                            |
-| Public page without login   | Completed | Public route serves `PUBLISHED` and `CLOSED` events; drafts and cancelled events are unavailable                                                                  |
-| Published event discovery   | Completed | Homepage lists every `PUBLISHED` event with its organizer and a direct link to the public registration page                                                       |
-| Full public landing page    | Completed | Public event pages render saved templates, visible sections and event media using [landing-page-renderer.tsx](./src/components/landing/landing-page-renderer.tsx) |
-| Fill registration form      | Completed | Public event pages render the saved dynamic registration fields                                                                                                   |
-| Pick ticket category        | Completed | Public form submits a ticket category                                                                                                                             |
-| Publish event               | Completed | [event-publishing-controls.tsx](./src/components/forms/event-publishing-controls.tsx) calls the ownership-checked publish action                                  |
-| Unpublish event             | Completed | Event Settings returns published or closed events to draft; their public pages become unavailable                                                                 |
-| Close registrations         | Completed | Event Settings can close or reopen registrations while keeping the closed event page public                                                                       |
+| Requirement                                 | Status    | Current evidence                                                                                                                                                  |
+| ------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unique readable public slug                 | Completed | Slug generation and collision suffixing in [events.ts](./src/server/actions/events.ts)                                                                            |
+| Concurrent slug collision retries and tests | Partial   | Creation retries duplicate-key collisions up to five times; concurrent collision, exhaustion and slug-update tests are not present.                               |
+| Public page without login                   | Completed | Public route serves `PUBLISHED` and `CLOSED` events; drafts and cancelled events are unavailable                                                                  |
+| Published event discovery                   | Completed | Homepage lists every `PUBLISHED` event with its organizer and a direct link to the public registration page                                                       |
+| Full public landing page                    | Completed | Public event pages render saved templates, visible sections and event media using [landing-page-renderer.tsx](./src/components/landing/landing-page-renderer.tsx) |
+| Fill registration form                      | Completed | Public event pages render the saved dynamic registration fields                                                                                                   |
+| Pick ticket category                        | Completed | Public form submits a ticket category                                                                                                                             |
+| Publish event                               | Completed | [event-publishing-controls.tsx](./src/components/forms/event-publishing-controls.tsx) calls the ownership-checked publish action                                  |
+| Unpublish event                             | Completed | Event Settings returns published or closed events to draft; their public pages become unavailable                                                                 |
+| Close registrations                         | Completed | Event Settings can close or reopen registrations while keeping the closed event page public                                                                       |
 
 ## 8. Participant registration
 
-| Requirement                            | Status    | Current evidence                                                                                                                                                                 |
-| -------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Save submitted fields                  | Completed | Name, email, phone and validated custom field values are saved in registration `answers`                                                                                         |
-| Unique registration ID                 | Completed | Registration code is generated and stored                                                                                                                                        |
-| Store selected ticket category         | Completed | Registration stores `ticketCategoryId`                                                                                                                                           |
-| Confirmation page                      | Completed | [success page](./src/app/event/[slug]/success/[code]/page.tsx) reads and displays the registration                                                                               |
-| Confirmation email                     | Completed | [registration-email.ts](./src/lib/registration-email.ts) sends through Resend when `RESEND_API_KEY` and `EMAIL_FROM` are configured; delivery status appears on the success page |
-| Duplicate email per event              | Completed | Unique DB index plus an application-level check                                                                                                                                  |
-| Atomic category/event seat reservation | Completed | Conditional updates reserve seats and failed registrations roll counters back                                                                                                    |
-| Downloadable QR ticket                 | Completed | [success page](./src/app/event/[slug]/success/[code]/page.tsx) generates and downloads a QR ticket containing the registration ID (bonus)                                        |
+| Requirement                            | Status    | Current evidence                                                                                                                                                                                                                                 |
+| -------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Save submitted fields                  | Completed | Name, email, phone and validated custom field values are saved in registration `answers`                                                                                                                                                         |
+| Unique registration ID                 | Completed | Registration code is generated and stored                                                                                                                                                                                                        |
+| Store selected ticket category         | Completed | Registration stores `ticketCategoryId`                                                                                                                                                                                                           |
+| Confirmation page                      | Completed | [success page](./src/app/event/[slug]/success/[code]/page.tsx) reads and displays the registration                                                                                                                                               |
+| Confirmation email                     | Completed | [email.ts](./src/lib/email.ts) sends through Nodemailer SMTP when SMTP settings and `EMAIL_FROM` are configured; delivery status appears on the success page                                                                                     |
+| Duplicate email per event              | Completed | Unique DB index plus an application-level check                                                                                                                                                                                                  |
+| Atomic category/event seat reservation | Completed | [registration-reservation.ts](./src/server/services/registration-reservation.ts) rechecks status, time windows, duplicate email, ticket/event capacity and creates the registration in one transaction; standalone fallback rolls back counters. |
+| Downloadable QR ticket                 | Completed | [success page](./src/app/event/[slug]/success/[code]/page.tsx) generates and downloads a QR ticket containing the registration ID (bonus)                                                                                                        |
 
 ## 9. Event management dashboard
 
@@ -203,7 +207,8 @@ Source documents:
 | Requirement                      | Status    | Current evidence                                                                                                                                                                                       |
 | -------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Professional responsive layout   | Completed | Landing, auth and dashboard layouts adapt across screen widths with Tailwind grid/flex breakpoints and shared shadcn components                                                                        |
-| Responsive viewport verification | Completed | User verified the responsive UI and confirmed it works across the checked screen sizes.                                                                                                                |
+| Responsive viewport verification | Partial   | User confirmed responsive behavior, but the plan's 375px/768px/1280px flow-by-flow checklist and evidence are not recorded.                                                                            |
+| Accessibility audit              | Pending   | The plan's keyboard, focus, labeling, error announcement and contrast checks have not been recorded.                                                                                                   |
 | Consistent compact spacing       | Completed | Shared cards and field groups use reduced spacing defaults; page gaps and paddings are aligned to a compact Tailwind spacing rhythm across screens                                                     |
 | Client and server validation     | Completed | Organization, event, ticket and dynamic registration forms validate in the browser; server actions independently validate with Zod                                                                     |
 | Loading states                   | Completed | Global, dashboard and event-route skeletons use shadcn Skeleton; shared Buttons expose pending spinners for actions                                                                                    |
@@ -231,70 +236,105 @@ Source documents:
 
 ## 13. Security and data handling
 
-| Requirement                                                 | Status                          | Current evidence                                                                                                                                                                                   |
-| ----------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Password hashing                                            | Completed                       | Registration hashes passwords with bcrypt; login verifies the hash.                                                                                                                                |
-| Server-side organization ownership checks                   | Completed                       | Organization actions and queries derive access from the Auth.js session and scope event resources by `organizationId`; CSV export checks ownership too.                                            |
-| Zod validation on server inputs                             | Completed                       | Auth, profile, event, admin, ticket, registration-form, landing-page, upload, export and registration inputs are validated at their server boundary.                                               |
-| Secrets outside source code                                 | Completed                       | `.env*` is ignored except `.env.example`; configuration uses environment variables and no live secret value is committed.                                                                          |
-| Validated environment variables                             | Completed                       | [env.ts](./src/lib/env.ts) defines a shared Zod schema for database, Auth.js, app URL, Cloudinary, email and seed-admin settings; database, upload, email and seed code consume its parsed values. |
-| CSV formula escaping                                        | Completed                       | [route.ts](./src/app/api/events/[eventId]/participants/export/route.ts) escapes values beginning with `=`, `+`, `-` and `@`.                                                                       |
-| Public page status handling                                 | Completed                       | [landing-pages.ts](./src/server/queries/landing-pages.ts) serves `PUBLISHED` and `CLOSED`; draft and cancelled events are excluded. Registration actions reject closed events.                     |
-| File upload type and size limits                            | Completed                       | Organization logos, event images and registration attachments validate file type and size; registration attachments also check file signatures and total upload size.                              |
-| MongoDB transaction for ticket reservation and registration | Not required / known limitation | Seat counters are rolled back if registration persistence fails; README recommends MongoDB replica-set transactions for production deployments where available.                                    |
-| Private delivery for sensitive registration uploads         | Not required / known limitation | Registration files currently use public-delivery Cloudinary URLs; configure private delivery before collecting sensitive documents.                                                                |
-| Rate limiting                                               | Not required / known limitation | The assignment plan excludes rate limiting; add it before production if abuse protection is required.                                                                                              |
+| Requirement                                                 | Status                        | Current evidence                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Password hashing                                            | Completed                     | Registration hashes passwords with bcrypt; login verifies the hash.                                                                                                                                                                                |
+| Server-side organization ownership checks                   | Completed                     | Organization actions and queries derive access from the Auth.js session and scope event resources by `organizationId`; CSV export checks ownership too.                                                                                            |
+| Zod validation on server inputs                             | Completed                     | Auth, profile, event, admin, ticket, registration-form, landing-page, upload, export and registration inputs are validated at their server boundary.                                                                                               |
+| Secrets outside source code                                 | Completed                     | `.env*` is ignored except `.env.example`; configuration uses environment variables and no live secret value is committed.                                                                                                                          |
+| Validated environment variables                             | Completed                     | [env.ts](./src/lib/env.ts) defines a shared Zod schema for database, Auth.js, app URL, Cloudinary, email and seed-admin settings; database, upload, email and seed code consume its parsed values.                                                 |
+| CSV formula escaping                                        | Completed                     | [route.ts](./src/app/api/events/[eventId]/participants/export/route.ts) escapes values beginning with `=`, `+`, `-` and `@`.                                                                                                                       |
+| Public page status handling                                 | Completed                     | [event-status.ts](./src/lib/event-status.ts) defines the shared visibility/registration matrix; public pages and registration actions apply it, with direct matrix tests.                                                                          |
+| File upload type and size limits                            | Completed                     | Organization logos, event images and registration attachments validate file type and size; registration attachments also check file signatures and total upload size.                                                                              |
+| MongoDB transaction for ticket reservation and registration | Completed with fallback limit | [registration-reservation.ts](./src/server/services/registration-reservation.ts) commits reservations and registration together when transactions are available; standalone MongoDB uses compensating rollback, which is not crash-safe.           |
+| Private delivery for sensitive registration uploads         | Completed                     | New uploads use authenticated Cloudinary delivery and owner/admin-only streamed downloads. The migration dry run and apply scanned 3 registrations and found 0 Cloudinary URLs, so there were no legacy public attachments to convert.             |
+| Rate limiting                                               | Partial                       | MongoDB-backed fixed windows cover login, signup, event registration, image uploads and password reset. Limits are hard-coded; server actions use safe responses rather than HTTP 429/Retry-After, and verification/lookup routes are not covered. |
 
 ## 14. Database design
 
-| Requirement                           | Status    | Current evidence                                                      |
-| ------------------------------------- | --------- | --------------------------------------------------------------------- |
-| MongoDB/Mongoose setup                | Completed | Models for all core entities and cached DB connection                 |
-| Organization model                    | Completed | [organization.ts](./src/models/organization.ts)                       |
-| Event model                           | Completed | [event.ts](./src/models/event.ts)                                     |
-| Landing page model                    | Completed | [landing-page.ts](./src/models/landing-page.ts)                       |
-| Dynamic form field model              | Completed | [form-field.ts](./src/models/form-field.ts)                           |
-| Ticket category model                 | Completed | [ticket-category.ts](./src/models/ticket-category.ts)                 |
-| Registration model                    | Completed | [registration.ts](./src/models/registration.ts)                       |
-| Organization/event indexes            | Completed | Organization and event indexes exist; additional review may be needed |
-| Registration unique event/email index | Completed | Unique compound index in the registration model                       |
-| Registration event/date index         | Completed | Compound index exists                                                 |
+| Requirement                                         | Status    | Current evidence                                                                                                                                                       |
+| --------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MongoDB/Mongoose setup                              | Completed | Models for all core entities and cached DB connection                                                                                                                  |
+| Organization model                                  | Completed | [organization.ts](./src/models/organization.ts)                                                                                                                        |
+| Event model                                         | Completed | [event.ts](./src/models/event.ts)                                                                                                                                      |
+| Landing page model                                  | Completed | [landing-page.ts](./src/models/landing-page.ts)                                                                                                                        |
+| Dynamic form field model                            | Completed | [form-field.ts](./src/models/form-field.ts)                                                                                                                            |
+| Ticket category model                               | Completed | [ticket-category.ts](./src/models/ticket-category.ts)                                                                                                                  |
+| Registration model                                  | Completed | [registration.ts](./src/models/registration.ts)                                                                                                                        |
+| Organization/event indexes                          | Completed | Organization and event indexes exist; additional review may be needed                                                                                                  |
+| Registration unique event/email index               | Completed | Unique compound index in the registration model                                                                                                                        |
+| Registration event/date index                       | Completed | Compound index exists                                                                                                                                                  |
+| Production query/index audit and safe index rollout | Partial   | Core indexes exist; `{eventId, order}`, participant/admin query patterns, duplicate-index review and an explicit production index-check process remain to be verified. |
 
 ## 15. Documentation and deliverables
 
-| Requirement                             | Status            | Current evidence                                                                                                                                                |
-| --------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| README exists                           | Completed         | [README.md](./README.md)                                                                                                                                        |
-| Project overview and stack              | Completed         | README documents stack and database rationale                                                                                                                   |
-| Setup steps                             | Completed         | README documents installation and local run steps                                                                                                               |
-| `.env.example`                          | Completed         | [.env.example](./.env.example)                                                                                                                                  |
-| Database/ER diagram                     | Completed         | Mermaid diagram exists in README                                                                                                                                |
-| Features completed/skipped/known issues | Completed         | README includes implemented and remaining sections                                                                                                              |
-| Assumptions                             | Completed         | README includes core assumptions                                                                                                                                |
-| Test credentials                        | Completed         | README documents the local admin and organization credentials seeded from `.env.example`; both are explicitly development-only.                                 |
-| Live deployment link                    | Verify externally | No deployment link is present in the repository                                                                                                                 |
-| Demo video                              | Verify externally | No demo video link is present                                                                                                                                   |
-| GitHub repository and commit history    | Completed         | Git remote `origin` points to [Saksham-Kamboj/event-platform](https://github.com/Saksham-Kamboj/event-platform); commit history is present locally.             |
-| Seed/demo organization and event        | Completed         | [seed.ts](./scripts/seed.ts) creates the admin and, outside production, an organization, published event, ticket, default registration fields and landing page. |
+| Requirement                             | Status              | Current evidence                                                                                                                                                                                                      |
+| --------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| README exists                           | Completed           | [README.md](./README.md)                                                                                                                                                                                              |
+| Project overview and stack              | Completed           | README documents stack and database rationale                                                                                                                                                                         |
+| Setup steps                             | Completed           | README documents installation and local run steps                                                                                                                                                                     |
+| `.env.example`                          | Completed           | [.env.example](./.env.example)                                                                                                                                                                                        |
+| Database/ER diagram                     | Completed           | Mermaid diagram exists in README                                                                                                                                                                                      |
+| Features completed/skipped/known issues | Completed           | README includes implemented and remaining sections                                                                                                                                                                    |
+| Assumptions                             | Completed           | README includes core assumptions                                                                                                                                                                                      |
+| Test credentials                        | Completed           | README documents the local admin and organization credentials seeded from `.env.example`; both are explicitly development-only.                                                                                       |
+| Live deployment link                    | Verified externally | [Production site](https://gatherly-event-platform.vercel.app/) returned 200; homepage and both published event pages rendered, login/register returned 200, and unauthenticated dashboard access redirected to login. |
+| Demo video                              | Pending             | No demo video link is present                                                                                                                                                                                         |
+| GitHub repository and commit history    | Completed           | Git remote `origin` points to [Saksham-Kamboj/event-platform](https://github.com/Saksham-Kamboj/event-platform); commit history is present locally.                                                                   |
+| Seed/demo organization and event        | Completed           | [seed.ts](./scripts/seed.ts) creates the admin and, outside production, an organization, published event, ticket, default registration fields and landing page.                                                       |
 
 ## 16. Role-based access control and route registry
 
-| Requirement                                     | Status    | Current evidence                                                                                                                                                                                                |
-| ----------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Role-specific sidebar menus                     | Completed | [app-sidebar-data.ts](./src/components/dashboard/app-sidebar-data.ts) defines role-specific items; [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) keeps tools scoped to the selected owned event |
-| Centralized route constants                     | Completed | [routes.ts](./src/lib/routes.ts) provides application URLs for links, redirects, revalidation and API requests; Next.js proxy matchers remain static literals                                                   |
-| Role-specific dashboard route protection        | Completed | [proxy.ts](./src/proxy.ts), the dashboard layout and role-specific admin/events layouts enforce dashboard route access                                                                                          |
-| Server-side role and resource authorization     | Completed | [authz.ts](./src/server/authz.ts) guards organization actions/queries; admin queries/actions and both upload/export APIs require the matching role                                                              |
-| Cross-role and cross-organization access denied | Completed | Organization reads/writes filter by the Auth.js organization ID; server authorization rejects cross-role access                                                                                                 |
-| RBAC access-matrix tests                        | Completed | `pnpm test` runs seven role/path cases in [rbac.test.ts](./src/lib/rbac.test.ts)                                                                                                                                |
+| Requirement                                     | Status    | Current evidence                                                                                                                                                                                                                           |
+| ----------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Role-specific sidebar menus                     | Completed | [app-sidebar-data.ts](./src/components/dashboard/app-sidebar-data.ts) defines role-specific items; [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) keeps tools scoped to the selected owned event                            |
+| Centralized route constants                     | Completed | [routes.ts](./src/lib/routes.ts) provides application URLs for links, redirects, revalidation and API requests; Next.js proxy matchers remain static literals                                                                              |
+| Role-specific dashboard route protection        | Completed | [proxy.ts](./src/proxy.ts), the dashboard layout and role-specific admin/events layouts enforce dashboard route access                                                                                                                     |
+| Server-side role and resource authorization     | Completed | [authz.ts](./src/server/authz.ts) guards organization actions/queries; admin queries/actions and both upload/export APIs require the matching role                                                                                         |
+| Cross-role and cross-organization access denied | Completed | Organization reads/writes filter by the Auth.js organization ID; server authorization rejects cross-role access                                                                                                                            |
+| RBAC and authorization-scope tests              | Completed | `pnpm test` covers role/path and session-scope cases, directly invokes organization/admin actions and upload/export APIs, verifies organization-scoped lookups, and tests that inactive/missing accounts lose privileged session identity. |
 
 ## Highest-priority pending items
 
-1. Deploy the application and verify the live link.
-2. Record the required 3–5 minute demo.
-3. Add rate limiting before production use.
+1. Complete and record `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test` and `pnpm build` in a pnpm-enabled environment; current environment lacked the pnpm command, so only direct TypeScript/ESLint/test commands have been run.
+2. Implement the plan's remaining P1 work: email verification (if in scope), ticket archive/delete safeguards, concurrent-slug tests, event SEO metadata, streamed CSV export and admin audit logs.
+3. Complete P2 hardening: index/query audit, historical registration-form snapshots, structured observability, email idempotency/reliability, upload extension/signature test coverage and performance review.
+4. Finish the plan's accessibility audit, record responsive checks at 375px/768px/1280px, and run the full organizer-to-participant end-to-end journey.
+5. Complete production deployment verification for build, registration/email, Cloudinary upload/private download, rate-limit behavior and safe logs.
+6. Record and link the required demo video.
 
-The registration transaction and private Cloudinary delivery items above are production follow-ups, not assignment blockers. The GitHub repository and commit history are confirmed in the local Git metadata.
+The basic production smoke check passed and the legacy-file migration found no Cloudinary URLs to update in the three scanned registrations. The broader deployment checks above remain open. MongoDB multi-document transactions are used where supported; standalone fallback behavior and its process-crash limitation are documented in README. The GitHub repository and commit history are confirmed in the local Git metadata.
+
+## Updated implementation plan follow-ups
+
+Items below are the remaining gaps from [Gatherly_Updated_Implementation_Plan.md](./Gatherly_Updated_Implementation_Plan.md). P0 workflows 4.2–4.5 are implemented; event creation/registration use transactions where supported and a documented best-effort fallback otherwise.
+
+| Plan section                                  | Status                   | Remaining work and evidence                                                                                                                                                                                                                                                                          |
+| --------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 4.1 Install, lint, tests and production build | Partial                  | Locally, lint/typecheck and build passed; all automated tests passed with a temporary preload workaround for Node 26's failing `os.userInfo()`. Frozen pnpm install remains unverified because pnpm/Corepack are unavailable in this environment.                                                    |
+| 5.1 Private registration files                | Partial                  | Authenticated delivery, ownership-checked download proxy and legacy migration are implemented; migration found 0 Cloudinary URLs in 3 registrations. Add authorized-owner/admin success, expiry and private-file integration coverage; verify existing public event images in production.            |
+| 5.2 Rate limiting                             | Partial                  | Shared MongoDB fixed-window limits now cover password reset too. Make limits configurable, verify trusted proxy handling, and cover lookup/verification routes when added.                                                                                                                           |
+| 5.3 Password reset                            | Completed                | `/forgot-password` and `/reset-password` support generic account-safe responses, SHA-256 token hashes expiring after 30 minutes, atomic one-time password update, Nodemailer SMTP delivery, IP/email rate limits and JWT session-version invalidation. Lifecycle and account-enumeration tests pass. |
+| 5.4 Email verification                        | Pending / scope decision | Decide whether to implement; if included, add hashed expiring single-use tokens, verification/resend flow, retryable provider failure behavior and tests.                                                                                                                                            |
+| 5.5 Ticket category lifecycle                 | Pending                  | Add safe delete/archive rules, sold-category history preservation, inactive-category registration checks, UI confirmation and lifecycle tests.                                                                                                                                                       |
+| 5.6 Concurrent slug handling                  | Partial                  | Duplicate-key retry exists; add unit/integration tests for concurrent collisions, bounded retry exhaustion and slug behavior on edits.                                                                                                                                                               |
+| 5.7 SEO/social metadata                       | Pending                  | Add event-specific canonical, Open Graph and Twitter metadata; verify draft/cancelled pages stay hidden from crawlers and inspect generated metadata.                                                                                                                                                |
+| 5.8 CSV scalability/safety                    | Partial                  | Authorization and formula escaping exist, but export currently materializes registrations in memory. Stream/batch with stable ordering, cursor cleanup, robust control-prefix escaping and CSV edge/scale tests.                                                                                     |
+| 5.9 Admin audit logs                          | Pending                  | Add append-only admin action records, admin-only filters/pagination and authorization tests without sensitive data.                                                                                                                                                                                  |
+| 6.1 Index/data integrity review               | Partial                  | Review indexes against sort/filter patterns, remove duplicate patterns safely, add missing event/order indexes and document a non-destructive production index check.                                                                                                                                |
+| 6.2 Form schema history                       | Pending                  | Persist a field snapshot/version per registration so renamed/removed fields retain historical labels/types in details and exports; add change-after-registration tests.                                                                                                                              |
+| 6.3 Observability/error handling              | Partial                  | Add request correlation IDs, structured safe logs and monitoring/retry paths for DB, upload, registration and email failures.                                                                                                                                                                        |
+| 6.4 Email reliability                         | Partial                  | Nodemailer SMTP confirmation and delivery status exist; add retry/idempotency protection, safe provider message tracking and verify sandbox/production sender behavior.                                                                                                                              |
+| 6.5 Upload hardening                          | Partial                  | Type/signature/size and ownership checks exist; verify extension agreement, failure cleanup and spoofed/oversized/unauthorized cases with tests.                                                                                                                                                     |
+| 6.6 Performance review                        | Partial                  | Audit pagination, projections, `.lean()`, N+1 queries, admin summary work, image sizing and revalidation against real query patterns.                                                                                                                                                                |
+| 7.1 Responsive verification                   | Partial                  | User confirmed responsive behavior; record the requested 375px, 768px and 1280px checks for each listed flow.                                                                                                                                                                                        |
+| 7.2 Accessibility                             | Pending                  | Audit programmatic labels, required/error announcements, dialog focus, keyboard navigation, contrast, status cues and loading announcements.                                                                                                                                                         |
+| 8.1 Unit test plan                            | Partial                  | Add missing slug, dynamic schema, CSV escaping, upload spoof/size and token lifecycle tests alongside covered reservation/rate-limit behavior.                                                                                                                                                       |
+| 8.2 Integration test plan                     | Partial                  | Current tests use service/unit and mocked direct-boundary calls; add database-backed coverage for registration, ticket lifecycle, private file success, CSV content and admin actions/audit.                                                                                                         |
+| 8.3 Full E2E assignment journey               | Pending                  | Run/document organizer creation through public registration, email/QR, participant management, CSV, close-registration and admin/cross-org checks.                                                                                                                                                   |
+| 9.1 Environment documentation                 | Partial                  | Validate `.env.example` required/optional status and ensure README documents each variable without exposing values.                                                                                                                                                                                  |
+| 9.2 Full production verification              | Partial                  | Basic GET smoke passed. Still verify production build, Atlas access/least privilege, Auth.js configuration, media uploads/private downloads, email delivery, registration and rate limits.                                                                                                           |
+| 9.3 Submission                                | Partial                  | Repository, README and live URL are present; create and link the required 3–5 minute demo video.                                                                                                                                                                                                     |
 
 ## Bonus items
 

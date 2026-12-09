@@ -5,10 +5,12 @@ import {
   participantFiltersSchema,
   type ParticipantFilters,
 } from "@/lib/validations/participants";
+import { routes } from "@/lib/routes";
 import { RegistrationModel, type Registration } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { getOwnedEvent } from "@/server/queries/events";
 import { getRegistrationFields } from "@/server/queries/registration-forms";
+import { isRegistrationFileReference } from "@/server/uploads/registration-files";
 
 const pageSize = 50;
 const istOffsetMilliseconds = 330 * 60 * 1000;
@@ -208,10 +210,19 @@ const answerValueSchema = z.union([
   z.boolean(),
   z.array(z.union([z.string(), z.number(), z.boolean()])),
 ]);
-const answerUrlSchema = z
-  .string()
-  .url()
-  .refine((value) => value.startsWith("https://"));
+
+function isLegacyRegistrationFileUrl(value: unknown, eventId: string) {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return (
+      url.hostname === "res.cloudinary.com" &&
+      url.pathname.includes(`/gatherly/events/${eventId}/registrations/`)
+    );
+  } catch {
+    return false;
+  }
+}
 
 export async function getEventParticipantDetails(
   eventId: string,
@@ -271,10 +282,14 @@ export async function getEventParticipantDetails(
     answers: answerFields.map((field) => {
       const parsedValue = answerValueSchema.safeParse(answers[field.key]);
       const value = parsedValue.success ? parsedValue.data : undefined;
-      const fileUrl =
-        field.type === "file" && typeof value === "string"
-          ? answerUrlSchema.safeParse(value)
-          : null;
+      const fileUploaded = isRegistrationFileReference(
+        answers[field.key],
+        String(event._id),
+      );
+      const legacyFile = isLegacyRegistrationFileUrl(
+        answers[field.key],
+        String(event._id),
+      );
       const displayValue = Array.isArray(value)
         ? value.join(", ")
         : typeof value === "boolean"
@@ -288,8 +303,18 @@ export async function getEventParticipantDetails(
       return {
         key: field.key,
         label: field.label,
-        value: fileUrl?.success ? "Uploaded file" : String(displayValue),
-        fileUrl: fileUrl?.success ? fileUrl.data : null,
+        value: fileUploaded
+          ? "Uploaded file"
+          : legacyFile
+            ? "Private migration required"
+            : String(displayValue),
+        fileUrl: fileUploaded
+          ? routes.api.participantFile(
+              String(event._id),
+              String(registration._id),
+              field.key,
+            )
+          : null,
       };
     }),
   };

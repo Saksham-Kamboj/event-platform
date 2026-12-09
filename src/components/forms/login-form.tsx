@@ -108,6 +108,14 @@ export function LoginForm({
             required
           />
         </Field>
+        <FieldDescription className="text-right">
+          <Link
+            className="font-medium text-primary"
+            href={routes.auth.forgotPassword}
+          >
+            Forgot password?
+          </Link>
+        </FieldDescription>
         {error && <FieldError>{error}</FieldError>}
         <Field>
           <Button type="submit" size="lg" className="w-full" loading={pending}>

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { cloudinaryEnvSchema, getServerEnv } from "@/lib/env";
+import { checkRateLimit, getClientIp } from "@/server/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -45,6 +46,32 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Organization access is required" },
       { status: 403 },
+    );
+  }
+
+  const ip = getClientIp(request.headers);
+  const [userLimit, ipLimit] = await Promise.all([
+    checkRateLimit({
+      scope: "image-upload-org",
+      identity: organizationId,
+      limit: 100,
+      windowSeconds: 60 * 60,
+    }),
+    checkRateLimit({
+      scope: "image-upload-ip",
+      identity: `${organizationId}:${ip}`,
+      limit: 30,
+      windowSeconds: 15 * 60,
+    }),
+  ]);
+  if (!userLimit.allowed || !ipLimit.allowed) {
+    const retryAfter = Math.max(
+      userLimit.retryAfterSeconds,
+      ipLimit.retryAfterSeconds,
+    );
+    return NextResponse.json(
+      { error: "Too many uploads. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } },
     );
   }
 

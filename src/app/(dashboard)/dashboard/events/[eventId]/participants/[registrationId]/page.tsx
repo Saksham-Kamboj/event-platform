@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -88,12 +87,9 @@ export default async function ParticipantDetailsPage({
                     {answer.fileUrl ? (
                       <a
                         href={answer.fileUrl}
-                        target="_blank"
-                        rel="noreferrer"
                         className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
                       >
-                        View uploaded file
-                        <ExternalLink aria-hidden="true" className="size-3.5" />
+                        Download uploaded file
                       </a>
                     ) : (
                       answer.value

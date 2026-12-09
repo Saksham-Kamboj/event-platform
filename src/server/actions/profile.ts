@@ -69,7 +69,7 @@ export async function updateAccountProfile(formData: FormData) {
     const profile = await OrganizationModel.findOneAndUpdate(
       { _id: accountId, role, isActive: true },
       update,
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     )
       .select("_id")
       .lean();

@@ -2,6 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
+import { headers } from "next/headers";
 import { OrganizationModel } from "@/models/organization";
 import { registerSchema } from "@/lib/validations/auth";
 import { hasValidRegistrationFileSignature } from "@/server/uploads/registration-files";
@@ -10,6 +11,7 @@ import {
   OrganizationLogoUploadError,
   uploadOrganizationLogo,
 } from "@/server/uploads/organization-logo";
+import { checkRateLimit, getClientIp } from "@/server/rate-limit";
 
 export async function registerOrganization(formData: FormData) {
   const parsed = registerSchema.safeParse(
@@ -20,6 +22,20 @@ export async function registerOrganization(formData: FormData) {
       ok: false as const,
       error: parsed.error.issues[0]?.message ?? "Invalid details",
     };
+
+  const ip = getClientIp(await headers());
+  const rateLimit = await checkRateLimit({
+    scope: "org-signup",
+    identity: ip,
+    limit: 5,
+    windowSeconds: 60 * 60,
+  });
+  if (!rateLimit.allowed) {
+    return {
+      ok: false as const,
+      error: "Too many attempts. Please try again later.",
+    };
+  }
 
   const { logoFile, ...organizationData } = parsed.data;
   if (logoFile && !(await hasValidRegistrationFileSignature(logoFile))) {
