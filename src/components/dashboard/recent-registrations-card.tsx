@@ -29,7 +29,7 @@ export function RecentRegistrationsCard({
             variant="muted"
             className="min-h-44 items-center justify-center gap-0 px-4 py-8 text-center text-muted-foreground"
           >
-            <span className="mb-3 rounded-lg bg-accent p-3 text-accent-foreground">
+            <span className="mb-3 rounded-md bg-accent p-3 text-accent-foreground">
               <Users aria-hidden="true" className="size-5" />
             </span>
             Registrations will appear here after you publish an event.
@@ -47,7 +47,7 @@ export function RecentRegistrationsCard({
                 key={registration.id}
                 className="flex items-start gap-3 py-4"
               >
-                <div className="rounded-lg bg-accent p-2.5 text-accent-foreground">
+                <div className="rounded-md bg-accent p-2.5 text-accent-foreground">
                   <Users aria-hidden="true" className="size-4" />
                 </div>
                 <div className="min-w-0">

@@ -12,7 +12,7 @@ type Props = {
 
 function SectionImage({ src, alt }: { src: string; alt: string }) {
   return (
-    <div className="relative aspect-video overflow-hidden rounded-lg bg-muted">
+    <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
       <Image src={src} alt={alt} fill unoptimized className="object-cover" />
     </div>
   );

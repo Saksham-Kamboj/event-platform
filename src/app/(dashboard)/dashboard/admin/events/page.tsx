@@ -132,7 +132,7 @@ export default async function AdminEventsPage({
             emptyMessage="No events have been created yet."
           />
         ) : (
-          <div className="rounded-lg bg-muted/60 px-6 py-10 text-center">
+          <div className="rounded-md bg-muted/60 px-6 py-10 text-center">
             <p className="font-medium">No events have been created yet.</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Review organizations to see which teams can start publishing.

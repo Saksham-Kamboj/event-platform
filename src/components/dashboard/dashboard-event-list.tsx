@@ -48,7 +48,7 @@ export function DashboardEventList({
             variant="muted"
             className="min-h-44 items-center justify-center gap-0 px-4 py-8 text-center text-muted-foreground"
           >
-            <span className="rounded-lg bg-primary/10 p-3 text-primary">
+            <span className="rounded-md bg-primary/10 p-3 text-primary">
               <CalendarDays aria-hidden="true" className="size-8" />
             </span>
             <h3 className="mt-4 font-semibold text-foreground">{emptyTitle}</h3>

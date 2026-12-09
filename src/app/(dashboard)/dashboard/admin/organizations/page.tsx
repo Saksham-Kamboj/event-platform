@@ -78,7 +78,7 @@ export default async function OrganizationsPage() {
             emptyMessage="No organization accounts yet."
           />
         ) : (
-          <div className="rounded-lg bg-muted/60 px-6 py-10 text-center">
+          <div className="rounded-md bg-muted/60 px-6 py-10 text-center">
             <p className="font-medium">No organization accounts yet.</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Organization accounts will appear here after signup.

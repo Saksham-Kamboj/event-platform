@@ -34,7 +34,7 @@ export function EventGalleryField({ initialImages, onPendingChange }: Props) {
           {images.map((url, index) => (
             <div
               key={`${url}-${index}`}
-              className="space-y-2 rounded-lg border border-border p-2"
+              className="space-y-2 rounded-md border border-border p-2"
             >
               <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
                 <Image

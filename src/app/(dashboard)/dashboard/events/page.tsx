@@ -125,7 +125,7 @@ export default async function OrganizationEventsPage() {
               emptyMessage="No events have been created yet."
             />
           ) : (
-            <div className="rounded-lg bg-muted/60 px-6 py-10 text-center">
+            <div className="rounded-md bg-muted/60 px-6 py-10 text-center">
               <p className="font-medium">No events yet</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Create an event to start building your workspace.

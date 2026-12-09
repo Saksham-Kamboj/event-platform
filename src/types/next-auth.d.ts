@@ -9,6 +9,7 @@ declare module "next-auth" {
     user: {
       orgId?: string;
       role?: "ORG" | "ADMIN";
+      logoUrl?: string | null;
     } & DefaultSession["user"];
   }
 }

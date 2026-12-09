@@ -217,7 +217,7 @@ export function LandingSectionFields({
             return (
               <div
                 key={`${section.id}-item-${itemIndex}`}
-                className="space-y-3 rounded-lg border border-border p-3"
+                className="space-y-3 rounded-md border border-border p-3"
               >
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-semibold">

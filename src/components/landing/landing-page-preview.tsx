@@ -51,7 +51,7 @@ export function LandingPagePreview({ event, landingPage }: Props) {
           </p>
         </CardHeader>
         <CardContent className="px-3 pb-3">
-          <div className="max-h-[80vh] overflow-y-auto rounded-lg border border-border">
+          <div className="max-h-[80vh] overflow-y-auto rounded-md border border-border">
             <LandingPageRenderer
               event={event}
               landingPage={landingPage}

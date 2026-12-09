@@ -83,6 +83,7 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Organization registration with bcrypt password hashing and duplicate-email check
 - Admin-seeded organization activation and deactivation
 - Credentials login/logout and protected dashboard routes
+- Session-aware homepage header shows a signed-in organization's logo, name, email and dashboard link
 - Organization dashboard with workspace stats, upcoming/past events and recent registrations
 - Organization event list with links to each event's management workspace
 - Dynamic dashboard breadcrumbs show the current admin or organization route and event name

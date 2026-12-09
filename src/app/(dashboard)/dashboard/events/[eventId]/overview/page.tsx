@@ -188,7 +188,7 @@ export default async function EventOverview({
                 emptyMessage="No ticket categories yet."
               />
             ) : (
-              <div className="rounded-lg bg-muted/60 px-4 py-8 text-center">
+              <div className="rounded-md bg-muted/60 px-4 py-8 text-center">
                 <p className="text-sm text-muted-foreground">
                   No ticket categories have been added to this event.
                 </p>
@@ -216,7 +216,7 @@ export default async function EventOverview({
             <Link
               key={item.href}
               href={routes.dashboard.events.section(eventId, item.href)}
-              className="rounded-lg border border-border p-4 transition-colors hover:border-primary/40 hover:bg-muted/40"
+              className="rounded-md border border-border p-4 transition-colors hover:border-primary/40 hover:bg-muted/40"
             >
               <p className="font-semibold">{item.name} →</p>
               <p className="mt-1 text-sm text-muted-foreground">{item.desc}</p>

@@ -223,7 +223,7 @@ export default async function ParticipantsPage({
         ) : (
           <Card variant="muted">
             <CardContent className="flex flex-col items-center px-6 py-10 text-center">
-              <span className="rounded-lg bg-accent p-3 text-accent-foreground">
+              <span className="rounded-md bg-accent p-3 text-accent-foreground">
                 <Users aria-hidden="true" className="size-6" />
               </span>
               <h2 className="mt-4 font-semibold">

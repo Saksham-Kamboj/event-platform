@@ -77,7 +77,7 @@ export default async function AdminDashboardPage() {
           <Card key={label} variant="interactive" className="gap-0 py-5">
             <CardHeader className="flex items-center justify-between gap-4">
               <CardDescription>{label}</CardDescription>
-              <span className={`rounded-lg p-2.5 ${tone}`}>
+              <span className={`rounded-md p-2.5 ${tone}`}>
                 <Icon aria-hidden="true" className="size-5" />
               </span>
             </CardHeader>

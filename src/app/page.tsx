@@ -7,11 +7,32 @@ import {
   Ticket,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { auth } from "@/auth";
+import { getRoleHome, isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
 
-export default function Home() {
+export default async function Home() {
+  const session = await auth();
+  const user =
+    session?.user?.orgId && isAppRole(session.user.role)
+      ? {
+          name: session.user.name?.trim() || "Gatherly user",
+          email: session.user.email ?? "",
+          logoUrl: session.user.logoUrl ?? null,
+          dashboardHref: getRoleHome(session.user.role),
+        }
+      : null;
+  const initials =
+    user?.name
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase() ?? "G";
+
   return (
     <main className="min-h-svh bg-background">
       <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
@@ -19,24 +40,50 @@ export default function Home() {
           Gatherly<span className="text-primary">.</span>
         </Link>
         <nav aria-label="Main navigation" className="flex items-center gap-2">
-          <Button asChild size="sm" variant="outline">
-            <Link href={routes.auth.login}>Log in</Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link href={routes.auth.register}>
-              Get started <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
+          {user ? (
+            <>
+              <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                <Avatar className="size-9 border border-border">
+                  <AvatarImage
+                    src={user.logoUrl ?? undefined}
+                    alt={`${user.name} logo`}
+                  />
+                  <AvatarFallback>{initials}</AvatarFallback>
+                </Avatar>
+                <div className="grid min-w-0 max-w-44 text-left leading-tight">
+                  <span className="truncate text-sm font-medium">
+                    {user.name}
+                  </span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {user.email}
+                  </span>
+                </div>
+              </div>
+              <Button asChild size="sm" variant="outline">
+                <Link href={user.dashboardHref}>
+                  Dashboard <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button asChild size="sm" variant="outline">
+                <Link href={routes.auth.login}>Log in</Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link href={routes.auth.register}>
+                  Get started <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </>
+          )}
         </nav>
       </header>
 
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:py-24">
         <div>
           <Badge variant="secondary" className="gap-2 px-3 py-1.5">
-            <span
-              aria-hidden="true"
-              className="size-2 rounded-full bg-primary"
-            />
+            <span aria-hidden="true" className="size-2 rounded-md bg-primary" />
             THE EVENT PLATFORM FOR TEAMS
           </Badge>
           <h1 className="mt-6 text-4xl leading-tight font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
@@ -99,7 +146,7 @@ export default function Home() {
                 </Card>
               ))}
             </div>
-            <div className="overflow-hidden rounded-lg bg-linear-to-br from-primary via-primary to-chart-5 p-5 text-primary-foreground sm:p-6">
+            <div className="overflow-hidden rounded-md bg-linear-to-br from-primary via-primary to-chart-5 p-5 text-primary-foreground sm:p-6">
               <p className="text-xs font-semibold tracking-widest opacity-80">
                 FEATURED EVENT
               </p>
@@ -119,7 +166,7 @@ export default function Home() {
                 </span>
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-border p-4">
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-md border border-border p-4">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="rounded-md bg-accent p-2 text-accent-foreground">
                   <Ticket aria-hidden="true" className="size-5" />

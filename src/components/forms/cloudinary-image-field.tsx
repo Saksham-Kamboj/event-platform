@@ -135,8 +135,8 @@ export function CloudinaryImageField({
           <div
             className={
               kind === "banner"
-                ? "relative h-36 overflow-hidden rounded-lg border bg-muted"
-                : "relative size-24 overflow-hidden rounded-lg border bg-muted"
+                ? "relative h-36 overflow-hidden rounded-md border bg-muted"
+                : "relative size-24 overflow-hidden rounded-md border bg-muted"
             }
           >
             <Image

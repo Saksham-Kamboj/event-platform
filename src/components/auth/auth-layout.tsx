@@ -21,8 +21,8 @@ export function AuthLayout({ children, footer }: Props) {
         <Card className="min-h-0 flex-1 overflow-hidden p-0 shadow-xl">
           <CardContent className="grid h-full min-h-0 p-0 md:grid-cols-2 md:grid-rows-1">
             <div className="relative hidden min-h-0 overflow-hidden bg-linear-to-br from-indigo-950 via-violet-900 to-indigo-700 md:col-start-1 md:row-start-1 md:block">
-              <div className="absolute -top-16 -right-16 size-64 rounded-full bg-violet-400/20 blur-3xl" />
-              <div className="absolute -bottom-20 -left-16 size-72 rounded-full bg-indigo-300/20 blur-3xl" />
+              <div className="absolute -top-16 -right-16 size-64 rounded-md bg-violet-400/20 blur-3xl" />
+              <div className="absolute -bottom-20 -left-16 size-72 rounded-md bg-indigo-300/20 blur-3xl" />
               <div className="relative flex h-full min-h-0 flex-col justify-between p-5 text-white lg:p-7">
                 <div className="flex items-center gap-2 text-sm font-semibold tracking-[0.2em]">
                   <Sparkles aria-hidden="true" className="size-4" />
@@ -39,7 +39,7 @@ export function AuthLayout({ children, footer }: Props) {
                     Create experiences people look forward to attending.
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/15 bg-white/10 p-3 shadow-xl backdrop-blur-sm">
+                <div className="rounded-md border border-white/15 bg-white/10 p-3 shadow-xl backdrop-blur-sm">
                   <div className="flex items-center justify-between">
                     <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">
                       COMMUNITY EVENT

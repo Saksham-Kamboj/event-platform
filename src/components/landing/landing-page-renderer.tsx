@@ -85,10 +85,16 @@ export function LandingPageRenderer({
               />
             </>
           )}
-          <HeroDetails event={event} landingPage={landingPage} preview={preview} />
+          <HeroDetails
+            event={event}
+            landingPage={landingPage}
+            preview={preview}
+          />
         </section>
       ) : (
-        <section className={`bg-card px-6 ${preview ? "py-8" : "py-12 md:py-16"}`}>
+        <section
+          className={`bg-card px-6 ${preview ? "py-8" : "py-12 md:py-16"}`}
+        >
           <div
             className={`mx-auto grid max-w-6xl items-center ${preview ? "gap-5" : "gap-8 md:grid-cols-2"}`}
           >
@@ -98,7 +104,7 @@ export function LandingPageRenderer({
               editorial
               preview={preview}
             />
-            <div className="relative aspect-video overflow-hidden rounded-lg bg-muted">
+            <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
               {heroImage ? (
                 <Image
                   src={heroImage}
@@ -136,7 +142,7 @@ export function LandingPageRenderer({
                 {event.galleryImages.map((url, index) => (
                   <div
                     key={`${url}-${index}`}
-                    className="relative aspect-video overflow-hidden rounded-lg border border-border"
+                    className="relative aspect-video overflow-hidden rounded-md border border-border"
                   >
                     <Image
                       src={url}
@@ -173,9 +179,7 @@ function HeroDetails({
   editorial?: boolean;
   preview?: boolean;
 }) {
-  const titleSize = preview
-    ? "text-3xl md:text-4xl"
-    : "text-4xl md:text-6xl";
+  const titleSize = preview ? "text-3xl md:text-4xl" : "text-4xl md:text-6xl";
   const titleSpacing = preview ? "mt-4" : "mt-6";
   const descriptionSpacing = preview ? "mt-4" : "mt-5";
   const detailsSpacing = preview ? "mt-6" : "mt-8";

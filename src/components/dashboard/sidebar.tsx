@@ -18,25 +18,25 @@ export function Sidebar() {
       </Link>
       <nav className="space-y-1 text-sm">
         <Link
-          className="flex items-center gap-3 rounded-lg bg-indigo-50 text-indigo-700 px-3 py-2.5 font-semibold"
+          className="flex items-center gap-3 rounded-md bg-indigo-50 text-indigo-700 px-3 py-2.5 font-semibold"
           href={routes.dashboard.home}
         >
           <LayoutDashboard size={18} /> Overview
         </Link>
         <Link
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50"
+          className="flex items-center gap-3 rounded-md px-3 py-2.5 text-slate-600 hover:bg-slate-50"
           href={routes.dashboard.events.list}
         >
           <CalendarDays size={18} /> Events
         </Link>
         <Link
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50"
+          className="flex items-center gap-3 rounded-md px-3 py-2.5 text-slate-600 hover:bg-slate-50"
           href={routes.dashboard.home}
         >
           <Users size={18} /> Participants
         </Link>
         <Link
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50"
+          className="flex items-center gap-3 rounded-md px-3 py-2.5 text-slate-600 hover:bg-slate-50"
           href={routes.dashboard.home}
         >
           <Ticket size={18} /> Tickets

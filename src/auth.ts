@@ -49,7 +49,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user && token.orgId) {
         await connectDB();
         const organization = await OrganizationModel.findById(token.orgId)
-          .select("role isActive")
+          .select("name email logoUrl role isActive")
           .lean();
         if (
           organization?.isActive &&
@@ -57,6 +57,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         ) {
           session.user.orgId = organization._id.toString();
           session.user.role = organization.role;
+          session.user.name = organization.name;
+          session.user.email = organization.email;
+          session.user.logoUrl = organization.logoUrl ?? null;
         }
       }
       return session;

@@ -223,7 +223,7 @@ export function LandingPageAppearance({
             onPendingChange={onUploadPending}
           />
           {page.heroImageUrl && (
-            <div className="relative aspect-video overflow-hidden rounded-lg border border-border">
+            <div className="relative aspect-video overflow-hidden rounded-md border border-border">
               <Image
                 src={page.heroImageUrl}
                 alt="Landing page banner preview"
