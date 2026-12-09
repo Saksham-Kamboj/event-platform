@@ -68,13 +68,14 @@ export function LandingPagePreview({ event, landingPage }: Props) {
             role="dialog"
             aria-modal="true"
             aria-label="Full page preview"
-            className="fixed inset-0 z-[100] flex flex-col bg-background"
+            className="fixed inset-0 z-100 flex flex-col bg-background"
           >
             <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
               <div>
                 <h2 className="font-semibold">Full page preview</h2>
                 <p className="text-sm text-muted-foreground">
-                  Showing your current edits. Save the page to keep your changes.
+                  Showing your current edits. Save the page to keep your
+                  changes.
                 </p>
               </div>
               <Button
@@ -94,8 +95,8 @@ export function LandingPagePreview({ event, landingPage }: Props) {
                 registrationPanel={<RegistrationPreview />}
               />
             </div>
-          </div>
-          , document.body,
+          </div>,
+          document.body,
         )}
     </>
   );
