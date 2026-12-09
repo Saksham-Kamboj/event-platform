@@ -79,12 +79,13 @@ export function LoginForm({
             autoComplete="email"
             placeholder="you@company.com"
             value={credentials.email}
-            onChange={(event) =>
+            onChange={(event) => {
+              const email = event.currentTarget.value;
               setCredentials((current) => ({
                 ...current,
-                email: event.currentTarget.value,
-              }))
-            }
+                email,
+              }));
+            }}
             required
           />
         </Field>
@@ -97,12 +98,13 @@ export function LoginForm({
             autoComplete="current-password"
             placeholder="Enter your password"
             value={credentials.password}
-            onChange={(event) =>
+            onChange={(event) => {
+              const password = event.currentTarget.value;
               setCredentials((current) => ({
                 ...current,
-                password: event.currentTarget.value,
-              }))
-            }
+                password,
+              }));
+            }}
             required
           />
         </Field>
