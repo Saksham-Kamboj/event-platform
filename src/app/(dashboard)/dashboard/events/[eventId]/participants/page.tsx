@@ -4,6 +4,17 @@ import { getOwnedEvent } from "@/server/queries/events";
 import { connectDB } from "@/lib/db";
 import { RegistrationModel } from "@/models/registration";
 import { formatDate } from "@/lib/utils";
+import { CommonTable } from "@/components/shared/common-table";
+
+type Participant = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  registrationCode: string;
+  createdAt: Date;
+};
+
 export default async function ParticipantsPage({
   params,
 }: {
@@ -17,6 +28,15 @@ export default async function ParticipantsPage({
     .sort({ createdAt: -1 })
     .limit(100)
     .lean();
+  const participants: Participant[] = people.map((person) => ({
+    id: person._id.toString(),
+    name: person.name,
+    email: person.email,
+    phone: person.phone,
+    registrationCode: person.registrationCode,
+    createdAt: person.createdAt,
+  }));
+
   return (
     <>
       <Link
@@ -39,36 +59,42 @@ export default async function ParticipantsPage({
           Export CSV
         </a>
       </div>
-      <div className="surface mt-7 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-            <tr>
-              <th className="p-4">Participant</th>
-              <th className="p-4">Email</th>
-              <th className="p-4">Phone</th>
-              <th className="p-4">Registration ID</th>
-              <th className="p-4">Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {people.map((p) => (
-              <tr key={String(p._id)} className="border-t border-slate-100">
-                <td className="p-4 font-semibold">{p.name}</td>
-                <td className="p-4">{p.email}</td>
-                <td className="p-4">{p.phone}</td>
-                <td className="p-4 font-mono text-xs">{p.registrationCode}</td>
-                <td className="p-4 text-slate-500">
-                  {formatDate(p.createdAt)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {people.length === 0 && (
-          <p className="p-10 text-center text-sm text-slate-500">
-            No participants yet.
-          </p>
-        )}
+      <div className="mt-7">
+        <CommonTable
+          rows={participants}
+          getRowKey={(participant) => participant.id}
+          columns={[
+            {
+              id: "participant",
+              header: "Participant",
+              cell: (participant) => participant.name,
+              cellClassName: "font-semibold",
+            },
+            {
+              id: "email",
+              header: "Email",
+              cell: (participant) => participant.email,
+            },
+            {
+              id: "phone",
+              header: "Phone",
+              cell: (participant) => participant.phone,
+            },
+            {
+              id: "registration",
+              header: "Registration ID",
+              cell: (participant) => participant.registrationCode,
+              cellClassName: "font-mono text-xs",
+            },
+            {
+              id: "date",
+              header: "Date",
+              cell: (participant) => formatDate(participant.createdAt),
+              cellClassName: "text-muted-foreground",
+            },
+          ]}
+          emptyMessage="No participants yet."
+        />
       </div>
     </>
   );
