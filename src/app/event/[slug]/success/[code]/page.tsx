@@ -140,13 +140,13 @@ export default async function SuccessPage({
                   <dt className="text-muted-foreground">
                     {event.mode === "ONLINE" ? "Mode / link" : "Venue"}
                   </dt>
-                  <dd className="break-words font-medium text-foreground">
+                  <dd className="wrap-break-word font-medium text-foreground">
                     {locationLabel}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Attendee</dt>
-                  <dd className="break-words font-medium text-foreground">
+                  <dd className="wrap-break-word font-medium text-foreground">
                     {registration.name} · {registration.phone}
                   </dd>
                 </div>

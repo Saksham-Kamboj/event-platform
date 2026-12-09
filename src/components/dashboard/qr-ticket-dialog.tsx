@@ -49,17 +49,17 @@ export function QrTicketDialog({
           type="button"
           variant="outline"
           size="sm"
-          className="h-auto p-1"
+          className="h-auto p-0.5"
           aria-label={`View QR ticket for ${attendeeName} (${registrationCode})`}
           title={`View QR ticket · ${registrationCode}`}
         >
           <Image
             src={qrCode}
-            width={40}
-            height={40}
+            width={28}
+            height={28}
             alt={`QR code for ${registrationCode}`}
             unoptimized
-            className="size-10 rounded-xs object-contain"
+            className="size-7 rounded-xs object-contain"
           />
         </Button>
       </DialogTrigger>

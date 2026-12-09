@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import {
   cancelEvent,
   closeEventRegistrations,
@@ -9,9 +10,24 @@ import {
 } from "@/server/actions/events";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 type EventStatus = "DRAFT" | "PUBLISHED" | "CLOSED" | "CANCELLED";
 type PublishingAction = "publish" | "unpublish" | "close" | "cancel";
+
+const actionMessages: Record<PublishingAction, string> = {
+  publish: "Event is now live",
+  unpublish: "Event moved back to draft",
+  close: "Registrations closed",
+  cancel: "Event cancelled",
+};
 
 export function EventPublishingControls({
   eventId,
@@ -24,17 +40,9 @@ export function EventPublishingControls({
   const [pendingAction, setPendingAction] = useState<PublishingAction | null>(
     null,
   );
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
 
   async function runAction(action: PublishingAction) {
-    if (
-      action === "cancel" &&
-      !window.confirm(
-        "Cancel this event? Its public page will be taken offline, and existing registrations will be kept.",
-      )
-    ) {
-      return;
-    }
-
     setError("");
     setPendingAction(action);
     try {
@@ -48,16 +56,23 @@ export function EventPublishingControls({
               : await cancelEvent(eventId);
       if (!result.ok) {
         setError(result.error);
+        toast.error(result.error);
         return;
       }
+      if (action === "cancel") setConfirmCancelOpen(false);
+      toast.success(
+        action === "publish" && status === "CLOSED"
+          ? "Registrations reopened"
+          : actionMessages[action],
+      );
     } finally {
       setPendingAction(null);
     }
   }
 
   return (
-    <div>
-      <div className="flex flex-wrap gap-2">
+    <div className="space-y-3">
+      <div className="flex flex-wrap justify-end gap-2">
         {status === "DRAFT" && (
           <Button
             onClick={() => runAction("publish")}
@@ -116,19 +131,55 @@ export function EventPublishingControls({
         {status !== "CANCELLED" && (
           <Button
             variant="destructive"
-            onClick={() => runAction("cancel")}
+            onClick={() => setConfirmCancelOpen(true)}
             disabled={pendingAction !== null}
-            loading={pendingAction === "cancel"}
           >
-            {pendingAction === "cancel" ? "Cancelling…" : "Cancel event"}
+            Cancel event
           </Button>
         )}
       </div>
+
       {error && (
-        <Alert variant="destructive" className="mt-3">
+        <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
+
+      <Dialog
+        open={confirmCancelOpen}
+        onOpenChange={(open) => {
+          if (pendingAction === null) setConfirmCancelOpen(open);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancel this event?</DialogTitle>
+            <DialogDescription>
+              Its public page will be taken offline and new registrations will
+              stop. Existing registration records will be preserved.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pendingAction !== null}
+              onClick={() => setConfirmCancelOpen(false)}
+            >
+              Keep event
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              loading={pendingAction === "cancel"}
+              disabled={pendingAction !== null}
+              onClick={() => runAction("cancel")}
+            >
+              {pendingAction === "cancel" ? "Cancelling…" : "Cancel event"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

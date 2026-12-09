@@ -133,6 +133,7 @@ export function IstDateInput({
   required,
   ariaInvalid,
   ariaDescribedBy,
+  onValueChange,
 }: {
   id: string;
   name: string;
@@ -140,6 +141,7 @@ export function IstDateInput({
   required?: boolean;
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
+  onValueChange?: (value: string) => void;
 }) {
   const [dateText, setDateText] = useState(() =>
     toInitialDateText(defaultValue),
@@ -158,9 +160,11 @@ export function IstDateInput({
         className="tabular-nums"
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
-        onChange={(event) =>
-          setDateText(formatDateTyping(event.currentTarget.value, dateText))
-        }
+        onChange={(event) => {
+          const next = formatDateTyping(event.currentTarget.value, dateText);
+          setDateText(next);
+          onValueChange?.(next.trim());
+        }}
       />
       <input type="hidden" name={name} value={dateText.trim()} />
     </>

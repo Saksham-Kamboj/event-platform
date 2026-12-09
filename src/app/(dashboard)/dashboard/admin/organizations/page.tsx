@@ -19,11 +19,17 @@ import { getOrganizationsForAdmin } from "@/server/queries/admin";
 import { routes } from "@/lib/routes";
 import { formatDate } from "@/lib/utils";
 
-export default async function OrganizationsPage() {
-  const organizations = await getOrganizationsForAdmin();
-  if (!organizations) redirect(routes.dashboard.home);
+type OrganizationsPageProps = {
+  searchParams: Promise<{ page?: string | string[] }>;
+};
 
-  type Organization = (typeof organizations)[number];
+export default async function OrganizationsPage({
+  searchParams,
+}: OrganizationsPageProps) {
+  const data = await getOrganizationsForAdmin(await searchParams);
+  if (!data) redirect(routes.dashboard.admin.organizations);
+
+  type Organization = (typeof data.organizations)[number];
   const columns: CommonTableColumn<Organization>[] = [
     {
       id: "organization",
@@ -65,10 +71,10 @@ export default async function OrganizationsPage() {
           Activate or deactivate organization access.
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        {organizations.length > 0 ? (
+      <CardContent className="space-y-4">
+        {data.organizations.length > 0 ? (
           <CommonTable
-            rows={organizations}
+            rows={data.organizations}
             columns={columns}
             getRowKey={(organization) => organization.id}
             rowActions={(organization) => (
@@ -90,6 +96,40 @@ export default async function OrganizationsPage() {
             </Button>
           </div>
         )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            {data.total.toLocaleString("en-IN")} organizations · Page{" "}
+            {data.page} of {data.pageCount}
+          </p>
+          <div className="flex gap-2">
+            {data.page > 1 ? (
+              <Button asChild size="sm" variant="outline">
+                <Link
+                  href={routes.dashboard.admin.organizationsPage(data.page - 1)}
+                >
+                  Previous
+                </Link>
+              </Button>
+            ) : (
+              <Button size="sm" variant="outline" disabled>
+                Previous
+              </Button>
+            )}
+            {data.page < data.pageCount ? (
+              <Button asChild size="sm" variant="outline">
+                <Link
+                  href={routes.dashboard.admin.organizationsPage(data.page + 1)}
+                >
+                  Next
+                </Link>
+              </Button>
+            ) : (
+              <Button size="sm" variant="outline" disabled>
+                Next
+              </Button>
+            )}
+          </div>
+        </div>
       </CardContent>
     </Card>
   );

@@ -35,24 +35,35 @@ export async function getAdminPlatformSummary() {
   };
 }
 
-export async function getOrganizationsForAdmin() {
-  if (!(await getAdminAccess())) return null;
+export async function getOrganizationsForAdmin(input: unknown = {}) {
+  const parsed = adminEventsQuerySchema.safeParse(input);
+  if (!parsed.success || !(await getAdminAccess())) return null;
 
   await connectDB();
+  const total = await OrganizationModel.countDocuments({ role: "ORG" });
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(parsed.data.page, pageCount);
   const organizations = await OrganizationModel.find({ role: "ORG" })
     .select("name email phone logoUrl isActive createdAt")
     .sort({ createdAt: -1 })
+    .skip((page - 1) * pageSize)
+    .limit(pageSize)
     .lean();
 
-  return organizations.map((organization) => ({
-    id: organization._id.toString(),
-    name: organization.name,
-    email: organization.email,
-    logoUrl: organization.logoUrl ?? null,
-    phone: organization.phone,
-    isActive: organization.isActive,
-    createdAt: organization.createdAt.toISOString(),
-  }));
+  return {
+    organizations: organizations.map((organization) => ({
+      id: organization._id.toString(),
+      name: organization.name,
+      email: organization.email,
+      logoUrl: organization.logoUrl ?? null,
+      phone: organization.phone,
+      isActive: organization.isActive,
+      createdAt: organization.createdAt.toISOString(),
+    })),
+    total,
+    page,
+    pageCount,
+  };
 }
 
 export async function getAdminEvents(input: unknown) {

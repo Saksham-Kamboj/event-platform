@@ -17,6 +17,7 @@ function dashboardEventDetail(eventId: string) {
 }
 
 const adminEventsPath = "/dashboard/admin/events";
+const adminOrganizationsPath = "/dashboard/admin/organizations";
 
 export const routes = {
   home: "/",
@@ -47,7 +48,9 @@ export const routes = {
     },
     admin: {
       home: "/dashboard/admin",
-      organizations: "/dashboard/admin/organizations",
+      organizations: adminOrganizationsPath,
+      organizationsPage: (page: number) =>
+        page > 1 ? `${adminOrganizationsPath}?page=${page}` : adminOrganizationsPath,
       events: adminEventsPath,
       eventsPage: (page: number) =>
         page > 1 ? `${adminEventsPath}?page=${page}` : adminEventsPath,

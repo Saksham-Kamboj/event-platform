@@ -1,0 +1,137 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Check, Copy, ExternalLink, Globe2, Share2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+
+type Props = {
+  eventName: string;
+  publicPath: string;
+  fullUrl: string;
+  isPublic: boolean;
+  isDraft: boolean;
+};
+
+export function ShareEventLinkCard({
+  eventName,
+  publicPath,
+  fullUrl,
+  isPublic,
+  isDraft,
+}: Props) {
+  const [copied, setCopied] = useState(false);
+
+  function getResolvedUrl() {
+    if (/^https?:\/\//i.test(fullUrl)) return fullUrl;
+    if (typeof window !== "undefined") {
+      return new URL(publicPath, window.location.origin).toString();
+    }
+    return fullUrl;
+  }
+
+  async function copyUrl() {
+    const url = getResolvedUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      toast.success("Public event URL copied");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy URL");
+    }
+  }
+
+  async function shareUrl() {
+    const url = getResolvedUrl();
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: eventName,
+          text: `Register for ${eventName}`,
+          url,
+        });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+      }
+    }
+    await copyUrl();
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center gap-2">
+          <Globe2 aria-hidden="true" className="size-4 text-primary" />
+          <CardTitle>Public event link</CardTitle>
+        </div>
+        <CardDescription>
+          {isPublic
+            ? "Share this link with attendees so they can view the event and register."
+            : isDraft
+              ? "Publish this event to activate its public registration link."
+              : "This cancelled event link is no longer open to the public."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <Input
+          aria-label="Full public event URL"
+          value={fullUrl}
+          readOnly
+          className="font-mono text-xs"
+          onFocus={(event) => event.currentTarget.select()}
+        />
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={copyUrl}
+          >
+            {copied ? (
+              <Check aria-hidden="true" />
+            ) : (
+              <Copy aria-hidden="true" />
+            )}
+            {copied ? "Copied" : "Copy link"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!isPublic}
+            onClick={shareUrl}
+          >
+            <Share2 aria-hidden="true" />
+            Share
+          </Button>
+          {isPublic ? (
+            <Button asChild size="sm">
+              <Link href={publicPath} target="_blank" rel="noreferrer">
+                Open page
+                <ExternalLink aria-hidden="true" />
+              </Link>
+            </Button>
+          ) : (
+            <Button type="button" size="sm" disabled>
+              Open page
+              <ExternalLink aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
