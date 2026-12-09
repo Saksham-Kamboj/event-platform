@@ -39,7 +39,7 @@ Source documents:
 | Publishing and public link        | Completed                 |
 | Participant registration          | Completed                 |
 | Event management dashboard        | Completed                 |
-| Admin panel                       | Pending                   |
+| Admin panel                       | Completed                 |
 | UI/UX                             | Partial                   |
 | shadcn/ui setup and usage         | Completed                 |
 | Deliverables and deployment       | Pending/verify externally |
@@ -184,14 +184,14 @@ Source documents:
 
 ## 10. Admin panel
 
-| Requirement                       | Status  | Current evidence                                                              |
-| --------------------------------- | ------- | ----------------------------------------------------------------------------- |
-| Separate admin login              | Pending | Organization model has `role: ADMIN`, but no admin login/dashboard separation |
-| View all organizations            | Pending | No admin query/UI                                                             |
-| View all events                   | Pending | No admin query/UI                                                             |
-| View platform registration totals | Pending | No admin dashboard                                                            |
-| Activate/deactivate organizations | Pending | Model field exists, but no action/UI                                          |
-| Take down inappropriate events    | Pending | No admin action/UI                                                            |
+| Requirement                       | Status    | Current evidence                                                                                                    |
+| --------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------- |
+| Separate admin login              | Completed | `/admin/login` uses an administrator-only Auth.js credentials provider; organization sign-in rejects admin accounts |
+| View all organizations            | Completed | Role-checked admin query and organization table at `/dashboard/admin/organizations`                                 |
+| View all events                   | Completed | Admin event list at `/dashboard/admin/events`, paginated across the platform                                        |
+| View platform registration totals | Completed | Admin overview reports organization, event and registration counts                                                  |
+| Activate/deactivate organizations | Completed | Admin-only action updates organization access; Auth.js sessions recheck active status                               |
+| Take down inappropriate events    | Completed | Admin-only action sets published/closed events to `CANCELLED`, hides the public page and preserves registrations    |
 
 ## 11. UI/UX
 
@@ -270,25 +270,20 @@ Source documents:
 
 ## Highest-priority pending items
 
-1. Implement dynamic registration form fields and runtime public validation.
-2. Implement landing-page section editing, reorder, theme controls and saved preview.
-3. Implement ticket category create/edit and registration date settings.
-4. Implement unpublish, close, cancel and event edit actions.
-5. Implement participant search, ticket/date filters and participant detail view.
-6. Include ticket category and custom answers in participant data/export.
-7. Add confirmation email integration.
-8. Add event/banner/logo and upload handling.
-9. Add test credentials, seed data and complete README submission details.
-10. Deploy and record the 3–5 minute demo.
+1. Prepare safe organization test credentials and demo organization/event data.
+2. Deploy the application and verify the live link.
+3. Record the required 3–5 minute demo.
+4. Add automated tests, rate limiting and environment-variable validation.
+5. Finish remaining UI/UX and legacy-style migration items in sections 11–13.
 
 ## Bonus items
 
-| Bonus                              | Status  |
-| ---------------------------------- | ------- |
-| Admin panel                        | Pending |
-| QR ticket                          | Pending |
-| Drag-and-drop landing-page reorder | Pending |
-| Multiple landing-page templates    | Pending |
-| Registration analytics/chart       | Pending |
-| File upload form fields            | Pending |
-| Automated tests                    | Pending |
+| Bonus                              | Status    |
+| ---------------------------------- | --------- |
+| Admin panel                        | Completed |
+| QR ticket                          | Completed |
+| Drag-and-drop landing-page reorder | Completed |
+| Multiple landing-page templates    | Completed |
+| Registration analytics/chart       | Completed |
+| File upload form fields            | Completed |
+| Automated tests                    | Pending   |

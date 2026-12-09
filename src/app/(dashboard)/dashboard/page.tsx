@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CalendarDays, Plus, Ticket, Users } from "lucide-react";
 import { redirect } from "next/navigation";
+import { auth } from "@/auth";
 import { DashboardEventList } from "@/components/dashboard/dashboard-event-list";
 import { RecentRegistrationsCard } from "@/components/dashboard/recent-registrations-card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,9 @@ import {
 import { getOrganizationDashboardData } from "@/server/queries/dashboard";
 
 export default async function DashboardPage() {
+  const session = await auth();
+  if (session?.user?.role === "ADMIN") redirect("/dashboard/admin");
+
   const dashboard = await getOrganizationDashboardData();
   if (!dashboard) redirect("/login");
 

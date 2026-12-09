@@ -41,51 +41,63 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
   const eventSection = eventId ? (routeEventSection ?? "overview") : undefined;
   const eventHref = eventId ? `/dashboard/events/${eventId}` : undefined;
   const eventListHref = "/dashboard#events";
-  const navItems = [
-    {
-      title: "Dashboard",
-      url: "/dashboard",
-      icon: LayoutDashboard,
-      isActive: pathname === "/dashboard",
-    },
-    {
-      title: "Events",
-      url: eventHref ? `${eventHref}/overview` : eventListHref,
-      icon: CalendarDays,
-      isActive:
-        eventId !== undefined &&
-        eventSection !== undefined &&
-        ["overview", "builder", "form"].includes(eventSection),
-    },
-    {
-      title: "Participants",
-      url: eventHref ? `${eventHref}/participants` : eventListHref,
-      icon: Users,
-      isActive: eventSection === "participants",
-    },
-    {
-      title: "Tickets",
-      url: eventHref ? `${eventHref}/tickets` : eventListHref,
-      icon: Ticket,
-      isActive: eventSection === "tickets",
-    },
-    {
-      title: "Settings",
-      url: eventHref ? `${eventHref}/settings` : eventListHref,
-      icon: Settings,
-      isActive: eventSection === "settings",
-    },
-    ...(user.role === "ADMIN"
+  const navItems =
+    user.role === "ADMIN"
       ? [
+          {
+            title: "Overview",
+            url: "/dashboard/admin",
+            icon: LayoutDashboard,
+            isActive: pathname === "/dashboard/admin",
+          },
           {
             title: "Organizations",
             url: "/dashboard/admin/organizations",
             icon: Building2,
             isActive: pathname.startsWith("/dashboard/admin/organizations"),
           },
+          {
+            title: "Events",
+            url: "/dashboard/admin/events",
+            icon: CalendarDays,
+            isActive: pathname.startsWith("/dashboard/admin/events"),
+          },
         ]
-      : []),
-  ];
+      : [
+          {
+            title: "Dashboard",
+            url: "/dashboard",
+            icon: LayoutDashboard,
+            isActive: pathname === "/dashboard",
+          },
+          {
+            title: "Events",
+            url: eventHref ? `${eventHref}/overview` : eventListHref,
+            icon: CalendarDays,
+            isActive:
+              eventId !== undefined &&
+              eventSection !== undefined &&
+              ["overview", "builder", "form"].includes(eventSection),
+          },
+          {
+            title: "Participants",
+            url: eventHref ? `${eventHref}/participants` : eventListHref,
+            icon: Users,
+            isActive: eventSection === "participants",
+          },
+          {
+            title: "Tickets",
+            url: eventHref ? `${eventHref}/tickets` : eventListHref,
+            icon: Ticket,
+            isActive: eventSection === "tickets",
+          },
+          {
+            title: "Settings",
+            url: eventHref ? `${eventHref}/settings` : eventListHref,
+            icon: Settings,
+            isActive: eventSection === "settings",
+          },
+        ];
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
@@ -105,24 +117,26 @@ export function AppSidebar({ user, signOutAction, ...props }: AppSidebarProps) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname === "/dashboard/events/new"}
-            >
-              <Link
-                href="/dashboard/events/new"
-                aria-current={
-                  pathname === "/dashboard/events/new" ? "page" : undefined
-                }
+        {user.role !== "ADMIN" && (
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/dashboard/events/new"}
               >
-                <Plus />
-                <span>Create event</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+                <Link
+                  href="/dashboard/events/new"
+                  aria-current={
+                    pathname === "/dashboard/events/new" ? "page" : undefined
+                  }
+                >
+                  <Plus />
+                  <span>Create event</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        )}
         <div className="mt-2">
           {navItems.map((item) => (
             <SidebarMenu key={item.title}>

@@ -1,0 +1,159 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { EventTakedownControl } from "@/components/dashboard/event-takedown-control";
+import {
+  CommonTable,
+  type CommonTableColumn,
+} from "@/components/shared/common-table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { getAdminEvents } from "@/server/queries/admin";
+
+type AdminEventsPageProps = {
+  searchParams: Promise<{ page?: string | string[] }>;
+};
+
+export default async function AdminEventsPage({
+  searchParams,
+}: AdminEventsPageProps) {
+  const data = await getAdminEvents(await searchParams);
+  if (!data) redirect("/dashboard/admin/events");
+
+  type AdminEvent = (typeof data.events)[number];
+  const columns: CommonTableColumn<AdminEvent>[] = [
+    {
+      id: "event",
+      header: "Event",
+      cell: (event) => (
+        <div>
+          <p className="font-medium">{event.name}</p>
+          <p className="text-xs text-muted-foreground">
+            {event.category} ·{" "}
+            {event.status === "PUBLISHED" || event.status === "CLOSED" ? (
+              <Link
+                className="underline underline-offset-2"
+                href={`/event/${event.slug}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Public page
+              </Link>
+            ) : (
+              event.slug
+            )}
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "organization",
+      header: "Organization",
+      cell: (event) =>
+        event.organization ? (
+          <div>
+            <p className="font-medium">{event.organization.name}</p>
+            <p className="text-xs text-muted-foreground">
+              {event.organization.email}
+            </p>
+          </div>
+        ) : (
+          "Organization unavailable"
+        ),
+    },
+    {
+      id: "date",
+      header: "Event date",
+      cell: (event) => new Date(event.date).toLocaleDateString("en-IN"),
+    },
+    {
+      id: "registrations",
+      header: "Registrations",
+      cell: (event) => event.registrationCount.toLocaleString("en-IN"),
+    },
+    {
+      id: "status",
+      header: "Status",
+      cell: (event) => (
+        <Badge
+          variant={
+            event.status === "PUBLISHED"
+              ? "success"
+              : event.status === "CANCELLED"
+                ? "destructive"
+                : "secondary"
+          }
+        >
+          {event.status}
+        </Badge>
+      ),
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      cell: (event) =>
+        event.status === "PUBLISHED" || event.status === "CLOSED" ? (
+          <EventTakedownControl eventId={event.id} eventName={event.name} />
+        ) : (
+          <span className="text-sm text-muted-foreground">—</span>
+        ),
+    },
+  ];
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Platform events</CardTitle>
+        <CardDescription>
+          Review all events and take down reported or inappropriate public
+          pages. Takedowns cancel the event and preserve its registration
+          records.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <CommonTable
+          rows={data.events}
+          columns={columns}
+          getRowKey={(event) => event.id}
+          emptyMessage="No events have been created yet."
+        />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            {data.total.toLocaleString("en-IN")} events · Page {data.page} of{" "}
+            {data.pageCount}
+          </p>
+          <div className="flex gap-2">
+            {data.page > 1 ? (
+              <Button asChild size="sm" variant="outline">
+                <Link href={`/dashboard/admin/events?page=${data.page - 1}`}>
+                  Previous
+                </Link>
+              </Button>
+            ) : (
+              <Button size="sm" variant="outline" disabled>
+                Previous
+              </Button>
+            )}
+            {data.page < data.pageCount ? (
+              <Button asChild size="sm" variant="outline">
+                <Link href={`/dashboard/admin/events?page=${data.page + 1}`}>
+                  Next
+                </Link>
+              </Button>
+            ) : (
+              <Button size="sm" variant="outline" disabled>
+                Next
+              </Button>
+            )}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

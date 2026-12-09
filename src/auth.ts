@@ -8,8 +8,10 @@ import { loginSchema } from "@/lib/validations/auth";
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
-  providers: [
+  providers: (["ORG", "ADMIN"] as const).map((role) =>
     Credentials({
+      id: role === "ADMIN" ? "admin-credentials" : "credentials",
+      name: role === "ADMIN" ? "Platform administrator" : "Organization",
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
@@ -21,7 +23,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const user = await OrganizationModel.findOne({
           email: parsed.data.email,
         }).select("+passwordHash");
-        if (!user || !user.isActive) return null;
+        if (!user || !user.isActive || user.role !== role) return null;
         const valid = await bcrypt.compare(
           parsed.data.password,
           user.passwordHash,
@@ -35,7 +37,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         };
       },
     }),
-  ],
+  ),
   callbacks: {
     jwt({ token, user }) {
       if (user) {

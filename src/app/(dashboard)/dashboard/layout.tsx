@@ -36,7 +36,13 @@ export default async function DashboardLayout({
         signOutAction={signOutAction}
       />
       <SidebarInset className="min-h-0 overflow-hidden">
-        <SiteHeader title="Gatherly workspace" />
+        <SiteHeader
+          title={
+            session.user.role === "ADMIN"
+              ? "Platform administration"
+              : "Gatherly workspace"
+          }
+        />
         <div className="mx-auto min-h-0 w-full max-w-7xl flex-1 overflow-y-auto p-3">
           {children}
         </div>
