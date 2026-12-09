@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { setOrganizationStatus } from "@/server/actions/admin";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -16,6 +16,7 @@ export function OrganizationStatusToggle({
   organizationName,
   isActive: initialIsActive,
 }: Props) {
+  const router = useRouter();
   const [isActive, setIsActive] = useState(initialIsActive);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -33,6 +34,7 @@ export function OrganizationStatusToggle({
           return;
         }
         setIsActive(result.data.isActive);
+        router.refresh();
       } catch {
         setError("Could not update the organization. Please try again.");
       }
@@ -40,10 +42,7 @@ export function OrganizationStatusToggle({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Badge variant={isActive ? "success" : "secondary"}>
-        {isActive ? "Active" : "Inactive"}
-      </Badge>
+    <div className="flex flex-col items-end gap-2">
       <Button
         type="button"
         size="sm"

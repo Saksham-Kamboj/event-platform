@@ -202,8 +202,8 @@ export default async function ParticipantsPage({
                 cellClassName: "text-muted-foreground",
               },
               {
-                id: "details",
-                header: "Details",
+                id: "actions",
+                header: "Actions",
                 cell: (participant) => (
                   <Button asChild variant="outline" size="sm">
                     <Link

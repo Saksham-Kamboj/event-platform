@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 
 export type CommonTableColumn<T> = {
   id: string;
@@ -34,7 +35,14 @@ export function CommonTable<T>({
         <TableRow>
           <TableHead className="w-16">#</TableHead>
           {columns.map((column) => (
-            <TableHead key={column.id}>{column.header}</TableHead>
+            <TableHead
+              key={column.id}
+              className={
+                column.id === "actions" ? "w-28 text-right" : undefined
+              }
+            >
+              {column.header}
+            </TableHead>
           ))}
         </TableRow>
       </TableHeader>
@@ -46,7 +54,13 @@ export function CommonTable<T>({
                 {index + 1}
               </TableCell>
               {columns.map((column) => (
-                <TableCell key={column.id} className={column.cellClassName}>
+                <TableCell
+                  key={column.id}
+                  className={cn(
+                    column.id === "actions" && "text-right",
+                    column.cellClassName,
+                  )}
+                >
                   {column.cell(row)}
                 </TableCell>
               ))}

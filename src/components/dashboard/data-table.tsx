@@ -300,6 +300,7 @@ const columns = columnHelper.columns([
   }),
   columnHelper.display({
     id: "actions",
+    header: "Actions",
     cell: () => (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -345,7 +346,10 @@ function DraggableRow({
       }}
     >
       {row.getVisibleCells().map((cell) => (
-        <TableCell key={cell.id}>
+        <TableCell
+          key={cell.id}
+          className={cell.column.id === "actions" ? "text-right" : undefined}
+        >
           <FlexRender cell={cell} />
         </TableCell>
       ))}
@@ -506,7 +510,15 @@ export function DataTable({
                   <TableRow key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
                       return (
-                        <TableHead key={header.id} colSpan={header.colSpan}>
+                        <TableHead
+                          key={header.id}
+                          colSpan={header.colSpan}
+                          className={
+                            header.column.id === "actions"
+                              ? "w-28 text-right"
+                              : undefined
+                          }
+                        >
                           {header.isPlaceholder ? null : (
                             <FlexRender header={header} />
                           )}

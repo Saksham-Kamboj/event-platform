@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OrganizationStatusToggle } from "@/components/dashboard/organization-status-toggle";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -46,6 +47,15 @@ export default async function OrganizationsPage() {
     {
       id: "access",
       header: "Access",
+      cell: (organization) => (
+        <Badge variant={organization.isActive ? "success" : "secondary"}>
+          {organization.isActive ? "Active" : "Inactive"}
+        </Badge>
+      ),
+    },
+    {
+      id: "actions",
+      header: "Actions",
       cell: (organization) => (
         <OrganizationStatusToggle
           organizationId={organization.id}
