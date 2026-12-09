@@ -50,7 +50,7 @@ Organization accounts sign in at `/login`. Platform administrators sign in at
 allows your current IP before running the seed command.
 
 Open http://localhost:3000 and create an organization account. The registration
-form accepts an optional public logo URL. Then create an event, set its details,
+form accepts an optional logo image, which is uploaded to Cloudinary. Then create an event, set its details,
 and publish it from Event Settings. The generated public URL is
 `/event/<event-slug>`.
 

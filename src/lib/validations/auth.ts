@@ -1,17 +1,32 @@
 import { z } from "zod";
+
+const maxOrganizationLogoSize = 5 * 1024 * 1024;
+const organizationLogoTypes = ["image/jpeg", "image/png", "image/webp"];
+
+function isFile(value: unknown): value is File {
+  return typeof File !== "undefined" && value instanceof File;
+}
+
+const organizationLogoSchema = z.preprocess(
+  (value) => (isFile(value) && value.size === 0 ? undefined : value),
+  z
+    .custom<File>(isFile, { message: "Choose a valid logo image" })
+    .refine((file) => organizationLogoTypes.includes(file.type), {
+      message: "Use a JPG, PNG or WebP image",
+    })
+    .refine((file) => file.size <= maxOrganizationLogoSize, {
+      message: "Logo image must be 5 MB or smaller",
+    })
+    .optional(),
+);
+
 export const registerSchema = z.object({
   organizationName: z.string().trim().min(2).max(100),
   email: z.string().trim().email().toLowerCase(),
   phone: z.string().trim().min(7).max(20),
   password: z.string().min(8).max(72),
   description: z.string().trim().max(500).optional(),
-  logoUrl: z
-    .string()
-    .trim()
-    .url()
-    .optional()
-    .or(z.literal(""))
-    .transform((value) => value || undefined),
+  logoFile: organizationLogoSchema,
 });
 export const loginSchema = z.object({
   email: z.string().trim().email().toLowerCase(),

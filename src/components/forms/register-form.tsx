@@ -44,7 +44,7 @@ export function RegisterForm() {
 
     startTransition(async () => {
       try {
-        const result = await registerOrganization(parsed.data);
+        const result = await registerOrganization(form);
         if (!result.ok) {
           setError(result.error);
           toast.error(result.error);
@@ -142,21 +142,29 @@ export function RegisterForm() {
         </Field>
         <Field>
           <FieldLabel htmlFor="organization-logo">
-            Organization logo URL (optional)
+            Organization logo{" "}
+            <span className="font-normal text-muted-foreground">
+              (optional)
+            </span>
           </FieldLabel>
           <Input
             id="organization-logo"
-            name="logoUrl"
-            type="url"
-            aria-invalid={Boolean(fieldErrors.logoUrl)}
+            name="logoFile"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            aria-invalid={Boolean(fieldErrors.logoFile)}
             aria-describedby={
-              fieldErrors.logoUrl ? "organization-logo-error" : undefined
+              fieldErrors.logoFile
+                ? "organization-logo-error"
+                : "organization-logo-hint"
             }
-            placeholder="https://example.com/logo.png"
           />
-          {fieldErrors.logoUrl && (
+          <FieldDescription id="organization-logo-hint">
+            JPG, PNG or WebP; up to 5 MB. Uploaded to Cloudinary.
+          </FieldDescription>
+          {fieldErrors.logoFile && (
             <FieldError id="organization-logo-error">
-              {fieldErrors.logoUrl}
+              {fieldErrors.logoFile}
             </FieldError>
           )}
         </Field>

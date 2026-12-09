@@ -51,7 +51,7 @@ Source documents:
 | -------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Organization sign-up: name, email, phone, password | Completed | [register-form.tsx](./src/components/forms/register-form.tsx), [auth.ts](./src/server/actions/auth.ts), [auth.ts](./src/lib/validations/auth.ts)                                                    |
 | Optional organization description                  | Completed | Registration action stores the description                                                                                                                                                          |
-| Organization logo in sign-up                       | Completed | Optional public logo URL is accepted in [register-form.tsx](./src/components/forms/register-form.tsx); file upload is not part of this flow                                                         |
+| Organization logo in sign-up                       | Completed | Optional JPG, PNG or WebP logo is validated and uploaded to Cloudinary during registration; its secure URL is saved with the organization                                                           |
 | Password hashing                                   | Completed | bcrypt with 12 rounds in [auth.ts](./src/server/actions/auth.ts)                                                                                                                                    |
 | Duplicate organization email check                 | Completed | Registration action checks for an existing organization                                                                                                                                             |
 | Login                                              | Completed | Auth.js credentials flow in [auth.ts](./src/auth.ts); login and registration share the responsive layout in [auth-layout.tsx](./src/components/auth/auth-layout.tsx)                                |
@@ -62,18 +62,18 @@ Source documents:
 
 ## 2. Organization dashboard
 
-| Requirement                         | Status    | Current evidence                                                                                                                                                                            |
-| ----------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Total events created                | Completed | Counted in the organization-scoped [dashboard query](./src/server/queries/dashboard.ts)                                                                                                     |
-| Active/published events             | Completed | Counted using `PUBLISHED` status                                                                                                                                                            |
-| Total registrations                 | Completed | Counted across event IDs owned by the organization                                                                                                                                          |
-| Upcoming events                     | Completed | Session-scoped dashboard query lists future events and today's events that have not ended                                                                                                   |
-| Past events                         | Completed | Session-scoped dashboard query lists earlier events and today's events that have ended                                                                                                      |
-| Recent registrations                | Completed | Last five registrations are shown on the dashboard                                                                                                                                          |
-| Quick create-event action           | Completed | Header and empty-state links open the create-event page                                                                                                                                     |
-| Organization events list            | Completed | The Events sidebar route opens an organization-scoped list with direct links to each event workspace                                                                                        |
-| Route-aware sidebar                 | Completed | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) keeps event tools visible with an organization-scoped event selector; Events opens its own list route                              |
-| Dashboard database failure recovery | Completed | [dashboard error boundary](<./src/app/(dashboard)/dashboard/error.tsx>) explains Atlas IP access and lets users retry                                                                       |
+| Requirement                         | Status    | Current evidence                                                                                                                                                    |
+| ----------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Total events created                | Completed | Counted in the organization-scoped [dashboard query](./src/server/queries/dashboard.ts)                                                                             |
+| Active/published events             | Completed | Counted using `PUBLISHED` status                                                                                                                                    |
+| Total registrations                 | Completed | Counted across event IDs owned by the organization                                                                                                                  |
+| Upcoming events                     | Completed | Session-scoped dashboard query lists future events and today's events that have not ended                                                                           |
+| Past events                         | Completed | Session-scoped dashboard query lists earlier events and today's events that have ended                                                                              |
+| Recent registrations                | Completed | Last five registrations are shown on the dashboard                                                                                                                  |
+| Quick create-event action           | Completed | Header and empty-state links open the create-event page                                                                                                             |
+| Organization events list            | Completed | The Events sidebar route opens an organization-scoped list with direct links to each event workspace                                                                |
+| Route-aware sidebar                 | Completed | [app-sidebar.tsx](./src/components/dashboard/app-sidebar.tsx) keeps event tools visible with an organization-scoped event selector; Events opens its own list route |
+| Dashboard database failure recovery | Completed | [dashboard error boundary](<./src/app/(dashboard)/dashboard/error.tsx>) explains Atlas IP access and lets users retry                                               |
 
 ## 3. Event creation
 
@@ -204,7 +204,7 @@ Source documents:
 | Loading states                 | Completed | Global, dashboard and event-route skeletons use shadcn Skeleton; shared Buttons expose pending spinners for actions                |
 | Empty states                   | Completed | Dashboard, participants, ticket setup and admin lists show explanatory empty states with relevant next actions                     |
 | Clear error messages           | Completed | Field-level errors, inline Alerts and Sonner toasts are mounted globally; route error boundaries provide retry actions             |
-| Easy navigation                | Completed | Dashboard/Events routes, a persistent event selector and event workspace links lead to each relevant screen                       |
+| Easy navigation                | Completed | Dashboard/Events routes, a persistent event selector and event workspace links lead to each relevant screen                        |
 | Mobile navigation              | Completed | Dashboard sidebar uses the shadcn Sheet on mobile and the header trigger opens it; navigation is scoped to the current event       |
 
 ## 12. shadcn/ui
