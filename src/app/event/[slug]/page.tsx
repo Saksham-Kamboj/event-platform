@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/card";
 import { LandingPageRenderer } from "@/components/landing/landing-page-renderer";
 import { RegistrationForm } from "@/components/forms/registration-form";
+import { routes } from "@/lib/routes";
 import { getPublicLandingPage } from "@/server/queries/landing-pages";
 
 export default async function PublicEventPage({
@@ -23,6 +24,8 @@ export default async function PublicEventPage({
     <LandingPageRenderer
       event={data.event}
       landingPage={data.landingPage}
+      backHref={routes.home}
+      backLabel="Back to events"
       registrationPanel={
         <aside id="register" className="h-fit">
           <Card>

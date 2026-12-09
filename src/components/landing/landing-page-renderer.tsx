@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, ExternalLink, MapPin, Users } from "lucide-react";
+import { ArrowLeft, CalendarDays, ExternalLink, MapPin, Users } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { LandingSectionContent } from "@/components/landing/landing-section-content";
+import { Button } from "@/components/ui/button";
+import { routes } from "@/lib/routes";
 import { formatDate } from "@/lib/utils";
 import type {
   LandingEventData,
@@ -22,6 +24,8 @@ type Props = {
   landingPage: LandingPageData;
   registrationPanel?: ReactNode;
   preview?: boolean;
+  backHref?: string;
+  backLabel?: string;
 };
 
 function getContrastColor(hex: string) {
@@ -37,6 +41,8 @@ export function LandingPageRenderer({
   landingPage,
   registrationPanel,
   preview = false,
+  backHref,
+  backLabel = "Back to events",
 }: Props) {
   const { theme } = landingPage;
   const style: CSSProperties & {
@@ -51,17 +57,37 @@ export function LandingPageRenderer({
 
   return (
     <main className="min-h-screen bg-background text-foreground" style={style}>
-      {event.logoUrl && (
-        <header className="border-b border-border bg-card px-4 py-4">
-          <div className="mx-auto flex max-w-6xl items-center">
-            <Image
-              src={event.logoUrl}
-              alt={`${event.name} logo`}
-              width={40}
-              height={40}
-              unoptimized
-              className="size-10 rounded-md object-cover"
-            />
+      {(backHref || event.logoUrl) && (
+        <header className="border-b border-border bg-card px-4 py-3">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              {backHref && (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={backHref}>
+                    <ArrowLeft aria-hidden="true" />
+                    {backLabel}
+                  </Link>
+                </Button>
+              )}
+              {event.logoUrl && (
+                <Image
+                  src={event.logoUrl}
+                  alt={`${event.name} logo`}
+                  width={40}
+                  height={40}
+                  unoptimized
+                  className="size-10 rounded-md object-cover"
+                />
+              )}
+            </div>
+            {backHref && (
+              <Link
+                href={routes.home}
+                className="text-sm font-semibold text-foreground hover:text-primary"
+              >
+                Gatherly<span className="text-primary">.</span>
+              </Link>
+            )}
           </div>
         </header>
       )}
