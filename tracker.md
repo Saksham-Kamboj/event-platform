@@ -95,18 +95,18 @@ Source documents:
 
 ## 4. Landing page builder
 
-| Requirement                                                   | Status    | Current evidence                                                                                              |
-| ------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------- |
-| At least one layout/template                                  | Completed | Classic and editorial templates are selectable in the builder                                                 |
-| Add or edit page headings and description                     | Completed | Headline and subheading are edited, validated, saved and rendered from landing-page data                      |
+| Requirement                                                   | Status    | Current evidence                                                                                                            |
+| ------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------- |
+| At least one layout/template                                  | Completed | Classic and editorial templates are selectable in the builder                                                               |
+| Add or edit page headings and description                     | Completed | Headline and subheading are edited, validated, saved and rendered from landing-page data                                    |
 | Custom banners and images                                     | Completed | Landing banners, section images, speaker images and sponsor logos upload to Cloudinary; image URLs are not entered manually |
-| About section                                                 | Completed | Editable about section is rendered by the shared public-page renderer                                         |
-| Schedule, speakers, sponsors, venue, FAQ and contact sections | Completed | All seven section types have type-specific fields and public rendering                                        |
-| Reorder sections                                              | Completed | Sections can be added, removed, hidden and reordered; changes are saved by an ownership-checked server action |
-| Basic colors and fonts                                        | Completed | Accent color and font families are saved and applied to both preview and public page                          |
-| Preview before publishing                                     | Completed | Live preview uses the same renderer as the published event page                                               |
-| Two or more templates                                         | Completed | Classic and editorial templates are available                                                                 |
-| Drag-and-drop reorder                                         | Completed | Keyboard-, mouse- and touch-operable drag-and-drop plus arrow controls                                        |
+| About section                                                 | Completed | Editable about section is rendered by the shared public-page renderer                                                       |
+| Schedule, speakers, sponsors, venue, FAQ and contact sections | Completed | All seven section types have type-specific fields and public rendering                                                      |
+| Reorder sections                                              | Completed | Sections can be added, removed, hidden and reordered; changes are saved by an ownership-checked server action               |
+| Basic colors and fonts                                        | Completed | Accent color and font families are saved and applied to both preview and public page                                        |
+| Preview before publishing                                     | Completed | Live preview uses the same renderer as the published event page                                                             |
+| Two or more templates                                         | Completed | Classic and editorial templates are available                                                                               |
+| Drag-and-drop reorder                                         | Completed | Keyboard-, mouse- and touch-operable drag-and-drop plus arrow controls                                                      |
 
 ## 5. Dynamic registration form builder
 

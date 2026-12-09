@@ -271,9 +271,7 @@ function collectPickerOptions(children: React.ReactNode): PickerOption[] {
         value?: string;
         children?: React.ReactNode;
         label?: React.ReactNode;
-      }>(
-        child,
-      )
+      }>(child)
     ) {
       return;
     }

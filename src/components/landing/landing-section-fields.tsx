@@ -271,7 +271,11 @@ export function LandingSectionFields({
                       <CloudinaryImageField
                         kind="section"
                         id={`${section.id}-${itemIndex}-image`}
-                        label={section.type === "speakers" ? "Speaker image" : "Sponsor logo"}
+                        label={
+                          section.type === "speakers"
+                            ? "Speaker image"
+                            : "Sponsor logo"
+                        }
                         initialUrl={item.imageUrl ?? ""}
                         fieldName={null}
                         fieldError={errors[`${itemPath}.imageUrl`]}
