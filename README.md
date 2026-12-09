@@ -30,7 +30,8 @@ pnpm dev
 
 Set `MONGODB_URI` and `AUTH_SECRET` in `.env.local`. Set
 `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to
-enable event image and registration file uploads. Generate an auth secret with:
+enable event image and registration file uploads. Set `RESEND_API_KEY` and
+`EMAIL_FROM` to send registration confirmations. Generate an auth secret with:
 
 ```bash
 pnpm dlx auth secret
@@ -89,14 +90,15 @@ Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcat
 - Publish/unpublish actions and close/reopen registration controls
 - Public pages for published events; closed events remain visible without the registration form
 - Free registration with duplicate-email check, ticket capacity reservation, event-wide capacity reservation and rollback on failure
-- Registration success page with unique registration code
+- Registration confirmation email through Resend when configured, with delivery status on the success page
+- Registration success page with unique registration code and a downloadable QR ticket
 - Organization-checked CSV export with spreadsheet formula escaping
 
 ## Remaining work / known limitations
 
 - Event cancellation/deletion and participant search/filter/detail are not yet complete.
-- Confirmation email is not wired. Configure Resend and add a mail service before production use.
-- Full admin panel beyond organization access management, QR ticket, charts, rate limiting and automated tests are not included.
+- Email confirmations require valid Resend credentials and a sender address in `.env.local`.
+- Full admin panel beyond organization access management, charts, rate limiting and automated tests are not included.
 - Registration seat counters are atomic, but ticket reservation and registration creation are not enclosed in a MongoDB transaction. The implementation rolls counters back on failure; production deployments should use a replica set transaction where available.
 
 ## Security notes

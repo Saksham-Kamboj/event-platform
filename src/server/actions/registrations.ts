@@ -12,6 +12,10 @@ import {
 import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
+import {
+  sendRegistrationConfirmationEmail,
+  type ConfirmationEmailStatus,
+} from "@/lib/registration-email";
 import { getRegistrationFields } from "@/server/queries/registration-forms";
 import {
   CloudinaryNotConfiguredError,
@@ -176,6 +180,7 @@ export async function registerParticipant(
   const uploadedFiles: UploadedRegistrationFile[] = [];
   let uploadFailed = false;
   let registrationCode: string;
+  let registrationId: string;
   try {
     for (const field of fields) {
       if (["name", "email", "phone"].includes(field.key)) continue;
@@ -212,6 +217,7 @@ export async function registerParticipant(
       answers,
     });
     registrationCode = registration.registrationCode;
+    registrationId = String(registration._id);
   } catch (error) {
     await Promise.all([
       TicketCategoryModel.updateOne(
@@ -245,6 +251,46 @@ export async function registerParticipant(
     }
     console.error("Participant registration could not be saved");
     return { error: "Registration failed. Please try again." };
+  }
+
+  let confirmationEmailStatus: ConfirmationEmailStatus;
+  try {
+    const emailResult = await sendRegistrationConfirmationEmail({
+      email: email.toLowerCase(),
+      name,
+      eventName: event.name,
+      eventDate: event.date.toISOString().slice(0, 10),
+      startTime: event.startTime,
+      ticketName: ticket.name,
+      registrationCode,
+      venue: event.venue,
+      meetingLink: event.meetingLink,
+    });
+    confirmationEmailStatus = emailResult.status;
+    if (emailResult.status === "FAILED") {
+      console.error(
+        "Registration confirmation email failed",
+        emailResult.error,
+      );
+    }
+  } catch (error) {
+    confirmationEmailStatus = "FAILED";
+    console.error("Registration confirmation email failed", error);
+  }
+
+  try {
+    const updateResult = await RegistrationModel.updateOne(
+      { _id: registrationId },
+      { $set: { confirmationEmailStatus } },
+    );
+    if (!updateResult.matchedCount) {
+      console.error("Registration confirmation email status was not saved");
+    }
+  } catch (error) {
+    console.error(
+      "Registration confirmation email status was not saved",
+      error,
+    );
   }
 
   redirect(`/event/${parsedSlug.data}/success/${registrationCode}`);

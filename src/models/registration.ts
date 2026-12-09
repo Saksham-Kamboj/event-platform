@@ -13,6 +13,11 @@ const registrationSchema = new Schema(
       required: true,
     },
     registrationCode: { type: String, required: true, unique: true },
+    confirmationEmailStatus: {
+      type: String,
+      enum: ["PENDING", "SENT", "FAILED", "NOT_CONFIGURED"],
+      default: "PENDING",
+    },
     name: { type: String, required: true },
     email: { type: String, required: true, lowercase: true },
     phone: { type: String, required: true },

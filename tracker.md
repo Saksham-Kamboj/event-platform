@@ -37,7 +37,7 @@ Source documents:
 | Dynamic registration form builder | Completed                 |
 | Ticket categories and capacity    | Completed                 |
 | Publishing and public link        | Completed                 |
-| Participant registration          | Partial                   |
+| Participant registration          | Completed                 |
 | Event management dashboard        | Partial                   |
 | Admin panel                       | Pending                   |
 | UI/UX                             | Partial                   |
@@ -149,16 +149,16 @@ Source documents:
 
 ## 8. Participant registration
 
-| Requirement                            | Status    | Current evidence                                                                                   |
-| -------------------------------------- | --------- | -------------------------------------------------------------------------------------------------- |
-| Save submitted fields                  | Completed | Name, email, phone and validated custom field values are saved in registration `answers`           |
-| Unique registration ID                 | Completed | Registration code is generated and stored                                                          |
-| Store selected ticket category         | Completed | Registration stores `ticketCategoryId`                                                             |
-| Confirmation page                      | Completed | [success page](./src/app/event/[slug]/success/[code]/page.tsx) reads and displays the registration |
-| Confirmation email                     | Pending   | No email service or send call found                                                                |
-| Duplicate email per event              | Completed | Unique DB index plus an application-level check                                                    |
-| Atomic category/event seat reservation | Completed | Conditional updates reserve seats and failed registrations roll counters back                      |
-| Downloadable QR ticket                 | Pending   | Bonus item; QR dependency exists but no UI or ticket generation found                              |
+| Requirement                            | Status    | Current evidence                                                                                                                                                                 |
+| -------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Save submitted fields                  | Completed | Name, email, phone and validated custom field values are saved in registration `answers`                                                                                         |
+| Unique registration ID                 | Completed | Registration code is generated and stored                                                                                                                                        |
+| Store selected ticket category         | Completed | Registration stores `ticketCategoryId`                                                                                                                                           |
+| Confirmation page                      | Completed | [success page](./src/app/event/[slug]/success/[code]/page.tsx) reads and displays the registration                                                                               |
+| Confirmation email                     | Completed | [registration-email.ts](./src/lib/registration-email.ts) sends through Resend when `RESEND_API_KEY` and `EMAIL_FROM` are configured; delivery status appears on the success page |
+| Duplicate email per event              | Completed | Unique DB index plus an application-level check                                                                                                                                  |
+| Atomic category/event seat reservation | Completed | Conditional updates reserve seats and failed registrations roll counters back                                                                                                    |
+| Downloadable QR ticket                 | Completed | [success page](./src/app/event/[slug]/success/[code]/page.tsx) generates and downloads a QR ticket containing the registration ID (bonus)                                        |
 
 ## 9. Event management dashboard
 
