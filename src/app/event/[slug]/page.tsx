@@ -16,6 +16,7 @@ import { routes } from "@/lib/routes";
 import { formatDate, formatTime } from "@/lib/utils";
 import { getPublicLandingPage } from "@/server/queries/landing-pages";
 
+/** Renders the public event page component. */
 export default async function PublicEventPage({
   params,
 }: {

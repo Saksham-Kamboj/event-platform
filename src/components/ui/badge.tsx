@@ -27,6 +27,7 @@ const badgeVariants = cva(
   },
 );
 
+/** Renders the badge component. */
 function Badge({
   className,
   variant = "default",

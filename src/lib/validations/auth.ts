@@ -3,6 +3,7 @@ import { z } from "zod";
 const maxOrganizationLogoSize = 5 * 1024 * 1024;
 const organizationLogoTypes = ["image/jpeg", "image/png", "image/webp"];
 
+/** Checks whether an uploaded organization logo meets the supported file constraints. */
 function isFile(value: unknown): value is File {
   return typeof File !== "undefined" && value instanceof File;
 }

@@ -35,14 +35,17 @@ type Props = {
   onUploadPending: (kind: CloudinaryMediaKind, pending: boolean) => void;
 };
 
+/** Renders the landing page appearance component. */
 export function LandingPageAppearance({
   page,
   errors,
   onChange,
   onUploadPending,
 }: Props) {
+  /** Returns whether preset meets the required condition. */
   const isPreset = colors.some((color) => color.value === page.theme.primary);
 
+  /** Updates the theme record using the supplied values. */
   function updateTheme(theme: Partial<LandingPageData["theme"]>) {
     onChange({ ...page, theme: { ...page.theme, ...theme } });
   }

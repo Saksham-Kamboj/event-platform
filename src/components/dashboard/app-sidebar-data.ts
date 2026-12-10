@@ -28,6 +28,7 @@ export const createEventNavigationItem = {
   icon: Plus,
 };
 
+/** Returns the primary navigation items value or record to its caller. */
 export function getPrimaryNavigationItems(
   role: AppRole,
   pathname: string,
@@ -82,6 +83,7 @@ const eventWorkspaceIcons: Record<EventSection, LucideIcon> = {
   settings: Settings,
 };
 
+/** Returns the event navigation items value or record to its caller. */
 export function getEventNavigationItems(
   eventId: string,
   activeSection?: string,

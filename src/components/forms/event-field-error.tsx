@@ -1,3 +1,4 @@
+/** Renders the event field error component. */
 export function EventFieldError({
   id,
   message,

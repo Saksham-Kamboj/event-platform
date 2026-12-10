@@ -31,11 +31,13 @@ type Props = {
   fields: RegistrationField[];
 };
 
+/** Renders the registration form component. */
 export function RegistrationForm({ slug, tickets, fields }: Props) {
   const action = registerParticipant.bind(null, slug);
   const [state, formAction, pending] = useActionState(action, { error: "" });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
+  /** Validates the before submit input against its declared constraints. */
   function validateBeforeSubmit(event: SubmitEvent<HTMLFormElement>) {
     const formData = new FormData(event.currentTarget);
     const parsed = createRegistrationSchema(fields).safeParse(

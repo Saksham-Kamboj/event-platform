@@ -10,6 +10,7 @@ import {
   Loader2Icon,
 } from "lucide-react";
 
+/** Configures the application toast viewport and its shared appearance. */
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
 

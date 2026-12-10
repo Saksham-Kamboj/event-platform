@@ -24,6 +24,7 @@ import { routes, type EventSection } from "@/lib/routes";
 import { BackIconLink } from "@/components/dashboard/back-icon-link";
 import { eventWorkspaceSequence } from "@/lib/event-workflow";
 
+/** Renders the event overview component. */
 export default async function EventOverview({
   params,
 }: {
@@ -149,6 +150,7 @@ export default async function EventOverview({
                   {
                     id: "ticket",
                     header: "Ticket category",
+                    /** Renders the cell content for its table row. */
                     cell: (ticket) => (
                       <span className="flex flex-wrap items-center gap-2">
                         <span>{ticket.name}</span>
@@ -162,16 +164,19 @@ export default async function EventOverview({
                   {
                     id: "registrations",
                     header: "Registrations",
+                    /** Renders the cell content for its table row. */
                     cell: (ticket) => ticket.registrations,
                   },
                   {
                     id: "capacity",
                     header: "Capacity",
+                    /** Renders the cell content for its table row. */
                     cell: (ticket) => ticket.quantity,
                   },
                   {
                     id: "remaining",
                     header: "Remaining",
+                    /** Renders the cell content for its table row. */
                     cell: (ticket) => ticket.remaining,
                   },
                 ]}

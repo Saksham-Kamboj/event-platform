@@ -22,6 +22,7 @@ import {
 import { routes } from "@/lib/routes";
 import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 
+/** Renders the success page component. */
 export default async function SuccessPage({
   params,
 }: {

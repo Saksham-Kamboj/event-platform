@@ -23,6 +23,7 @@ type Props = {
   landingPage: LandingPageData;
 };
 
+/** Renders the landing page preview component. */
 export function LandingPagePreview({ event, landingPage }: Props) {
   const [fullPagePreviewOpen, setFullPagePreviewOpen] = useState(false);
 
@@ -75,6 +76,7 @@ export function LandingPagePreview({ event, landingPage }: Props) {
   );
 }
 
+/** Renders the registration preview component. */
 function RegistrationPreview() {
   return (
     <aside id="register" className="h-fit">

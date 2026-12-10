@@ -15,6 +15,7 @@ import { getEventParticipantDetails } from "@/server/queries/event-management";
 import { routes } from "@/lib/routes";
 import { BackIconLink } from "@/components/dashboard/back-icon-link";
 
+/** Renders the participant details page component. */
 export default async function ParticipantDetailsPage({
   params,
 }: {

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { routes } from "@/lib/routes";
 
+/** Renders the delete event button component. */
 export function DeleteEventButton({
   eventId,
   eventName,
@@ -26,6 +27,7 @@ export function DeleteEventButton({
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
+  /** Removes the event item from the current collection. */
   function removeEvent() {
     const audience = scope === "admin" ? "cancelled event" : "event";
     if (
@@ -80,6 +82,7 @@ export function DeleteEventButton({
   );
 }
 
+/** Renders the delete event menu item component. */
 export function DeleteEventMenuItem({
   eventId,
   eventName,
@@ -91,6 +94,7 @@ export function DeleteEventMenuItem({
 }) {
   const [pending, startTransition] = useTransition();
 
+  /** Removes the event item from the current collection. */
   function removeEvent() {
     const audience = scope === "admin" ? "cancelled event" : "event";
     if (

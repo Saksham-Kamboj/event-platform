@@ -28,6 +28,7 @@ type ChartContextProps = {
 
 const ChartContext = React.createContext<ChartContextProps | null>(null);
 
+/** Provides chart to the component that calls this hook. */
 function useChart() {
   const context = React.useContext(ChartContext);
 
@@ -38,6 +39,7 @@ function useChart() {
   return context;
 }
 
+/** Renders the chart container component. */
 function ChartContainer({
   id,
   className,
@@ -80,6 +82,7 @@ function ChartContainer({
   );
 }
 
+/** Defines the CSS variables used by the chart's configured color themes. */
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   const colorConfig = Object.entries(config).filter(
     ([, config]) => config.theme ?? config.color,
@@ -115,6 +118,7 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
 
+/** Renders the chart tooltip content component. */
 function ChartTooltipContent({
   active,
   payload,
@@ -271,6 +275,7 @@ function ChartTooltipContent({
 
 const ChartLegend = RechartsPrimitive.Legend;
 
+/** Renders the chart legend content component. */
 function ChartLegendContent({
   className,
   hideIcon = false,
@@ -326,6 +331,7 @@ function ChartLegendContent({
   );
 }
 
+/** Returns the payload config from payload value or record to its caller. */
 function getPayloadConfigFromPayload(
   config: ChartConfig,
   payload: unknown,

@@ -12,6 +12,7 @@ import { FormFieldModel } from "@/models/form-field";
 import { getOrganizationAccess } from "@/server/authz";
 import { revalidatePath } from "next/cache";
 
+/** Validates and saves the registration form data. */
 export async function saveRegistrationForm(eventId: unknown, input: unknown) {
   const access = await getOrganizationAccess();
   if (!access)

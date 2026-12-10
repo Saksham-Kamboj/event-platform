@@ -20,6 +20,7 @@ import { formatDate } from "@/lib/utils";
 import { routes } from "@/lib/routes";
 import { getOrganizationEvents } from "@/server/queries/events";
 
+/** Renders the organization events page component. */
 export default async function OrganizationEventsPage() {
   const events = await getOrganizationEvents();
   if (!events) redirect(routes.auth.login);
@@ -29,6 +30,7 @@ export default async function OrganizationEventsPage() {
     {
       id: "event",
       header: "Event",
+      /** Renders the cell content for its table row. */
       cell: (event) => (
         <div>
           <Link
@@ -44,16 +46,19 @@ export default async function OrganizationEventsPage() {
     {
       id: "date",
       header: "Event date",
+      /** Renders the cell content for its table row. */
       cell: (event) => formatDate(event.date),
     },
     {
       id: "registrations",
       header: "Registrations",
+      /** Renders the cell content for its table row. */
       cell: (event) => event.registrationCount.toLocaleString("en-IN"),
     },
     {
       id: "status",
       header: "Status",
+      /** Renders the cell content for its table row. */
       cell: (event) => (
         <Badge
           variant={

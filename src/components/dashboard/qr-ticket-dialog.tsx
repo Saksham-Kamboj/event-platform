@@ -29,6 +29,7 @@ type Props = {
   detailsHref: string;
 };
 
+/** Renders the qr ticket dialog component. */
 export function QrTicketDialog({
   registrationCode,
   qrCode,

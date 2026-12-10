@@ -26,6 +26,7 @@ import {
   LoaderCircleIcon,
 } from "lucide-react";
 
+/** Renders the logout submit button component. */
 function LogoutSubmitButton() {
   const { pending } = useFormStatus();
 
@@ -43,6 +44,7 @@ function LogoutSubmitButton() {
   );
 }
 
+/** Renders the nav user component. */
 export function NavUser({
   user,
   signOutAction,

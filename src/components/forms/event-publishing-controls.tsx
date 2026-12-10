@@ -29,6 +29,7 @@ const actionMessages: Record<PublishingAction, string> = {
   cancel: "Event cancelled",
 };
 
+/** Renders the event publishing controls component. */
 export function EventPublishingControls({
   eventId,
   status,
@@ -42,6 +43,7 @@ export function EventPublishingControls({
   );
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
 
+  /** Runs the action operation and returns its result. */
   async function runAction(action: PublishingAction) {
     setError("");
     setPendingAction(action);

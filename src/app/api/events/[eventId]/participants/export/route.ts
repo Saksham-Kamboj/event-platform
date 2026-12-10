@@ -8,12 +8,14 @@ import { TicketCategoryModel } from "@/models/ticket-category";
 import { getRegistrationFields } from "@/server/queries/registration-forms";
 import { buildExportAnswerColumns } from "@/server/services/registration-form-history";
 
+/** Converts or formats csv for its consumer. */
 function escapeCsv(value: unknown) {
   const text = String(value ?? "");
   const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
+/** Returns the answer record value or record to its caller. */
 function getAnswerRecord(answers: unknown) {
   if (
     typeof answers !== "object" ||
@@ -25,6 +27,7 @@ function getAnswerRecord(answers: unknown) {
   return new Map<string, unknown>(Object.entries(answers));
 }
 
+/** Converts or formats answer for its consumer. */
 function formatAnswer(value: unknown, isFileField: boolean) {
   if (isFileField) {
     if (
@@ -64,6 +67,7 @@ function formatAnswer(value: unknown, isFileField: boolean) {
   return "";
 }
 
+/** Handles the HTTP GET request in export. */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ eventId: string }> },

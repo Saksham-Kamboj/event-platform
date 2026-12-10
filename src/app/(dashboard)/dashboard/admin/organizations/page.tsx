@@ -23,6 +23,7 @@ type OrganizationsPageProps = {
   searchParams: Promise<{ page?: string | string[] }>;
 };
 
+/** Renders the organizations page component. */
 export default async function OrganizationsPage({
   searchParams,
 }: OrganizationsPageProps) {
@@ -34,6 +35,7 @@ export default async function OrganizationsPage({
     {
       id: "organization",
       header: "Organization",
+      /** Renders the cell content for its table row. */
       cell: (organization) => (
         <OrganizationIdentity
           name={organization.name}
@@ -45,16 +47,19 @@ export default async function OrganizationsPage({
     {
       id: "phone",
       header: "Phone",
+      /** Renders the cell content for its table row. */
       cell: (organization) => organization.phone,
     },
     {
       id: "created",
       header: "Created",
+      /** Renders the cell content for its table row. */
       cell: (organization) => formatDate(organization.createdAt),
     },
     {
       id: "access",
       header: "Access",
+      /** Renders the cell content for its table row. */
       cell: (organization) => (
         <Badge variant={organization.isActive ? "success" : "secondary"}>
           {organization.isActive ? "Active" : "Inactive"}

@@ -10,6 +10,7 @@ type Props = {
   section: LandingSection;
 };
 
+/** Renders the section image component. */
 function SectionImage({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
@@ -18,6 +19,7 @@ function SectionImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
+/** Renders the item list component. */
 function ItemList({ section }: Props) {
   const { type, data } = section;
   if (!data.items.length) {
@@ -82,6 +84,7 @@ function ItemList({ section }: Props) {
   );
 }
 
+/** Renders the landing section content component. */
 export function LandingSectionContent({ section }: Props) {
   const { data, type } = section;
 
@@ -158,6 +161,7 @@ export function LandingSectionContent({ section }: Props) {
   );
 }
 
+/** Returns the event-specific heading associated with a landing section type. */
 function eventTitle(type: LandingSection["type"]) {
   return `${landingSectionLabels[type]} image`;
 }

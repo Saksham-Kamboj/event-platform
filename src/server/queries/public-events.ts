@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/db";
 import { EventModel } from "@/models/event";
 import { OrganizationModel } from "@/models/organization";
 
+/** Returns the published events value or record to its caller. */
 export async function getPublishedEvents() {
   await connectDB();
   const events = await EventModel.find({ status: "PUBLISHED" })

@@ -21,6 +21,7 @@ type Props = {
   events: DashboardEventSummary[];
 };
 
+/** Renders the dashboard event list component. */
 export function DashboardEventList({
   title,
   description,

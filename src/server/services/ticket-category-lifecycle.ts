@@ -31,6 +31,7 @@ export type TicketCategoryLifecycleStore = {
   ): Promise<LifecycleTicketCategory | null>;
 };
 
+/** Checks whether a ticket category is active and has tickets available. */
 export function isUsableTicketCategory(
   category: Pick<
     LifecycleTicketCategory,
@@ -40,6 +41,7 @@ export function isUsableTicketCategory(
   return category.isActive && category.quantity > category.soldCount;
 }
 
+/** Checks whether another usable category will remain after the requested change. */
 function hasOtherUsableCategory(
   categories: LifecycleTicketCategory[],
   excludedCategoryId: string,

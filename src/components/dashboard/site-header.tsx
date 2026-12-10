@@ -9,6 +9,7 @@ type Props = {
   events: { id: string; name: string }[];
 };
 
+/** Renders the site header component. */
 export function SiteHeader({ title, role, events }: Props) {
   return (
     <header className="sticky top-0 z-10 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-card transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">

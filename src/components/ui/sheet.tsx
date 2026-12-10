@@ -7,28 +7,33 @@ import { Dialog as SheetPrimitive } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
 
+/** Renders the sheet component. */
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
 
+/** Renders the sheet trigger component. */
 function SheetTrigger({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
 }
 
+/** Renders the sheet close component. */
 function SheetClose({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Close>) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
 }
 
+/** Renders the sheet portal component. */
 function SheetPortal({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
 }
 
+/** Renders the sheet overlay component. */
 function SheetOverlay({
   className,
   ...props
@@ -45,6 +50,7 @@ function SheetOverlay({
   );
 }
 
+/** Renders the sheet content component. */
 function SheetContent({
   className,
   children,
@@ -85,6 +91,7 @@ function SheetContent({
   );
 }
 
+/** Renders the sheet header component. */
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -95,6 +102,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the sheet footer component. */
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -105,6 +113,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the sheet title component. */
 function SheetTitle({
   className,
   ...props
@@ -121,6 +130,7 @@ function SheetTitle({
   );
 }
 
+/** Renders the sheet description component. */
 function SheetDescription({
   className,
   ...props

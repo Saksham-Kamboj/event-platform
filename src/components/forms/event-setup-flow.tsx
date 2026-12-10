@@ -17,6 +17,7 @@ type Props = {
   children?: ReactNode;
 };
 
+/** Renders the event setup flow component. */
 export function EventSetupFlow({ currentStep, eventId, children }: Props) {
   const currentIndex = steps.findIndex((step) => step.id === currentStep);
   const previousStep: { label: string; route?: EventSection } | undefined =

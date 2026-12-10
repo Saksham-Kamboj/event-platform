@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+/** Renders the table row actions component. */
 export function TableRowActions({
   rowId,
   children,
@@ -19,6 +20,7 @@ export function TableRowActions({
   rowId: string;
   children: ReactNode;
 }) {
+  /** Copies the row identifier to the clipboard and reports the result. */
   async function copyRowId() {
     try {
       await navigator.clipboard.writeText(rowId);

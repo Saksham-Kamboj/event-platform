@@ -16,6 +16,7 @@ export type CancelledEventSummary = {
 
 const notificationBatchSize = 10;
 
+/** Builds the ticket url value from the supplied inputs. */
 function buildTicketUrl(slug: string, code: string) {
   const baseUrl = getServerEnv().AUTH_URL;
   if (!baseUrl) return undefined;
@@ -29,6 +30,7 @@ function buildTicketUrl(slug: string, code: string) {
   }
 }
 
+/** Notifies the relevant event cancellation recipient. */
 export async function notifyEventCancellation(event: CancelledEventSummary) {
   const registrations = await RegistrationModel.find({ eventId: event._id })
     .select("name email registrationCode")

@@ -4,6 +4,7 @@ import * as React from "react";
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 
+/** Renders the radio group component. */
 function RadioGroup({
   className,
   ...props
@@ -17,6 +18,7 @@ function RadioGroup({
   );
 }
 
+/** Renders the radio group item component. */
 function RadioGroupItem({
   className,
   ...props

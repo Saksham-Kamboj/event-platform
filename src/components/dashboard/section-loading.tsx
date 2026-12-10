@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
+/** Renders the section loading component. */
 export function SectionLoading() {
   return (
     <div role="status" aria-label="Loading section" className="space-y-4">

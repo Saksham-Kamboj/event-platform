@@ -2,6 +2,7 @@ import { createTransport } from "nodemailer";
 import QRCode from "qrcode";
 import { getServerEnv } from "@/lib/env";
 
+/** Converts or formats html for its consumer. */
 function escapeHtml(value: string) {
   return value
     .replaceAll("&", "&amp;")
@@ -11,6 +12,7 @@ function escapeHtml(value: string) {
     .replaceAll("'", "&#39;");
 }
 
+/** Wraps email content in the shared branded HTML layout. */
 function renderEmailShell({
   eyebrow,
   eyebrowColor,
@@ -59,6 +61,7 @@ function renderEmailShell({
 
 export type ConfirmationEmailStatus = "SENT" | "FAILED" | "NOT_CONFIGURED";
 
+/** Creates the smtp transport record or value required by this feature. */
 function createSmtpTransport() {
   const environment = getServerEnv();
   if (!environment.SMTP_HOST || !environment.EMAIL_FROM) return null;
@@ -80,6 +83,7 @@ function createSmtpTransport() {
   return { from: environment.EMAIL_FROM, transport };
 }
 
+/** Sends the password reset email message to its recipient. */
 export async function sendPasswordResetEmail({
   email,
   name,
@@ -110,6 +114,7 @@ export async function sendPasswordResetEmail({
   }
 }
 
+/** Sends the registration confirmation email message to its recipient. */
 export async function sendRegistrationConfirmationEmail({
   email,
   name,
@@ -265,6 +270,7 @@ export async function sendRegistrationConfirmationEmail({
   }
 }
 
+/** Sends the event cancellation email message to its recipient. */
 export async function sendEventCancellationEmail({
   email,
   name,

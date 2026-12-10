@@ -12,6 +12,7 @@ type Props = {
   errors: EventFormErrors;
 };
 
+/** Renders the event contact fields component. */
 export function EventContactFields({ values, errors }: Props) {
   return (
     <Card>

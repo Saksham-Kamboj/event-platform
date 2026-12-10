@@ -1,5 +1,6 @@
 import { EventEditorStepPage } from "@/components/dashboard/event-editor-step-page";
 
+/** Renders the event details page component. */
 export default async function EventDetailsPage({
   params,
 }: {

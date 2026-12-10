@@ -12,6 +12,7 @@ import { getRoleHome, isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
 import { getPublishedEvents } from "@/server/queries/public-events";
 
+/** Renders the public home page. */
 export default async function Home() {
   const [session, publishedEvents] = await Promise.all([
     auth(),

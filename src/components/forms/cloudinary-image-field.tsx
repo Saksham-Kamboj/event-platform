@@ -34,6 +34,7 @@ type Props = {
   onPendingChange: (kind: CloudinaryMediaKind, pending: boolean) => void;
 };
 
+/** Renders the cloudinary image field component. */
 export function CloudinaryImageField({
   kind,
   label,
@@ -56,6 +57,7 @@ export function CloudinaryImageField({
     kind === "banner" ? "bannerUrl" : kind === "logo" ? "logoUrl" : undefined;
   const inputName = fieldName === undefined ? defaultFieldName : fieldName;
 
+  /** Uploads the upload file to its configured storage. */
   async function upload(file: File) {
     setUploading(true);
     setUploadError("");

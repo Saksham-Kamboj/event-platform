@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
+/** Renders the reset password page component. */
 export default async function ResetPasswordPage({
   searchParams,
 }: {

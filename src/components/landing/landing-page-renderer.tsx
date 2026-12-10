@@ -34,6 +34,7 @@ type Props = {
   backLabel?: string;
 };
 
+/** Selects readable foreground contrast for the supplied background color. */
 function getContrastColor(hex: string) {
   const red = Number.parseInt(hex.slice(1, 3), 16) / 255;
   const green = Number.parseInt(hex.slice(3, 5), 16) / 255;
@@ -42,6 +43,7 @@ function getContrastColor(hex: string) {
   return luminance > 0.45 ? "#172033" : "#ffffff";
 }
 
+/** Renders the landing page renderer component. */
 export function LandingPageRenderer({
   event,
   landingPage,
@@ -200,6 +202,7 @@ export function LandingPageRenderer({
   );
 }
 
+/** Renders the hero details component. */
 function HeroDetails({
   event,
   landingPage,

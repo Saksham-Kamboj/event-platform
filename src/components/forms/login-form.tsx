@@ -21,6 +21,7 @@ type LoginFormProps = {
   demoAccounts?: { label: string; email: string; password: string }[];
 };
 
+/** Renders the login form component. */
 export function LoginForm({
   created = false,
   demoAccounts = [],
@@ -30,6 +31,7 @@ export function LoginForm({
   const [credentials, setCredentials] = useState({ email: "", password: "" });
   const [pending, startTransition] = useTransition();
 
+  /** Handles submit. */
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);

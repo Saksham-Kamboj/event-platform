@@ -26,6 +26,7 @@ type Props = {
   onRemove: (id: string) => void;
 };
 
+/** Renders the landing section card component. */
 export function LandingSectionCard({
   section,
   index,

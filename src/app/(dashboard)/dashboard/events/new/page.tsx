@@ -1,5 +1,6 @@
 import { EventForm } from "@/components/forms/event-form";
 
+/** Renders the new event page component. */
 export default function NewEventPage() {
   return (
     <>

@@ -3,6 +3,7 @@ import { getRoleHome, isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
 import { redirect } from "next/navigation";
 
+/** Renders the organization events layout component. */
 export default async function OrganizationEventsLayout({
   children,
 }: {

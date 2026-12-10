@@ -23,6 +23,7 @@ export type DashboardRegistrationSummary = {
   createdAt: string;
 };
 
+/** Builds the dashboard summary for the current organization. */
 export async function getOrganizationDashboardData() {
   const access = await getOrganizationAccess();
   if (!access) return null;
@@ -39,6 +40,7 @@ export async function getOrganizationDashboardData() {
     minute: "2-digit",
     hourCycle: "h23",
   }).formatToParts(new Date());
+  /** Returns the part value or record to its caller. */
   const getPart = (type: string) => {
     const value = dateTimeParts.find((part) => part.type === type)?.value;
     if (!value) throw new Error(`Could not resolve ${type} from IST time.`);

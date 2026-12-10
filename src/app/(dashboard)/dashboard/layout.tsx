@@ -8,6 +8,7 @@ import { routes } from "@/lib/routes";
 import { redirect } from "next/navigation";
 import { getOrganizationEventOptions } from "@/server/queries/events";
 
+/** Renders the dashboard layout component. */
 export default async function DashboardLayout({
   children,
 }: {
@@ -20,6 +21,7 @@ export default async function DashboardLayout({
   const events =
     session.user.role === "ORG" ? await getOrganizationEventOptions() : [];
   if (!events) redirect(routes.auth.login);
+  /** Signs the current user out and returns them to the public home page. */
   const signOutAction = async () => {
     "use server";
     await signOut({ redirectTo: routes.home });

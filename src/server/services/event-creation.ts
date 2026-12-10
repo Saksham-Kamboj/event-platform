@@ -15,6 +15,7 @@ type CreateEventRecordsInput = {
   ticketQuantity: number;
 };
 
+/** Identifies the MongoDB error that indicates transactions are unavailable. */
 function isUnsupportedTransaction(error: unknown) {
   return (
     typeof error === "object" &&
@@ -24,6 +25,7 @@ function isUnsupportedTransaction(error: unknown) {
   );
 }
 
+/** Identifies duplicate-key errors raised while creating event setup records. */
 function isDuplicateKey(error: unknown) {
   return (
     typeof error === "object" &&
@@ -33,6 +35,7 @@ function isDuplicateKey(error: unknown) {
   );
 }
 
+/** Creates the adapter value required by this feature. */
 function makeAdapter(
   input: CreateEventRecordsInput,
   session: ClientSession | null,
@@ -41,9 +44,11 @@ function makeAdapter(
   ) => void,
 ) {
   return {
+    /** Runs the supplied reservation work inside a MongoDB transaction. */
     transaction: <T>(
       work: (activeSession: ClientSession | null) => Promise<T>,
     ) => (session ? session.withTransaction(() => work(session)) : work(null)),
+    /** Creates the event record or value required by this feature. */
     async createEvent(activeSession: ClientSession | null) {
       const [event] = await EventModel.create(
         [
@@ -59,6 +64,7 @@ function makeAdapter(
       onCreated(event);
       return event;
     },
+    /** Creates the default ticket record or value required by this feature. */
     async createDefaultTicket(
       event: { _id: unknown },
       activeSession: ClientSession | null,
@@ -75,6 +81,7 @@ function makeAdapter(
         activeSession ? { session: activeSession } : {},
       );
     },
+    /** Creates the default fields record or value required by this feature. */
     async createDefaultFields(
       event: { _id: unknown },
       activeSession: ClientSession | null,
@@ -87,6 +94,7 @@ function makeAdapter(
         activeSession ? { session: activeSession } : {},
       );
     },
+    /** Creates the landing page record or value required by this feature. */
     async createLandingPage(
       event: {
         _id: unknown;
@@ -110,6 +118,7 @@ function makeAdapter(
   };
 }
 
+/** Removes partial event records left by an unsuccessful setup operation. */
 async function cleanupIncompleteEvent(
   event: Awaited<ReturnType<typeof EventModel.create>>[number],
 ) {
@@ -129,6 +138,7 @@ async function cleanupIncompleteEvent(
   }
 }
 
+/** Creates the event with defaults record or value required by this feature. */
 export async function createEventWithDefaults(input: CreateEventRecordsInput) {
   const session = await EventModel.db.startSession();
   let event: Awaited<ReturnType<typeof EventModel.create>>[number] | undefined;

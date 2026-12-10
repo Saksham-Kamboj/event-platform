@@ -44,6 +44,7 @@ export type RegistrationActionState = {
 
 const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
+/** Identifies MongoDB duplicate-key errors so registration conflicts can be reported safely. */
 function isDuplicateKeyError(error: unknown) {
   return (
     typeof error === "object" &&
@@ -53,6 +54,7 @@ function isDuplicateKeyError(error: unknown) {
   );
 }
 
+/** Deletes uploaded files that are no longer needed after a failed registration. */
 async function cleanupUploadedFiles(files: UploadedRegistrationFile[]) {
   const results = await Promise.allSettled(
     files.map((uploaded) => deleteRegistrationFile(uploaded)),
@@ -62,6 +64,7 @@ async function cleanupUploadedFiles(files: UploadedRegistrationFile[]) {
   }
 }
 
+/** Maps a reservation error code to the message shown to registrants. */
 function getReservationErrorMessage(error: RegistrationReservationError) {
   switch (error.code) {
     case "EVENT_UNAVAILABLE":
@@ -79,6 +82,7 @@ function getReservationErrorMessage(error: RegistrationReservationError) {
   }
 }
 
+/** Returns the first validation issue with its field label when available. */
 function getIssueMessage(
   error: z.ZodError,
   fields: Awaited<ReturnType<typeof getRegistrationFields>>,
@@ -90,6 +94,7 @@ function getIssueMessage(
   return field ? `${field.label}: ${issue.message}` : issue.message;
 }
 
+/** Validates and creates a participant registration, then returns its action state. */
 export async function registerParticipant(
   slug: string,
   _previousState: RegistrationActionState,

@@ -21,6 +21,7 @@ const cardVariants = cva(
   },
 );
 
+/** Renders the card component. */
 function Card({
   className,
   size = "default",
@@ -39,6 +40,7 @@ function Card({
   );
 }
 
+/** Renders the card header component. */
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -52,6 +54,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the card title component. */
 function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -65,6 +68,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the card description component. */
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -75,6 +79,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the card action component. */
 function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -88,6 +93,7 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the card content component. */
 function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -98,6 +104,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the card footer component. */
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

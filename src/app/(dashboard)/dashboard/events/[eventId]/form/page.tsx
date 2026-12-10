@@ -4,6 +4,7 @@ import { RegistrationFormBuilder } from "@/components/forms/registration-form-bu
 import { getOwnedRegistrationForm } from "@/server/queries/registration-forms";
 import { routes } from "@/lib/routes";
 
+/** Renders the form page component. */
 export default async function FormPage({
   params,
 }: {

@@ -20,6 +20,7 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+/** Builds a participant-list URL while preserving the active filters. */
 function getPageHref(
   eventId: string,
   filters: {
@@ -42,6 +43,7 @@ function getPageHref(
   return routes.dashboard.events.participants(eventId, query);
 }
 
+/** Renders the participants page component. */
 export default async function ParticipantsPage({
   params,
   searchParams,
@@ -115,33 +117,39 @@ export default async function ParticipantsPage({
                   {
                     id: "participant",
                     header: "Participant",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) => participant.name,
                     cellClassName: "font-semibold",
                   },
                   {
                     id: "email",
                     header: "Email",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) => participant.email,
                   },
                   {
                     id: "phone",
                     header: "Phone",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) => participant.phone,
                   },
                   {
                     id: "ticket",
                     header: "Ticket",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) => participant.ticketCategory,
                   },
                   {
                     id: "registration",
                     header: "Registration ID",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) => participant.registrationCode,
                     cellClassName: "font-mono text-xs",
                   },
                   {
                     id: "qr",
                     header: "QR ticket",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) => (
                       <QrTicketDialog
                         registrationCode={participant.registrationCode}
@@ -164,6 +172,7 @@ export default async function ParticipantsPage({
                   {
                     id: "date",
                     header: "Date",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) =>
                       formatDateTime(participant.createdAt),
                     cellClassName: "text-muted-foreground",

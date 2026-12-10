@@ -22,6 +22,7 @@ type Props = {
   isDraft: boolean;
 };
 
+/** Renders the share event link card component. */
 export function ShareEventLinkCard({
   eventName,
   publicPath,
@@ -31,6 +32,7 @@ export function ShareEventLinkCard({
 }: Props) {
   const [copied, setCopied] = useState(false);
 
+  /** Returns the resolved url value or record to its caller. */
   function getResolvedUrl() {
     if (/^https?:\/\//i.test(fullUrl)) return fullUrl;
     if (typeof window !== "undefined") {
@@ -39,6 +41,7 @@ export function ShareEventLinkCard({
     return fullUrl;
   }
 
+  /** Copies the public event URL and notifies the user of the result. */
   async function copyUrl() {
     const url = getResolvedUrl();
     try {
@@ -51,6 +54,7 @@ export function ShareEventLinkCard({
     }
   }
 
+  /** Opens the browser's native sharing flow for the public event URL. */
   async function shareUrl() {
     const url = getResolvedUrl();
     if (

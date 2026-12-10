@@ -36,10 +36,12 @@ const sectionLabels: Record<EventSection, string> = {
   settings: "Settings",
 };
 
+/** Checks whether a route value is a supported event-management section. */
 function isEventSection(value: string | undefined): value is EventSection {
   return value !== undefined && Object.hasOwn(sectionLabels, value);
 }
 
+/** Returns the breadcrumb items value or record to its caller. */
 function getBreadcrumbItems(
   pathname: string,
   role: AppRole,
@@ -114,6 +116,7 @@ function getBreadcrumbItems(
   return items;
 }
 
+/** Renders the dashboard breadcrumbs component. */
 export function DashboardBreadcrumbs({ role, events }: Props) {
   const pathname = usePathname();
   const items = getBreadcrumbItems(pathname, role, events);

@@ -14,6 +14,7 @@ import {
   uploadOrganizationLogo,
 } from "@/server/uploads/organization-logo";
 
+/** Updates the account profile record using the supplied values. */
 export async function updateAccountProfile(formData: FormData) {
   const session = await auth();
   const accountId = session?.user?.orgId;

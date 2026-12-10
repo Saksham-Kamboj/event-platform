@@ -19,10 +19,12 @@ type Props = {
   onUploadPending: (kind: CloudinaryMediaKind, pending: boolean) => void;
 };
 
+/** Builds a stable input identifier from a validation field path. */
 function getErrorId(path: string) {
   return `landing-error-${path.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 }
 
+/** Returns the item labels value or record to its caller. */
 function getItemLabels(type: LandingSection["type"]) {
   switch (type) {
     case "schedule":
@@ -36,6 +38,7 @@ function getItemLabels(type: LandingSection["type"]) {
   }
 }
 
+/** Renders the landing section fields component. */
 export function LandingSectionFields({
   section,
   index,
@@ -53,10 +56,12 @@ export function LandingSectionFields({
     section.type,
   );
 
+  /** Updates the data record using the supplied values. */
   function updateData(updates: Partial<LandingSection["data"]>) {
     onChange({ ...section, data: { ...section.data, ...updates } });
   }
 
+  /** Updates the item record using the supplied values. */
   function updateItem(
     itemIndex: number,
     key: keyof LandingSectionItem,
@@ -68,6 +73,7 @@ export function LandingSectionFields({
     updateData({ items });
   }
 
+  /** Adds a blank item to the current repeatable section field. */
   function addItem() {
     updateData({
       items: [
@@ -77,6 +83,7 @@ export function LandingSectionFields({
     });
   }
 
+  /** Removes the item item from the current collection. */
   function removeItem(itemIndex: number) {
     updateData({
       items: section.data.items.filter(

@@ -23,11 +23,13 @@ type Props = {
   error?: string;
 };
 
+/** Renders the registration field input component. */
 export function RegistrationFieldInput({ field, error }: Props) {
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const inputId = `registration-${field.key}`;
   const errorId = `${inputId}-error`;
 
+  /** Updates the checked option record using the supplied values. */
   function updateCheckedOption(option: string, checked: boolean) {
     setSelectedOptions((current) =>
       checked

@@ -9,6 +9,7 @@ type Props = {
   footer: string;
 };
 
+/** Renders the auth layout component. */
 export function AuthLayout({ children, footer }: Props) {
   return (
     <main className="flex h-svh items-center justify-center overflow-hidden bg-muted p-2 sm:p-3">

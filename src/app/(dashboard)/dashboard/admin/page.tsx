@@ -12,6 +12,7 @@ import {
 import { getAdminPlatformSummary } from "@/server/queries/admin";
 import { routes } from "@/lib/routes";
 
+/** Renders the admin dashboard page component. */
 export default async function AdminDashboardPage() {
   const summary = await getAdminPlatformSummary();
   if (!summary) redirect(routes.dashboard.home);

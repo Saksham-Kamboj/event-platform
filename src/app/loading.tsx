@@ -1,5 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
+/** Renders the loading state for this route segment. */
 export default function Loading() {
   return (
     <div

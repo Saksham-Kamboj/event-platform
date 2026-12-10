@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/utils";
 
+/** Renders the recent registrations card component. */
 export function RecentRegistrationsCard({
   registrations,
 }: {

@@ -28,6 +28,7 @@ type Props = {
   initialFilters: FilterState;
 };
 
+/** Builds the query value from the supplied inputs. */
 function buildQuery(filters: FilterState) {
   const search = new URLSearchParams();
   const q = filters.q.trim();
@@ -44,6 +45,7 @@ function buildQuery(filters: FilterState) {
   return search.toString();
 }
 
+/** Renders the participant filters component. */
 export function ParticipantFilters({
   eventId,
   categories,
@@ -55,6 +57,7 @@ export function ParticipantFilters({
   const lastQueryRef = useRef(buildQuery(initialFilters));
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  /** Applies the selected filters to the URL and refreshes the participant list. */
   function pushFilters(nextFilters: FilterState) {
     const query = buildQuery(nextFilters);
     if (query === lastQueryRef.current) return;
@@ -70,6 +73,7 @@ export function ParticipantFilters({
     };
   }, []);
 
+  /** Handles search change. */
   function handleSearchChange(value: string) {
     const next = { ...filtersRef.current, q: value };
     filtersRef.current = next;
@@ -80,6 +84,7 @@ export function ParticipantFilters({
     }, 250);
   }
 
+  /** Handles ticket change. */
   function handleTicketChange(value: string) {
     const next = { ...filtersRef.current, ticket: value };
     filtersRef.current = next;
@@ -87,6 +92,7 @@ export function ParticipantFilters({
     pushFilters(next);
   }
 
+  /** Handles date change. */
   function handleDateChange(key: "from" | "to", value: string) {
     const next = { ...filtersRef.current, [key]: value };
     filtersRef.current = next;

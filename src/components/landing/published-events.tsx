@@ -11,6 +11,7 @@ import type { getPublishedEvents } from "@/server/queries/public-events";
 
 type PublishedEvent = Awaited<ReturnType<typeof getPublishedEvents>>[number];
 
+/** Renders the showcase card body component. */
 function ShowcaseCardBody({
   badge,
   title,
@@ -49,6 +50,7 @@ function ShowcaseCardBody({
   );
 }
 
+/** Renders the published event showcase component. */
 export function PublishedEventShowcase({
   events,
 }: {
@@ -113,6 +115,7 @@ export function PublishedEventShowcase({
   );
 }
 
+/** Renders the published events section component. */
 export function PublishedEventsSection({
   events,
 }: {

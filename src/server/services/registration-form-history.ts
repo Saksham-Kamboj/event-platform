@@ -33,6 +33,7 @@ export type ExportAnswerColumn = {
 
 const snapshotArraySchema = z.array(registrationFieldSnapshotSchema);
 
+/** Checks whether a form-field key identifies a standard attendee field. */
 export function isIdentityFieldKey(key: string) {
   return identityFieldKeys.has(key);
 }
@@ -59,6 +60,7 @@ export function createRegistrationFieldSnapshots(
     }));
 }
 
+/** Parses the registration field snapshots input into its supported shape. */
 export function parseRegistrationFieldSnapshots(
   value: unknown,
 ): RegistrationFieldSnapshot[] {
@@ -131,6 +133,7 @@ export function resolveParticipantAnswerFields({
   ];
 }
 
+/** Creates a stable spreadsheet column identifier from a field key and label. */
 function columnId(key: string, label: string) {
   return `${key}\0${label}`;
 }
@@ -165,6 +168,7 @@ export function buildExportAnswerColumns({
     Pick<RegistrationField, "key" | "label" | "type">
   >();
 
+  /** Adds a custom-answer column while avoiding duplicate spreadsheet identifiers. */
   function addColumn(
     key: string,
     label: string,
@@ -207,6 +211,7 @@ export function buildExportAnswerColumns({
     }
   }
 
+  /** Returns the cell for registration value or record to its caller. */
   function getCellForRegistration(
     registration: {
       id: string;

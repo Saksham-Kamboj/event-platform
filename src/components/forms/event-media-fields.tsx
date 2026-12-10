@@ -17,6 +17,7 @@ type Props = {
   onUploadPending: (kind: CloudinaryMediaKind, pending: boolean) => void;
 };
 
+/** Renders the event media fields component. */
 export function EventMediaFields({ values, errors, onUploadPending }: Props) {
   return (
     <Card>

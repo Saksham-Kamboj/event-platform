@@ -25,6 +25,7 @@ type Props = {
   errors: EventFormErrors;
 };
 
+/** Renders the event basic fields component. */
 export function EventBasicFields({ values, errors }: Props) {
   const categories = [
     "Technology",

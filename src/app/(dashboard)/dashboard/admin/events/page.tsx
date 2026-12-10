@@ -24,6 +24,7 @@ type AdminEventsPageProps = {
   searchParams: Promise<{ page?: string | string[] }>;
 };
 
+/** Renders the admin events page component. */
 export default async function AdminEventsPage({
   searchParams,
 }: AdminEventsPageProps) {
@@ -35,6 +36,7 @@ export default async function AdminEventsPage({
     {
       id: "event",
       header: "Event",
+      /** Renders the cell content for its table row. */
       cell: (event) => (
         <div>
           <p className="font-medium">{event.name}</p>
@@ -59,6 +61,7 @@ export default async function AdminEventsPage({
     {
       id: "organization",
       header: "Organization",
+      /** Renders the cell content for its table row. */
       cell: (event) =>
         event.organization ? (
           <OrganizationIdentity
@@ -73,16 +76,19 @@ export default async function AdminEventsPage({
     {
       id: "date",
       header: "Event date",
+      /** Renders the cell content for its table row. */
       cell: (event) => formatDate(event.date),
     },
     {
       id: "registrations",
       header: "Registrations",
+      /** Renders the cell content for its table row. */
       cell: (event) => event.registrationCount.toLocaleString("en-IN"),
     },
     {
       id: "status",
       header: "Status",
+      /** Renders the cell content for its table row. */
       cell: (event) => (
         <Badge
           variant={

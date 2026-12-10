@@ -51,6 +51,7 @@ const typeLabels: Record<RegistrationFieldType, string> = {
   file: "File upload",
 };
 
+/** Renders the registration form builder component. */
 export function RegistrationFormBuilder({
   eventId,
   initialFields,
@@ -65,12 +66,14 @@ export function RegistrationFormBuilder({
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  /** Updates the fields record using the supplied values. */
   function updateFields(nextFields: RegistrationField[]) {
     setFields(nextFields);
     setErrors({});
     setSaveError("");
   }
 
+  /** Updates the field record using the supplied values. */
   function updateField(updatedField: RegistrationField) {
     updateFields(
       fields.map((field) =>
@@ -79,6 +82,7 @@ export function RegistrationFormBuilder({
     );
   }
 
+  /** Handles field. */
   function moveField(from: number, to: number) {
     if (to < 0 || to >= fields.length) return;
     const nextFields = [...fields];
@@ -87,6 +91,7 @@ export function RegistrationFormBuilder({
     updateFields(nextFields);
   }
 
+  /** Adds a registration field using the currently selected field type. */
   function addField() {
     if (fields.length >= 30) return;
     const type = selectedType;
@@ -108,10 +113,12 @@ export function RegistrationFormBuilder({
     setAddDialogOpen(false);
   }
 
+  /** Removes the field item from the current collection. */
   function removeField(key: string) {
     updateFields(fields.filter((field) => field.key !== key));
   }
 
+  /** Validates and saves the save data. */
   async function save() {
     setSaveError("");
     const parsed = registrationFieldsSchema.safeParse(

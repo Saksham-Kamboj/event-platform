@@ -15,6 +15,7 @@ import { formatDate, formatTime } from "@/lib/utils";
 
 type Meridiem = "AM" | "PM";
 
+/** Converts or formats initial date text for its consumer. */
 function toInitialDateText(value?: string) {
   if (!value) return "";
   const trimmed = value.trim();
@@ -25,6 +26,7 @@ function toInitialDateText(value?: string) {
   return trimmed;
 }
 
+/** Converts or formats initial time parts for its consumer. */
 function toInitialTimeParts(value?: string): {
   time: string;
   period: Meridiem;
@@ -39,6 +41,7 @@ function toInitialTimeParts(value?: string): {
   };
 }
 
+/** Converts or formats initial date time parts for its consumer. */
 function toInitialDateTimeParts(value?: string): {
   date: string;
   time: string;
@@ -65,6 +68,7 @@ function toInitialDateTimeParts(value?: string): {
   return { date: "", time: "", period: "AM" };
 }
 
+/** Converts or formats date typing for its consumer. */
 function formatDateTyping(nextValue: string, previousValue: string) {
   const isoPaste = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nextValue.trim());
   if (isoPaste) {
@@ -87,6 +91,7 @@ function formatDateTyping(nextValue: string, previousValue: string) {
   return `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
 }
 
+/** Converts or formats time typing for its consumer. */
 function formatTimeTyping(nextValue: string, previousValue: string) {
   const digits = nextValue.replace(/\D/g, "").slice(0, 4);
   const isDeleting = nextValue.length < previousValue.length;
@@ -98,6 +103,7 @@ function formatTimeTyping(nextValue: string, previousValue: string) {
   return `${digits.slice(0, 2)}:${digits.slice(2)}`;
 }
 
+/** Renders the meridiem picker component. */
 function MeridiemPicker({
   value,
   onChange,
@@ -126,6 +132,7 @@ function MeridiemPicker({
   );
 }
 
+/** Renders the ist date input component. */
 export function IstDateInput({
   id,
   name,
@@ -171,6 +178,7 @@ export function IstDateInput({
   );
 }
 
+/** Renders the ist time input component. */
 export function IstTimeInput({
   id,
   name,
@@ -218,6 +226,7 @@ export function IstTimeInput({
   );
 }
 
+/** Renders the ist date time input component. */
 export function IstDateTimeInput({
   id,
   name,

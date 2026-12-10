@@ -11,12 +11,14 @@ import { getServerEnv } from "@/lib/env";
 import { routes } from "@/lib/routes";
 import { getOwnedEvent } from "@/server/queries/events";
 
+/** Returns the status variant value or record to its caller. */
 function getStatusVariant(status: string) {
   if (status === "PUBLISHED") return "success" as const;
   if (status === "CANCELLED") return "destructive" as const;
   return "secondary" as const;
 }
 
+/** Renders the settings page component. */
 export default async function SettingsPage({
   params,
 }: {

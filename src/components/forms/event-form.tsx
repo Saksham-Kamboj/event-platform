@@ -26,6 +26,7 @@ type Props = {
   editStep?: "details" | "media";
 };
 
+/** Renders the event form component. */
 export function EventForm({ eventId, initialValues, editStep }: Props) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -52,12 +53,14 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
     "contactPhone",
   ]);
 
+  /** Handles upload pending. */
   function onUploadPending(kind: CloudinaryMediaKind, isPending: boolean) {
     if (isPending) activeUploads.current.add(kind);
     else activeUploads.current.delete(kind);
     setMediaPending(activeUploads.current.size > 0);
   }
 
+  /** Returns the form values value or record to its caller. */
   function getFormValues(form: HTMLFormElement) {
     const formData = new FormData(form);
     return {
@@ -66,6 +69,7 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
     };
   }
 
+  /** Returns the field errors value or record to its caller. */
   function getFieldErrors(
     issues: { path: readonly unknown[]; message: string }[],
   ) {
@@ -79,6 +83,7 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
     return fieldErrors;
   }
 
+  /** Validates the current step before advancing to event media fields. */
   function continueToMedia() {
     const form = formRef.current;
     if (!form) return;
@@ -98,6 +103,7 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
     setStep("media");
   }
 
+  /** Handles submit. */
   async function submit(form: SubmitEvent<HTMLFormElement>) {
     form.preventDefault();
     setError("");

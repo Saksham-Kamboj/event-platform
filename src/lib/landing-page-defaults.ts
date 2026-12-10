@@ -5,6 +5,7 @@ import {
   type LandingSectionType,
 } from "@/lib/validations/landing-page";
 
+/** Creates the default landing section record or value required by this feature. */
 export function createDefaultLandingSection(
   type: LandingSectionType,
   content = "",
@@ -22,6 +23,7 @@ export function createDefaultLandingSection(
   };
 }
 
+/** Creates the default landing page record or value required by this feature. */
 export function createDefaultLandingPage(event: {
   name: string;
   description: string;

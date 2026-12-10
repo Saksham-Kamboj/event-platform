@@ -4,6 +4,7 @@ import { LandingPageBuilder } from "@/components/landing/landing-page-builder";
 import { getOwnedLandingPage } from "@/server/queries/landing-pages";
 import { routes } from "@/lib/routes";
 import { BackIconLink } from "@/components/dashboard/back-icon-link";
+/** Renders the builder page component. */
 export default async function BuilderPage({
   params,
 }: {

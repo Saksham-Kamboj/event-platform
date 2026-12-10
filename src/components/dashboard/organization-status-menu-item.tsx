@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { setOrganizationStatus } from "@/server/actions/admin";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
+/** Renders the organization status menu item component. */
 export function OrganizationStatusMenuItem({
   organizationId,
   isActive: initialIsActive,
@@ -16,6 +17,7 @@ export function OrganizationStatusMenuItem({
   const [isActive, setIsActive] = useState(initialIsActive);
   const [pending, startTransition] = useTransition();
 
+  /** Handles status. */
   function toggleStatus() {
     startTransition(async () => {
       try {

@@ -11,6 +11,7 @@ import { OrganizationModel } from "../src/models/organization";
 
 loadEnvConfig(process.cwd());
 
+/** Returns the validated value or reports the missing required configuration. */
 function required<T>(result: { success: boolean; data?: T; error?: Error }) {
   if (!result.success || !result.data) {
     throw new Error("Set valid admin and demo organization seed values.");
@@ -18,6 +19,7 @@ function required<T>(result: { success: boolean; data?: T; error?: Error }) {
   return result.data;
 }
 
+/** Creates the initial admin records used by development setup. */
 async function seedAdmin(environment: ReturnType<typeof getServerEnv>) {
   const admin = required(
     adminSeedEnvSchema.safeParse({
@@ -59,6 +61,7 @@ async function seedAdmin(environment: ReturnType<typeof getServerEnv>) {
   console.info(`Admin account ready: ${account.email}`);
 }
 
+/** Creates the initial demo organization records used by development setup. */
 async function seedDemoOrganization(
   environment: ReturnType<typeof getServerEnv>,
 ) {
@@ -96,6 +99,7 @@ async function seedDemoOrganization(
   console.info(`Demo organization ready: ${organization.email}`);
 }
 
+/** Creates the initial seed records used by development setup. */
 async function seed() {
   const environment = getServerEnv();
   await connectDB();

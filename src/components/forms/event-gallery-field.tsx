@@ -14,9 +14,11 @@ type Props = {
   onPendingChange: (kind: CloudinaryMediaKind, pending: boolean) => void;
 };
 
+/** Renders the event gallery field component. */
 export function EventGalleryField({ initialImages, onPendingChange }: Props) {
   const [images, setImages] = useState(initialImages);
 
+  /** Removes the image item from the current collection. */
   function removeImage(index: number) {
     setImages((current) =>
       current.filter((_, imageIndex) => imageIndex !== index),

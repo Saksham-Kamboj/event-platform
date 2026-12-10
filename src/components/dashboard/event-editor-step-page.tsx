@@ -11,6 +11,7 @@ type Props = {
   step: "details" | "media";
 };
 
+/** Renders the event editor step page component. */
 export async function EventEditorStepPage({ eventId, step }: Props) {
   const event = await getOwnedEvent(eventId);
   if (!event) notFound();

@@ -27,11 +27,13 @@ type ProfileFormProps = {
   };
 };
 
+/** Renders the profile form component. */
 export function ProfileForm({ profile }: ProfileFormProps) {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
 
+  /** Handles submit. */
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);

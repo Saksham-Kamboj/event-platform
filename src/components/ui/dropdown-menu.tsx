@@ -5,12 +5,14 @@ import { cn } from "@/lib/utils";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 
+/** Renders the dropdown menu component. */
 function DropdownMenu({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
+/** Renders the dropdown menu portal component. */
 function DropdownMenuPortal({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
@@ -19,6 +21,7 @@ function DropdownMenuPortal({
   );
 }
 
+/** Renders the dropdown menu trigger component. */
 function DropdownMenuTrigger({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
@@ -30,6 +33,7 @@ function DropdownMenuTrigger({
   );
 }
 
+/** Renders the dropdown menu content component. */
 function DropdownMenuContent({
   className,
   align = "start",
@@ -52,6 +56,7 @@ function DropdownMenuContent({
   );
 }
 
+/** Renders the dropdown menu group component. */
 function DropdownMenuGroup({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
@@ -60,6 +65,7 @@ function DropdownMenuGroup({
   );
 }
 
+/** Renders the dropdown menu item component. */
 function DropdownMenuItem({
   className,
   inset,
@@ -83,6 +89,7 @@ function DropdownMenuItem({
   );
 }
 
+/** Renders the dropdown menu checkbox item component. */
 function DropdownMenuCheckboxItem({
   className,
   children,
@@ -116,6 +123,7 @@ function DropdownMenuCheckboxItem({
   );
 }
 
+/** Renders the dropdown menu radio group component. */
 function DropdownMenuRadioGroup({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
@@ -127,6 +135,7 @@ function DropdownMenuRadioGroup({
   );
 }
 
+/** Renders the dropdown menu radio item component. */
 function DropdownMenuRadioItem({
   className,
   children,
@@ -158,6 +167,7 @@ function DropdownMenuRadioItem({
   );
 }
 
+/** Renders the dropdown menu label component. */
 function DropdownMenuLabel({
   className,
   inset,
@@ -178,6 +188,7 @@ function DropdownMenuLabel({
   );
 }
 
+/** Renders the dropdown menu separator component. */
 function DropdownMenuSeparator({
   className,
   ...props
@@ -191,6 +202,7 @@ function DropdownMenuSeparator({
   );
 }
 
+/** Renders the dropdown menu shortcut component. */
 function DropdownMenuShortcut({
   className,
   ...props
@@ -207,12 +219,14 @@ function DropdownMenuShortcut({
   );
 }
 
+/** Renders the dropdown menu sub component. */
 function DropdownMenuSub({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
   return <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" {...props} />;
 }
 
+/** Renders the dropdown menu sub trigger component. */
 function DropdownMenuSubTrigger({
   className,
   inset,
@@ -237,6 +251,7 @@ function DropdownMenuSubTrigger({
   );
 }
 
+/** Renders the dropdown menu sub content component. */
 function DropdownMenuSubContent({
   className,
   ...props
@@ -263,6 +278,7 @@ type PickerContextValue = {
 
 const PickerContext = React.createContext<PickerContextValue | null>(null);
 
+/** Collects the picker options values from the provided content. */
 function collectPickerOptions(children: React.ReactNode): PickerOption[] {
   const options: PickerOption[] = [];
   React.Children.forEach(children, (child) => {
@@ -287,6 +303,7 @@ function collectPickerOptions(children: React.ReactNode): PickerOption[] {
   return options;
 }
 
+/** Provides picker context to the component that calls this hook. */
 function usePickerContext() {
   const context = React.useContext(PickerContext);
   if (!context) {
@@ -295,6 +312,7 @@ function usePickerContext() {
   return context;
 }
 
+/** Renders the dropdown menu picker component. */
 function DropdownMenuPicker({
   children,
   value,
@@ -316,6 +334,7 @@ function DropdownMenuPicker({
   const [open, setOpen] = React.useState(false);
   const selectedValue = value ?? localValue;
   const options = collectPickerOptions(children);
+  /** Updates the value value. */
   const setValue = (nextValue: string) => {
     if (value === undefined) setLocalValue(nextValue);
     onValueChange?.(nextValue);
@@ -350,10 +369,12 @@ function DropdownMenuPicker({
   );
 }
 
+/** Renders the dropdown menu picker group component. */
 function DropdownMenuPickerGroup({ children }: { children: React.ReactNode }) {
   return <DropdownMenuGroup>{children}</DropdownMenuGroup>;
 }
 
+/** Renders the dropdown menu picker value component. */
 function DropdownMenuPickerValue({
   placeholder,
   className,
@@ -370,6 +391,7 @@ function DropdownMenuPickerValue({
   );
 }
 
+/** Renders the dropdown menu picker trigger component. */
 function DropdownMenuPickerTrigger({
   className,
   size = "default",
@@ -400,6 +422,7 @@ function DropdownMenuPickerTrigger({
   );
 }
 
+/** Renders the dropdown menu picker content component. */
 function DropdownMenuPickerContent({
   className,
   children,
@@ -422,6 +445,7 @@ function DropdownMenuPickerContent({
   );
 }
 
+/** Renders the dropdown menu picker label component. */
 function DropdownMenuPickerLabel({
   className,
   children,
@@ -434,6 +458,7 @@ function DropdownMenuPickerLabel({
   );
 }
 
+/** Renders the dropdown menu picker item component. */
 function DropdownMenuPickerItem({
   value,
   children,
@@ -460,6 +485,7 @@ function DropdownMenuPickerItem({
   );
 }
 
+/** Renders the dropdown menu picker separator component. */
 function DropdownMenuPickerSeparator({ className }: { className?: string }) {
   return <DropdownMenuSeparator className={className} />;
 }

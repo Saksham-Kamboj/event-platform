@@ -45,6 +45,7 @@ type Props = {
   onUploadPending: (kind: CloudinaryMediaKind, pending: boolean) => void;
 };
 
+/** Renders the landing page section editor component. */
 export function LandingPageSectionEditor({
   sections,
   errors,
@@ -64,12 +65,14 @@ export function LandingPageSectionEditor({
     (type) => !sections.some((section) => section.type === type),
   );
 
+  /** Adds a new landing-page section of the selected type. */
   function addSection() {
     if (!selectedType || sections.length >= landingSectionTypes.length) return;
     onChange([...sections, createDefaultLandingSection(selectedType)]);
     setSelectedType("");
   }
 
+  /** Updates the section record using the supplied values. */
   function updateSection(updatedSection: LandingSection) {
     onChange(
       sections.map((section) =>
@@ -78,21 +81,25 @@ export function LandingPageSectionEditor({
     );
   }
 
+  /** Removes the section item from the current collection. */
   function removeSection(id: string) {
     if (sections.length <= 1) return;
     onChange(sections.filter((section) => section.id !== id));
   }
 
+  /** Handles section. */
   function moveSection(from: number, to: number) {
     if (to < 0 || to >= sections.length) return;
     onChange(arrayMove(sections, from, to));
   }
 
+  /** Handles drag end. */
   function handleDragEnd(event: DragEndEvent) {
     if (!event.over || event.active.id === event.over.id) return;
     const from = sections.findIndex(
       (section) => section.id === String(event.active.id),
     );
+    /** Converts or formats the supplied value for its consumer. */
     const to = sections.findIndex(
       (section) => section.id === String(event.over?.id),
     );

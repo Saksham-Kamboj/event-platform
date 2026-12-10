@@ -163,6 +163,7 @@ export const defaultRegistrationFields: RegistrationField[] = [
   },
 ];
 
+/** Checks whether a registration value is empty after normalizing its type. */
 function isBlank(value: unknown) {
   return (
     value === undefined ||
@@ -172,6 +173,7 @@ function isBlank(value: unknown) {
   );
 }
 
+/** Checks whether a submitted value is a browser File object. */
 export function isRegistrationFile(value: unknown): value is File {
   return typeof File !== "undefined" && value instanceof File;
 }
@@ -188,6 +190,7 @@ const registrationFileSchema = z
     "Use a PDF, JPG, PNG or WebP file",
   );
 
+/** Makes a field schema accept the same optional values used by the form. */
 function optionalFieldValue(schema: z.ZodType) {
   return z.preprocess(
     (value) => (isBlank(value) ? undefined : value),
@@ -195,6 +198,7 @@ function optionalFieldValue(schema: z.ZodType) {
   );
 }
 
+/** Builds the validation schema appropriate for a registration field type. */
 function getFieldValueSchema(field: RegistrationField): z.ZodType {
   const { min, max, minLength, maxLength } = field.validation;
   let schema: z.ZodType;
@@ -293,6 +297,7 @@ function getFieldValueSchema(field: RegistrationField): z.ZodType {
   return field.required ? schema : optionalFieldValue(schema);
 }
 
+/** Creates the registration schema record or value required by this feature. */
 export function createRegistrationSchema(fields: RegistrationField[]) {
   const shape: Record<string, z.ZodType> = {
     ticketCategoryId: z.string().regex(/^[\da-f]{24}$/i, "Choose a ticket"),
@@ -303,6 +308,7 @@ export function createRegistrationSchema(fields: RegistrationField[]) {
   return z.object(shape);
 }
 
+/** Returns the registration form values value or record to its caller. */
 export function getRegistrationFormValues(
   formData: FormData,
   fields: RegistrationField[],
