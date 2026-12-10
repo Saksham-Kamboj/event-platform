@@ -1,0 +1,104 @@
+# Event authoring workflow
+
+## What this workflow is
+
+Event authoring is the organization’s dashboard workflow for creating an event and configuring its details, media, ticket categories, registration fields, and public landing page before publication.
+
+## Purpose and problem solved
+
+It turns event setup into editable dashboard sections and initializes related records together, so a new event has a usable ticket category, attendee identity fields, and landing-page document without separate manual setup.
+
+## Features and roles
+
+- Event name, description, category, date/time, mode, venue or meeting link, contact fields, capacity, and registration window.
+- Banner, event logo, gallery images (up to eight), and promotional video URL.
+- Multiple free ticket categories; categories may be edited, archived/restored, or deleted subject to lifecycle rules.
+- Dynamic registration fields: text, textarea, email, phone, number, select, radio, checkbox, date, and file.
+- Classic/editorial landing templates, primary color, font, headline, subheading, hero image, seven section types, section visibility/order, and preview.
+
+The organization owning the event authors it. The server resolves ownership from the authenticated organization session.
+
+## Entry points and dependencies
+
+| Entry | Responsibility |
+| --- | --- |
+| `/dashboard/events/new`, `src/components/forms/event-setup-flow.tsx` | Initialize event and enter setup |
+| `/dashboard/events/[eventId]/details`, `/media`, `/tickets`, `/form`, `/builder`, `/review` | Event authoring sections |
+| `src/components/forms/event-form.tsx`, `event-media-fields.tsx`, `ticket-category-editor.tsx`, `registration-form-builder.tsx` | Section interactions |
+| `src/components/landing/landing-page-builder.tsx`, `landing-page-appearance.tsx`, `landing-page-preview.tsx` | Landing-page editor and preview |
+| `src/server/actions/events.ts`, `ticket-categories.ts`, `registration-forms.ts`, `landing-pages.ts` | Mutations |
+| `src/server/services/event-creation.ts`, `event-setup.ts`, `ticket-category-lifecycle.ts` | Setup and category lifecycle rules |
+| `src/server/queries/events.ts`, `ticket-categories.ts`, `registration-forms.ts`, `landing-pages.ts` | Data loading |
+| `src/models/event.ts`, `ticket-category.ts`, `form-field.ts`, `landing-page.ts` | MongoDB documents |
+
+## Execution sequence
+
+```mermaid
+flowchart TD
+    A[Organization opens Events and chooses Create] --> B[createEvent validates details and ownership]
+    B --> C{Valid and slug available?}
+    C -->|No| D[Return validation or conflict error]
+    C -->|Yes| E[createEventWithDefaults initializes Event, Ticket, FormFields and LandingPage]
+    E --> F[Edit details and date, capacity, registration window]
+    F --> G[Upload or set media]
+    G --> H[Create or edit free ticket categories]
+    H --> I[Configure registration fields and rules]
+    I --> J[Arrange landing sections and theme; preview]
+    J --> K[Save actions validate ownership and Zod schema]
+    K --> L[Update MongoDB and revalidate dashboard/public paths]
+    L --> M[Review configuration]
+    M --> N[Continue to publishing workflow]
+```
+
+### Creation and persistence
+
+`createEvent` in `src/server/actions/events.ts` first requires organization access and parses `eventSchema`. A readable slug comes from the event name via `slugify`; a collision causes up to five candidate attempts with numeric suffixes. `createEventWithDefaults` in `src/server/services/event-creation.ts` writes the event and its initial category, default required Full name/Email address/Phone number fields, and landing page. The setup service coordinates cleanup of partial records if initialization fails. Event date/time inputs are parsed as IST; optional registration datetimes are converted to explicit `+05:30` instants.
+
+### Editing sections
+
+Section pages load through the corresponding server queries and pass data to client components. Server actions check session ownership before writes and parse the matching Zod schema. Successful writes revalidate relevant dashboard sections and the public event path. Event and media fields are saved through `updateEvent`; uploaded images use `/api/upload` and the Cloudinary integration when configured.
+
+Ticket updates use `saveTicketCategory`. Quantity is a positive integer. Existing registrations prevent deletion; categories with sold seats should be archived. While an event accepts registrations, the last usable category cannot be removed or archived. Registration fields are saved by `saveRegistrationForm`; the schema requires at least the three default identity fields, limits forms to 30 fields, requires unique keys, and validates field options and numeric/length rules. Landing settings and ordered sections are saved by `saveLandingPage`; public page caches are revalidated.
+
+## Data flow
+
+| Data | Validation/transformation | Storage |
+| --- | --- | --- |
+| Event details | `eventSchema`: future event time, end after start, online meeting URL, registration window before event start, URL and capacity rules | `events` collection |
+| Media | URL validation; upload endpoint and Cloudinary configuration when uploading | Event URLs and Cloudinary assets |
+| Ticket categories | `ticketCategoryInputSchema`, unique event/name index, lifecycle service | `ticketcategories` |
+| Registration fields | `registrationFieldsSchema`, unique keys, options and rule consistency | `formfields` |
+| Landing-page appearance and sections | `landingPageSchema` and server ownership check | `landingpages` |
+
+## Errors, conditions and limits
+
+- Organization access and event ownership are rechecked by each server mutation.
+- Event name must be 3–120 characters; description must contain at least 10 characters; event start must be in the future and end time after start.
+- An online event needs a meeting link. Registration start/end must precede the event, and start must precede end.
+- Gallery images are limited to eight. Cloudinary-backed upload behavior requires configured credentials.
+- A registration form must retain at least three fields and may contain at most 30. Choice fields need unique options; numeric limits apply only to number fields and length constraints only to text-like fields.
+- Category deletion is blocked for categories with sales/registrations; removing the last usable category is blocked while the event is open for registration.
+- Changes made to an already published event can affect its public page and registration form; registration records preserve field snapshots for historical interpretation.
+
+## Important files
+
+| File | Responsibility |
+| --- | --- |
+| `src/components/forms/event-setup-flow.tsx` | Setup navigation |
+| `src/server/actions/events.ts` | Create/update event fields |
+| `src/server/services/event-creation.ts` | Initialize event defaults and cleanup |
+| `src/server/actions/ticket-categories.ts`, `src/server/services/ticket-category-lifecycle.ts` | Category mutations and lifecycle safeguards |
+| `src/server/actions/registration-forms.ts` | Registration field persistence |
+| `src/server/actions/landing-pages.ts` | Landing page persistence |
+| `src/lib/validations/event.ts`, `registration-form.ts`, `ticket-category.ts`, `landing-page.ts` | Input schemas |
+| `src/models/event.ts`, `ticket-category.ts`, `form-field.ts`, `landing-page.ts` | Persistent structures |
+
+## Screenshots
+
+<!-- Add screenshot here: screenshots/event-setup.png -->
+
+<!-- Add screenshot here: screenshots/ticket-categories.png -->
+
+<!-- Add screenshot here: screenshots/registration-form-builder.png -->
+
+<!-- Add screenshot here: screenshots/landing-page-builder.png -->
