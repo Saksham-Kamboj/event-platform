@@ -1,6 +1,10 @@
 # Implementation Plans
 
+Status values: **Pending**, **In progress**, or **Complete**. Plans that have only been documented and not implemented are marked **Pending**.
+
 ## Plan 01 — Pre-Publish Review
+
+**Status:** Pending
 
 ### Goal
 
@@ -30,6 +34,8 @@ No new collection or destructive migration is planned. Existing events have no r
 - Navigation to every setup page remains available.
 
 ## Plan 02 — Setup Step Completion Status
+
+**Status:** Pending
 
 ### Goal
 
@@ -80,6 +86,8 @@ No new collection or destructive migration is planned. The Review step uses Plan
 
 ## Plan 03 — Shared Progress State Across Event Pages
 
+**Status:** Pending
+
 ### Goal
 
 Keep the setup progress visible and responsive while moving between an event's pages, without reloading progress data on every page change.
@@ -102,6 +110,8 @@ Keep the setup progress visible and responsive while moving between an event's p
 - The sidebar and navigation access remain unchanged.
 
 ## Plan 04 — Block Saving Forms with Missing Required Fields
+
+**Status:** Pending
 
 ### Goal
 
@@ -133,6 +143,8 @@ Do not save a form when any required field is empty or invalid. This should appl
 - Failed validation leaves saved data and progress status unchanged.
 
 ## Plan 05 — Project-Wide Database Read Caching
+
+**Status:** Pending
 
 ### Goal
 
@@ -191,6 +203,8 @@ Do not add Redis initially. Next.js's built-in in-memory cache is sufficient for
 
 ## Plan 06 — Require Registration Capacity and Window
 
+**Status:** Pending
+
 ### Goal
 
 On the Event Media / Registration and media form, require an event-wide maximum registration limit and the registration opening and closing date/time values.
@@ -238,6 +252,8 @@ No new collection is needed. This may require tightening Mongoose field validati
 
 ## Plan 07 — Keep Ticket Categories and Capacity Valid
 
+**Status:** Pending
+
 ### Goal
 
 Require at least one active ticket category for every event and keep ticket capacity within the event-wide maximum registration limit.
@@ -284,6 +300,8 @@ No new collection is needed. Existing ticket category and registration records r
 
 ## Plan 08 — Require Landing Page Section Headings
 
+**Status:** Pending
+
 ### Goal
 
 Require a non-empty heading for every landing page section that has a Section heading field.
@@ -313,6 +331,8 @@ No new database collection or field is needed; this tightens validation of the e
 
 ## Plan 09 — Remove Navigation-Only Cancel Buttons
 
+**Status:** Pending
+
 ### Goal
 
 Remove page-level Cancel buttons whose only behavior is navigating back or away from the current page and which do not perform a distinct cancellation action.
@@ -332,6 +352,8 @@ Remove page-level Cancel buttons whose only behavior is navigating back or away 
 - Other page navigation remains accessible and unchanged.
 
 ## Plan 10 — Preview and Review Gate Before Publishing
+
+**Status:** Pending
 
 ### Goal
 
@@ -358,6 +380,8 @@ Let organizers preview the public event page from the Publish page, and allow pu
 
 ## Plan 11 — Change Password from Profile
 
+**Status:** Pending
+
 ### Goal
 
 Give both admin and organization accounts a password-change option in Profile, using the same token-based email reset-link flow already used for password reset during login.
@@ -379,6 +403,8 @@ Give both admin and organization accounts a password-change option in Profile, u
 - Admin and organization accounts both use this same flow; no OTP or separate verification mechanism is added.
 
 ## Plan 12 — Expand the Admin Dashboard
+
+**Status:** Pending
 
 ### Goal
 
@@ -402,6 +428,8 @@ Make the platform admin dashboard more informative, with useful platform-wide me
 - Dashboard layout remains usable on narrow and wide screens.
 
 ## Plan 13 — Use Page-Specific Loading States
+
+**Status:** Pending
 
 ### Goal
 
