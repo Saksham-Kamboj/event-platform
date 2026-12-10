@@ -1,12 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
+import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { routes, type EventSection } from "@/lib/routes";
 import {
   eventCreationSequence,
-  type EventSetupProgress,
   type EventSetupStep,
 } from "@/lib/event-workflow";
 
@@ -15,7 +17,6 @@ const steps = eventCreationSequence;
 type Props = {
   currentStep: EventSetupStep;
   eventId?: string;
-  progress?: EventSetupProgress;
   hideFooter?: boolean;
   children?: ReactNode;
 };
@@ -77,18 +78,18 @@ export function EventSetupFooter({
 export function EventSetupFlow({
   currentStep,
   eventId,
-  progress,
   hideFooter = false,
   children,
 }: Readonly<Props>) {
   const { currentIndex } = getStepNavigation(currentStep);
+  const progressContext = useEventSetupProgress();
 
   return (
     <div className="space-y-4">
       <nav aria-label="Event creation steps" className="overflow-x-auto">
         <ol className="flex min-w-max items-center gap-2">
           {steps.map((step, index) => {
-            const complete = progress?.[step.id] === "completed";
+            const complete = progressContext?.progress[step.id] === "completed";
             const active = index === currentIndex;
             const badgeVariant = active
               ? "default"

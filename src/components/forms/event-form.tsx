@@ -4,6 +4,7 @@ import { useRef, useState, type SubmitEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
 import { createEvent, updateEvent } from "@/server/actions/events";
 import { EventBasicFields } from "@/components/forms/event-basic-fields";
 import { EventMediaFields } from "@/components/forms/event-media-fields";
@@ -35,6 +36,7 @@ export function EventForm({
   editStep,
 }: Readonly<Props>) {
   const router = useRouter();
+  const setupProgress = useEventSetupProgress();
   const [errors, setErrors] = useState<EventFormErrors>({});
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -104,6 +106,7 @@ export function EventForm({
       }
 
       if (eventId) {
+        setupProgress?.completeStep(editStep ?? "details");
         toast.success(
           editStep === "media" ? "Event media saved" : "Event details saved",
         );

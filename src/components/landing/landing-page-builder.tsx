@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
 import { EventStepHeader } from "@/components/dashboard/event-step-header";
 import { EventSetupFooter } from "@/components/forms/event-setup-flow";
 import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
@@ -46,6 +47,7 @@ export function LandingPageBuilder({
   tickets,
   fields,
 }: Readonly<Props>) {
+  const setupProgress = useEventSetupProgress();
   const [page, setPage] = useState<LandingPageData>(() => {
     const filtered = initialPage.sections
       .filter((section) => section.type !== "schedule")
@@ -123,6 +125,7 @@ export function LandingPageBuilder({
         return;
       }
 
+      setupProgress?.completeStep("landing");
       toast.success("Landing page saved");
     } catch (error) {
       const message =

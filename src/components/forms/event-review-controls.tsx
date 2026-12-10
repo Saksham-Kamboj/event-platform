@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
 import { markEventReviewComplete } from "@/server/actions/events";
 import { routes, type EventSection } from "@/lib/routes";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +36,7 @@ export function EventReviewControls({
   canMarkComplete: boolean;
   issue?: ReadinessIssue;
 }>) {
+  const setupProgress = useEventSetupProgress();
   const [isPending, startTransition] = useTransition();
 
   function markComplete() {
@@ -45,6 +47,7 @@ export function EventReviewControls({
           toast.error(result.error);
           return;
         }
+        setupProgress?.completeStep("review");
         toast.success("Event setup review completed");
       } catch {
         toast.error("Could not save the review. Please try again.");

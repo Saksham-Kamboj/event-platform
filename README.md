@@ -39,6 +39,7 @@ The supplied [Event Management Hiring Assignment](Event_Management_Hiring_Assign
 - Multi-step event authoring, event media, free ticket categories, configurable forms, and a landing-page builder.
 - Explicit pre-publish review tied to the current saved setup revision; later setup saves require another review before publishing.
 - Event setup progress reflects saved completion per step; navigation alone does not mark steps complete, and the sidebar remains unchanged.
+- Event setup progress is loaded by the event-specific workspace layout and shared across that event's pages; successful actions update the shared display immediately.
 - Public event pages, registration windows and capacity checks, attendee confirmation, QR pass, and optional email.
 - Participant search/filtering, detail view, private attachment downloads, and CSV export.
 - Platform administrator dashboard, organization activation controls, event takedown, and restricted deletion.

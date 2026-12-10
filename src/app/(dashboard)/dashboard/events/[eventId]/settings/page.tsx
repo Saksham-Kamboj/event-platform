@@ -14,7 +14,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { getServerEnv } from "@/lib/env";
 import { routes } from "@/lib/routes";
 import { getOwnedEvent } from "@/server/queries/events";
-import { getOwnedEventSetupProgress } from "@/server/queries/event-setup-progress";
 import { getOwnedEventPublishReadiness } from "@/server/services/event-publish-readiness";
 import { isEventReviewCurrent } from "@/server/services/event-review";
 
@@ -55,12 +54,11 @@ export default async function SettingsPage({
   params: Promise<{ eventId: string }>;
 }>) {
   const { eventId } = await params;
-  const [event, requestHeaders, progress] = await Promise.all([
+  const [event, requestHeaders] = await Promise.all([
     getOwnedEvent(eventId),
     headers(),
-    getOwnedEventSetupProgress(eventId),
   ]);
-  if (!event || !progress) notFound();
+  if (!event) notFound();
 
   const host =
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
@@ -87,7 +85,7 @@ export default async function SettingsPage({
   const canPublish = (readiness?.ready ?? true) && reviewIsCurrent;
 
   return (
-    <EventSetupFlow eventId={eventId} currentStep="publish" progress={progress}>
+    <EventSetupFlow eventId={eventId} currentStep="publish">
       <div className="mt-4 space-y-4">
         <EventStepHeader
           backHref={routes.dashboard.events.section(eventId, "overview")}

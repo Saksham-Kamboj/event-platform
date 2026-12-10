@@ -15,7 +15,6 @@ import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 import { landingSectionLabels } from "@/lib/validations/landing-page";
 import { getOwnedEvent } from "@/server/queries/events";
 import { getOwnedLandingPage } from "@/server/queries/landing-pages";
-import { getOwnedEventSetupProgress } from "@/server/queries/event-setup-progress";
 import { getOwnedEventPublishReadiness } from "@/server/services/event-publish-readiness";
 import { isEventReviewCurrent } from "@/server/services/event-review";
 
@@ -42,12 +41,11 @@ export default async function EventReviewPage({
   params: Promise<{ eventId: string }>;
 }>) {
   const { eventId } = await params;
-  const [event, landingData, progress] = await Promise.all([
+  const [event, landingData] = await Promise.all([
     getOwnedEvent(eventId),
     getOwnedLandingPage(eventId),
-    getOwnedEventSetupProgress(eventId),
   ]);
-  if (!event || !landingData || !progress) notFound();
+  if (!event || !landingData) notFound();
   const readiness = await getOwnedEventPublishReadiness(
     eventId,
     event.organizationId.toString(),
@@ -62,7 +60,7 @@ export default async function EventReviewPage({
   ).length;
 
   return (
-    <EventSetupFlow eventId={eventId} currentStep="review" progress={progress}>
+    <EventSetupFlow eventId={eventId} currentStep="review">
       <div className="mt-4 space-y-4">
         <EventStepHeader
           backHref={routes.dashboard.events.section(eventId, "overview")}

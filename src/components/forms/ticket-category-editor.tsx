@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -82,6 +83,7 @@ export function TicketCategoryEditor({
   maxRegistrations,
   registrationCount,
 }: Readonly<Props>) {
+  const setupProgress = useEventSetupProgress();
   const [categories, setCategories] = useState(initialCategories.map(toDraft));
   const [newCategory, setNewCategory] = useState(emptyCategory);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -158,6 +160,7 @@ export function TicketCategoryEditor({
         return;
       }
 
+      setupProgress?.completeStep("tickets");
       if (categoryId) {
         setCategories((current) =>
           current.map((item) =>
@@ -194,6 +197,7 @@ export function TicketCategoryEditor({
         toast.error(result.error);
         return;
       }
+      setupProgress?.completeStep("tickets");
       setCategories((current) =>
         current.filter((item) => item.id !== categoryId),
       );
@@ -227,6 +231,7 @@ export function TicketCategoryEditor({
         toast.error(result.error);
         return;
       }
+      setupProgress?.completeStep("tickets");
       setCategories((current) =>
         current.map((item) =>
           item.id === categoryId ? toDraft(result.data) : item,

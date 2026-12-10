@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
 import { RegistrationFieldCard } from "@/components/forms/registration-field-card";
 import { EventStepHeader } from "@/components/dashboard/event-step-header";
 import { EventSetupFooter } from "@/components/forms/event-setup-flow";
@@ -59,6 +60,7 @@ export function RegistrationFormBuilder({
   backHref,
   backLabel,
 }: Readonly<Props>) {
+  const setupProgress = useEventSetupProgress();
   const [fields, setFields] = useState(initialFields);
   const [selectedType, setSelectedType] =
     useState<RegistrationFieldType>("text");
@@ -144,6 +146,7 @@ export function RegistrationFormBuilder({
         toast.error(result.error);
         return;
       }
+      setupProgress?.completeStep("form");
       toast.success("Registration form saved");
     } catch (error) {
       const message =

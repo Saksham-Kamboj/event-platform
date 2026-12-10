@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
 import {
   cancelEvent,
   closeEventRegistrations,
@@ -39,6 +40,7 @@ export function EventPublishingControls({
   status: EventStatus;
   canPublish?: boolean;
 }>) {
+  const setupProgress = useEventSetupProgress();
   const [error, setError] = useState("");
   const [pendingAction, setPendingAction] = useState<PublishingAction | null>(
     null,
@@ -70,6 +72,7 @@ export function EventPublishingControls({
         toast.error(result.error);
         return;
       }
+      if (action === "publish") setupProgress?.completeStep("publish");
       if (action === "cancel") setConfirmCancelOpen(false);
       toast.success(
         action === "publish" && status === "CLOSED"
