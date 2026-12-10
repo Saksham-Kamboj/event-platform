@@ -43,7 +43,10 @@ export default async function EventReviewPage({
   ]);
   if (!event || !landingData) notFound();
 
-  const visibleSectionsCount = landingData.landingPage.sections.filter(
+  const reviewSections = landingData.landingPage.sections.filter(
+    (section) => section.type !== "schedule",
+  );
+  const visibleSectionsCount = reviewSections.filter(
     (section) => section.visible,
   ).length;
 
@@ -86,27 +89,21 @@ export default async function EventReviewPage({
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <ReviewField label="Event name" value={event.name} />
               <ReviewField label="Category" value={event.category} />
+              <ReviewField label="Date" value={formatDate(event.date)} />
               <ReviewField
-                label="Date & time"
-                value={`${formatDate(event.date)} · ${formatTime(event.startTime)} – ${formatTime(event.endTime)}`}
-              />
-              <ReviewField label="Mode" value={event.mode} />
-              <ReviewField
-                label={event.mode === "ONLINE" ? "Meeting link" : "Venue"}
-                value={
-                  event.mode === "ONLINE"
-                    ? (event.meetingLink ?? "")
-                    : (event.venue ?? "")
-                }
+                label="Time"
+                value={`${formatTime(event.startTime)} – ${formatTime(event.endTime)} IST`}
               />
               <ReviewField
-                label="Organizer"
-                value={
-                  event.contactEmail
-                    ? `${event.organizerName || "Organizer"} (${event.contactEmail})`
-                    : (event.organizerName ?? "")
-                }
+                label="Event mode"
+                value={event.mode === "ONLINE" ? "Online" : "In person"}
               />
+              {(event.mode === "ONLINE" || event.meetingLink) && (
+                <ReviewField
+                  label="Online meeting link"
+                  value={event.meetingLink ?? "Not set"}
+                />
+              )}
             </div>
             <ReviewField label="Description" value={event.description} />
           </CardContent>
@@ -123,12 +120,20 @@ export default async function EventReviewPage({
             </Button>
           </CardHeader>
           <CardContent className="space-y-4 pt-4">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <ReviewField
-                label="Registration deadline"
+                label="Registration opens"
                 value={
-                  event.registrationDeadline
-                    ? formatDateTime(event.registrationDeadline)
+                  event.registrationStart
+                    ? formatDateTime(event.registrationStart)
+                    : "Open immediately"
+                }
+              />
+              <ReviewField
+                label="Registration closes"
+                value={
+                  event.registrationEnd
+                    ? formatDateTime(event.registrationEnd)
                     : "Open until event starts"
                 }
               />
@@ -346,20 +351,140 @@ export default async function EventReviewPage({
                 </div>
               </div>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-3">
               <p className="text-xs font-medium text-muted-foreground">
                 Sections ({visibleSectionsCount} visible of{" "}
-                {landingData.landingPage.sections.length})
+                {reviewSections.length})
               </p>
-              <div className="flex flex-wrap gap-2">
-                {landingData.landingPage.sections.map((section) => (
-                  <Badge
+              <div className="space-y-3">
+                {reviewSections.map((section) => (
+                  <div
                     key={section.id}
-                    variant={section.visible ? "outline" : "secondary"}
+                    className="space-y-3 rounded-md border p-4"
                   >
-                    {section.data.title || landingSectionLabels[section.type]}
-                    {!section.visible && " (Hidden)"}
-                  </Badge>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-semibold">
+                          {section.data.title ||
+                            landingSectionLabels[section.type]}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {landingSectionLabels[section.type]}
+                        </p>
+                      </div>
+                      <Badge
+                        variant={section.visible ? "outline" : "secondary"}
+                      >
+                        {section.visible ? "Visible" : "Hidden"}
+                      </Badge>
+                    </div>
+
+                    {section.type === "contact" && (
+                      <div className="space-y-3">
+                        <div className="grid gap-3 sm:grid-cols-3">
+                          <ReviewField
+                            label="Organizer name"
+                            value={section.data.organizerName ?? ""}
+                          />
+                          <ReviewField
+                            label="Contact email"
+                            value={section.data.email ?? ""}
+                          />
+                          <ReviewField
+                            label="Contact phone"
+                            value={section.data.phone ?? ""}
+                          />
+                        </div>
+                        {section.data.content && (
+                          <ReviewField
+                            label="Message"
+                            value={section.data.content}
+                          />
+                        )}
+                      </div>
+                    )}
+
+                    {(section.type === "about" || section.type === "venue") && (
+                      <div className="space-y-3">
+                        <ReviewField
+                          label="Description"
+                          value={section.data.content}
+                        />
+                        {section.type === "venue" && section.data.linkUrl && (
+                          <ReviewField
+                            label="Map or directions URL"
+                            value={section.data.linkUrl}
+                          />
+                        )}
+                        {section.data.imageUrl && (
+                          <div className="space-y-1">
+                            <p className="text-xs font-medium text-muted-foreground">
+                              Section image
+                            </p>
+                            <div className="relative aspect-video w-full max-w-xs overflow-hidden rounded-md border bg-muted">
+                              <Image
+                                src={section.data.imageUrl}
+                                alt={
+                                  section.data.title ||
+                                  landingSectionLabels[section.type]
+                                }
+                                fill
+                                sizes="320px"
+                                unoptimized
+                                className="object-cover"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {(section.type === "speakers" ||
+                      section.type === "sponsors" ||
+                      section.type === "faq") &&
+                      (section.data.items.length > 0 ? (
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          {section.data.items.map((item, index) => (
+                            <div
+                              key={`${item.title}-${index}`}
+                              className="flex items-start gap-3 rounded-md border p-3"
+                            >
+                              {item.imageUrl && (
+                                <div className="relative size-12 shrink-0 overflow-hidden rounded-md border bg-muted">
+                                  <Image
+                                    src={item.imageUrl}
+                                    alt={item.title}
+                                    fill
+                                    sizes="48px"
+                                    unoptimized
+                                    className="object-cover"
+                                  />
+                                </div>
+                              )}
+                              <div className="min-w-0 space-y-0.5">
+                                <p className="text-sm font-medium">
+                                  {item.title}
+                                </p>
+                                {item.description && (
+                                  <p className="line-clamp-2 text-xs text-muted-foreground">
+                                    {item.description}
+                                  </p>
+                                )}
+                                {item.linkUrl && (
+                                  <p className="truncate text-xs text-primary">
+                                    {item.linkUrl}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          No items added yet.
+                        </p>
+                      ))}
+                  </div>
                 ))}
               </div>
             </div>
