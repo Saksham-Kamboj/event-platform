@@ -207,25 +207,29 @@ export function CloudinaryImageField({
         </Button>
       )}
       {showPreview && url && (
-        <div className="w-full space-y-2 rounded-md border border-border p-2">
-          <div
-            className={
-              kind === "logo"
-                ? "relative mx-auto size-32 overflow-hidden rounded-md bg-muted"
-                : "relative aspect-video w-full overflow-hidden rounded-md bg-muted"
-            }
-          >
-            <PreviewableImage
-              src={url}
-              alt={`${label} preview`}
-              caption={label}
-            />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-2">
+          <div className="flex min-w-0 items-center gap-3">
+            <div
+              className={
+                kind === "logo"
+                  ? "relative size-16 shrink-0 overflow-hidden rounded-md bg-muted"
+                  : "relative aspect-video w-36 shrink-0 overflow-hidden rounded-md bg-muted"
+              }
+            >
+              <PreviewableImage
+                src={url}
+                alt={`${label} preview`}
+                caption={label}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Click thumbnail to preview full image.
+            </p>
           </div>
           <Button
             type="button"
             size="sm"
             variant="outline"
-            className="w-full"
             disabled={uploading}
             onClick={() => {
               setLocalValue({ initialUrl, url: "" });
