@@ -60,7 +60,7 @@ export function QrTicketDialog({
             height={28}
             alt={`QR code for ${registrationCode}`}
             unoptimized
-            className="size-7 rounded-xs object-contain"
+            className="size-7 rounded-md object-contain"
           />
         </Button>
       </DialogTrigger>

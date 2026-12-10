@@ -343,7 +343,7 @@ export default async function EventReviewPage({
                 <div className="flex items-center gap-2 text-sm">
                   <span
                     aria-hidden="true"
-                    className="size-4 rounded-sm border"
+                    className="size-4 rounded-md border"
                     style={{
                       backgroundColor: landingData.landingPage.theme.primary,
                     }}
@@ -427,7 +427,8 @@ export default async function EventReviewPage({
                           </div>
                         )}
                         {(section.data.imageUrl ||
-                          (section.type === "venue" && section.data.linkUrl)) && (
+                          (section.type === "venue" &&
+                            section.data.linkUrl)) && (
                           <div
                             className={
                               section.data.imageUrl &&
