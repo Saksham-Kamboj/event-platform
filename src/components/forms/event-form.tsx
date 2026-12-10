@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createEvent, updateEvent } from "@/server/actions/events";
 import { EventBasicFields } from "@/components/forms/event-basic-fields";
-import { EventContactFields } from "@/components/forms/event-contact-fields";
 import { EventMediaFields } from "@/components/forms/event-media-fields";
 import { EventSetupFlow, EventSetupFooter } from "@/components/forms/event-setup-flow";
 import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
@@ -168,7 +167,9 @@ export function EventForm({
       {!isEditing && <EventSetupFlow currentStep={step} />}
       <div hidden={step !== "details"} className="space-y-4">
         <EventBasicFields values={values} errors={errors} />
-        <EventContactFields values={values} errors={errors} />
+        <input type="hidden" name="venue" value={values.venue} />
+        <input type="hidden" name="contactEmail" value={values.contactEmail} />
+        <input type="hidden" name="contactPhone" value={values.contactPhone} />
       </div>
       <div hidden={step !== "media"} className="space-y-4">
         <EventMediaFields

@@ -43,6 +43,20 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
   const venueContent = parsedPage.data.sections
     .find((section) => section.type === "venue")
     ?.data.content.trim();
+  const contactSection = parsedPage.data.sections.find(
+    (section) => section.type === "contact",
+  );
+  const contactEmail = contactSection?.data.email?.trim();
+  const contactPhone = contactSection?.data.phone?.trim();
+
+  const eventSet: Record<string, string> = {};
+  const eventUnset: Record<string, 1> = {};
+  if (venueContent) eventSet.venue = venueContent;
+  else eventUnset.venue = 1;
+  if (contactEmail) eventSet.contactEmail = contactEmail;
+  else if (contactSection) eventUnset.contactEmail = 1;
+  if (contactPhone) eventSet.contactPhone = contactPhone;
+  else if (contactSection) eventUnset.contactPhone = 1;
 
   await Promise.all([
     LandingPageModel.findOneAndUpdate(
@@ -58,9 +72,10 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
     ),
     EventModel.updateOne(
       { _id: parsedEventId.data, organizationId },
-      venueContent
-        ? { $set: { venue: venueContent } }
-        : { $unset: { venue: 1 } },
+      {
+        ...(Object.keys(eventSet).length ? { $set: eventSet } : {}),
+        ...(Object.keys(eventUnset).length ? { $unset: eventUnset } : {}),
+      },
     ),
   ]);
 

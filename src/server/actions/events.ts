@@ -89,6 +89,8 @@ function buildEventUpdatePatch(input: ReturnType<typeof eventSchema.parse>) {
   const {
     venue,
     meetingLink,
+    contactEmail,
+    contactPhone,
     bannerUrl,
     logoUrl,
     promotionalVideoUrl,
@@ -102,6 +104,8 @@ function buildEventUpdatePatch(input: ReturnType<typeof eventSchema.parse>) {
     ...eventDetails,
     ...(venue ? { venue } : {}),
     ...(meetingLink ? { meetingLink } : {}),
+    ...(contactEmail ? { contactEmail } : {}),
+    ...(contactPhone ? { contactPhone } : {}),
     ...(bannerUrl ? { bannerUrl } : {}),
     ...(logoUrl ? { logoUrl } : {}),
     ...(promotionalVideoUrl ? { promotionalVideoUrl } : {}),

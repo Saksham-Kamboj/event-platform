@@ -101,7 +101,11 @@ export default async function EventReviewPage({
               />
               <ReviewField
                 label="Organizer"
-                value={`${event.organizerName} (${event.contactEmail})`}
+                value={
+                  event.contactEmail
+                    ? `${event.organizerName} (${event.contactEmail})`
+                    : event.organizerName
+                }
               />
             </div>
             <ReviewField label="Description" value={event.description} />

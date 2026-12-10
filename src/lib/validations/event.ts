@@ -50,6 +50,12 @@ const optionalLocalDateTime = z.preprocess(
   localDateTimeSchema.optional(),
 );
 
+const optionalEmail = z.preprocess(
+  (value) =>
+    typeof value === "string" && value.trim() === "" ? undefined : value,
+  z.email().optional(),
+);
+
 const optionalText = z.preprocess(
   (value) =>
     typeof value === "string" && value.trim() === "" ? undefined : value,
@@ -80,8 +86,8 @@ export const eventSchema = z
     venue: optionalText,
     meetingLink: optionalWebUrl,
     organizerName: z.string().trim().min(2),
-    contactEmail: z.email(),
-    contactPhone: z.string().trim().min(7),
+    contactEmail: optionalEmail,
+    contactPhone: optionalText,
     bannerUrl: optionalWebUrl,
     logoUrl: optionalWebUrl,
     galleryImages: z.array(galleryImageUrl).max(8).default([]),
