@@ -1,9 +1,10 @@
 "use client";
 
-import { useTransition } from "react";
+import { useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
+import { EventSetupFooter } from "@/components/forms/event-setup-flow";
 import { markEventReviewComplete } from "@/server/actions/events";
 import { routes, type EventSection } from "@/lib/routes";
 import { Badge } from "@/components/ui/badge";
@@ -29,12 +30,14 @@ export function EventReviewControls({
   reviewedAt,
   canMarkComplete,
   issue,
+  children,
 }: Readonly<{
   eventId: string;
   isCurrent: boolean;
   reviewedAt: string;
   canMarkComplete: boolean;
   issue?: ReadinessIssue;
+  children?: ReactNode;
 }>) {
   const setupProgress = useEventSetupProgress();
   const [isPending, startTransition] = useTransition();
@@ -56,9 +59,9 @@ export function EventReviewControls({
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-2 text-base">
             Setup review
             <Badge variant={isCurrent ? "success" : "secondary"}>
@@ -70,28 +73,37 @@ export function EventReviewControls({
               ? `Reviewed ${reviewedAt}. Saving any setup changes will require a new review.`
               : "Review the current event setup and mark it complete before publishing."}
           </CardDescription>
-        </div>
-        <Button
-          type="button"
-          onClick={markComplete}
-          disabled={isPending || isCurrent || !canMarkComplete}
-          loading={isPending}
-        >
-          {isCurrent ? "Review complete" : "Mark review complete"}
-        </Button>
-      </CardHeader>
-      {!canMarkComplete && !isCurrent && issue && (
-        <CardContent className="pt-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">
-            <p className="text-destructive">{issue.message}</p>
-            <Button asChild size="sm" variant="outline">
-              <Link href={routes.dashboard.events.section(eventId, issue.step)}>
-                Edit {issue.stepLabel}
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
-      )}
-    </Card>
+        </CardHeader>
+        {!canMarkComplete && !isCurrent && issue && (
+          <CardContent className="pt-0">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">
+              <p className="text-destructive">{issue.message}</p>
+              <Button asChild size="sm" variant="outline">
+                <Link
+                  href={routes.dashboard.events.section(eventId, issue.step)}
+                >
+                  Edit {issue.stepLabel}
+                </Link>
+              </Button>
+            </div>
+          </CardContent>
+        )}
+      </Card>
+      {children}
+      <EventSetupFooter
+        eventId={eventId}
+        currentStep="review"
+        actions={
+          <Button
+            type="button"
+            onClick={markComplete}
+            disabled={isPending || isCurrent || !canMarkComplete}
+            loading={isPending}
+          >
+            {isCurrent ? "Review complete" : "Mark review complete"}
+          </Button>
+        }
+      />
+    </div>
   );
 }
