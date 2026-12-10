@@ -57,7 +57,7 @@ export function RegistrationFormBuilder({
   initialFields,
   backHref,
   backLabel,
-}: Props) {
+}: Readonly<Props>) {
   const [fields, setFields] = useState(initialFields);
   const [selectedType, setSelectedType] =
     useState<RegistrationFieldType>("text");

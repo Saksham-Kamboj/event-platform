@@ -50,7 +50,7 @@ export function ParticipantFilters({
   eventId,
   categories,
   initialFilters,
-}: Props) {
+}: Readonly<Props>) {
   const router = useRouter();
   const [filters, setFilters] = useState<FilterState>(initialFilters);
   const filtersRef = useRef(filters);

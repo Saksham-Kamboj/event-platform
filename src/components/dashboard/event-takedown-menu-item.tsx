@@ -10,10 +10,10 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 export function EventTakedownMenuItem({
   eventId,
   eventName,
-}: {
+}: Readonly<{
   eventId: string;
   eventName: string;
-}) {
+}>) {
   const [pending, startTransition] = useTransition();
 
   /** Confirms and submits the administrator event takedown action. */

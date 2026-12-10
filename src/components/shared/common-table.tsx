@@ -31,7 +31,7 @@ export function CommonTable<T>({
   getRowKey,
   rowActions,
   emptyMessage,
-}: CommonTableProps<T>) {
+}: Readonly<CommonTableProps<T>>) {
   return (
     <Table>
       <TableHeader>

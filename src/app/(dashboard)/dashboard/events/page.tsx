@@ -20,61 +20,72 @@ import { formatDate } from "@/lib/utils";
 import { routes } from "@/lib/routes";
 import { getOrganizationEvents } from "@/server/queries/events";
 
+type OrganizationEvent = NonNullable<
+  Awaited<ReturnType<typeof getOrganizationEvents>>
+>[number];
+
+const columns: CommonTableColumn<OrganizationEvent>[] = [
+  {
+    id: "event",
+    header: "Event",
+    /** Renders the cell content for its table row. */
+    cell: (event) => (
+      <div>
+        <Link
+          href={routes.dashboard.events.section(event.id, "overview")}
+          className="font-medium underline-offset-2 hover:underline"
+        >
+          {event.name}
+        </Link>
+        <p className="text-xs text-muted-foreground">{event.category}</p>
+      </div>
+    ),
+  },
+  {
+    id: "date",
+    header: "Event date",
+    /** Renders the cell content for its table row. */
+    cell: (event) => formatDate(event.date),
+  },
+  {
+    id: "registrations",
+    header: "Registrations",
+    /** Renders the cell content for its table row. */
+    cell: (event) => event.registrationCount.toLocaleString("en-IN"),
+  },
+  {
+    id: "status",
+    header: "Status",
+    /** Renders the cell content for its table row. */
+    cell: (event) => {
+      let statusVariant: "secondary" | "success" | "destructive" = "secondary";
+      if (event.status === "PUBLISHED") statusVariant = "success";
+      else if (event.status === "CANCELLED") statusVariant = "destructive";
+      return <Badge variant={statusVariant}>{event.status}</Badge>;
+    },
+  },
+];
+
+/** Renders management and deletion actions for an organization event row. */
+function renderOrganizationEventActions(event: OrganizationEvent) {
+  return (
+    <>
+      <DropdownMenuItem asChild>
+        <Link href={routes.dashboard.events.section(event.id, "overview")}>
+          Manage event
+        </Link>
+      </DropdownMenuItem>
+      {event.registrationCount === 0 &&
+        (event.status === "DRAFT" || event.status === "CANCELLED") && (
+          <DeleteEventMenuItem eventId={event.id} eventName={event.name} />
+        )}
+    </>
+  );
+}
 /** Renders the organization events page component. */
 export default async function OrganizationEventsPage() {
   const events = await getOrganizationEvents();
   if (!events) redirect(routes.auth.login);
-
-  type OrganizationEvent = (typeof events)[number];
-  const columns: CommonTableColumn<OrganizationEvent>[] = [
-    {
-      id: "event",
-      header: "Event",
-      /** Renders the cell content for its table row. */
-      cell: (event) => (
-        <div>
-          <Link
-            href={routes.dashboard.events.section(event.id, "overview")}
-            className="font-medium underline-offset-2 hover:underline"
-          >
-            {event.name}
-          </Link>
-          <p className="text-xs text-muted-foreground">{event.category}</p>
-        </div>
-      ),
-    },
-    {
-      id: "date",
-      header: "Event date",
-      /** Renders the cell content for its table row. */
-      cell: (event) => formatDate(event.date),
-    },
-    {
-      id: "registrations",
-      header: "Registrations",
-      /** Renders the cell content for its table row. */
-      cell: (event) => event.registrationCount.toLocaleString("en-IN"),
-    },
-    {
-      id: "status",
-      header: "Status",
-      /** Renders the cell content for its table row. */
-      cell: (event) => (
-        <Badge
-          variant={
-            event.status === "PUBLISHED"
-              ? "success"
-              : event.status === "CANCELLED"
-                ? "destructive"
-                : "secondary"
-          }
-        >
-          {event.status}
-        </Badge>
-      ),
-    },
-  ];
-
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -105,28 +116,7 @@ export default async function OrganizationEventsPage() {
               rows={events}
               columns={columns}
               getRowKey={(event) => event.id}
-              rowActions={(event) => (
-                <>
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href={routes.dashboard.events.section(
-                        event.id,
-                        "overview",
-                      )}
-                    >
-                      Manage event
-                    </Link>
-                  </DropdownMenuItem>
-                  {event.registrationCount === 0 &&
-                    (event.status === "DRAFT" ||
-                      event.status === "CANCELLED") && (
-                      <DeleteEventMenuItem
-                        eventId={event.id}
-                        eventName={event.name}
-                      />
-                    )}
-                </>
-              )}
+              rowActions={renderOrganizationEventActions}
               emptyMessage="No events have been created yet."
             />
           ) : (

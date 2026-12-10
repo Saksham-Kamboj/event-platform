@@ -37,7 +37,7 @@ export function LandingSectionCard({
   onUploadPending,
   onMove,
   onRemove,
-}: Props) {
+}: Readonly<Props>) {
   const {
     attributes,
     listeners,

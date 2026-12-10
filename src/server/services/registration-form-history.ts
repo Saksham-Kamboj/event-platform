@@ -18,6 +18,8 @@ export type RegistrationFieldSnapshot = z.infer<
   typeof registrationFieldSnapshotSchema
 >;
 
+type RegistrationSnapshotFieldKey = "key" | "label" | "type" | "order";
+
 export type ResolvedAnswerField = {
   key: string;
   label: string;
@@ -43,10 +45,7 @@ export function isIdentityFieldKey(key: string) {
  * edits cannot alter or obscure historical participant answers.
  */
 export function createRegistrationFieldSnapshots(
-  fields: readonly Pick<
-    RegistrationField,
-    "key" | "label" | "type" | "order"
-  >[],
+  fields: readonly Pick<RegistrationField, RegistrationSnapshotFieldKey>[],
 ): RegistrationFieldSnapshot[] {
   return fields
     .filter((field) => !isIdentityFieldKey(field.key))
@@ -207,7 +206,7 @@ export function buildExportAnswerColumns({
     for (const key of registration.answers.keys()) {
       if (isIdentityFieldKey(key)) continue;
       if (snapshotMap?.has(key) || currentByKey.has(key)) continue;
-      addColumn(key, key, undefined);
+      addColumn(key, key);
     }
   }
 

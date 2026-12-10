@@ -17,12 +17,12 @@ export function DeleteEventButton({
   eventName,
   scope = "organization",
   redirectToList = false,
-}: {
+}: Readonly<{
   eventId: string;
   eventName: string;
   scope?: "organization" | "admin";
   redirectToList?: boolean;
-}) {
+}>) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -87,11 +87,11 @@ export function DeleteEventMenuItem({
   eventId,
   eventName,
   scope = "organization",
-}: {
+}: Readonly<{
   eventId: string;
   eventName: string;
   scope?: "organization" | "admin";
-}) {
+}>) {
   const [pending, startTransition] = useTransition();
 
   /** Removes the event item from the current collection. */

@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
 
 /** Renders the export participants button component. */
-export function ExportParticipantsButton({ eventId }: { eventId: string }) {
+export function ExportParticipantsButton({
+  eventId,
+}: Readonly<{ eventId: string }>) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 

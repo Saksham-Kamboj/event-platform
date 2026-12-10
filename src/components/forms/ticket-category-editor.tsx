@@ -81,7 +81,7 @@ export function TicketCategoryEditor({
   categories: initialCategories,
   maxRegistrations,
   registrationCount,
-}: Props) {
+}: Readonly<Props>) {
   const [categories, setCategories] = useState(initialCategories.map(toDraft));
   const [newCategory, setNewCategory] = useState(emptyCategory);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -252,6 +252,12 @@ export function TicketCategoryEditor({
     maxRegistrations === null
       ? null
       : Math.max(0, maxRegistrations - registrationCount);
+
+  let confirmationTitle = "";
+  if (confirmAction) {
+    const actionName = confirmAction.type === "delete" ? "Delete" : "Archive";
+    confirmationTitle = `${actionName} “${confirmAction.category.name}”?`;
+  }
 
   return (
     <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
@@ -561,8 +567,7 @@ export function TicketCategoryEditor({
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    {category.isActive ? (
-                      category.soldCount === 0 ? (
+                    {category.isActive && category.soldCount === 0 && (
                         <Button
                           type="button"
                           variant="destructive"
@@ -574,7 +579,8 @@ export function TicketCategoryEditor({
                         >
                           Delete category
                         </Button>
-                      ) : (
+                    )}
+                    {category.isActive && category.soldCount > 0 && (
                         <Button
                           type="button"
                           variant="outline"
@@ -586,8 +592,8 @@ export function TicketCategoryEditor({
                         >
                           Archive category
                         </Button>
-                      )
-                    ) : (
+                    )}
+                    {!category.isActive && (
                       <Button
                         type="button"
                         variant="outline"
@@ -633,13 +639,7 @@ export function TicketCategoryEditor({
         >
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>
-                {confirmAction?.type === "delete"
-                  ? `Delete “${confirmAction.category.name}”?`
-                  : confirmAction
-                    ? `Archive “${confirmAction.category.name}”?`
-                    : ""}
-              </DialogTitle>
+              <DialogTitle>{confirmationTitle}</DialogTitle>
               <DialogDescription>
                 {confirmAction?.type === "delete"
                   ? "This ticket category has no registrations and will be permanently removed."
@@ -655,7 +655,7 @@ export function TicketCategoryEditor({
               >
                 Cancel
               </Button>
-              {confirmAction?.type === "delete" ? (
+              {confirmAction?.type === "delete" && (
                 <Button
                   type="button"
                   variant="destructive"
@@ -667,7 +667,8 @@ export function TicketCategoryEditor({
                 >
                   Delete category
                 </Button>
-              ) : confirmAction ? (
+              )}
+              {confirmAction && confirmAction.type !== "delete" && (
                 <Button
                   type="button"
                   loading={pending === `archive:${confirmAction.category.id}`}
@@ -678,7 +679,7 @@ export function TicketCategoryEditor({
                 >
                   Archive category
                 </Button>
-              ) : null}
+              )}
             </DialogFooter>
           </DialogContent>
         </Dialog>

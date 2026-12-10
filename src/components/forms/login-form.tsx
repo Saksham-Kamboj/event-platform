@@ -25,7 +25,7 @@ type LoginFormProps = {
 export function LoginForm({
   created = false,
   demoAccounts = [],
-}: LoginFormProps) {
+}: Readonly<LoginFormProps>) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [credentials, setCredentials] = useState({ email: "", password: "" });

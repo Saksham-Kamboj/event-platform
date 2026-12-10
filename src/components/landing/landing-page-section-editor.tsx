@@ -51,7 +51,7 @@ export function LandingPageSectionEditor({
   errors,
   onChange,
   onUploadPending,
-}: Props) {
+}: Readonly<Props>) {
   const [selectedType, setSelectedType] = useState<LandingSectionType | "">("");
   const dndId = useId();
   const sensors = useSensors(

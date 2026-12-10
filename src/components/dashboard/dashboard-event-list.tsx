@@ -28,7 +28,7 @@ export function DashboardEventList({
   emptyTitle,
   emptyDescription,
   events,
-}: Props) {
+}: Readonly<Props>) {
   return (
     <Card>
       <CardHeader className="flex items-center justify-between gap-4">

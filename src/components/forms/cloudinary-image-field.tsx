@@ -14,7 +14,6 @@ export type CloudinaryMediaKind = "banner" | "logo" | "gallery" | "section";
 
 const uploadResponseSchema = z.object({
   url: z
-    .string()
     .url()
     .refine((value) => value.startsWith("https://res.cloudinary.com/"))
     .optional(),
@@ -46,15 +45,20 @@ export function CloudinaryImageField({
   disabled = false,
   onUploaded,
   onPendingChange,
-}: Props) {
+}: Readonly<Props>) {
   const [localValue, setLocalValue] = useState({ initialUrl, url: initialUrl });
   const url =
     localValue.initialUrl === initialUrl ? localValue.url : initialUrl;
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const inputId = id ?? `event-${kind}-upload`;
-  const defaultFieldName =
-    kind === "banner" ? "bannerUrl" : kind === "logo" ? "logoUrl" : undefined;
+  const defaultFieldNameByKind = {
+    banner: "bannerUrl",
+    logo: "logoUrl",
+    gallery: undefined,
+    section: undefined,
+  } as const;
+  const defaultFieldName = defaultFieldNameByKind[kind];
   const inputName = fieldName === undefined ? defaultFieldName : fieldName;
 
   /** Uploads the upload file to its configured storage. */

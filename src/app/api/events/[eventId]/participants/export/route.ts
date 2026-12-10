@@ -9,7 +9,7 @@ import { getRegistrationFields } from "@/server/queries/registration-forms";
 import { buildExportAnswerColumns } from "@/server/services/registration-form-history";
 
 /** Converts or formats csv for its consumer. */
-function escapeCsv(value: unknown) {
+function escapeCsv(value: string | number | boolean | null | undefined) {
   const text = String(value ?? "");
   const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
   return `"${safe.replace(/"/g, '""')}"`;

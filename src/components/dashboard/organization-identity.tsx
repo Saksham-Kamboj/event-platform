@@ -10,13 +10,13 @@ export function OrganizationIdentity({
   logoUrl,
   density = "default",
   className,
-}: {
+}: Readonly<{
   name: string;
   email: string;
   logoUrl?: string | null;
   density?: "default" | "compact";
   className?: string;
-}) {
+}>) {
   const initials = name
     .split(/\s+/)
     .slice(0, 2)

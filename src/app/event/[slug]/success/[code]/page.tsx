@@ -25,9 +25,9 @@ import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 /** Renders the success page component. */
 export default async function SuccessPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ slug: string; code: string }>;
-}) {
+}>) {
   const { slug, code } = await params;
   await connectDB();
   const event = await EventModel.findOne({ slug }).lean();
@@ -55,23 +55,23 @@ export default async function SuccessPage({
     }),
   ]);
 
+  const emailMessages: Record<string, string> = {
+    SENT: "Confirmation email sent.",
+    NOT_CONFIGURED:
+      "Email delivery is not configured. Keep your registration ID.",
+    FAILED: "We couldn't send a confirmation email. Keep your registration ID.",
+  };
   const emailMessage =
-    registration.confirmationEmailStatus === "SENT"
-      ? "Confirmation email sent."
-      : registration.confirmationEmailStatus === "NOT_CONFIGURED"
-        ? "Email delivery is not configured. Keep your registration ID."
-        : registration.confirmationEmailStatus === "FAILED"
-          ? "We couldn't send a confirmation email. Keep your registration ID."
-          : "Email delivery status is unavailable. Keep your registration ID.";
+    emailMessages[registration.confirmationEmailStatus] ??
+    "Email delivery status is unavailable. Keep your registration ID.";
   const isCancelled = event.status === "CANCELLED";
   const StatusIcon = isCancelled ? CircleX : CheckCircle2;
   const organizationName = organization?.name ?? event.organizerName;
-  const locationLabel =
-    event.mode === "ONLINE"
-      ? event.meetingLink
-        ? `Online · ${event.meetingLink}`
-        : "Online event"
-      : event.venue || "Venue to be announced";
+  let locationLabel = event.venue || "Venue to be announced";
+  if (event.mode === "ONLINE") {
+    locationLabel = "Online event";
+    if (event.meetingLink) locationLabel = `Online · ${event.meetingLink}`;
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-3 print:min-h-0 print:bg-white print:p-0">

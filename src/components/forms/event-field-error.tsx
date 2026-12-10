@@ -2,10 +2,10 @@
 export function EventFieldError({
   id,
   message,
-}: {
+}: Readonly<{
   id: string;
   message?: string;
-}) {
+}>) {
   if (!message) return null;
 
   return (

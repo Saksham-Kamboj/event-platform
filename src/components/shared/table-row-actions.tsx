@@ -16,10 +16,10 @@ import {
 export function TableRowActions({
   rowId,
   children,
-}: {
+}: Readonly<{
   rowId: string;
   children: ReactNode;
-}) {
+}>) {
   /** Copies the row identifier to the clipboard and reports the result. */
   async function copyRowId() {
     try {

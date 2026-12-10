@@ -15,7 +15,10 @@ type Props = {
 };
 
 /** Renders the event gallery field component. */
-export function EventGalleryField({ initialImages, onPendingChange }: Props) {
+export function EventGalleryField({
+  initialImages,
+  onPendingChange,
+}: Readonly<Props>) {
   const [images, setImages] = useState(initialImages);
 
   /** Removes the image item from the current collection. */

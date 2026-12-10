@@ -8,14 +8,14 @@ import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 /** Renders the dropdown menu component. */
 function DropdownMenu({
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+}: Readonly<React.ComponentProps<typeof DropdownMenuPrimitive.Root>>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
 /** Renders the dropdown menu portal component. */
 function DropdownMenuPortal({
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
+}: Readonly<React.ComponentProps<typeof DropdownMenuPrimitive.Portal>>) {
   return (
     <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
   );
@@ -222,7 +222,7 @@ function DropdownMenuShortcut({
 /** Renders the dropdown menu sub component. */
 function DropdownMenuSub({
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
+}: Readonly<React.ComponentProps<typeof DropdownMenuPrimitive.Sub>>) {
   return <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" {...props} />;
 }
 
@@ -321,7 +321,7 @@ function DropdownMenuPicker({
   name,
   required,
   disabled = false,
-}: {
+}: Readonly<{
   children: React.ReactNode;
   value?: string;
   defaultValue?: string;
@@ -329,26 +329,29 @@ function DropdownMenuPicker({
   name?: string;
   required?: boolean;
   disabled?: boolean;
-}) {
+}>) {
   const [localValue, setLocalValue] = React.useState(defaultValue);
   const [open, setOpen] = React.useState(false);
   const selectedValue = value ?? localValue;
-  const options = collectPickerOptions(children);
+  const options = React.useMemo(
+    () => collectPickerOptions(children),
+    [children],
+  );
   /** Updates the value value. */
-  const setValue = (nextValue: string) => {
-    if (value === undefined) setLocalValue(nextValue);
-    onValueChange?.(nextValue);
-  };
+  const setValue = React.useCallback(
+    (nextValue: string) => {
+      if (value === undefined) setLocalValue(nextValue);
+      onValueChange?.(nextValue);
+    },
+    [onValueChange, value],
+  );
+  const contextValue = React.useMemo(
+    () => ({ value: selectedValue, setValue, options, disabled }),
+    [selectedValue, setValue, options, disabled],
+  );
 
   return (
-    <PickerContext.Provider
-      value={{
-        value: selectedValue,
-        setValue,
-        options,
-        disabled,
-      }}
-    >
+    <PickerContext.Provider value={contextValue}>
       <DropdownMenu
         open={!disabled && open}
         onOpenChange={(nextOpen) => {
@@ -370,7 +373,9 @@ function DropdownMenuPicker({
 }
 
 /** Renders the dropdown menu picker group component. */
-function DropdownMenuPickerGroup({ children }: { children: React.ReactNode }) {
+function DropdownMenuPickerGroup({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return <DropdownMenuGroup>{children}</DropdownMenuGroup>;
 }
 
@@ -378,10 +383,10 @@ function DropdownMenuPickerGroup({ children }: { children: React.ReactNode }) {
 function DropdownMenuPickerValue({
   placeholder,
   className,
-}: {
+}: Readonly<{
   placeholder?: string;
   className?: string;
-}) {
+}>) {
   const { value, options } = usePickerContext();
   const selected = options.find((option) => option.value === value);
   return (
@@ -428,12 +433,12 @@ function DropdownMenuPickerContent({
   children,
   align = "start",
   side,
-}: {
+}: Readonly<{
   className?: string;
   children: React.ReactNode;
   align?: "start" | "center" | "end";
   side?: "top" | "right" | "bottom" | "left";
-}) {
+}>) {
   return (
     <DropdownMenuContent
       align={align}
@@ -449,10 +454,10 @@ function DropdownMenuPickerContent({
 function DropdownMenuPickerLabel({
   className,
   children,
-}: {
+}: Readonly<{
   className?: string;
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <DropdownMenuLabel className={className}>{children}</DropdownMenuLabel>
   );
@@ -464,13 +469,12 @@ function DropdownMenuPickerItem({
   children,
   className,
   disabled,
-}: {
+}: Readonly<{
   value: string;
-  label?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   disabled?: boolean;
-}) {
+}>) {
   const context = usePickerContext();
   const selected = context.value === value;
   return (
@@ -486,7 +490,9 @@ function DropdownMenuPickerItem({
 }
 
 /** Renders the dropdown menu picker separator component. */
-function DropdownMenuPickerSeparator({ className }: { className?: string }) {
+function DropdownMenuPickerSeparator({
+  className,
+}: Readonly<{ className?: string }>) {
   return <DropdownMenuSeparator className={className} />;
 }
 

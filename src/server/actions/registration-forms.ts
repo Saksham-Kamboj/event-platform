@@ -37,8 +37,7 @@ export async function saveRegistrationForm(eventId: unknown, input: unknown) {
       (candidate) => candidate.key === requiredField.key,
     );
     if (
-      !field ||
-      field.type !== requiredField.type ||
+      field?.type !== requiredField.type ||
       !field.required ||
       (field.key === "name" && (field.validation.minLength ?? 0) < 2)
     ) {

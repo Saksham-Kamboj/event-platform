@@ -45,7 +45,7 @@ export function LandingSectionFields({
   errors,
   onChange,
   onUploadPending,
-}: Props) {
+}: Readonly<Props>) {
   const dataPath = `sections.${index}.data`;
   const titleErrorId = getErrorId(`${dataPath}.title`);
   const contentErrorId = getErrorId(`${dataPath}.content`);

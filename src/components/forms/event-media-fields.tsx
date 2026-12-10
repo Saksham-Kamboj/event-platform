@@ -18,7 +18,11 @@ type Props = {
 };
 
 /** Renders the event media fields component. */
-export function EventMediaFields({ values, errors, onUploadPending }: Props) {
+export function EventMediaFields({
+  values,
+  errors,
+  onUploadPending,
+}: Readonly<Props>) {
   return (
     <Card>
       <CardHeader>

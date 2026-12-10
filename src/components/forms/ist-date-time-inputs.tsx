@@ -108,11 +108,11 @@ function MeridiemPicker({
   value,
   onChange,
   ariaLabel,
-}: {
+}: Readonly<{
   value: Meridiem;
   onChange: (next: Meridiem) => void;
   ariaLabel: string;
-}) {
+}>) {
   return (
     <DropdownMenuPicker
       value={value}
@@ -141,7 +141,7 @@ export function IstDateInput({
   ariaInvalid,
   ariaDescribedBy,
   onValueChange,
-}: {
+}: Readonly<{
   id: string;
   name: string;
   defaultValue?: string;
@@ -149,7 +149,7 @@ export function IstDateInput({
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
   onValueChange?: (value: string) => void;
-}) {
+}>) {
   const [dateText, setDateText] = useState(() =>
     toInitialDateText(defaultValue),
   );
@@ -186,14 +186,14 @@ export function IstTimeInput({
   required,
   ariaInvalid,
   ariaDescribedBy,
-}: {
+}: Readonly<{
   id: string;
   name: string;
   defaultValue?: string;
   required?: boolean;
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
-}) {
+}>) {
   const initial = toInitialTimeParts(defaultValue);
   const [timeText, setTimeText] = useState(initial.time);
   const [period, setPeriod] = useState<Meridiem>(initial.period);
@@ -233,13 +233,13 @@ export function IstDateTimeInput({
   defaultValue,
   ariaInvalid,
   ariaDescribedBy,
-}: {
+}: Readonly<{
   id: string;
   name: string;
   defaultValue?: string;
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
-}) {
+}>) {
   const initial = toInitialDateTimeParts(defaultValue);
   const [dateText, setDateText] = useState(initial.date);
   const [timeText, setTimeText] = useState(initial.time);
@@ -247,12 +247,11 @@ export function IstDateTimeInput({
 
   const trimmedDate = dateText.trim();
   const trimmedTime = timeText.trim();
-  const submittedValue =
-    !trimmedDate && !trimmedTime
-      ? ""
-      : trimmedDate && trimmedTime
-        ? `${trimmedDate} ${trimmedTime} ${period}`
-        : "incomplete";
+  let submittedValue = "incomplete";
+  if (!trimmedDate && !trimmedTime) submittedValue = "";
+  else if (trimmedDate && trimmedTime) {
+    submittedValue = `${trimmedDate} ${trimmedTime} ${period}`;
+  }
 
   return (
     <div className="flex items-center gap-2">

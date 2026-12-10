@@ -16,7 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 
 /** Renders the reset password form component. */
-export function ResetPasswordForm({ token }: { token: string }) {
+export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
   const [error, setError] = useState("");
   const [complete, setComplete] = useState(false);
   const [pending, startTransition] = useTransition();

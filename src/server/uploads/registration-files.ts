@@ -48,8 +48,6 @@ export const registrationFileReferenceSchema = z
 export type RegistrationFileReference = z.infer<
   typeof registrationFileReferenceSchema
 >;
-export type UploadedRegistrationFile = RegistrationFileReference;
-
 export class CloudinaryNotConfiguredError extends Error {}
 
 /** Configures the cloudinary resource from the available settings. */
@@ -99,7 +97,7 @@ export async function uploadRegistrationFile(
   file: File,
   eventId: string,
   fieldKey: string,
-): Promise<UploadedRegistrationFile> {
+): Promise<RegistrationFileReference> {
   configureCloudinary();
   const dataUri = `data:${file.type};base64,${Buffer.from(
     await file.arrayBuffer(),
@@ -133,7 +131,7 @@ export async function uploadRegistrationFile(
 
 /** Deletes the registration file record and associated data when applicable. */
 export async function deleteRegistrationFile(
-  uploaded: UploadedRegistrationFile,
+  uploaded: RegistrationFileReference,
 ) {
   configureCloudinary();
   await cloudinary.uploader.destroy(uploaded.publicId, {

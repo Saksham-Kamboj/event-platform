@@ -26,7 +26,7 @@ type Props = {
 };
 
 /** Renders the event basic fields component. */
-export function EventBasicFields({ values, errors }: Props) {
+export function EventBasicFields({ values, errors }: Readonly<Props>) {
   const categories = [
     "Technology",
     "Education",

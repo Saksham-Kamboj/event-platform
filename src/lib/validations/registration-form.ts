@@ -27,10 +27,10 @@ export const maxRegistrationUploadSize = maxRegistrationFileSize;
 const registrationFileMimeTypeSet = new Set<string>(registrationFileMimeTypes);
 
 const validationRulesSchema = z.object({
-  min: z.number().finite().optional(),
-  max: z.number().finite().optional(),
-  minLength: z.number().int().min(0).max(5000).optional(),
-  maxLength: z.number().int().min(1).max(5000).optional(),
+  min: z.number().optional(),
+  max: z.number().optional(),
+  minLength: z.int().min(0).max(5000).optional(),
+  maxLength: z.int().min(1).max(5000).optional(),
 });
 
 export const registrationFieldSchema = z
@@ -230,7 +230,7 @@ function getFieldValueSchema(field: RegistrationField): z.ZodType {
       schema = z
         .string()
         .trim()
-        .regex(/^\+?[0-9][0-9\s()-]{6,23}$/, "Enter a valid phone number")
+        .regex(/^\+?\d[\d\s()-]{6,23}$/, "Enter a valid phone number")
         .refine(
           (value) =>
             (minLength === undefined || value.length >= minLength) &&

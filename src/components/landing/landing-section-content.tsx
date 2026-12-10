@@ -11,7 +11,7 @@ type Props = {
 };
 
 /** Renders the section image component. */
-function SectionImage({ src, alt }: { src: string; alt: string }) {
+function SectionImage({ src, alt }: Readonly<{ src: string; alt: string }>) {
   return (
     <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
       <Image src={src} alt={alt} fill unoptimized className="object-cover" />
@@ -20,7 +20,7 @@ function SectionImage({ src, alt }: { src: string; alt: string }) {
 }
 
 /** Renders the item list component. */
-function ItemList({ section }: Props) {
+function ItemList({ section }: Readonly<Props>) {
   const { type, data } = section;
   if (!data.items.length) {
     return (
@@ -72,7 +72,7 @@ function ItemList({ section }: Props) {
                 href={item.linkUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm font-semibold text-[var(--landing-primary)] hover:underline"
+                className="text-sm font-semibold text-(--landing-primary) hover:underline"
               >
                 {type === "sponsors" ? "Visit sponsor" : "Learn more"}
               </Link>
@@ -85,7 +85,7 @@ function ItemList({ section }: Props) {
 }
 
 /** Renders the landing section content component. */
-export function LandingSectionContent({ section }: Props) {
+export function LandingSectionContent({ section }: Readonly<Props>) {
   const { data, type } = section;
 
   return (
@@ -122,7 +122,7 @@ export function LandingSectionContent({ section }: Props) {
                 href={data.linkUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex text-sm font-semibold text-[var(--landing-primary)] hover:underline"
+                className="inline-flex text-sm font-semibold text-(--landing-primary) hover:underline"
               >
                 View map and directions
               </Link>
@@ -140,7 +140,7 @@ export function LandingSectionContent({ section }: Props) {
               {data.email && (
                 <Link
                   href={`mailto:${data.email}`}
-                  className="font-semibold text-[var(--landing-primary)] hover:underline"
+                  className="font-semibold text-(--landing-primary) hover:underline"
                 >
                   {data.email}
                 </Link>
@@ -148,7 +148,7 @@ export function LandingSectionContent({ section }: Props) {
               {data.phone && (
                 <Link
                   href={`tel:${data.phone}`}
-                  className="font-semibold text-[var(--landing-primary)] hover:underline"
+                  className="font-semibold text-(--landing-primary) hover:underline"
                 >
                   {data.phone}
                 </Link>

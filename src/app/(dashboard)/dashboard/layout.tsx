@@ -11,9 +11,9 @@ import { getOrganizationEventOptions } from "@/server/queries/events";
 /** Renders the dashboard layout component. */
 export default async function DashboardLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   const session = await getSession();
   if (!session?.user?.orgId || !isAppRole(session.user.role)) {
     redirect(routes.auth.login);

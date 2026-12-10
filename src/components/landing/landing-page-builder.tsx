@@ -24,7 +24,11 @@ type Props = {
 };
 
 /** Renders the landing page builder component. */
-export function LandingPageBuilder({ eventId, event, initialPage }: Props) {
+export function LandingPageBuilder({
+  eventId,
+  event,
+  initialPage,
+}: Readonly<Props>) {
   const [page, setPage] = useState(initialPage);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState("");

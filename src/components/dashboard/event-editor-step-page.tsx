@@ -12,7 +12,7 @@ type Props = {
 };
 
 /** Renders the event editor step page component. */
-export async function EventEditorStepPage({ eventId, step }: Props) {
+export async function EventEditorStepPage({ eventId, step }: Readonly<Props>) {
   const event = await getOwnedEvent(eventId);
   if (!event) notFound();
 

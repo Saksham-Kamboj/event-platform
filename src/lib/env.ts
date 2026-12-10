@@ -23,17 +23,12 @@ const optionalSmtpPort = z.preprocess(
   (value) => (value === "" || value === undefined ? undefined : Number(value)),
   z.number().int().min(1).max(65_535).optional(),
 );
-const optionalBoolean = z.preprocess(
-  (value) =>
-    value === "" || value === undefined
-      ? undefined
-      : value === "true"
-        ? true
-        : value === "false"
-          ? false
-          : value,
-  z.boolean().optional(),
-);
+const optionalBoolean = z.preprocess((value) => {
+  if (value === "" || value === undefined) return undefined;
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return value;
+}, z.boolean().optional());
 
 export const serverEnvSchema = z
   .object({

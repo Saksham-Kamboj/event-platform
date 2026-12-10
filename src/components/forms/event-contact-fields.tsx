@@ -13,7 +13,7 @@ type Props = {
 };
 
 /** Renders the event contact fields component. */
-export function EventContactFields({ values, errors }: Props) {
+export function EventContactFields({ values, errors }: Readonly<Props>) {
   return (
     <Card>
       <CardHeader>

@@ -117,7 +117,7 @@ function getBreadcrumbItems(
 }
 
 /** Renders the dashboard breadcrumbs component. */
-export function DashboardBreadcrumbs({ role, events }: Props) {
+export function DashboardBreadcrumbs({ role, events }: Readonly<Props>) {
   const pathname = usePathname();
   const items = getBreadcrumbItems(pathname, role, events);
 

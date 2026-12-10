@@ -27,8 +27,7 @@ const landingFontSchema = z.enum(["Geist", "Inter", "Serif", "Monospace"]);
 const optionalWebUrl = z.preprocess(
   (value) => (value === "" || value === undefined ? undefined : value),
   z
-    .string()
-    .url("Enter a valid URL")
+    .url({ error: "Enter a valid URL" })
     .refine((value) => /^https?:\/\//i.test(value), "Use an HTTP or HTTPS URL")
     .optional(),
 );

@@ -6,10 +6,9 @@ import { Button } from "@/components/ui/button";
 /** Renders the route error state and its recovery action. */
 export default function ErrorPage({
   reset,
-}: {
-  error: Error & { digest?: string };
+}: Readonly<{
   reset: () => void;
-}) {
+}>) {
   const [pending, startTransition] = useTransition();
 
   return (

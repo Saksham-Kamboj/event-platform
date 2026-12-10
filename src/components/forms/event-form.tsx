@@ -27,7 +27,11 @@ type Props = {
 };
 
 /** Renders the event form component. */
-export function EventForm({ eventId, initialValues, editStep }: Props) {
+export function EventForm({
+  eventId,
+  initialValues,
+  editStep,
+}: Readonly<Props>) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<EventFormErrors>({});
@@ -154,6 +158,11 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
     }
   }
 
+  let submitLabel = "Create event";
+  if (pending && isEditing) submitLabel = "Saving…";
+  else if (pending) submitLabel = "Creating…";
+  else if (isEditing) submitLabel = `Save ${editStep ?? "event"}`;
+
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="space-y-4">
       {!isEditing && <EventSetupFlow currentStep={step} />}
@@ -201,13 +210,7 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
           </Button>
         ) : (
           <Button type="submit" loading={pending} disabled={mediaPending}>
-            {pending
-              ? isEditing
-                ? "Saving…"
-                : "Creating…"
-              : isEditing
-                ? `Save ${editStep ?? "event"}`
-                : "Create event"}
+            {submitLabel}
           </Button>
         )}
       </div>

@@ -42,7 +42,7 @@ export function QrTicketDialog({
   ticketCategory,
   registeredAt,
   detailsHref,
-}: Props) {
+}: Readonly<Props>) {
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -105,7 +105,7 @@ export function QrTicketDialog({
             {eventLocation && (
               <div className="col-span-2">
                 <dt className="text-muted-foreground">Location</dt>
-                <dd className="break-words font-medium">{eventLocation}</dd>
+                <dd className="wrap-break-word font-medium">{eventLocation}</dd>
               </div>
             )}
             <div className="col-span-2">

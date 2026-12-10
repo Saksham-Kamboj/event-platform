@@ -10,10 +10,10 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 export function OrganizationStatusMenuItem({
   organizationId,
   isActive: initialIsActive,
-}: {
+}: Readonly<{
   organizationId: string;
   isActive: boolean;
-}) {
+}>) {
   const [isActive, setIsActive] = useState(initialIsActive);
   const [pending, startTransition] = useTransition();
 
@@ -36,10 +36,14 @@ export function OrganizationStatusMenuItem({
     });
   }
 
+  let actionLabel = "Activate access";
+  if (isActive) actionLabel = "Deactivate access";
+  if (pending) actionLabel = "Saving…";
+
   return (
     <DropdownMenuItem disabled={pending} onSelect={toggleStatus}>
       <Power aria-hidden="true" />
-      {pending ? "Saving…" : isActive ? "Deactivate access" : "Activate access"}
+      {actionLabel}
     </DropdownMenuItem>
   );
 }

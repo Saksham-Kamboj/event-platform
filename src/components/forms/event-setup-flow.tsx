@@ -18,14 +18,17 @@ type Props = {
 };
 
 /** Renders the event setup flow component. */
-export function EventSetupFlow({ currentStep, eventId, children }: Props) {
+export function EventSetupFlow({
+  currentStep,
+  eventId,
+  children,
+}: Readonly<Props>) {
   const currentIndex = steps.findIndex((step) => step.id === currentStep);
-  const previousStep: { label: string; route?: EventSection } | undefined =
-    currentIndex > 0
-      ? steps[currentIndex - 1]
-      : currentIndex === 0
-        ? { label: "Event overview", route: "overview" }
-        : undefined;
+  let previousStep: { label: string; route?: EventSection } | undefined;
+  if (currentIndex > 0) previousStep = steps[currentIndex - 1];
+  else if (currentIndex === 0) {
+    previousStep = { label: "Event overview", route: "overview" };
+  }
   const nextStep = steps[currentIndex + 1];
 
   return (
@@ -35,12 +38,13 @@ export function EventSetupFlow({ currentStep, eventId, children }: Props) {
           {steps.map((step, index) => {
             const complete = index < currentIndex;
             const active = index === currentIndex;
+            let badgeVariant: "outline" | "success" | "default" = "outline";
+            if (complete) badgeVariant = "success";
+            if (active) badgeVariant = "default";
             const stepContent = (
               <>
                 <Badge
-                  variant={
-                    active ? "default" : complete ? "success" : "outline"
-                  }
+                  variant={badgeVariant}
                   className="size-6 justify-center p-0"
                 >
                   {complete ? <Check aria-hidden="true" /> : index + 1}

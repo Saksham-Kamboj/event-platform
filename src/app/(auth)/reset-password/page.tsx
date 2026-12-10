@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 /** Renders the reset password page component. */
 export default async function ResetPasswordPage({
   searchParams,
-}: {
+}: Readonly<{
   searchParams: Promise<{ token?: string }>;
-}) {
+}>) {
   const { token } = await searchParams;
 
   return (

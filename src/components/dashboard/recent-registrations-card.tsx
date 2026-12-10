@@ -16,9 +16,9 @@ import { formatDateTime } from "@/lib/utils";
 /** Renders the recent registrations card component. */
 export function RecentRegistrationsCard({
   registrations,
-}: {
+}: Readonly<{
   registrations: DashboardRegistrationSummary[];
-}) {
+}>) {
   return (
     <Card>
       <CardHeader>

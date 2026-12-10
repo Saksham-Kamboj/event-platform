@@ -19,7 +19,7 @@ const istOffsetMilliseconds = 330 * 60 * 1000;
 
 /** Escapes regular-expression metacharacters before using participant search text. */
 function escapeRegex(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return value.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
 
 /** Calculates midnight IST at the beginning of the 30-day dashboard chart range. */
@@ -341,24 +341,21 @@ function formatParticipantAnswer(
   const value = parsedValue.success ? parsedValue.data : undefined;
   const fileUploaded = isRegistrationFileReference(answer, eventId);
   const legacyFile = isLegacyRegistrationFileUrl(answer, eventId);
-  const displayValue = Array.isArray(value)
-    ? value.join(", ")
-    : typeof value === "boolean"
-      ? value
-        ? "Yes"
-        : "No"
-      : typeof value === "string" || typeof value === "number"
-        ? value
-        : "Not provided";
+  let displayValue: string | number = "Not provided";
+  if (Array.isArray(value)) displayValue = value.join(", ");
+  else if (typeof value === "boolean") displayValue = value ? "Yes" : "No";
+  else if (typeof value === "string" || typeof value === "number") {
+    displayValue = value;
+  }
+
+  let displayAnswer = String(displayValue);
+  if (fileUploaded) displayAnswer = "Uploaded file";
+  else if (legacyFile) displayAnswer = "Private migration required";
 
   return {
     key: field.key,
     label: field.label,
-    value: fileUploaded
-      ? "Uploaded file"
-      : legacyFile
-        ? "Private migration required"
-        : String(displayValue),
+    value: displayAnswer,
     fileUrl: fileUploaded
       ? routes.api.participantFile(eventId, registrationId, field.key)
       : null,

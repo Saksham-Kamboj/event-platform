@@ -7,9 +7,9 @@ import { routes } from "@/lib/routes";
 /** Renders the form page component. */
 export default async function FormPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ eventId: string }>;
-}) {
+}>) {
   const { eventId } = await params;
   const form = await getOwnedRegistrationForm(eventId);
   if (!form) notFound();

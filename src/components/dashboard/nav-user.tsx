@@ -48,14 +48,14 @@ function LogoutSubmitButton() {
 export function NavUser({
   user,
   signOutAction,
-}: {
+}: Readonly<{
   user: {
     name: string;
     email: string;
     logoUrl?: string | null;
   };
   signOutAction: () => Promise<void>;
-}) {
+}>) {
   const { isMobile } = useSidebar();
 
   return (

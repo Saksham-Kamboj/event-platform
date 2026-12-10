@@ -29,7 +29,7 @@ export function ShareEventLinkCard({
   fullUrl,
   isPublic,
   isDraft,
-}: Props) {
+}: Readonly<Props>) {
   const [copied, setCopied] = useState(false);
 
   /** Returns the resolved url value or record to its caller. */
@@ -77,6 +77,16 @@ export function ShareEventLinkCard({
     await copyUrl();
   }
 
+  let description =
+    "This cancelled event link is no longer open to the public.";
+  if (isPublic) {
+    description =
+      "Share this link with attendees so they can view the event and register.";
+  } else if (isDraft) {
+    description =
+      "Publish this event to activate its public registration link.";
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -84,13 +94,7 @@ export function ShareEventLinkCard({
           <Globe2 aria-hidden="true" className="size-4 text-primary" />
           <CardTitle>Public event link</CardTitle>
         </div>
-        <CardDescription>
-          {isPublic
-            ? "Share this link with attendees so they can view the event and register."
-            : isDraft
-              ? "Publish this event to activate its public registration link."
-              : "This cancelled event link is no longer open to the public."}
-        </CardDescription>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">

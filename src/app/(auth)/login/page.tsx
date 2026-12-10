@@ -5,9 +5,9 @@ import { getDemoLoginAccounts } from "@/lib/env";
 /** Renders the login page component. */
 export default async function LoginPage({
   searchParams,
-}: {
+}: Readonly<{
   searchParams: Promise<{ created?: string }>;
-}) {
+}>) {
   const { created } = await searchParams;
   const demoAccounts = getDemoLoginAccounts();
 

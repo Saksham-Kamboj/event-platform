@@ -10,7 +10,7 @@ type Props = {
 };
 
 /** Renders the auth layout component. */
-export function AuthLayout({ children, footer }: Props) {
+export function AuthLayout({ children, footer }: Readonly<Props>) {
   return (
     <main className="flex h-svh items-center justify-center overflow-hidden bg-muted p-2 sm:p-3">
       <div className="flex h-full max-h-[75vh] w-full max-w-5xl flex-col">

@@ -34,7 +34,7 @@ function formatDay(value: string) {
 }
 
 /** Renders the registration trend chart component. */
-export function RegistrationTrendChart({ data }: Props) {
+export function RegistrationTrendChart({ data }: Readonly<Props>) {
   /** Returns whether registrations meets the required condition. */
   const hasRegistrations = data.some((item) => item.registrations > 0);
 

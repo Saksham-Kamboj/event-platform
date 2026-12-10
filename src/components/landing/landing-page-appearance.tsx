@@ -41,7 +41,7 @@ export function LandingPageAppearance({
   errors,
   onChange,
   onUploadPending,
-}: Props) {
+}: Readonly<Props>) {
   /** Returns whether preset meets the required condition. */
   const isPreset = colors.some((color) => color.value === page.theme.primary);
 

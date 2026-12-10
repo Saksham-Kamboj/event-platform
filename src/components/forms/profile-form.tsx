@@ -28,7 +28,7 @@ type ProfileFormProps = {
 };
 
 /** Renders the profile form component. */
-export function ProfileForm({ profile }: ProfileFormProps) {
+export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();

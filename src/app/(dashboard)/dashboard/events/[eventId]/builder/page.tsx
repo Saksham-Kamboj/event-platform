@@ -7,9 +7,9 @@ import { BackIconLink } from "@/components/dashboard/back-icon-link";
 /** Renders the builder page component. */
 export default async function BuilderPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ eventId: string }>;
-}) {
+}>) {
   const { eventId } = await params;
   const data = await getOwnedLandingPage(eventId);
   if (!data) notFound();
