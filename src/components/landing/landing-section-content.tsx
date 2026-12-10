@@ -227,6 +227,9 @@ export function LandingSectionContent({ section }: Readonly<Props>) {
         )}
         {type === "contact" && (
           <>
+            {data.organizerName && (
+              <p className="text-sm font-medium">{data.organizerName}</p>
+            )}
             {data.content && (
               <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">
                 {data.content}

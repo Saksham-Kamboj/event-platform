@@ -96,31 +96,35 @@ export function LandingSectionCard({
           >
             <ArrowDown aria-hidden="true" />
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Remove ${landingSectionLabels[section.type]}`}
-            onClick={() => onRemove(section.id)}
-          >
-            <Trash2 aria-hidden="true" />
-          </Button>
+          {section.type !== "contact" && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Remove ${landingSectionLabels[section.type]}`}
+              onClick={() => onRemove(section.id)}
+            >
+              <Trash2 aria-hidden="true" />
+            </Button>
+          )}
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex items-center gap-2">
-          <Checkbox
-            id={`section-${section.id}-visible`}
-            checked={section.visible}
-            disabled={section.visible && visibleCount === 1}
-            onCheckedChange={(checked) =>
-              onChange({ ...section, visible: checked === true })
-            }
-          />
-          <Label htmlFor={`section-${section.id}-visible`}>
-            Show this section on the public page
-          </Label>
-        </div>
+        {section.type !== "contact" && (
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id={`section-${section.id}-visible`}
+              checked={section.visible}
+              disabled={section.visible && visibleCount === 1}
+              onCheckedChange={(checked) =>
+                onChange({ ...section, visible: checked === true })
+              }
+            />
+            <Label htmlFor={`section-${section.id}-visible`}>
+              Show this section on the public page
+            </Label>
+          </div>
+        )}
         <LandingSectionFields
           section={section}
           index={index}

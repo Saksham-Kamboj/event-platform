@@ -191,6 +191,20 @@ export function LandingSectionFields({
       {section.type === "contact" && (
         <>
           <div className="space-y-2">
+            <Label htmlFor={`section-${section.id}-organizer`}>
+              Organizer name
+            </Label>
+            <Input
+              id={`section-${section.id}-organizer`}
+              value={section.data.organizerName ?? ""}
+              maxLength={120}
+              placeholder="Your name or team"
+              onChange={(event) =>
+                updateData({ organizerName: event.currentTarget.value })
+              }
+            />
+          </div>
+          <div className="space-y-2">
             <Label htmlFor={`section-${section.id}-content`}>Message</Label>
             <Textarea
               id={`section-${section.id}-content`}

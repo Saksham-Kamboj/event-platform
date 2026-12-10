@@ -46,6 +46,7 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
   const contactSection = parsedPage.data.sections.find(
     (section) => section.type === "contact",
   );
+  const contactOrganizer = contactSection?.data.organizerName?.trim();
   const contactEmail = contactSection?.data.email?.trim();
   const contactPhone = contactSection?.data.phone?.trim();
 
@@ -53,6 +54,8 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
   const eventUnset: Record<string, 1> = {};
   if (venueContent) eventSet.venue = venueContent;
   else eventUnset.venue = 1;
+  if (contactOrganizer) eventSet.organizerName = contactOrganizer;
+  else if (contactSection) eventUnset.organizerName = 1;
   if (contactEmail) eventSet.contactEmail = contactEmail;
   else if (contactSection) eventUnset.contactEmail = 1;
   if (contactPhone) eventSet.contactPhone = contactPhone;

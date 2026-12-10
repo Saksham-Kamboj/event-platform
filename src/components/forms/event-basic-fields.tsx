@@ -108,61 +108,46 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
               message={errors.description}
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="event-date">Date</Label>
-            <IstDateInput
-              id="event-date"
-              name="date"
-              required
-              defaultValue={values.date}
-              ariaInvalid={Boolean(errors.date)}
-              ariaDescribedBy="event-date-error"
-            />
-            <EventFieldError id="event-date-error" message={errors.date} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="event-organizer">Organizer name</Label>
-            <Input
-              id="event-organizer"
-              name="organizerName"
-              required
-              minLength={2}
-              defaultValue={values.organizerName}
-              placeholder="Your name"
-              aria-invalid={Boolean(errors.organizerName)}
-              aria-describedby="event-organizer-error"
-            />
-            <EventFieldError
-              id="event-organizer-error"
-              message={errors.organizerName}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="event-start">Start time</Label>
-            <IstTimeInput
-              id="event-start"
-              name="startTime"
-              required
-              defaultValue={values.startTime}
-              ariaInvalid={Boolean(errors.startTime)}
-              ariaDescribedBy="event-start-error"
-            />
-            <EventFieldError
-              id="event-start-error"
-              message={errors.startTime}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="event-end">End time</Label>
-            <IstTimeInput
-              id="event-end"
-              name="endTime"
-              required
-              defaultValue={values.endTime}
-              ariaInvalid={Boolean(errors.endTime)}
-              ariaDescribedBy="event-end-error"
-            />
-            <EventFieldError id="event-end-error" message={errors.endTime} />
+          <div className="grid gap-3 md:grid-cols-3 sm:col-span-2">
+            <div className="space-y-2">
+              <Label htmlFor="event-date">Date</Label>
+              <IstDateInput
+                id="event-date"
+                name="date"
+                required
+                defaultValue={values.date}
+                ariaInvalid={Boolean(errors.date)}
+                ariaDescribedBy="event-date-error"
+              />
+              <EventFieldError id="event-date-error" message={errors.date} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="event-start">Start time</Label>
+              <IstTimeInput
+                id="event-start"
+                name="startTime"
+                required
+                defaultValue={values.startTime}
+                ariaInvalid={Boolean(errors.startTime)}
+                ariaDescribedBy="event-start-error"
+              />
+              <EventFieldError
+                id="event-start-error"
+                message={errors.startTime}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="event-end">End time</Label>
+              <IstTimeInput
+                id="event-end"
+                name="endTime"
+                required
+                defaultValue={values.endTime}
+                ariaInvalid={Boolean(errors.endTime)}
+                ariaDescribedBy="event-end-error"
+              />
+              <EventFieldError id="event-end-error" message={errors.endTime} />
+            </div>
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground sm:col-span-2">
             <CalendarDays aria-hidden="true" className="size-4 shrink-0" />

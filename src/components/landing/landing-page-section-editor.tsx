@@ -64,6 +64,7 @@ export function LandingPageSectionEditor({
   const availableTypes = landingSectionTypes.filter(
     (type) =>
       type !== "schedule" &&
+      type !== "contact" &&
       !sections.some((section) => section.type === type),
   );
 
@@ -85,7 +86,8 @@ export function LandingPageSectionEditor({
 
   /** Removes the section item from the current collection. */
   function removeSection(id: string) {
-    if (sections.length <= 1) return;
+    const target = sections.find((section) => section.id === id);
+    if (target?.type === "contact" || sections.length <= 1) return;
     onChange(sections.filter((section) => section.id !== id));
   }
 

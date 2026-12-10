@@ -168,6 +168,7 @@ export function EventForm({
       <div hidden={step !== "details"} className="space-y-4">
         <EventBasicFields values={values} errors={errors} />
         <input type="hidden" name="venue" value={values.venue} />
+        <input type="hidden" name="organizerName" value={values.organizerName} />
         <input type="hidden" name="contactEmail" value={values.contactEmail} />
         <input type="hidden" name="contactPhone" value={values.contactPhone} />
       </div>

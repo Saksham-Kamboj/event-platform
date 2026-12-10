@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { saveLandingPage } from "@/server/actions/landing-pages";
 import { routes } from "@/lib/routes";
+import { createDefaultLandingSection } from "@/lib/landing-page-defaults";
 import {
   landingPageSchema,
   type LandingEventData,
@@ -47,9 +48,16 @@ export function LandingPageBuilder({
     const filtered = initialPage.sections.filter(
       (section) => section.type !== "schedule",
     );
-    return filtered.length
-      ? { ...initialPage, sections: filtered }
-      : initialPage;
+    const baseSections = filtered.length ? filtered : initialPage.sections;
+    const hasContact = baseSections.some(
+      (section) => section.type === "contact",
+    );
+    return {
+      ...initialPage,
+      sections: hasContact
+        ? baseSections
+        : [createDefaultLandingSection("contact"), ...baseSections],
+    };
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState("");

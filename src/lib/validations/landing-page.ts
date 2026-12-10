@@ -19,7 +19,7 @@ export const landingSectionLabels: Record<LandingSectionType, string> = {
   sponsors: "Sponsors",
   venue: "Venue details",
   faq: "FAQs",
-  contact: "Contact information",
+  contact: "Organizer & contact",
 };
 
 const landingFontSchema = z.enum(["Geist", "Inter", "Serif", "Monospace"]);
@@ -57,6 +57,7 @@ const landingSectionSchema = z.object({
       linkUrl: optionalWebUrl,
       email: optionalEmail,
       phone: z.string().trim().max(40).default(""),
+      organizerName: z.string().trim().max(120).optional().default(""),
       items: z.array(landingItemSchema).max(20).default([]),
     })
     .default({ title: "", content: "", phone: "", items: [] }),

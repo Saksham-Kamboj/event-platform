@@ -85,7 +85,7 @@ export const eventSchema = z
     mode: z.enum(["ONLINE", "OFFLINE"]),
     venue: optionalText,
     meetingLink: optionalWebUrl,
-    organizerName: z.string().trim().min(2),
+    organizerName: optionalText,
     contactEmail: optionalEmail,
     contactPhone: optionalText,
     bannerUrl: optionalWebUrl,

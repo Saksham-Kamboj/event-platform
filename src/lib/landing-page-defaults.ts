@@ -18,6 +18,7 @@ export function createDefaultLandingSection(
       title: landingSectionLabels[type],
       content,
       phone: "",
+      organizerName: "",
       items: [],
     },
   };
@@ -31,6 +32,7 @@ export function createDefaultLandingPage() {
     headline: "",
     subheading: "",
     sections: [
+      createDefaultLandingSection("contact"),
       createDefaultLandingSection("about"),
       createDefaultLandingSection("venue"),
     ],

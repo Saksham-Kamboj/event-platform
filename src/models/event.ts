@@ -17,7 +17,7 @@ const eventSchema = new Schema(
     mode: { type: String, enum: ["ONLINE", "OFFLINE"], required: true },
     venue: String,
     meetingLink: String,
-    organizerName: { type: String, required: true },
+    organizerName: String,
     contactEmail: String,
     contactPhone: String,
     bannerUrl: String,

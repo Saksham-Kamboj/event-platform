@@ -103,8 +103,8 @@ export default async function EventReviewPage({
                 label="Organizer"
                 value={
                   event.contactEmail
-                    ? `${event.organizerName} (${event.contactEmail})`
-                    : event.organizerName
+                    ? `${event.organizerName || "Organizer"} (${event.contactEmail})`
+                    : (event.organizerName ?? "")
                 }
               />
             </div>
