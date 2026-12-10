@@ -106,14 +106,14 @@ function ItemList({ section }: Readonly<Props>) {
 
   if (type === "faq") {
     return (
-      <div className="space-y-3">
+      <div className="space-y-2">
         {validItems.map((item, index) => (
-          <Card key={`${item.title}-${index}`}>
-            <details className="group p-4">
+          <Card key={`${item.title}-${index}`} className="py-0">
+            <details className="group p-3">
               <summary className="cursor-pointer font-semibold">
                 {item.title}
               </summary>
-              <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted-foreground">
+              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted-foreground">
                 {item.description}
               </p>
             </details>
@@ -124,15 +124,15 @@ function ItemList({ section }: Readonly<Props>) {
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {validItems.map((item, index) => (
-        <Card key={`${item.title}-${index}`}>
-          <CardContent className="space-y-3 p-4">
+        <Card key={`${item.title}-${index}`} className="p-3">
+          <CardContent className="space-y-2 p-0">
             {item.imageUrl && (
               <SectionImage
                 src={item.imageUrl}
                 alt={item.title}
-                sizes="(min-width: 640px) 50vw, 100vw"
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
               />
             )}
             <div>
@@ -172,13 +172,13 @@ export function LandingSectionContent({ section }: Readonly<Props>) {
       >
         {data.title || landingSectionLabels[type]}
       </h2>
-      <div className="mt-4 space-y-4">
+      <div className="mt-3 space-y-3">
         {type === "about" &&
           (data.imageUrl || data.content.trim() ? (
             <div
               className={
                 data.imageUrl
-                  ? "grid items-start gap-6 md:grid-cols-2"
+                  ? "grid items-start gap-4 md:grid-cols-2"
                   : undefined
               }
             >

@@ -108,9 +108,7 @@ export function LandingPageRenderer({
         </header>
       )}
       {landingPage.template === "classic" ? (
-        <section
-          className={`relative isolate overflow-hidden bg-(--landing-primary) px-4 text-white ${preview ? "py-6 md:py-8" : "py-8 md:py-8"}`}
-        >
+        <section className="relative isolate overflow-hidden bg-(--landing-primary) px-4 py-6 text-white">
           {heroImage && (
             <>
               <Image
@@ -137,7 +135,7 @@ export function LandingPageRenderer({
           />
         </section>
       ) : (
-        <section className="bg-card px-4 py-8">
+        <section className="bg-card px-4 py-6">
           <div className="mx-auto grid max-w-6xl items-center gap-4 md:grid-cols-2">
             <HeroDetails
               event={event}
@@ -165,10 +163,10 @@ export function LandingPageRenderer({
           </div>
         </section>
       )}
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 py-6">
         <Card
           aria-labelledby="landing-event-timing-title"
-          className="[--card-spacing:--spacing(5)]"
+          className="[--card-spacing:--spacing(4)]"
         >
           <CardHeader className="border-b">
             <CardTitle id="landing-event-timing-title" className="text-base">
@@ -235,7 +233,7 @@ export function LandingPageRenderer({
             >
               Event gallery
             </h2>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {event.galleryImages.map((url, index) => (
                 <div
                   key={`${url}-${index}`}
@@ -255,7 +253,7 @@ export function LandingPageRenderer({
           </section>
         )}
       </div>
-      <footer className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">
+      <footer className="border-t border-border px-4 py-4 text-center text-xs text-muted-foreground">
         Powered by Gatherly
       </footer>
       <Dialog open={registerDialogOpen} onOpenChange={setRegisterDialogOpen}>
@@ -303,10 +301,10 @@ function HeroDetails({
   registrationClosed?: boolean;
 }>) {
   const titleSize = "text-3xl md:text-5xl";
-  const titleSpacing = "mt-4";
-  const descriptionSpacing = "mt-4";
-  const detailsSpacing = "mt-4";
-  const actionsSpacing = "mt-4";
+  const titleSpacing = "mt-3";
+  const descriptionSpacing = "mt-3";
+  const detailsSpacing = "mt-3";
+  const actionsSpacing = "mt-3";
   return (
     <div
       className={`relative mx-auto w-full max-w-6xl ${editorial ? "" : "text-white"}`}
