@@ -84,12 +84,22 @@ function SectionImage({
 /** Renders the item list component. */
 function ItemList({ section }: Readonly<Props>) {
   const { type, data } = section;
-  if (!data.items.length) {
+  const validItems = data.items.filter(
+    (item) =>
+      item.title.trim() ||
+      item.description.trim() ||
+      item.imageUrl ||
+      item.linkUrl,
+  );
+  if (!validItems.length) {
+    const emptyMessages: Partial<Record<LandingSection["type"], string>> = {
+      speakers: "Speaker and guest details will appear here.",
+      sponsors: "Sponsor details will appear here.",
+      faq: "Questions and answers will appear here.",
+    };
     return (
       <p className="text-sm text-muted-foreground">
-        {type === "faq"
-          ? "Questions and answers will appear here."
-          : "Details will be announced soon."}
+        {emptyMessages[type] ?? "Details will be announced soon."}
       </p>
     );
   }
@@ -97,7 +107,7 @@ function ItemList({ section }: Readonly<Props>) {
   if (type === "faq") {
     return (
       <div className="space-y-3">
-        {data.items.map((item, index) => (
+        {validItems.map((item, index) => (
           <Card key={`${item.title}-${index}`}>
             <details className="group p-4">
               <summary className="cursor-pointer font-semibold">
@@ -115,7 +125,7 @@ function ItemList({ section }: Readonly<Props>) {
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {data.items.map((item, index) => (
+      {validItems.map((item, index) => (
         <Card key={`${item.title}-${index}`}>
           <CardContent className="space-y-3 p-4">
             {item.imageUrl && (
@@ -163,98 +173,120 @@ export function LandingSectionContent({ section }: Readonly<Props>) {
         {data.title || landingSectionLabels[type]}
       </h2>
       <div className="mt-4 space-y-4">
-        {type === "about" && (
-          <div
-            className={
-              data.imageUrl
-                ? "grid items-start gap-6 md:grid-cols-2"
-                : undefined
-            }
-          >
-            {data.imageUrl && (
-              <SectionImage
-                src={data.imageUrl}
-                alt={data.title || eventTitle(type)}
-                sizes="(min-width: 768px) 50vw, 100vw"
-              />
-            )}
-            <p className="whitespace-pre-line text-base leading-8 text-muted-foreground">
-              {data.content}
+        {type === "about" &&
+          (data.imageUrl || data.content.trim() ? (
+            <div
+              className={
+                data.imageUrl
+                  ? "grid items-start gap-6 md:grid-cols-2"
+                  : undefined
+              }
+            >
+              {data.imageUrl && (
+                <SectionImage
+                  src={data.imageUrl}
+                  alt={data.title || eventTitle(type)}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                />
+              )}
+              {data.content.trim() && (
+                <p className="whitespace-pre-line text-base leading-8 text-muted-foreground">
+                  {data.content}
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Event overview details will appear here.
             </p>
-          </div>
-        )}
+          ))}
         {type === "schedule" && <ItemList section={section} />}
         {type === "speakers" && <ItemList section={section} />}
         {type === "sponsors" && <ItemList section={section} />}
         {type === "faq" && <ItemList section={section} />}
-        {type === "venue" && (
-          <>
-            {data.content && (
-              <p className="whitespace-pre-line text-base leading-8 text-muted-foreground">
-                {data.content}
-              </p>
-            )}
-            {(data.imageUrl || data.linkUrl) && (
-              <div
-                className={
-                  data.imageUrl && data.linkUrl
-                    ? "grid gap-4 md:grid-cols-2"
-                    : undefined
-                }
-              >
-                {data.imageUrl && (
-                  <SectionImage
-                    src={data.imageUrl}
-                    alt={data.title || eventTitle(type)}
-                    sizes="(min-width: 768px) 50vw, 100vw"
-                  />
-                )}
-                {data.linkUrl && (
-                  <div className="aspect-video overflow-hidden rounded-md border border-border bg-muted">
-                    <iframe
-                      title={data.title ? `${data.title} map` : "Venue map"}
-                      src={getMapEmbedUrl(data.linkUrl, data.content)}
-                      className="h-full w-full border-0"
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      allowFullScreen
+        {type === "venue" &&
+          (data.content.trim() || data.imageUrl || data.linkUrl ? (
+            <>
+              {data.content.trim() && (
+                <p className="whitespace-pre-line text-base leading-8 text-muted-foreground">
+                  {data.content}
+                </p>
+              )}
+              {(data.imageUrl || data.linkUrl) && (
+                <div
+                  className={
+                    data.imageUrl && data.linkUrl
+                      ? "grid gap-4 md:grid-cols-2"
+                      : undefined
+                  }
+                >
+                  {data.imageUrl && (
+                    <SectionImage
+                      src={data.imageUrl}
+                      alt={data.title || eventTitle(type)}
+                      sizes="(min-width: 768px) 50vw, 100vw"
                     />
-                  </div>
-                )}
-              </div>
-            )}
-          </>
-        )}
-        {type === "contact" && (
-          <>
-            {data.organizerName && (
-              <p className="text-sm font-medium">{data.organizerName}</p>
-            )}
-            {data.content && (
-              <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">
-                {data.content}
-              </p>
-            )}
-            <div className="flex flex-wrap gap-4 text-sm">
-              {data.email && (
-                <Link
-                  href={`mailto:${data.email}`}
-                  className="font-semibold text-(--landing-primary) hover:underline"
-                >
-                  {data.email}
-                </Link>
+                  )}
+                  {data.linkUrl && (
+                    <div className="aspect-video overflow-hidden rounded-md border border-border bg-muted">
+                      <iframe
+                        title={data.title ? `${data.title} map` : "Venue map"}
+                        src={getMapEmbedUrl(data.linkUrl, data.content)}
+                        className="h-full w-full border-0"
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        allowFullScreen
+                      />
+                    </div>
+                  )}
+                </div>
               )}
-              {data.phone && (
-                <Link
-                  href={`tel:${data.phone}`}
-                  className="font-semibold text-(--landing-primary) hover:underline"
-                >
-                  {data.phone}
-                </Link>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Venue address, image, and map details will appear here.
+            </p>
+          ))}
+        {type === "contact" &&
+          (data.organizerName?.trim() ||
+          data.content.trim() ||
+          data.email?.trim() ||
+          data.phone?.trim() ? (
+            <>
+              {data.organizerName?.trim() && (
+                <p className="text-sm font-medium">{data.organizerName}</p>
               )}
-            </div>
-          </>
-        )}
+              {data.content.trim() && (
+                <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">
+                  {data.content}
+                </p>
+              )}
+              {(data.email?.trim() || data.phone?.trim()) && (
+                <div className="flex flex-wrap gap-4 text-sm">
+                  {data.email?.trim() && (
+                    <Link
+                      href={`mailto:${data.email}`}
+                      className="font-semibold text-(--landing-primary) hover:underline"
+                    >
+                      {data.email}
+                    </Link>
+                  )}
+                  {data.phone?.trim() && (
+                    <Link
+                      href={`tel:${data.phone}`}
+                      className="font-semibold text-(--landing-primary) hover:underline"
+                    >
+                      {data.phone}
+                    </Link>
+                  )}
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Organizer and contact details will appear here.
+            </p>
+          ))}
       </div>
     </section>
   );

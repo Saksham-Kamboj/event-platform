@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   CalendarDays,
   Clock,
+  Command,
   ExternalLink,
   MapPin,
   Users,
@@ -80,12 +81,6 @@ export function LandingPageRenderer({
                 {backLabel}
               </Link>
             </Button>
-            <Link
-              href={routes.home}
-              className="text-sm font-semibold text-foreground hover:text-primary"
-            >
-              Gatherly<span className="text-primary">.</span>
-            </Link>
           </div>
         </header>
       )}
@@ -277,22 +272,31 @@ function HeroDetails({
     <div
       className={`relative mx-auto w-full max-w-6xl ${editorial ? "" : "text-white"}`}
     >
-      <div className="flex items-center gap-3">
-        {event.logoUrl && (
-          <Image
-            src={event.logoUrl}
-            alt={`${event.name} logo`}
-            width={44}
-            height={44}
-            unoptimized
-            className={`size-11 shrink-0 rounded-md border object-cover shadow-sm ${editorial ? "border-border" : "border-white/20"}`}
-          />
-        )}
-        <span
-          className={`rounded-md px-3 py-1 text-xs font-semibold ${editorial ? "bg-(--landing-primary)/10 text-(--landing-primary)" : "bg-white/15"}`}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          {event.logoUrl && (
+            <Image
+              src={event.logoUrl}
+              alt={`${event.name} logo`}
+              width={44}
+              height={44}
+              unoptimized
+              className={`size-11 shrink-0 rounded-md border object-cover shadow-sm ${editorial ? "border-border" : "border-white/20"}`}
+            />
+          )}
+          <span
+            className={`rounded-md px-3 py-1 text-xs font-semibold ${editorial ? "bg-(--landing-primary)/10 text-(--landing-primary)" : "bg-white/15"}`}
+          >
+            {event.category}
+          </span>
+        </div>
+        <Link
+          href={routes.home}
+          className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-semibold ${editorial ? "border border-border bg-background text-foreground hover:text-primary" : "bg-white/15 text-white hover:bg-white/25"}`}
         >
-          {event.category}
-        </span>
+          <Command aria-hidden="true" className="size-4" />
+          <span>Gatherly.</span>
+        </Link>
       </div>
       <h1
         className={`${titleSpacing} max-w-3xl font-bold leading-tight ${titleSize}`}
