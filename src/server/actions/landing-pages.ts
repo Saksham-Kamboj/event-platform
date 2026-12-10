@@ -40,20 +40,38 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
   if (!event) return { ok: false as const, error: "Event not found" };
 
   const { heroImageUrl, ...pageData } = parsedPage.data;
-  await LandingPageModel.findOneAndUpdate(
-    { eventId: parsedEventId.data },
-    {
-      $set: {
-        ...pageData,
-        ...(heroImageUrl ? { heroImageUrl } : {}),
+  const venueContent = parsedPage.data.sections
+    .find((section) => section.type === "venue")
+    ?.data.content.trim();
+
+  await Promise.all([
+    LandingPageModel.findOneAndUpdate(
+      { eventId: parsedEventId.data },
+      {
+        $set: {
+          ...pageData,
+          ...(heroImageUrl ? { heroImageUrl } : {}),
+        },
+        ...(!heroImageUrl ? { $unset: { heroImageUrl: 1 } } : {}),
       },
-      ...(!heroImageUrl ? { $unset: { heroImageUrl: 1 } } : {}),
-    },
-    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
-  );
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
+    ),
+    EventModel.updateOne(
+      { _id: parsedEventId.data, organizationId },
+      venueContent
+        ? { $set: { venue: venueContent } }
+        : { $unset: { venue: 1 } },
+    ),
+  ]);
 
   revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "builder"),
+  );
+  revalidatePath(
+    routes.dashboard.events.section(parsedEventId.data, "review"),
+  );
+  revalidatePath(
+    routes.dashboard.events.section(parsedEventId.data, "overview"),
   );
   revalidatePath(routes.public.event(event.slug));
   return { ok: true as const, data: { id: parsedEventId.data } };

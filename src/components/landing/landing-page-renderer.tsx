@@ -64,6 +64,10 @@ export function LandingPageRenderer({
     fontFamily: fontFamilies[theme.font],
   };
   const heroImage = event.bannerUrl || landingPage.heroImageUrl;
+  const venueLocation =
+    landingPage.sections
+      .find((section) => section.type === "venue")
+      ?.data.content.trim() || event.venue;
 
   return (
     <main className="min-h-screen bg-background text-foreground" style={style}>
@@ -216,7 +220,7 @@ export function LandingPageRenderer({
                   <p className="text-sm font-medium wrap-break-word">
                     {event.mode === "ONLINE"
                       ? "Online event"
-                      : event.venue || "Venue to be announced"}
+                      : venueLocation || "Venue to be announced"}
                   </p>
                 </div>
               </div>
@@ -313,7 +317,13 @@ function HeroDetails({
         </span>
         <span className="flex items-center gap-2">
           <MapPin aria-hidden="true" size={17} />
-          {event.mode === "ONLINE" ? "Online event" : event.venue}
+          {event.mode === "ONLINE"
+            ? "Online event"
+            : landingPage.sections
+                .find((section) => section.type === "venue")
+                ?.data.content.trim() ||
+              event.venue ||
+              "Venue to be announced"}
         </span>
         {event.remainingSeats !== null &&
           event.remainingSeats !== undefined && (

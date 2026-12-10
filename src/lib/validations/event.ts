@@ -103,14 +103,6 @@ export const eventSchema = z
       });
     }
 
-    if (event.mode === "OFFLINE" && !event.venue) {
-      context.addIssue({
-        code: "custom",
-        message: "Enter the event venue",
-        path: ["venue"],
-      });
-    }
-
     if (event.mode === "ONLINE" && !event.meetingLink) {
       context.addIssue({
         code: "custom",
