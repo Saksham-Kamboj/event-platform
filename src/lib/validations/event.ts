@@ -9,6 +9,10 @@ export const eventIdSchema = z
   .string()
   .regex(/^[\da-f]{24}$/i, "Invalid event");
 
+function getCurrentIstIsoDate(now = new Date()) {
+  return now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
 const dateSchema = z.string().transform((value, context) => {
   const normalized = parseDisplayDateToIso(value);
   if (!normalized) {
@@ -101,6 +105,25 @@ export const eventSchema = z
     ),
   })
   .superRefine((event, context) => {
+    const todayIst = getCurrentIstIsoDate();
+    if (event.date < todayIst) {
+      context.addIssue({
+        code: "custom",
+        message: "Event date must be in the future",
+        path: ["date"],
+      });
+    } else if (
+      event.date === todayIst &&
+      new Date(`${event.date}T${event.startTime}:00+05:30`).getTime() <=
+        Date.now()
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Event start time must be in the future",
+        path: ["startTime"],
+      });
+    }
+
     if (event.endTime <= event.startTime) {
       context.addIssue({
         code: "custom",

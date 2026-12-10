@@ -33,9 +33,11 @@ const actionMessages: Record<PublishingAction, string> = {
 export function EventPublishingControls({
   eventId,
   status,
+  canPublish = true,
 }: Readonly<{
   eventId: string;
   status: EventStatus;
+  canPublish?: boolean;
 }>) {
   const [error, setError] = useState("");
   const [pendingAction, setPendingAction] = useState<PublishingAction | null>(
@@ -85,7 +87,7 @@ export function EventPublishingControls({
         {status === "DRAFT" && (
           <Button
             onClick={() => runAction("publish")}
-            disabled={pendingAction !== null}
+            disabled={pendingAction !== null || !canPublish}
             loading={pendingAction === "publish"}
           >
             {pendingAction === "publish" ? "Publishing…" : "Publish event"}
@@ -118,7 +120,7 @@ export function EventPublishingControls({
           <>
             <Button
               onClick={() => runAction("publish")}
-              disabled={pendingAction !== null}
+              disabled={pendingAction !== null || !canPublish}
               loading={pendingAction === "publish"}
             >
               {pendingAction === "publish"

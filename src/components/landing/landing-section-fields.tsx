@@ -119,7 +119,14 @@ export function LandingSectionFields({
 
       {(section.type === "about" || section.type === "venue") && (
         <div className="space-y-2">
-          <Label htmlFor={`section-${section.id}-content`}>Description</Label>
+          <Label htmlFor={`section-${section.id}-content`}>
+            Description
+            {section.type === "venue" && (
+              <span className="ml-1 text-xs font-normal text-muted-foreground">
+                (required for in-person events)
+              </span>
+            )}
+          </Label>
           <Textarea
             id={`section-${section.id}-content`}
             value={section.data.content}
@@ -193,6 +200,9 @@ export function LandingSectionFields({
           <div className="space-y-2">
             <Label htmlFor={`section-${section.id}-organizer`}>
               Organizer name
+              <span aria-hidden="true" className="ml-1 text-destructive">
+                *
+              </span>
             </Label>
             <Input
               id={`section-${section.id}-organizer`}
@@ -233,6 +243,9 @@ export function LandingSectionFields({
             <div className="space-y-2">
               <Label htmlFor={`section-${section.id}-email`}>
                 Contact email
+                <span className="ml-1 text-xs font-normal text-muted-foreground">
+                  (or phone required)
+                </span>
               </Label>
               <Input
                 id={`section-${section.id}-email`}

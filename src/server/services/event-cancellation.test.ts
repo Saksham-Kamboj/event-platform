@@ -85,7 +85,7 @@ test("notifyEventCancellation emails every attendee and isolates individual deli
     notConfigured: 0,
   });
   assert.equal(state.sentTo.length, 2);
-  assert.equal(state.sentTo[0]?.eventDate, "18-02-27");
+  assert.equal(state.sentTo[0]?.eventDate, "18-02-2027");
   assert.equal(state.sentTo[0]?.startTime, "02:30 PM");
   assert.equal(
     state.sentTo[0]?.ticketUrl,

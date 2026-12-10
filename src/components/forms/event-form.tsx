@@ -32,29 +32,14 @@ export function EventForm({
   editStep,
 }: Readonly<Props>) {
   const router = useRouter();
-  const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<EventFormErrors>({});
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [mediaPending, setMediaPending] = useState(false);
-  const [step, setStep] = useState<"details" | "media">(editStep ?? "details");
   const activeUploads = useRef(new Set<CloudinaryMediaKind>());
   const values = initialValues ?? emptyEventFormValues;
   const isEditing = Boolean(eventId);
-  const detailFields = new Set([
-    "name",
-    "description",
-    "category",
-    "date",
-    "startTime",
-    "endTime",
-    "mode",
-    "venue",
-    "meetingLink",
-    "organizerName",
-    "contactEmail",
-    "contactPhone",
-  ]);
+  const step = editStep ?? "details";
 
   /** Handles upload pending. */
   function onUploadPending(kind: CloudinaryMediaKind, isPending: boolean) {
@@ -86,26 +71,6 @@ export function EventForm({
     return fieldErrors;
   }
 
-  /** Validates the current step before advancing to event media fields. */
-  function continueToMedia() {
-    const form = formRef.current;
-    if (!form) return;
-
-    const parsed = eventSchema.safeParse(getFormValues(form));
-    if (!parsed.success) {
-      const fieldErrors = getFieldErrors(parsed.error.issues);
-      setErrors(fieldErrors);
-      if (Object.keys(fieldErrors).some((field) => detailFields.has(field))) {
-        toast.error("Please check the event details before continuing.");
-        return;
-      }
-    } else {
-      setErrors({});
-    }
-
-    setStep("media");
-  }
-
   /** Handles submit. */
   async function submit(form: SubmitEvent<HTMLFormElement>) {
     form.preventDefault();
@@ -117,11 +82,7 @@ export function EventForm({
 
     const parsed = eventSchema.safeParse(getFormValues(form.currentTarget));
     if (!parsed.success) {
-      const fieldErrors = getFieldErrors(parsed.error.issues);
-      setErrors(fieldErrors);
-      if (Object.keys(fieldErrors).some((field) => detailFields.has(field))) {
-        setStep("details");
-      }
+      setErrors(getFieldErrors(parsed.error.issues));
       toast.error("Please check the highlighted fields.");
       return;
     }
@@ -140,10 +101,12 @@ export function EventForm({
       }
 
       if (eventId) {
-        toast.success("Event details saved");
+        toast.success(
+          editStep === "media" ? "Event media saved" : "Event details saved",
+        );
       } else {
         toast.success("Event created");
-        router.push(routes.dashboard.events.section(result.data.id, "tickets"));
+        router.push(routes.dashboard.events.section(result.data.id, "media"));
       }
     } catch (submitError) {
       const message =
@@ -157,13 +120,13 @@ export function EventForm({
     }
   }
 
-  let submitLabel = "Create event";
+  let submitLabel = "Continue to media";
   if (pending && isEditing) submitLabel = "Saving…";
   else if (pending) submitLabel = "Creating…";
   else if (isEditing) submitLabel = `Save ${editStep ?? "event"}`;
 
   return (
-    <form ref={formRef} onSubmit={submit} noValidate className="space-y-4">
+    <form onSubmit={submit} noValidate className="space-y-4">
       {!isEditing && <EventSetupFlow currentStep={step} />}
       <div hidden={step !== "details"} className="space-y-4">
         <EventBasicFields values={values} errors={errors} />
@@ -172,13 +135,15 @@ export function EventForm({
         <input type="hidden" name="contactEmail" value={values.contactEmail} />
         <input type="hidden" name="contactPhone" value={values.contactPhone} />
       </div>
-      <div hidden={step !== "media"} className="space-y-4">
-        <EventMediaFields
-          values={values}
-          errors={errors}
-          onUploadPending={onUploadPending}
-        />
-      </div>
+      {isEditing && (
+        <div hidden={step !== "media"} className="space-y-4">
+          <EventMediaFields
+            values={values}
+            errors={errors}
+            onUploadPending={onUploadPending}
+          />
+        </div>
+      )}
       {error && (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
@@ -206,35 +171,11 @@ export function EventForm({
       ) : (
         <div className="flex flex-wrap justify-end gap-3">
           <Button variant="outline" asChild>
-            <Link
-              href={
-                eventId
-                  ? routes.dashboard.events.section(eventId, "overview")
-                  : routes.dashboard.home
-              }
-            >
-              Cancel
-            </Link>
+            <Link href={routes.dashboard.home}>Cancel</Link>
           </Button>
-          {!isEditing && step === "media" && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setStep("details")}
-              disabled={pending}
-            >
-              Back to details
-            </Button>
-          )}
-          {!isEditing && step === "details" ? (
-            <Button type="button" onClick={continueToMedia}>
-              Continue to media
-            </Button>
-          ) : (
-            <Button type="submit" loading={pending} disabled={mediaPending}>
-              {submitLabel}
-            </Button>
-          )}
+          <Button type="submit" loading={pending}>
+            {submitLabel}
+          </Button>
         </div>
       )}
     </form>

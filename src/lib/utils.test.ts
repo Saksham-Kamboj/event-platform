@@ -75,3 +75,28 @@ test("eventSchema validates dd-mm-yy and 12-hour AM/PM and normalizes for storag
     assert.equal(parsed.data.registrationEnd, "2026-12-31T23:59");
   }
 });
+
+test("eventSchema rejects past event dates", () => {
+  const parsed = eventSchema.safeParse({
+    name: "Past Event",
+    description: "An event scheduled in the past",
+    category: "Technology",
+    date: "10-10-2026",
+    startTime: "10:10 AM",
+    endTime: "10:10 PM",
+    mode: "OFFLINE",
+    venue: "Bengaluru",
+  });
+
+  assert.equal(parsed.success, false);
+  if (!parsed.success) {
+    assert.equal(
+      parsed.error.issues.some(
+        (issue) =>
+          issue.path[0] === "date" &&
+          issue.message === "Event date must be in the future",
+      ),
+      true,
+    );
+  }
+});

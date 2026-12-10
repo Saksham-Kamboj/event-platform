@@ -12,6 +12,7 @@ import { TicketCategoryModel } from "@/models/ticket-category";
 import { getOrganizationAccess } from "@/server/authz";
 import { notifyEventCancellation } from "@/server/services/event-cancellation";
 import { createEventWithDefaults } from "@/server/services/event-creation";
+import { getOwnedEventPublishReadiness } from "@/server/services/event-publish-readiness";
 import { revalidatePath } from "next/cache";
 
 /** Converts a local event date-time into its persisted India Standard Time instant. */
@@ -53,7 +54,8 @@ export async function createEvent(input: unknown) {
           slug,
           ticketQuantity: parsed.data.maxRegistrations ?? 100,
         });
-        revalidatePath(routes.dashboard.home);
+        revalidatePath(routes.dashboard.home, "layout");
+        revalidatePath(routes.dashboard.events.list);
         return {
           ok: true as const,
           data: { id: event.id, slug: event.slug },
@@ -265,6 +267,25 @@ export async function publishEvent(input: unknown) {
     return { ok: false as const, error: "Invalid event" };
   }
   await connectDB();
+  const readiness = await getOwnedEventPublishReadiness(
+    parsedEventId.data,
+    orgId,
+  );
+  if (!readiness) {
+    return {
+      ok: false as const,
+      error: "Event not found or cannot be published",
+    };
+  }
+  if (!readiness.ready) {
+    return {
+      ok: false as const,
+      error:
+        readiness.missing[0]?.message ??
+        "Complete all required fields before publishing.",
+    };
+  }
+
   const event = await EventModel.findOneAndUpdate(
     {
       _id: parsedEventId.data,

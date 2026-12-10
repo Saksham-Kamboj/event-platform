@@ -1,0 +1,292 @@
+import type { EventSection } from "@/lib/routes";
+import { EventModel } from "@/models/event";
+import { FormFieldModel } from "@/models/form-field";
+import { LandingPageModel } from "@/models/landing-page";
+import { TicketCategoryModel } from "@/models/ticket-category";
+
+export type PublishChecklistIssue = {
+  step: EventSection;
+  stepLabel: string;
+  message: string;
+};
+
+type ReadinessInput = {
+  event: {
+    name?: string | null;
+    category?: string | null;
+    description?: string | null;
+    date?: Date | null;
+    startTime?: string | null;
+    endTime?: string | null;
+    mode?: "ONLINE" | "OFFLINE" | string | null;
+    venue?: string | null;
+    meetingLink?: string | null;
+    organizerName?: string | null;
+    contactEmail?: string | null;
+    contactPhone?: string | null;
+    maxRegistrations?: number | null;
+    registrationCount?: number | null;
+    registrationStart?: Date | null;
+    registrationEnd?: Date | null;
+  };
+  tickets: {
+    quantity: number;
+    soldCount?: number | null;
+    isActive?: boolean | null;
+  }[];
+  fields: {
+    key: string;
+    type: string;
+    required: boolean;
+    options?: string[];
+  }[];
+  landingPage: {
+    sections?: {
+      type: string;
+      visible?: boolean;
+      data?: {
+        content?: string;
+        organizerName?: string;
+        email?: string;
+        phone?: string;
+      };
+    }[];
+  } | null;
+  now?: Date;
+};
+
+function getIstIsoDate(date: Date) {
+  return date.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
+function isValidHttpUrl(value: string | null | undefined) {
+  if (!value?.trim()) return false;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function evaluateEventPublishReadiness({
+  event,
+  tickets,
+  fields,
+  landingPage,
+  now = new Date(),
+}: ReadinessInput): {
+  ready: boolean;
+  missing: PublishChecklistIssue[];
+} {
+  const missing: PublishChecklistIssue[] = [];
+  const add = (step: EventSection, stepLabel: string, message: string) => {
+    missing.push({ step, stepLabel, message });
+  };
+
+  if ((event.name?.trim().length ?? 0) < 3) {
+    add("details", "Details", "Enter an event name (at least 3 characters).");
+  }
+  if ((event.category?.trim().length ?? 0) < 2) {
+    add("details", "Details", "Choose an event category.");
+  }
+  if ((event.description?.trim().length ?? 0) < 10) {
+    add(
+      "details",
+      "Details",
+      "Add an event description (at least 10 characters).",
+    );
+  }
+
+  const eventDate =
+    event.date instanceof Date && !Number.isNaN(event.date.getTime())
+      ? event.date
+      : null;
+  const startTime = event.startTime?.trim() ?? "";
+  const endTime = event.endTime?.trim() ?? "";
+  if (!eventDate || !startTime || !endTime || endTime <= startTime) {
+    add(
+      "details",
+      "Details",
+      "Set a valid event date, start time, and end time.",
+    );
+  } else {
+    const eventIsoDate = getIstIsoDate(eventDate);
+    const eventStartInstant = new Date(`${eventIsoDate}T${startTime}:00+05:30`);
+    if (
+      Number.isNaN(eventStartInstant.getTime()) ||
+      eventStartInstant.getTime() <= now.getTime()
+    ) {
+      add(
+        "details",
+        "Details",
+        "Event date and start time must be in the future.",
+      );
+    }
+  }
+
+  if (event.mode === "ONLINE" && !isValidHttpUrl(event.meetingLink)) {
+    add(
+      "details",
+      "Details",
+      "Add a valid online meeting link for this online event.",
+    );
+  }
+
+  if (
+    event.registrationEnd instanceof Date &&
+    !Number.isNaN(event.registrationEnd.getTime()) &&
+    event.registrationEnd.getTime() <= now.getTime()
+  ) {
+    add(
+      "media",
+      "Media",
+      "Registration close date and time must be in the future.",
+    );
+  }
+
+  if (
+    event.registrationStart instanceof Date &&
+    event.registrationEnd instanceof Date &&
+    event.registrationStart.getTime() >= event.registrationEnd.getTime()
+  ) {
+    add(
+      "media",
+      "Media",
+      "Registration close time must be after registration open time.",
+    );
+  }
+
+  const activeTickets = tickets.filter(
+    (ticket) => ticket.isActive !== false && ticket.quantity >= 1,
+  );
+  if (activeTickets.length === 0) {
+    add(
+      "tickets",
+      "Tickets",
+      "Add or enable at least one active ticket category.",
+    );
+  } else if (
+    !activeTickets.some((ticket) => ticket.quantity > (ticket.soldCount ?? 0))
+  ) {
+    add(
+      "tickets",
+      "Tickets",
+      "Increase ticket quantity on at least one active ticket category.",
+    );
+  }
+
+  if (
+    event.maxRegistrations !== undefined &&
+    event.maxRegistrations !== null &&
+    (event.registrationCount ?? 0) >= event.maxRegistrations
+  ) {
+    add(
+      "media",
+      "Media",
+      "Increase maximum registrations above current registrations.",
+    );
+  }
+
+  const fieldMap = new Map(fields.map((field) => [field.key, field]));
+  const hasMandatoryBaseFields = (["name", "email", "phone"] as const).every(
+    (key) => fieldMap.get(key)?.required === true,
+  );
+  if (fields.length < 3 || !hasMandatoryBaseFields) {
+    add(
+      "form",
+      "Registration form",
+      "Required attendee fields (name, email, phone) must stay enabled.",
+    );
+  }
+  const hasEmptyOptionField = fields.some(
+    (field) =>
+      ["select", "radio", "checkbox"].includes(field.type) &&
+      (field.options?.length ?? 0) === 0,
+  );
+  if (hasEmptyOptionField) {
+    add(
+      "form",
+      "Registration form",
+      "Add at least one option to every choice field.",
+    );
+  }
+
+  const sections = landingPage?.sections ?? [];
+  if (!sections.some((section) => section.visible !== false)) {
+    add(
+      "builder",
+      "Landing page",
+      "Keep at least one visible section on the landing page.",
+    );
+  }
+
+  const contactSection = sections.find((section) => section.type === "contact");
+  const hasOrganizerName = Boolean(
+    contactSection?.data?.organizerName?.trim() || event.organizerName?.trim(),
+  );
+  const hasContactInfo = Boolean(
+    contactSection?.data?.email?.trim() ||
+      contactSection?.data?.phone?.trim() ||
+      event.contactEmail?.trim() ||
+      event.contactPhone?.trim(),
+  );
+  if (!hasOrganizerName) {
+    add(
+      "builder",
+      "Landing page",
+      "Add an organizer name in the Organizer & contact section.",
+    );
+  }
+  if (!hasContactInfo) {
+    add(
+      "builder",
+      "Landing page",
+      "Add a contact email or phone in the Organizer & contact section.",
+    );
+  }
+
+  if (event.mode === "OFFLINE") {
+    const venueSection = sections.find((section) => section.type === "venue");
+    const hasVenue = Boolean(
+      venueSection?.data?.content?.trim() || event.venue?.trim(),
+    );
+    if (!hasVenue) {
+      add(
+        "builder",
+        "Landing page",
+        "Add venue details in the Venue details section for this in-person event.",
+      );
+    }
+  }
+
+  return { ready: missing.length === 0, missing };
+}
+
+export async function getOwnedEventPublishReadiness(
+  eventId: string,
+  organizationId: string,
+) {
+  const event = await EventModel.findOne({ _id: eventId, organizationId }).lean();
+  if (!event) return null;
+
+  const [tickets, fields, landingPage] = await Promise.all([
+    TicketCategoryModel.find({ eventId: event._id })
+      .select("quantity soldCount isActive")
+      .lean(),
+    FormFieldModel.find({ eventId: event._id })
+      .select("key type required options")
+      .lean(),
+    LandingPageModel.findOne({ eventId: event._id }).lean(),
+  ]);
+
+  return {
+    event,
+    ...evaluateEventPublishReadiness({
+      event,
+      tickets,
+      fields,
+      landingPage,
+    }),
+  };
+}
