@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { CalendarDatePicker } from "@/components/forms/calendar-date-picker";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +15,7 @@ import {
   DropdownMenuPickerValue,
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
+import { parseDisplayDateToIso } from "@/lib/utils";
 import {
   registrationFileMimeTypes,
   type RegistrationField,
@@ -221,6 +223,7 @@ function StandardFieldControl({
 /** Renders the registration field input component. */
 export function RegistrationFieldInput({ field, error }: Readonly<Props>) {
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
+  const [dateValue, setDateValue] = useState("");
   const inputId = `registration-${field.key}`;
   const errorId = `${inputId}-error`;
 
@@ -290,6 +293,32 @@ export function RegistrationFieldInput({ field, error }: Readonly<Props>) {
         <p className="text-xs text-muted-foreground">
           PDF, JPG, PNG or WebP · 5 MB total across all uploads
         </p>
+        {error && (
+          <p id={errorId} role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  if (field.type === "date") {
+    return (
+      <div className="min-w-0 space-y-1.5">
+        <Label htmlFor={inputId}>{fieldLabel}</Label>
+        <CalendarDatePicker
+          id={inputId}
+          value={dateValue}
+          onValueChange={setDateValue}
+          required={field.required}
+          ariaInvalid={Boolean(error)}
+          ariaDescribedBy={error ? errorId : undefined}
+        />
+        <input
+          type="hidden"
+          name={field.key}
+          value={parseDisplayDateToIso(dateValue) ?? ""}
+        />
         {error && (
           <p id={errorId} role="alert" className="text-sm text-destructive">
             {error}

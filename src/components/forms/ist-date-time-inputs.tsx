@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
+import { CalendarDatePicker } from "@/components/forms/calendar-date-picker";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenuPicker,
@@ -73,31 +74,6 @@ function toInitialDateTimeParts(value?: string): {
   return { date: "", time: "", period: "AM" };
 }
 
-/** Converts or formats date typing for its consumer. */
-function formatDateTyping(nextValue: string, previousValue: string) {
-  const isoPaste = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nextValue.trim());
-  if (isoPaste) {
-    return `${isoPaste[3]}-${isoPaste[2]}-${isoPaste[1]}`;
-  }
-
-  const slashPaste = /^(\d{2})\/(\d{2})\/(\d{2}|\d{4})$/.exec(nextValue.trim());
-  if (slashPaste) {
-    const year =
-      slashPaste[3].length === 2 ? `20${slashPaste[3]}` : slashPaste[3];
-    return `${slashPaste[1]}-${slashPaste[2]}-${year}`;
-  }
-
-  const digits = nextValue.replace(/\D/g, "").slice(0, 8);
-  const isDeleting = nextValue.length < previousValue.length;
-  if (isDeleting) {
-    return nextValue.replace(/[^\d-]/g, "").slice(0, 10);
-  }
-
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 4) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
-  return `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
-}
-
 /** Converts or formats time typing for its consumer. */
 function formatTimeTyping(nextValue: string, previousValue: string) {
   const digits = nextValue.replace(/\D/g, "").slice(0, 4);
@@ -163,19 +139,14 @@ export function IstDateInput({
 
   return (
     <>
-      <Input
+      <CalendarDatePicker
         id={id}
-        type="text"
-        inputMode="numeric"
         placeholder="dd-mm-yyyy"
-        maxLength={10}
         required={required}
         value={dateText}
-        className="tabular-nums"
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
-        onChange={(event) => {
-          const next = formatDateTyping(event.currentTarget.value, dateText);
+        onValueChange={(next) => {
           setDateText(next);
           onValueChange?.(next.trim());
         }}
@@ -262,19 +233,13 @@ export function IstDateTimeInput({
 
   return (
     <div className="flex items-center gap-2">
-      <Input
+      <CalendarDatePicker
         id={id}
-        type="text"
-        inputMode="numeric"
         placeholder="dd-mm-yyyy"
-        maxLength={10}
         value={dateText}
-        className="min-w-0 flex-1 tabular-nums"
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
-        onChange={(event) =>
-          setDateText(formatDateTyping(event.currentTarget.value, dateText))
-        }
+        onValueChange={setDateText}
       />
       <Input
         type="text"
