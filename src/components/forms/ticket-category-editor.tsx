@@ -68,10 +68,12 @@ const emptyCategory: Omit<
   quantity: "100",
 };
 
+/** Converts the numeric category quantity to the editable string input value. */
 function toDraft(category: TicketCategory): TicketCategoryDraft {
   return { ...category, quantity: String(category.quantity) };
 }
 
+/** Renders and manages ticket categories, including edits and status confirmations. */
 export function TicketCategoryEditor({
   eventId,
   backHref,
@@ -92,6 +94,7 @@ export function TicketCategoryEditor({
     Record<string, Partial<Record<TicketField, string>>>
   >({});
 
+  /** Clears one field's validation message after that value changes. */
   function clearFieldError(categoryId: string, field: TicketField) {
     setFieldErrors((current) => {
       const nextErrors = { ...current[categoryId] };
@@ -100,6 +103,7 @@ export function TicketCategoryEditor({
     });
   }
 
+  /** Updates a category draft and clears its stale field and form errors. */
   function updateCategory(id: string, key: TicketField, value: string) {
     setCategories((current) =>
       current.map((category) =>
@@ -110,6 +114,7 @@ export function TicketCategoryEditor({
     setError("");
   }
 
+  /** Validates and persists a category, then updates the matching local draft. */
   async function saveCategory(
     category: Omit<
       TicketCategoryDraft,
@@ -178,6 +183,7 @@ export function TicketCategoryEditor({
     }
   }
 
+  /** Deletes an empty category and removes it from the editor after success. */
   async function handleDeleteCategory(categoryId: string) {
     setError("");
     setPending(`delete:${categoryId}`);
@@ -205,6 +211,7 @@ export function TicketCategoryEditor({
     }
   }
 
+  /** Archives or restores a category and synchronizes the returned server state. */
   async function handleSetCategoryActive(
     categoryId: string,
     isActive: boolean,

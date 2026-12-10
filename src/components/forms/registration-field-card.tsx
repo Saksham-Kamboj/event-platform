@@ -43,14 +43,17 @@ type Props = {
   onRemove: (key: string) => void;
 };
 
+/** Identifies attendee fields that are always present and cannot be removed. */
 function isDefaultField(key: string) {
   return ["name", "email", "phone"].includes(key);
 }
 
+/** Checks whether a field type needs configurable choice options. */
 function isChoiceType(type: RegistrationFieldType) {
   return ["select", "radio", "checkbox"].includes(type);
 }
 
+/** Renders one editable registration field and its type-specific validation controls. */
 export function RegistrationFieldCard({
   field,
   index,
@@ -70,6 +73,7 @@ export function RegistrationFieldCard({
   const minLengthErrorId = `${labelId}-min-length-error`;
   const maxLengthErrorId = `${labelId}-max-length-error`;
 
+  /** Updates one numeric validation constraint while preserving the other constraints. */
   function updateValidation(
     key: keyof RegistrationField["validation"],
     value: string,
@@ -84,6 +88,7 @@ export function RegistrationFieldCard({
     });
   }
 
+  /** Changes the field type and resets or preserves only compatible settings. */
   function updateType(type: RegistrationFieldType) {
     const isChoice = isChoiceType(type);
     onChange({
