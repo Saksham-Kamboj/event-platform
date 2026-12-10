@@ -1,51 +1,133 @@
-# Event Setup Progress Plan
+# Implementation Plans
 
-## Goal
+## Plan 01 — Pre-Publish Review
 
-Show a checkmark on an event setup step only after that step has been saved successfully. Keep the existing page layout, active-step styling, and unrestricted navigation unchanged.
+### Goal
 
-## Scope
+Require an organizer to explicitly review the current event setup before publishing. Opening the Review page alone does not count as a completed review.
 
-- Update progress indicators only.
-- Keep every step and sidebar navigation link accessible at any time.
-- Do not add pending/error indicators, draft persistence, discard controls, or navigation locks.
-- Keep the sidebar visuals unchanged.
+### Behavior
 
-## How completion will work
+- Add an explicit **Mark review complete** action on the Review page.
+- The server verifies event ownership and existing publish-readiness checks before recording the review.
+- A successful review records the reviewer and review time.
+- Saving any setup step after review makes that review stale; the organizer must review again before publishing.
+- The publish server action rejects publishing when setup is incomplete or the review is stale.
+- All pages and navigation links remain accessible; only the publish operation depends on review completion.
 
-- **Details:** mark complete after event creation succeeds or Details saves successfully.
-- **Media:** mark complete after Media saves successfully.
-- **Tickets:** mark complete after a ticket category is successfully added, saved, archived, restored, or deleted.
-- **Registration form:** mark complete after the registration form saves successfully.
-- **Landing page:** mark complete after the landing page saves successfully.
-- **Review:** derive completion from the existing publish-readiness checks.
-- **Publish:** derive completion from the event's persisted publication status.
+### Database impact
 
-The currently open step remains highlighted independently of its saved status. A step without a saved completion status keeps its existing number; a completed step shows the checkmark.
+Use the existing Event document. Store the current setup revision and the revision that was reviewed, along with reviewer and timestamp. Every successful setup save increments the setup revision. Review is current when the reviewed revision matches the current setup revision.
 
-## Database change
+No new collection or destructive migration is planned. Existing events have no review history, so they require a fresh review before their next publish.
 
-Add an optional `setupProgress` field to the existing Event document with saved flags for Details, Media, Tickets, Registration form, and Landing page. Successful server save actions update the matching flag. Review and Publish continue to use readiness and event status, so they do not need save flags.
+### Acceptance criteria
 
-This uses the existing event collection; it does not add a collection. New events start with the appropriate initial flags, including Details complete after successful creation. Default ticket, form, and landing-page records created with the event will not by themselves count as user-saved steps.
+- Visiting Review does not mark it complete.
+- An explicit successful review records the current setup revision.
+- Any later setup save invalidates the previous review.
+- The publish server action blocks an incomplete or stale review.
+- Navigation to every setup page remains available.
 
-### Existing events
+## Plan 02 — Setup Step Completion Status
 
-Existing event documents will not have `setupProgress`. Until a step is explicitly saved after this change, its initial indicator will be derived from the currently persisted data and existing readiness rules. No destructive migration is planned. This cannot reconstruct whether an organizer explicitly clicked Save in the past, because the application has not stored that history.
+### Goal
 
-## Implementation sequence
+Keep each setup step in one of two statuses: `pending` or `completed`. Show the existing checkmark only for `completed`; keep the normal step number/style for `pending`.
 
-1. Add the optional progress field to the Event model and initialize it for newly created events.
-2. Update the successful save actions to persist the corresponding step flag.
-3. Add an organization-scoped server action that returns saved progress for an event.
-4. Update the event progress component to load saved progress and show checks from that data, not from step order.
-5. Refresh the progress display after successful saves. Leave navigation links and sidebar behavior unchanged.
-6. Run lint and TypeScript checks; report any existing unrelated errors separately.
+### Scope
 
-## Acceptance criteria
+Apply these statuses only to the step progress shown on event setup pages. Do not add status icons, labels, or other progress changes to the sidebar.
 
-- Navigating to a later step never marks earlier steps complete by itself.
-- A successful save marks only the corresponding step complete, and the check remains after refresh.
-- Failed saves do not newly mark a step complete.
-- Existing saved completion remains visible while the organizer visits other steps.
-- All step links and sidebar navigation continue to work without locks.
+### Steps and completion rules
+
+- **Details:** completed after event creation or a successful Details save.
+- **Media:** completed after a successful Media save.
+- **Tickets:** completed after a successful ticket category save, add, archive, restore, or delete.
+- **Registration form:** completed after a successful form save.
+- **Landing page:** completed after a successful landing page save.
+- **Review:** completed only when Plan 01's review is current and readiness passes.
+- **Publish:** completed when the event has been published.
+
+Opening a page or moving forward in the flow does not complete a step. A failed save does not newly complete it. A previously completed step stays completed while the user navigates; successful changes update its saved status.
+
+### Database impact
+
+Store step completion flags in the existing Event document and update them from successful server save actions. Initialize new events with Details completed after creation and other user-editable setup steps pending, even when default records are created automatically.
+
+For existing events without saved progress metadata, initialize status from their currently persisted data/readiness when first read or saved. Past explicit-save history cannot be reconstructed because it was not tracked.
+
+No new collection or destructive migration is planned. The Review step uses Plan 01's reviewed revision instead of a separate duplicate flag.
+
+### Implementation sequence
+
+1. Add optional step-status fields to the Event model and initialize them for new events.
+2. Set the matching step to `completed` only after a successful save action.
+3. Return the persisted statuses from an organization-scoped server action.
+4. Render a checkmark only for `completed`; keep pending steps in their normal numbered style.
+5. Refresh progress after successful saves, review, and publish.
+6. Keep page layout, active-step styling, sidebar behavior, and unrestricted navigation unchanged. Progress status appears only in the page step progress.
+
+### Acceptance criteria
+
+- Steps do not become checked just because the user navigates past them.
+- Successful saves persist completion across navigation and refresh.
+- Failed saves do not newly complete a step.
+- Pending steps retain the existing appearance and number.
+- Completed steps show the checkmark.
+- The sidebar remains unchanged; no step status is shown there.
+- No page or setup navigation link is locked.
+
+## Plan 03 — Shared Progress State Across Event Pages
+
+### Goal
+
+Keep the setup progress visible and responsive while moving between an event's pages, without reloading progress data on every page change.
+
+### Approach
+
+- Use a shared layout for the dynamic event workspace (`/dashboard/events/[eventId]`), not the parent events layout that also wraps the event list and create-event page.
+- Load the event's persisted step statuses when its workspace opens and keep them in a shared client provider mounted by that layout.
+- Determine the active step from the current route while preserving the same provider and progress component across nested page navigation.
+- After a successful save, update the shared status from the save result (or a targeted status refresh). Do not fetch statuses just because the user changed pages.
+- When the selected event changes, load that event's statuses once.
+- Keep the sidebar unchanged and keep every page link available.
+
+### Acceptance criteria
+
+- Progress does not flash back to numbered pending steps during navigation between pages of the same event.
+- Switching between the event's pages does not trigger a full progress-status fetch each time.
+- Successful saves update the visible progress promptly.
+- Opening a different event loads its own progress.
+- The sidebar and navigation access remain unchanged.
+
+## Plan 04 — Block Saving Forms with Missing Required Fields
+
+### Goal
+
+Do not save a form when any required field is empty or invalid. This should apply to all relevant forms, not only event setup.
+
+### Behavior
+
+- Validate required fields before starting a save request.
+- Keep the user on the current form and show a clear error beside each missing or invalid field.
+- Do not call the persistence action when client validation fails.
+- Validate again in the server action before writing to the database; client-side validation alone is not sufficient.
+- Leave optional fields optional.
+- Mark a setup step completed only after server validation passes and the save succeeds.
+
+### Implementation sequence
+
+1. Review all forms and identify required fields from their schemas and product rules.
+2. Make client validation and required indicators match those rules.
+3. Ensure each server action rejects missing/invalid required values before any database write.
+4. Return field-level errors so the form can show which values need attention.
+5. Verify that invalid submissions do not modify stored data or mark setup progress completed.
+
+### Acceptance criteria
+
+- A form with a missing required value cannot be saved.
+- The missing field is identified clearly and remains editable.
+- Server-side validation rejects the same invalid submission even if browser validation is bypassed.
+- Optional fields do not block saving.
+- Failed validation leaves saved data and progress status unchanged.
