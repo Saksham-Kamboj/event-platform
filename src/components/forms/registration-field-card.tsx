@@ -112,7 +112,7 @@ export function RegistrationFieldCard({
 
   return (
     <Card>
-      <CardHeader className="flex-row items-center justify-between gap-3">
+      <CardHeader className="flex flex-row items-center justify-between gap-3">
         <div className="min-w-0">
           <CardTitle className="truncate">
             {field.label || `Field ${index + 1}`}

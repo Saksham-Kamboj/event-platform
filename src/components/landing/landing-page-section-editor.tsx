@@ -62,7 +62,9 @@ export function LandingPageSectionEditor({
     }),
   );
   const availableTypes = landingSectionTypes.filter(
-    (type) => !sections.some((section) => section.type === type),
+    (type) =>
+      type !== "schedule" &&
+      !sections.some((section) => section.type === type),
   );
 
   /** Adds a new landing-page section of the selected type. */

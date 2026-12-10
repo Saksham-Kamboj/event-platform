@@ -15,7 +15,7 @@ export default async function FormPage({
   if (!form) notFound();
 
   return (
-    <EventSetupFlow eventId={eventId} currentStep="form">
+    <EventSetupFlow eventId={eventId} currentStep="form" hideFooter>
       <div className="mt-4">
         <RegistrationFormBuilder
           eventId={form.eventId}

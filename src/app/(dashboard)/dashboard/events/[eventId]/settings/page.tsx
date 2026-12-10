@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
+import { EventStepHeader } from "@/components/dashboard/event-step-header";
 import { ShareEventLinkCard } from "@/components/dashboard/share-event-link-card";
 import { DeleteEventButton } from "@/components/forms/delete-event-button";
 import { EventPublishingControls } from "@/components/forms/event-publishing-controls";
@@ -72,22 +72,17 @@ export default async function SettingsPage({
   return (
     <EventSetupFlow eventId={eventId} currentStep="publish">
       <div className="mt-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <BackIconLink
-              href={routes.dashboard.events.section(eventId, "overview")}
-              label={`Back to ${event.name}`}
-            />
-            <div>
-              <h1 className="text-3xl font-bold">Event settings</h1>
-              <p className="text-sm text-muted-foreground">
-                Control event availability and share the public registration
-                link.
-              </p>
-            </div>
-          </div>
-          <Badge variant={getStatusVariant(event.status)}>{event.status}</Badge>
-        </div>
+        <EventStepHeader
+          backHref={routes.dashboard.events.section(eventId, "overview")}
+          backLabel={`Back to ${event.name}`}
+          title="Event settings"
+          description="Control event availability and share the public registration link."
+          actions={
+            <Badge variant={getStatusVariant(event.status)}>
+              {event.status}
+            </Badge>
+          }
+        />
 
         <div className="grid gap-4">
           <Card>

@@ -96,20 +96,14 @@ function makeAdapter(
     },
     /** Creates the landing page record or value required by this feature. */
     async createLandingPage(
-      event: {
-        _id: unknown;
-        name: string;
-        description: string;
-        venue?: string;
-        bannerUrl?: string;
-      },
+      event: { _id: unknown },
       activeSession: ClientSession | null,
     ) {
       await LandingPageModel.create(
         [
           {
             eventId: event._id,
-            ...createDefaultLandingPage(event),
+            ...createDefaultLandingPage(),
           },
         ],
         activeSession ? { session: activeSession } : {},

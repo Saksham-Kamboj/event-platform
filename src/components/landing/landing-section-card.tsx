@@ -57,7 +57,7 @@ export function LandingSectionCard({
       }}
       className={isDragging ? "relative z-10 opacity-80" : undefined}
     >
-      <CardHeader className="flex-row items-center justify-between gap-3">
+      <CardHeader className="flex flex-row items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <Button
             ref={setActivatorNodeRef}

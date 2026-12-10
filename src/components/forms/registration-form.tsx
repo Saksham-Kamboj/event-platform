@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, type SubmitEvent } from "react";
+import { useState, useTransition, type SubmitEvent } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -39,40 +39,41 @@ export function RegistrationForm({
   fields,
   preview = false,
 }: Readonly<Props>) {
-  const action = registerParticipant.bind(null, slug);
-  const [state, formAction, pending] = useActionState(action, { error: "" });
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  /** Validates the before submit input against its declared constraints. */
-  function validateBeforeSubmit(event: SubmitEvent<HTMLFormElement>) {
-    if (preview) {
-      event.preventDefault();
-      return;
-    }
+  /** Validates the registration submission and submits without resetting form inputs on error. */
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (preview) return;
+
     const formData = new FormData(event.currentTarget);
     const parsed = createRegistrationSchema(fields).safeParse(
       getRegistrationFormValues(formData, fields),
     );
-    if (parsed.success) {
-      setFieldErrors({});
+    if (!parsed.success) {
+      const nextErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? "");
+        if (key && !nextErrors[key]) nextErrors[key] = issue.message;
+      }
+      setFieldErrors(nextErrors);
       return;
     }
 
-    event.preventDefault();
-    const nextErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
-      const key = String(issue.path[0] ?? "");
-      if (key && !nextErrors[key]) nextErrors[key] = issue.message;
-    }
-    setFieldErrors(nextErrors);
+    setFieldErrors({});
+    setError("");
+    startTransition(async () => {
+      const result = await registerParticipant(slug, { error: "" }, formData);
+      if (result?.error) {
+        setError(result.error);
+      }
+    });
   }
 
   return (
-    <form
-      action={formAction}
-      onSubmit={validateBeforeSubmit}
-      className="space-y-4"
-    >
+    <form onSubmit={handleSubmit} className="space-y-4">
       {fields.map((field) => (
         <RegistrationFieldInput
           key={field.key}
@@ -116,9 +117,9 @@ export function RegistrationForm({
           </DropdownMenuPickerContent>
         </DropdownMenuPicker>
       </div>
-      {state.error && (
+      {error && (
         <Alert variant="destructive">
-          <AlertDescription>{state.error}</AlertDescription>
+          <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
       <div className="space-y-2 pt-2">

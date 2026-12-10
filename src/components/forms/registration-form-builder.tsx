@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { RegistrationFieldCard } from "@/components/forms/registration-field-card";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
+import { EventStepHeader } from "@/components/dashboard/event-step-header";
+import { EventSetupFooter } from "@/components/forms/event-setup-flow";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -157,20 +158,19 @@ export function RegistrationFormBuilder({
   return (
     <div className="space-y-4">
       <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <BackIconLink href={backHref} label={backLabel} />
-            <h1 className="text-3xl font-bold">Registration form</h1>
-          </div>
-          <DialogTrigger asChild>
-            <Button type="button" disabled={fields.length >= 30}>
-              Add attendee field
-            </Button>
-          </DialogTrigger>
-        </div>
-        <p className="text-muted-foreground">
-          Define the information you want to collect from attendees.
-        </p>
+        <EventStepHeader
+          backHref={backHref}
+          backLabel={backLabel}
+          title="Registration form"
+          description="Define the information you want to collect from attendees."
+          actions={
+            <DialogTrigger asChild>
+              <Button type="button" disabled={fields.length >= 30}>
+                Add attendee field
+              </Button>
+            </DialogTrigger>
+          }
+        />
         <Card>
           <CardHeader>
             <CardTitle>Attendee fields</CardTitle>
@@ -265,11 +265,15 @@ export function RegistrationFormBuilder({
           <AlertDescription>{saveError}</AlertDescription>
         </Alert>
       )}
-      <div className="flex justify-end">
-        <Button type="button" loading={saving} onClick={save}>
-          Save registration form
-        </Button>
-      </div>
+      <EventSetupFooter
+        eventId={eventId}
+        currentStep="form"
+        actions={
+          <Button type="button" loading={saving} onClick={save}>
+            Save registration form
+          </Button>
+        }
+      />
     </div>
   );
 }

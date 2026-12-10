@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   CalendarDays,
+  Clock,
   ExternalLink,
   MapPin,
   Users,
@@ -10,6 +11,7 @@ import {
 import type { CSSProperties, ReactNode } from "react";
 import { LandingSectionContent } from "@/components/landing/landing-section-content";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { routes } from "@/lib/routes";
 import { formatDate, formatTime } from "@/lib/utils";
 import type {
@@ -61,7 +63,7 @@ export function LandingPageRenderer({
     "--landing-primary-foreground": getContrastColor(theme.primary),
     fontFamily: fontFamilies[theme.font],
   };
-  const heroImage = landingPage.heroImageUrl || event.bannerUrl;
+  const heroImage = event.bannerUrl || landingPage.heroImageUrl;
 
   return (
     <main className="min-h-screen bg-background text-foreground" style={style}>
@@ -109,6 +111,7 @@ export function LandingPageRenderer({
                 src={heroImage}
                 alt=""
                 fill
+                sizes="100vw"
                 preload
                 loading="eager"
                 unoptimized
@@ -145,6 +148,7 @@ export function LandingPageRenderer({
                   src={heroImage}
                   alt={`${event.name} cover`}
                   fill
+                  sizes="(min-width: 768px) 50vw, 100vw"
                   preload
                   loading="eager"
                   unoptimized
@@ -160,9 +164,68 @@ export function LandingPageRenderer({
       <div
         className={`mx-auto grid max-w-6xl px-4 ${preview ? "gap-4 py-6" : "gap-6 py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8"}`}
       >
-        <div className="space-y-4">
+        <div className="space-y-8">
+          <Card
+            aria-labelledby="landing-event-timing-title"
+            className="[--card-spacing:--spacing(5)]"
+          >
+            <CardHeader className="border-b">
+              <CardTitle id="landing-event-timing-title" className="text-base">
+                Event date &amp; timing
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-3">
+              <div className="flex items-start gap-2.5">
+                <CalendarDays
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-(--landing-primary)"
+                />
+                <div className="space-y-0.5">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Date
+                  </p>
+                  <p className="text-sm font-medium">
+                    {formatDate(event.date)}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <Clock
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-(--landing-primary)"
+                />
+                <div className="space-y-0.5">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Time
+                  </p>
+                  <p className="text-sm font-medium">
+                    {formatTime(event.startTime)} – {formatTime(event.endTime)}{" "}
+                    IST
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <MapPin
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-(--landing-primary)"
+                />
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {event.mode === "ONLINE" ? "Format" : "Location"}
+                  </p>
+                  <p className="text-sm font-medium wrap-break-word">
+                    {event.mode === "ONLINE"
+                      ? "Online event"
+                      : event.venue || "Venue to be announced"}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
           {landingPage.sections
-            .filter((section) => section.visible)
+            .filter(
+              (section) => section.visible && section.type !== "schedule",
+            )
             .map((section) => (
               <LandingSectionContent key={section.id} section={section} />
             ))}
@@ -184,6 +247,7 @@ export function LandingPageRenderer({
                       src={url}
                       alt={`${event.name} gallery image ${index + 1}`}
                       fill
+                      sizes="(min-width: 640px) 33vw, 50vw"
                       unoptimized
                       className="object-cover"
                     />
@@ -233,12 +297,12 @@ function HeroDetails({
       <h1
         className={`${titleSpacing} max-w-3xl font-bold leading-tight ${titleSize}`}
       >
-        {landingPage.headline}
+        {landingPage.headline || event.name}
       </h1>
       <p
         className={`${descriptionSpacing} line-clamp-2 max-w-2xl text-lg leading-8 ${editorial ? "text-muted-foreground" : "text-white/85"}`}
       >
-        {landingPage.subheading}
+        {landingPage.subheading || event.description}
       </p>
       <div
         className={`${detailsSpacing} flex flex-wrap gap-4 text-sm ${editorial ? "text-muted-foreground" : "text-white/85"}`}

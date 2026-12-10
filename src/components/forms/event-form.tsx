@@ -8,7 +8,7 @@ import { createEvent, updateEvent } from "@/server/actions/events";
 import { EventBasicFields } from "@/components/forms/event-basic-fields";
 import { EventContactFields } from "@/components/forms/event-contact-fields";
 import { EventMediaFields } from "@/components/forms/event-media-fields";
-import { EventSetupFlow } from "@/components/forms/event-setup-flow";
+import { EventSetupFlow, EventSetupFooter } from "@/components/forms/event-setup-flow";
 import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
 import {
   emptyEventFormValues,
@@ -182,38 +182,59 @@ export function EventForm({
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-      <div className="flex flex-wrap justify-end gap-3">
-        <Button variant="outline" asChild>
-          <Link
-            href={
-              eventId
-                ? routes.dashboard.events.section(eventId, "overview")
-                : routes.dashboard.home
-            }
-          >
-            Cancel
-          </Link>
-        </Button>
-        {!isEditing && step === "media" && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setStep("details")}
-            disabled={pending}
-          >
-            Back to details
+      {isEditing && eventId && editStep ? (
+        <EventSetupFooter
+          eventId={eventId}
+          currentStep={editStep}
+          actions={
+            <>
+              <Button variant="outline" asChild>
+                <Link
+                  href={routes.dashboard.events.section(eventId, "overview")}
+                >
+                  Cancel
+                </Link>
+              </Button>
+              <Button type="submit" loading={pending} disabled={mediaPending}>
+                {submitLabel}
+              </Button>
+            </>
+          }
+        />
+      ) : (
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button variant="outline" asChild>
+            <Link
+              href={
+                eventId
+                  ? routes.dashboard.events.section(eventId, "overview")
+                  : routes.dashboard.home
+              }
+            >
+              Cancel
+            </Link>
           </Button>
-        )}
-        {!isEditing && step === "details" ? (
-          <Button type="button" onClick={continueToMedia}>
-            Continue to media
-          </Button>
-        ) : (
-          <Button type="submit" loading={pending} disabled={mediaPending}>
-            {submitLabel}
-          </Button>
-        )}
-      </div>
+          {!isEditing && step === "media" && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setStep("details")}
+              disabled={pending}
+            >
+              Back to details
+            </Button>
+          )}
+          {!isEditing && step === "details" ? (
+            <Button type="button" onClick={continueToMedia}>
+              Continue to media
+            </Button>
+          ) : (
+            <Button type="submit" loading={pending} disabled={mediaPending}>
+              {submitLabel}
+            </Button>
+          )}
+        </div>
+      )}
     </form>
   );
 }

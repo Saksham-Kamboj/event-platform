@@ -71,8 +71,8 @@ export const landingPageSchema = z
         .regex(/^#[\da-f]{6}$/i, "Choose a valid six-digit color"),
       font: landingFontSchema,
     }),
-    headline: z.string().trim().min(1, "Enter a page headline").max(120),
-    subheading: z.string().trim().max(600),
+    headline: z.string().trim().max(120).optional().default(""),
+    subheading: z.string().trim().max(600).optional().default(""),
     heroImageUrl: optionalWebUrl,
     sections: z.array(landingSectionSchema).min(1).max(7),
   })

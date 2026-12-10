@@ -13,7 +13,7 @@ export default async function BuilderPage({
   const data = await getOwnedLandingPage(eventId);
   if (!data) notFound();
   return (
-    <EventSetupFlow eventId={eventId} currentStep="landing">
+    <EventSetupFlow eventId={eventId} currentStep="landing" hideFooter>
       <div className="mt-4">
         <LandingPageBuilder
           eventId={data.eventId}

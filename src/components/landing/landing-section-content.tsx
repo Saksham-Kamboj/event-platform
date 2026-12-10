@@ -54,10 +54,29 @@ function getMapEmbedUrl(linkUrl: string, fallbackQuery?: string) {
 }
 
 /** Renders the section image component. */
-function SectionImage({ src, alt }: Readonly<{ src: string; alt: string }>) {
+function SectionImage({
+  src,
+  alt,
+  className = "w-full",
+  sizes = "(min-width: 1024px) 672px, 100vw",
+}: Readonly<{
+  src: string;
+  alt: string;
+  className?: string;
+  sizes?: string;
+}>) {
   return (
-    <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
-      <Image src={src} alt={alt} fill unoptimized className="object-cover" />
+    <div
+      className={`relative aspect-video overflow-hidden rounded-md bg-muted ${className}`}
+    >
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        unoptimized
+        className="object-cover"
+      />
     </div>
   );
 }
@@ -100,7 +119,11 @@ function ItemList({ section }: Readonly<Props>) {
         <Card key={`${item.title}-${index}`}>
           <CardContent className="space-y-3 p-4">
             {item.imageUrl && (
-              <SectionImage src={item.imageUrl} alt={item.title} />
+              <SectionImage
+                src={item.imageUrl}
+                alt={item.title}
+                sizes="(min-width: 640px) 50vw, 100vw"
+              />
             )}
             <div>
               <h3 className="font-semibold">{item.title}</h3>
@@ -140,16 +163,25 @@ export function LandingSectionContent({ section }: Readonly<Props>) {
         {data.title || landingSectionLabels[type]}
       </h2>
       <div className="mt-4 space-y-4">
-        {(type === "about" || type === "venue") && data.imageUrl && (
-          <SectionImage
-            src={data.imageUrl}
-            alt={data.title || eventTitle(type)}
-          />
-        )}
         {type === "about" && (
-          <p className="whitespace-pre-line text-base leading-8 text-muted-foreground">
-            {data.content}
-          </p>
+          <div
+            className={
+              data.imageUrl
+                ? "grid items-start gap-6 md:grid-cols-2"
+                : undefined
+            }
+          >
+            {data.imageUrl && (
+              <SectionImage
+                src={data.imageUrl}
+                alt={data.title || eventTitle(type)}
+                sizes="(min-width: 768px) 50vw, 100vw"
+              />
+            )}
+            <p className="whitespace-pre-line text-base leading-8 text-muted-foreground">
+              {data.content}
+            </p>
+          </div>
         )}
         {type === "schedule" && <ItemList section={section} />}
         {type === "speakers" && <ItemList section={section} />}
@@ -157,19 +189,38 @@ export function LandingSectionContent({ section }: Readonly<Props>) {
         {type === "faq" && <ItemList section={section} />}
         {type === "venue" && (
           <>
-            <p className="whitespace-pre-line text-base leading-8 text-muted-foreground">
-              {data.content}
-            </p>
-            {data.linkUrl && (
-              <div className="overflow-hidden rounded-md border border-border bg-muted">
-                <iframe
-                  title={data.title ? `${data.title} map` : "Venue map"}
-                  src={getMapEmbedUrl(data.linkUrl, data.content)}
-                  className="h-72 w-full border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
+            {data.content && (
+              <p className="whitespace-pre-line text-base leading-8 text-muted-foreground">
+                {data.content}
+              </p>
+            )}
+            {(data.imageUrl || data.linkUrl) && (
+              <div
+                className={
+                  data.imageUrl && data.linkUrl
+                    ? "grid gap-4 md:grid-cols-2"
+                    : undefined
+                }
+              >
+                {data.imageUrl && (
+                  <SectionImage
+                    src={data.imageUrl}
+                    alt={data.title || eventTitle(type)}
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                  />
+                )}
+                {data.linkUrl && (
+                  <div className="aspect-video overflow-hidden rounded-md border border-border bg-muted">
+                    <iframe
+                      title={data.title ? `${data.title} map` : "Venue map"}
+                      src={getMapEmbedUrl(data.linkUrl, data.content)}
+                      className="h-full w-full border-0"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      allowFullScreen
+                    />
+                  </div>
+                )}
               </div>
             )}
           </>

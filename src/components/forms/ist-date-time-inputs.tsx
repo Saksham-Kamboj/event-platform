@@ -19,7 +19,10 @@ type Meridiem = "AM" | "PM";
 function toInitialDateText(value?: string) {
   if (!value) return "";
   const trimmed = value.trim();
-  if (/^\d{2}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  if (/^\d{2}-\d{2}-\d{4}$/.test(trimmed)) return trimmed;
+  if (/^\d{2}-\d{2}-\d{2}$/.test(trimmed)) {
+    return `${trimmed.slice(0, 6)}20${trimmed.slice(6)}`;
+  }
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
     return formatDate(`${trimmed}T00:00:00+05:30`);
   }
@@ -58,10 +61,12 @@ function toInitialDateTimeParts(value?: string): {
   }
 
   const displayMatch =
-    /^(\d{2}-\d{2}-\d{2})\s+(\d{2}:\d{2}\s+(?:AM|PM))$/i.exec(trimmed);
+    /^(\d{2}-\d{2}-(?:\d{4}|\d{2}))\s+(\d{2}:\d{2}\s+(?:AM|PM))$/i.exec(
+      trimmed,
+    );
   if (displayMatch) {
     return {
-      date: displayMatch[1],
+      date: toInitialDateText(displayMatch[1]),
       ...toInitialTimeParts(displayMatch[2]),
     };
   }
@@ -72,18 +77,20 @@ function toInitialDateTimeParts(value?: string): {
 function formatDateTyping(nextValue: string, previousValue: string) {
   const isoPaste = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nextValue.trim());
   if (isoPaste) {
-    return `${isoPaste[3]}-${isoPaste[2]}-${isoPaste[1].slice(2)}`;
+    return `${isoPaste[3]}-${isoPaste[2]}-${isoPaste[1]}`;
   }
 
   const slashPaste = /^(\d{2})\/(\d{2})\/(\d{2}|\d{4})$/.exec(nextValue.trim());
   if (slashPaste) {
-    return `${slashPaste[1]}-${slashPaste[2]}-${slashPaste[3].slice(-2)}`;
+    const year =
+      slashPaste[3].length === 2 ? `20${slashPaste[3]}` : slashPaste[3];
+    return `${slashPaste[1]}-${slashPaste[2]}-${year}`;
   }
 
-  const digits = nextValue.replace(/\D/g, "").slice(0, 6);
+  const digits = nextValue.replace(/\D/g, "").slice(0, 8);
   const isDeleting = nextValue.length < previousValue.length;
   if (isDeleting) {
-    return nextValue.replace(/[^\d-]/g, "").slice(0, 8);
+    return nextValue.replace(/[^\d-]/g, "").slice(0, 10);
   }
 
   if (digits.length <= 2) return digits;
@@ -160,8 +167,8 @@ export function IstDateInput({
         id={id}
         type="text"
         inputMode="numeric"
-        placeholder="dd-mm-yy"
-        maxLength={8}
+        placeholder="dd-mm-yyyy"
+        maxLength={10}
         required={required}
         value={dateText}
         className="tabular-nums"
@@ -259,8 +266,8 @@ export function IstDateTimeInput({
         id={id}
         type="text"
         inputMode="numeric"
-        placeholder="dd-mm-yy"
-        maxLength={8}
+        placeholder="dd-mm-yyyy"
+        maxLength={10}
         value={dateText}
         className="min-w-0 flex-1 tabular-nums"
         aria-invalid={ariaInvalid}

@@ -9,28 +9,20 @@ import { getRegistrationFields } from "@/server/queries/registration-forms";
 import { publicEventStatuses } from "@/lib/event-status";
 
 /** Returns the landing page data value or record to its caller. */
-function getLandingPageData(
-  landing: Record<string, unknown> | null,
-  event: {
-    name: string;
-    description: string;
-    venue?: string;
-    bannerUrl?: string;
-  },
-) {
+function getLandingPageData(landing: Record<string, unknown> | null) {
   if (
     !landing ||
     !Array.isArray(landing.sections) ||
     !landing.sections.length
   ) {
-    return createDefaultLandingPage(event);
+    return createDefaultLandingPage();
   }
 
   return landingPageSchema.parse({
     ...landing,
-    headline: landing.headline ?? event.name,
-    subheading: landing.subheading ?? event.description,
-    heroImageUrl: landing.heroImageUrl ?? event.bannerUrl,
+    headline: typeof landing.headline === "string" ? landing.headline : "",
+    subheading:
+      typeof landing.subheading === "string" ? landing.subheading : "",
   });
 }
 
@@ -72,7 +64,7 @@ export async function getOwnedLandingPage(eventId: string) {
       galleryImages: event.galleryImages ?? [],
       promotionalVideoUrl: event.promotionalVideoUrl ?? "",
     },
-    landingPage: getLandingPageData(landing, event),
+    landingPage: getLandingPageData(landing),
     tickets: tickets.map((ticket) => {
       const categoryRemaining = Math.max(
         0,
@@ -155,7 +147,7 @@ export async function getPublicLandingPage(slug: string) {
       remainingSeats,
       registrationCount,
     },
-    landingPage: getLandingPageData(landing, event),
+    landingPage: getLandingPageData(landing),
     tickets: tickets
       .map((ticket) => {
         const categoryRemaining = Math.max(

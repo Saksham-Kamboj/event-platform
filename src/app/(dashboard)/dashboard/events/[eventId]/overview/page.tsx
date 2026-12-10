@@ -54,6 +54,7 @@ export default async function EventOverview({
     tickets: "Define ticket types and capacity.",
     form: "Choose the information you need from attendees.",
     builder: "Add sections, choose colors and preview your event.",
+    review: "Check all event details together before publishing.",
     participants: "Review registrations and export attendee data.",
   };
   const nextSteps = eventWorkspaceSequence.flatMap((item) => {

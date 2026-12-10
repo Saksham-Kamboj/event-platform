@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
+import { EventStepHeader } from "@/components/dashboard/event-step-header";
+import { EventSetupFooter } from "@/components/forms/event-setup-flow";
 import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
 import { LandingPageAppearance } from "@/components/landing/landing-page-appearance";
 import { LandingPagePreview } from "@/components/landing/landing-page-preview";
@@ -42,7 +43,14 @@ export function LandingPageBuilder({
   tickets,
   fields,
 }: Readonly<Props>) {
-  const [page, setPage] = useState(initialPage);
+  const [page, setPage] = useState<LandingPageData>(() => {
+    const filtered = initialPage.sections.filter(
+      (section) => section.type !== "schedule",
+    );
+    return filtered.length
+      ? { ...initialPage, sections: filtered }
+      : initialPage;
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -104,31 +112,24 @@ export function LandingPageBuilder({
 
   return (
     <div className="space-y-4">
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <BackIconLink
-              href={routes.dashboard.events.section(eventId, "overview")}
-              label={`Back to ${event.name}`}
-            />
-            <h1 className="text-3xl font-bold">Landing page builder</h1>
-          </div>
+      <EventStepHeader
+        backHref={routes.dashboard.events.section(eventId, "overview")}
+        backLabel={`Back to ${event.name}`}
+        title="Landing page builder"
+        description="Customize the public event page and preview it as you edit."
+        actions={
           <LandingPagePreview
             event={event}
             landingPage={page}
             tickets={tickets}
             fields={fields}
           />
-        </div>
-        <p className="mt-1 text-muted-foreground">
-          Customize the public event page and preview it as you edit.
-        </p>
-      </div>
+        }
+      />
       <LandingPageAppearance
         page={page}
         errors={errors}
         onChange={updatePage}
-        onUploadPending={onUploadPending}
       />
       <LandingPageSectionEditor
         sections={page.sections}
@@ -141,21 +142,27 @@ export function LandingPageBuilder({
           <AlertDescription>{saveError}</AlertDescription>
         </Alert>
       )}
-      <div className="flex flex-wrap justify-end gap-3">
-        <Button asChild variant="outline">
-          <Link href={routes.dashboard.events.section(eventId, "overview")}>
-            Cancel
-          </Link>
-        </Button>
-        <Button
-          type="button"
-          loading={saving}
-          disabled={saving || pendingUploads > 0}
-          onClick={save}
-        >
-          Save landing page
-        </Button>
-      </div>
+      <EventSetupFooter
+        eventId={eventId}
+        currentStep="landing"
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href={routes.dashboard.events.section(eventId, "overview")}>
+                Cancel
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              loading={saving}
+              disabled={saving || pendingUploads > 0}
+              onClick={save}
+            >
+              Save landing page
+            </Button>
+          </>
+        }
+      />
     </div>
   );
 }

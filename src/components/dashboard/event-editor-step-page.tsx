@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
+import { EventStepHeader } from "@/components/dashboard/event-step-header";
 import { EventForm } from "@/components/forms/event-form";
 import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 import { toEventFormValues } from "@/components/forms/event-form-types";
@@ -23,16 +23,14 @@ export async function EventEditorStepPage({ eventId, step }: Readonly<Props>) {
     : "Update event images, gallery and registration availability.";
 
   return (
-    <EventSetupFlow eventId={eventId} currentStep={step}>
+    <EventSetupFlow eventId={eventId} currentStep={step} hideFooter>
       <div className="space-y-4">
-        <div className="flex items-center gap-2">
-          <BackIconLink
-            href={routes.dashboard.events.section(eventId, "overview")}
-            label={`Back to ${event.name}`}
-          />
-          <h1 className="text-3xl font-bold">{title}</h1>
-        </div>
-        <p className="text-muted-foreground">{description}</p>
+        <EventStepHeader
+          backHref={routes.dashboard.events.section(eventId, "overview")}
+          backLabel={`Back to ${event.name}`}
+          title={title}
+          description={description}
+        />
         <EventForm
           eventId={eventId}
           initialValues={toEventFormValues(event)}

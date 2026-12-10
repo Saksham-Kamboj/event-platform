@@ -24,22 +24,15 @@ export function createDefaultLandingSection(
 }
 
 /** Creates the default landing page record or value required by this feature. */
-export function createDefaultLandingPage(event: {
-  name: string;
-  description: string;
-  venue?: string;
-  bannerUrl?: string;
-}) {
+export function createDefaultLandingPage() {
   return landingPageSchema.parse({
     template: "classic",
     theme: { primary: "#4f46e5", font: "Geist" },
-    headline: event.name,
-    subheading: event.description,
-    heroImageUrl: event.bannerUrl ?? "",
+    headline: "",
+    subheading: "",
     sections: [
-      createDefaultLandingSection("about", event.description),
-      createDefaultLandingSection("schedule"),
-      createDefaultLandingSection("venue", event.venue ?? ""),
+      createDefaultLandingSection("about"),
+      createDefaultLandingSection("venue"),
     ],
   });
 }

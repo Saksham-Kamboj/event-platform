@@ -30,7 +30,7 @@ import {
   saveTicketCategory,
   setTicketCategoryActive,
 } from "@/server/actions/ticket-categories";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
+import { EventStepHeader } from "@/components/dashboard/event-step-header";
 
 type TicketCategory = {
   id: string;
@@ -262,20 +262,19 @@ export function TicketCategoryEditor({
   return (
     <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <BackIconLink href={backHref} label={backLabel} />
-            <h1 className="text-3xl font-bold">Ticket categories</h1>
-          </div>
-          <DialogTrigger asChild>
-            <Button type="button" disabled={pending !== null}>
-              Add ticket category
-            </Button>
-          </DialogTrigger>
-        </div>
-        <p className="text-muted-foreground">
-          Create free ticket types and set how many seats are available in each.
-        </p>
+        <EventStepHeader
+          backHref={backHref}
+          backLabel={backLabel}
+          title="Ticket categories"
+          description="Create free ticket types and set how many seats are available in each."
+          actions={
+            <DialogTrigger asChild>
+              <Button type="button" disabled={pending !== null}>
+                Add ticket category
+              </Button>
+            </DialogTrigger>
+          }
+        />
         <Card>
           <CardHeader>
             <CardTitle>Event-wide capacity</CardTitle>
@@ -524,10 +523,6 @@ export function TicketCategoryEditor({
                         {fieldErrors[category.id].quantity}
                       </p>
                     )}
-                    <p className="text-xs text-muted-foreground">
-                      Cannot be lower than {category.soldCount} tickets already
-                      sold.
-                    </p>
                   </div>
                 </div>
                 <div className="space-y-2">
