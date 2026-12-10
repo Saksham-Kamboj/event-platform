@@ -73,7 +73,9 @@ export function LoginForm({
           </Alert>
         )}
         <Field>
-          <FieldLabel htmlFor="login-email">Work email</FieldLabel>
+          <FieldLabel htmlFor="login-email" required>
+            Work email
+          </FieldLabel>
           <Input
             id="login-email"
             name="email"
@@ -92,7 +94,9 @@ export function LoginForm({
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="login-password">Password</FieldLabel>
+          <FieldLabel htmlFor="login-password" required>
+            Password
+          </FieldLabel>
           <Input
             id="login-password"
             name="password"

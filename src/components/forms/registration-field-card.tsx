@@ -158,7 +158,9 @@ export function RegistrationFieldCard({
       <CardContent className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor={labelId}>Field label</Label>
+            <Label htmlFor={labelId} required>
+              Field label
+            </Label>
             <Input
               id={labelId}
               value={field.label}
@@ -171,7 +173,7 @@ export function RegistrationFieldCard({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor={`registration-field-${field.key}-type`}>
+            <Label htmlFor={`registration-field-${field.key}-type`} required>
               Field type
             </Label>
             <DropdownMenuPicker

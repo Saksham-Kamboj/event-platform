@@ -53,7 +53,9 @@ export function LandingPageAppearance({
       <CardContent className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="landing-template">Template</Label>
+            <Label htmlFor="landing-template" required>
+              Template
+            </Label>
             <DropdownMenuPicker
               value={page.template}
               onValueChange={(value) => {
@@ -82,7 +84,9 @@ export function LandingPageAppearance({
             </DropdownMenuPicker>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="landing-font">Font</Label>
+            <Label htmlFor="landing-font" required>
+              Font
+            </Label>
             <DropdownMenuPicker
               value={page.theme.font}
               onValueChange={(value) => {
@@ -103,7 +107,9 @@ export function LandingPageAppearance({
             </DropdownMenuPicker>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="landing-color-preset">Accent color</Label>
+            <Label htmlFor="landing-color-preset" required>
+              Accent color
+            </Label>
             <DropdownMenuPicker
               value={isPreset ? page.theme.primary : "custom"}
               onValueChange={(value) => {

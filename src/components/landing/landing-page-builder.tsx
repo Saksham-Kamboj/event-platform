@@ -167,6 +167,7 @@ export function LandingPageBuilder({
         onChange={updatePage}
       />
       <LandingPageSectionEditor
+        eventMode={event.mode}
         sections={page.sections}
         availableTypes={availableSectionTypes}
         addDialogOpen={addSectionOpen}

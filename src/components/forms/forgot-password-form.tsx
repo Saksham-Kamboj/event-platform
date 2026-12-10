@@ -85,7 +85,9 @@ export function ForgotPasswordForm() {
           </p>
         </div>
         <Field>
-          <FieldLabel htmlFor="reset-email">Work email</FieldLabel>
+          <FieldLabel htmlFor="reset-email" required>
+            Work email
+          </FieldLabel>
           <Input
             id="reset-email"
             name="email"

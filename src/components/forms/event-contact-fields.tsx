@@ -22,7 +22,12 @@ export function EventContactFields({ values, errors }: Readonly<Props>) {
       <CardContent className="grid gap-3 sm:grid-cols-2">
         <input type="hidden" name="venue" value={values.venue} />
         <div className="space-y-2">
-          <Label htmlFor="event-meeting-link">Online meeting link</Label>
+          <Label
+            htmlFor="event-meeting-link"
+            required={values.mode === "ONLINE"}
+          >
+            Online meeting link
+          </Label>
           <Input
             id="event-meeting-link"
             name="meetingLink"
@@ -41,7 +46,9 @@ export function EventContactFields({ values, errors }: Readonly<Props>) {
           </p>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="event-organizer">Organizer name</Label>
+          <Label htmlFor="event-organizer" required>
+            Organizer name
+          </Label>
           <Input
             id="event-organizer"
             name="organizerName"
@@ -58,7 +65,9 @@ export function EventContactFields({ values, errors }: Readonly<Props>) {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="event-email">Contact email</Label>
+          <Label htmlFor="event-email" required>
+            Contact email
+          </Label>
           <Input
             id="event-email"
             name="contactEmail"
@@ -75,7 +84,9 @@ export function EventContactFields({ values, errors }: Readonly<Props>) {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="event-phone">Contact phone</Label>
+          <Label htmlFor="event-phone" required>
+            Contact phone
+          </Label>
           <Input
             id="event-phone"
             name="contactPhone"

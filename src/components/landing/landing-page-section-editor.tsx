@@ -47,6 +47,7 @@ import {
 } from "@/lib/validations/landing-page";
 
 type Props = {
+  eventMode: "ONLINE" | "OFFLINE";
   sections: LandingPageData["sections"];
   availableTypes: LandingSectionType[];
   addDialogOpen: boolean;
@@ -58,6 +59,7 @@ type Props = {
 
 /** Renders the landing page section editor component. */
 export function LandingPageSectionEditor({
+  eventMode,
   sections,
   availableTypes,
   addDialogOpen,
@@ -130,13 +132,16 @@ export function LandingPageSectionEditor({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <span className="text-sm font-medium">Section type</span>
+            <span className="text-sm font-medium">
+              Section type{" "}
+              <span aria-hidden="true" className="text-destructive">
+                *
+              </span>
+            </span>
             <DropdownMenuPicker
               value={selectedType}
               onValueChange={(value) => {
-                const nextType = availableTypes.find(
-                  (type) => type === value,
-                );
+                const nextType = availableTypes.find((type) => type === value);
                 if (nextType) setSelectedType(nextType);
               }}
             >
@@ -203,10 +208,13 @@ export function LandingPageSectionEditor({
                 {sections.map((section, index) => (
                   <LandingSectionCard
                     key={section.id}
+                    eventMode={eventMode}
                     section={section}
                     index={index}
                     total={sections.length}
-                    visibleCount={sections.filter((item) => item.visible).length}
+                    visibleCount={
+                      sections.filter((item) => item.visible).length
+                    }
                     errors={errors}
                     onChange={updateSection}
                     onUploadPending={onUploadPending}

@@ -86,7 +86,9 @@ export function RegistrationForm({
         />
       ))}
       <div className="space-y-1.5">
-        <Label htmlFor="ticket-category">Ticket category</Label>
+        <Label htmlFor="ticket-category" required>
+          Ticket category
+        </Label>
         <DropdownMenuPicker
           name="ticketCategoryId"
           required

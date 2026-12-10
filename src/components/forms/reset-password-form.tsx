@@ -66,7 +66,9 @@ export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
           </Alert>
         )}
         <Field>
-          <FieldLabel htmlFor="new-password">New password</FieldLabel>
+          <FieldLabel htmlFor="new-password" required>
+            New password
+          </FieldLabel>
           <Input
             id="new-password"
             name="password"
@@ -78,7 +80,9 @@ export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="confirm-password">Confirm password</FieldLabel>
+          <FieldLabel htmlFor="confirm-password" required>
+            Confirm password
+          </FieldLabel>
           <Input
             id="confirm-password"
             name="confirmPassword"

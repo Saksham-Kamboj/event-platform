@@ -79,7 +79,9 @@ export function RegisterForm() {
           </p>
         </div>
         <Field>
-          <FieldLabel htmlFor="organization-name">Organization name</FieldLabel>
+          <FieldLabel htmlFor="organization-name" required>
+            Organization name
+          </FieldLabel>
           <Input
             id="organization-name"
             name="organizationName"
@@ -101,7 +103,9 @@ export function RegisterForm() {
           )}
         </Field>
         <Field>
-          <FieldLabel htmlFor="organization-email">Work email</FieldLabel>
+          <FieldLabel htmlFor="organization-email" required>
+            Work email
+          </FieldLabel>
           <Input
             id="organization-email"
             name="email"
@@ -121,7 +125,9 @@ export function RegisterForm() {
           )}
         </Field>
         <Field>
-          <FieldLabel htmlFor="organization-phone">Phone</FieldLabel>
+          <FieldLabel htmlFor="organization-phone" required>
+            Phone
+          </FieldLabel>
           <Input
             id="organization-phone"
             name="phone"
@@ -171,7 +177,9 @@ export function RegisterForm() {
           )}
         </Field>
         <Field>
-          <FieldLabel htmlFor="organization-password">Password</FieldLabel>
+          <FieldLabel htmlFor="organization-password" required>
+            Password
+          </FieldLabel>
           <Input
             id="organization-password"
             name="password"

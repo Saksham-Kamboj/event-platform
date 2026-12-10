@@ -87,7 +87,9 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
       <FieldGroup className="gap-2">
         <div className="grid gap-2 sm:grid-cols-2">
           <Field>
-            <FieldLabel htmlFor="profile-name">Name</FieldLabel>
+            <FieldLabel htmlFor="profile-name" required>
+              Name
+            </FieldLabel>
             <Input
               id="profile-name"
               name="name"
@@ -108,7 +110,9 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
             )}
           </Field>
           <Field>
-            <FieldLabel htmlFor="profile-email">Email</FieldLabel>
+            <FieldLabel htmlFor="profile-email" required>
+              Email
+            </FieldLabel>
             <Input
               id="profile-email"
               name="email"
@@ -128,7 +132,9 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
             )}
           </Field>
           <Field>
-            <FieldLabel htmlFor="profile-phone">Phone</FieldLabel>
+            <FieldLabel htmlFor="profile-phone" required>
+              Phone
+            </FieldLabel>
             <Input
               id="profile-phone"
               name="phone"

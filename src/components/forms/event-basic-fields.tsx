@@ -47,7 +47,9 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="event-name">Event name</Label>
+            <Label htmlFor="event-name" required>
+              Event name
+            </Label>
             <Input
               id="event-name"
               name="name"
@@ -62,7 +64,9 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
             <EventFieldError id="event-name-error" message={errors.name} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="event-category">Category</Label>
+            <Label htmlFor="event-category" required>
+              Category
+            </Label>
             <DropdownMenuPicker name="category" defaultValue={values.category}>
               <DropdownMenuPickerTrigger
                 id="event-category"
@@ -91,7 +95,9 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
             />
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="event-description">Description</Label>
+            <Label htmlFor="event-description" required>
+              Description
+            </Label>
             <Textarea
               id="event-description"
               name="description"
@@ -110,7 +116,9 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
           </div>
           <div className="grid gap-3 md:grid-cols-3 sm:col-span-2">
             <div className="space-y-2">
-              <Label htmlFor="event-date">Date</Label>
+              <Label htmlFor="event-date" required>
+                Date
+              </Label>
               <IstDateInput
                 id="event-date"
                 name="date"
@@ -122,7 +130,9 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
               <EventFieldError id="event-date-error" message={errors.date} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="event-start">Start time</Label>
+              <Label htmlFor="event-start" required>
+                Start time
+              </Label>
               <IstTimeInput
                 id="event-start"
                 name="startTime"
@@ -137,7 +147,9 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="event-end">End time</Label>
+              <Label htmlFor="event-end" required>
+                End time
+              </Label>
               <IstTimeInput
                 id="event-end"
                 name="endTime"
@@ -162,7 +174,9 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="event-mode">Event mode</Label>
+            <Label htmlFor="event-mode" required>
+              Event mode
+            </Label>
             <DropdownMenuPicker
               name="mode"
               value={mode}
@@ -188,13 +202,8 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
             </DropdownMenuPicker>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="event-meeting-link">
+            <Label htmlFor="event-meeting-link" required={mode === "ONLINE"}>
               Online meeting link
-              {mode === "ONLINE" && (
-                <span aria-hidden="true" className="ml-1 text-destructive">
-                  *
-                </span>
-              )}
             </Label>
             <Input
               id="event-meeting-link"

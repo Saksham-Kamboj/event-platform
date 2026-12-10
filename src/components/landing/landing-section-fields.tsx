@@ -12,6 +12,7 @@ import type {
 } from "@/lib/validations/landing-page";
 
 type Props = {
+  eventMode: "ONLINE" | "OFFLINE";
   section: LandingSection;
   index: number;
   errors: Record<string, string>;
@@ -40,6 +41,7 @@ function getItemLabels(type: LandingSection["type"]) {
 
 /** Renders the landing section fields component. */
 export function LandingSectionFields({
+  eventMode,
   section,
   index,
   errors,
@@ -119,7 +121,10 @@ export function LandingSectionFields({
 
       {(section.type === "about" || section.type === "venue") && (
         <div className="space-y-2">
-          <Label htmlFor={`section-${section.id}-content`}>
+          <Label
+            htmlFor={`section-${section.id}-content`}
+            required={section.type === "venue" && eventMode === "OFFLINE"}
+          >
             Description
             {section.type === "venue" && (
               <span className="ml-1 text-xs font-normal text-muted-foreground">
@@ -198,11 +203,8 @@ export function LandingSectionFields({
       {section.type === "contact" && (
         <>
           <div className="space-y-2">
-            <Label htmlFor={`section-${section.id}-organizer`}>
+            <Label htmlFor={`section-${section.id}-organizer`} required>
               Organizer name
-              <span aria-hidden="true" className="ml-1 text-destructive">
-                *
-              </span>
             </Label>
             <Input
               id={`section-${section.id}-organizer`}
@@ -241,7 +243,7 @@ export function LandingSectionFields({
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={`section-${section.id}-email`}>
+              <Label htmlFor={`section-${section.id}-email`} required>
                 Contact email
                 <span className="ml-1 text-xs font-normal text-muted-foreground">
                   (or phone required)
@@ -270,7 +272,7 @@ export function LandingSectionFields({
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`section-${section.id}-phone`}>
+              <Label htmlFor={`section-${section.id}-phone`} required>
                 Contact phone
               </Label>
               <Input
@@ -283,6 +285,10 @@ export function LandingSectionFields({
               />
             </div>
           </div>
+          <p className="text-xs text-muted-foreground">
+            At least one of contact email or contact phone is required before
+            publishing.
+          </p>
         </>
       )}
 
@@ -310,7 +316,7 @@ export function LandingSectionFields({
                   </Button>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor={`${section.id}-${itemIndex}-title`}>
+                  <Label htmlFor={`${section.id}-${itemIndex}-title`} required>
                     {itemLabels.title}
                   </Label>
                   <Input

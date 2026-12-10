@@ -15,6 +15,7 @@ import {
 } from "@/lib/validations/landing-page";
 
 type Props = {
+  eventMode: "ONLINE" | "OFFLINE";
   section: LandingSection;
   index: number;
   total: number;
@@ -28,6 +29,7 @@ type Props = {
 
 /** Renders the landing section card component. */
 export function LandingSectionCard({
+  eventMode,
   section,
   index,
   total,
@@ -126,6 +128,7 @@ export function LandingSectionCard({
           </div>
         )}
         <LandingSectionFields
+          eventMode={eventMode}
           section={section}
           index={index}
           errors={errors}

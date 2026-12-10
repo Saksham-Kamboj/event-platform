@@ -308,7 +308,9 @@ export function TicketCategoryEditor({
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="new-ticket-name">Category name</Label>
+                <Label htmlFor="new-ticket-name" required>
+                  Category name
+                </Label>
                 <Input
                   id="new-ticket-name"
                   value={newCategory.name}
@@ -337,7 +339,9 @@ export function TicketCategoryEditor({
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="new-ticket-quantity">Ticket quantity</Label>
+                <Label htmlFor="new-ticket-quantity" required>
+                  Ticket quantity
+                </Label>
                 <Input
                   id="new-ticket-quantity"
                   type="number"
@@ -460,7 +464,9 @@ export function TicketCategoryEditor({
                 )}
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor={`${id}-name`}>Category name</Label>
+                    <Label htmlFor={`${id}-name`} required>
+                      Category name
+                    </Label>
                     <Input
                       id={`${id}-name`}
                       value={category.name}
@@ -491,7 +497,9 @@ export function TicketCategoryEditor({
                     )}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor={`${id}-quantity`}>Ticket quantity</Label>
+                    <Label htmlFor={`${id}-quantity`} required>
+                      Ticket quantity
+                    </Label>
                     <Input
                       id={`${id}-quantity`}
                       type="number"
