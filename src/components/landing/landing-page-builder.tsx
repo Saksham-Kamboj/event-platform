@@ -16,6 +16,7 @@ import { routes } from "@/lib/routes";
 import { createDefaultLandingSection } from "@/lib/landing-page-defaults";
 import {
   landingPageSchema,
+  landingSectionLabels,
   landingSectionTypes,
   type LandingEventData,
   type LandingPageData,
@@ -46,9 +47,17 @@ export function LandingPageBuilder({
   fields,
 }: Readonly<Props>) {
   const [page, setPage] = useState<LandingPageData>(() => {
-    const filtered = initialPage.sections.filter(
-      (section) => section.type !== "schedule",
-    );
+    const filtered = initialPage.sections
+      .filter((section) => section.type !== "schedule")
+      .map((section) =>
+        section.type === "contact" &&
+        (!section.data.title || section.data.title === "Contact information")
+          ? {
+              ...section,
+              data: { ...section.data, title: landingSectionLabels.contact },
+            }
+          : section,
+      );
     const baseSections = filtered.length ? filtered : initialPage.sections;
     const hasContact = baseSections.some(
       (section) => section.type === "contact",
