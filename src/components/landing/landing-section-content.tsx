@@ -11,7 +11,7 @@ type Props = {
 };
 
 /** Converts a venue map link into an embeddable iframe URL when possible. */
-function getMapEmbedUrl(linkUrl: string, fallbackQuery?: string) {
+export function getMapEmbedUrl(linkUrl: string, fallbackQuery?: string) {
   try {
     const parsed = new URL(linkUrl);
     const host = parsed.hostname.toLowerCase();

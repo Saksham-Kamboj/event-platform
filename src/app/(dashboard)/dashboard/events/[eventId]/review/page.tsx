@@ -5,6 +5,7 @@ import { Pencil } from "lucide-react";
 import { EventStepHeader } from "@/components/dashboard/event-step-header";
 import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 import { LandingPagePreview } from "@/components/landing/landing-page-preview";
+import { getMapEmbedUrl } from "@/components/landing/landing-section-content";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -411,29 +412,76 @@ export default async function EventReviewPage({
                           value={section.data.content}
                         />
                         {section.type === "venue" && section.data.linkUrl && (
-                          <ReviewField
-                            label="Map or directions URL"
-                            value={section.data.linkUrl}
-                          />
-                        )}
-                        {section.data.imageUrl && (
                           <div className="space-y-1">
                             <p className="text-xs font-medium text-muted-foreground">
-                              Section image
+                              Map or directions URL
                             </p>
-                            <div className="relative aspect-video w-full max-w-xs overflow-hidden rounded-md border bg-muted">
-                              <Image
-                                src={section.data.imageUrl}
-                                alt={
-                                  section.data.title ||
-                                  landingSectionLabels[section.type]
-                                }
-                                fill
-                                sizes="320px"
-                                unoptimized
-                                className="object-cover"
-                              />
-                            </div>
+                            <Link
+                              href={section.data.linkUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-block text-sm break-all text-primary hover:underline"
+                            >
+                              {section.data.linkUrl}
+                            </Link>
+                          </div>
+                        )}
+                        {(section.data.imageUrl ||
+                          (section.type === "venue" && section.data.linkUrl)) && (
+                          <div
+                            className={
+                              section.data.imageUrl &&
+                              section.type === "venue" &&
+                              section.data.linkUrl
+                                ? "grid gap-4 md:grid-cols-2"
+                                : undefined
+                            }
+                          >
+                            {section.data.imageUrl && (
+                              <div className="space-y-1">
+                                <p className="text-xs font-medium text-muted-foreground">
+                                  Section image
+                                </p>
+                                <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
+                                  <Image
+                                    src={section.data.imageUrl}
+                                    alt={
+                                      section.data.title ||
+                                      landingSectionLabels[section.type]
+                                    }
+                                    fill
+                                    sizes="(min-width: 768px) 50vw, 100vw"
+                                    unoptimized
+                                    className="object-cover"
+                                  />
+                                </div>
+                              </div>
+                            )}
+                            {section.type === "venue" &&
+                              section.data.linkUrl && (
+                                <div className="space-y-1">
+                                  <p className="text-xs font-medium text-muted-foreground">
+                                    Map preview
+                                  </p>
+                                  <div className="aspect-video w-full overflow-hidden rounded-md border bg-muted">
+                                    <iframe
+                                      title={
+                                        section.data.title
+                                          ? `${section.data.title} map`
+                                          : "Venue map"
+                                      }
+                                      src={getMapEmbedUrl(
+                                        section.data.linkUrl,
+                                        section.data.content,
+                                      )}
+                                      className="h-full w-full border-0"
+                                      loading="lazy"
+                                      referrerPolicy="no-referrer-when-downgrade"
+                                      allowFullScreen
+                                    />
+                                  </div>
+                                </div>
+                              )}
                           </div>
                         )}
                       </div>
