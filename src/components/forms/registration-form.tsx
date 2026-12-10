@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type SubmitEvent } from "react";
+import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -46,7 +47,6 @@ export function RegistrationForm({
   /** Validates the registration submission and submits without resetting form inputs on error. */
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (preview) return;
 
     const formData = new FormData(event.currentTarget);
     const parsed = createRegistrationSchema(fields).safeParse(
@@ -64,6 +64,10 @@ export function RegistrationForm({
 
     setFieldErrors({});
     setError("");
+    if (preview) {
+      toast.info("Preview mode: form validated without submitting.");
+      return;
+    }
     startTransition(async () => {
       const result = await registerParticipant(slug, { error: "" }, formData);
       if (result?.error) {
@@ -126,7 +130,7 @@ export function RegistrationForm({
         <Button
           type="submit"
           className="h-10 w-full"
-          disabled={preview || tickets.length === 0}
+          disabled={tickets.length === 0}
           loading={pending}
         >
           {pending ? "Registering…" : "Complete registration"}

@@ -32,6 +32,7 @@ type Props = {
   event: LandingEventData;
   landingPage: LandingPageData;
   registrationPanel?: ReactNode;
+  onRegisterClick?: () => void;
   preview?: boolean;
   backHref?: string;
   backLabel?: string;
@@ -51,6 +52,7 @@ export function LandingPageRenderer({
   event,
   landingPage,
   registrationPanel,
+  onRegisterClick,
   preview = false,
   backHref,
   backLabel = "Back to events",
@@ -109,6 +111,7 @@ export function LandingPageRenderer({
           <HeroDetails
             event={event}
             landingPage={landingPage}
+            onRegisterClick={onRegisterClick}
             preview={preview}
           />
         </section>
@@ -123,6 +126,7 @@ export function LandingPageRenderer({
               event={event}
               landingPage={landingPage}
               editorial
+              onRegisterClick={onRegisterClick}
               preview={preview}
             />
             <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
@@ -256,11 +260,13 @@ function HeroDetails({
   event,
   landingPage,
   editorial = false,
+  onRegisterClick,
   preview = false,
 }: Readonly<{
   event: LandingEventData;
   landingPage: LandingPageData;
   editorial?: boolean;
+  onRegisterClick?: () => void;
   preview?: boolean;
 }>) {
   const titleSize = preview ? "text-3xl md:text-4xl" : "text-4xl md:text-6xl";
@@ -334,12 +340,22 @@ function HeroDetails({
           )}
       </div>
       <div className={`${actionsSpacing} flex flex-wrap gap-3`}>
-        <Link
-          href="#register"
-          className="inline-flex items-center gap-2 rounded-md bg-(--landing-primary) px-4 py-2 text-sm font-semibold text-(--landing-primary-foreground) hover:opacity-90"
-        >
-          Register for free
-        </Link>
+        {onRegisterClick ? (
+          <button
+            type="button"
+            onClick={onRegisterClick}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-(--landing-primary) px-4 py-2 text-sm font-semibold text-(--landing-primary-foreground) hover:opacity-90"
+          >
+            Register for free
+          </button>
+        ) : (
+          <Link
+            href="#register"
+            className="inline-flex items-center gap-2 rounded-md bg-(--landing-primary) px-4 py-2 text-sm font-semibold text-(--landing-primary-foreground) hover:opacity-90"
+          >
+            Register for free
+          </Link>
+        )}
         {event.mode === "ONLINE" && event.meetingLink && (
           <Link
             href={event.meetingLink}

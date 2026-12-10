@@ -2,13 +2,6 @@
 
 import { useState } from "react";
 import { Eye, X } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -49,6 +42,7 @@ export function LandingPagePreview({
   fields,
 }: Readonly<Props>) {
   const [fullPagePreviewOpen, setFullPagePreviewOpen] = useState(false);
+  const [registerDialogOpen, setRegisterDialogOpen] = useState(false);
 
   return (
     <Dialog open={fullPagePreviewOpen} onOpenChange={setFullPagePreviewOpen}>
@@ -88,54 +82,28 @@ export function LandingPagePreview({
             event={event}
             landingPage={landingPage}
             preview
-            registrationPanel={
-              <RegistrationPreview
-                eventName={event.name}
-                tickets={tickets}
-                fields={fields}
-              />
-            }
+            onRegisterClick={() => setRegisterDialogOpen(true)}
           />
         </div>
+        <Dialog open={registerDialogOpen} onOpenChange={setRegisterDialogOpen}>
+          <DialogContent className="max-h-[85svh] overflow-y-auto sm:max-w-3xl">
+            <DialogHeader className="border-b pb-3">
+              <DialogTitle>Register for free</DialogTitle>
+              <DialogDescription>
+                Save your spot at {event.name}.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="pt-2">
+              <RegistrationForm
+                slug=""
+                tickets={tickets}
+                fields={fields}
+                preview
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/** Renders the registration preview component. */
-function RegistrationPreview({
-  eventName,
-  tickets,
-  fields,
-}: Readonly<{
-  eventName: string;
-  tickets: Ticket[];
-  fields: RegistrationField[];
-}>) {
-  return (
-    <aside
-      id="register"
-      className="mt-4 space-y-4 border-t border-border pt-8"
-    >
-      <div className="space-y-1">
-        <h2 className="text-2xl font-bold tracking-tight">
-          Registration form
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Preview of the attendee signup form. Attendees can fill out your
-          custom fields and select a ticket category here—on the published
-          event page, this form appears beside the event details.
-        </p>
-      </div>
-      <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-        <CardHeader className="gap-1.5 border-b">
-          <CardTitle className="text-lg">Register for free</CardTitle>
-          <CardDescription>Save your spot at {eventName}.</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-1">
-          <RegistrationForm slug="" tickets={tickets} fields={fields} preview />
-        </CardContent>
-      </Card>
-    </aside>
   );
 }
