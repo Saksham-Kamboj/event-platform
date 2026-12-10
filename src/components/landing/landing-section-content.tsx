@@ -10,6 +10,49 @@ type Props = {
   section: LandingSection;
 };
 
+/** Converts a venue map link into an embeddable iframe URL when possible. */
+function getMapEmbedUrl(linkUrl: string, fallbackQuery?: string) {
+  try {
+    const parsed = new URL(linkUrl);
+    const host = parsed.hostname.toLowerCase();
+    const isGoogleMaps =
+      host === "maps.google.com" ||
+      (host.endsWith("google.com") && parsed.pathname.startsWith("/maps"));
+
+    if (isGoogleMaps) {
+      if (
+        parsed.pathname.startsWith("/maps/embed") ||
+        parsed.searchParams.get("output") === "embed"
+      ) {
+        return linkUrl;
+      }
+
+      const placeMatch = /\/maps\/place\/([^/]+)/.exec(parsed.pathname);
+      const query =
+        parsed.searchParams.get("q") ??
+        parsed.searchParams.get("query") ??
+        (placeMatch?.[1]
+          ? decodeURIComponent(placeMatch[1].replaceAll("+", " "))
+          : undefined) ??
+        fallbackQuery;
+
+      if (query) {
+        return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
+      }
+    }
+
+    if ((host === "maps.app.goo.gl" || host === "goo.gl") && fallbackQuery) {
+      return `https://maps.google.com/maps?q=${encodeURIComponent(fallbackQuery)}&output=embed`;
+    }
+  } catch {
+    if (fallbackQuery) {
+      return `https://maps.google.com/maps?q=${encodeURIComponent(fallbackQuery)}&output=embed`;
+    }
+  }
+
+  return linkUrl;
+}
+
 /** Renders the section image component. */
 function SectionImage({ src, alt }: Readonly<{ src: string; alt: string }>) {
   return (
@@ -118,14 +161,16 @@ export function LandingSectionContent({ section }: Readonly<Props>) {
               {data.content}
             </p>
             {data.linkUrl && (
-              <Link
-                href={data.linkUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex text-sm font-semibold text-(--landing-primary) hover:underline"
-              >
-                View map and directions
-              </Link>
+              <div className="overflow-hidden rounded-md border border-border bg-muted">
+                <iframe
+                  title={data.title ? `${data.title} map` : "Venue map"}
+                  src={getMapEmbedUrl(data.linkUrl, data.content)}
+                  className="h-72 w-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
             )}
           </>
         )}

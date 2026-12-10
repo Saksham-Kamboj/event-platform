@@ -236,7 +236,7 @@ function HeroDetails({
         {landingPage.headline}
       </h1>
       <p
-        className={`${descriptionSpacing} max-w-2xl text-lg leading-8 ${editorial ? "text-muted-foreground" : "text-white/85"}`}
+        className={`${descriptionSpacing} line-clamp-2 max-w-2xl text-lg leading-8 ${editorial ? "text-muted-foreground" : "text-white/85"}`}
       >
         {landingPage.subheading}
       </p>
