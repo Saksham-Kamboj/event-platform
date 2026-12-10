@@ -79,6 +79,12 @@ export async function saveRegistrationForm(eventId: unknown, input: unknown) {
 
   revalidatePath(routes.dashboard.events.section(parsedEventId.data, "form"));
   revalidatePath(
+    routes.dashboard.events.section(parsedEventId.data, "builder"),
+  );
+  revalidatePath(
+    routes.dashboard.events.section(parsedEventId.data, "review"),
+  );
+  revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "participants"),
   );
   revalidatePath(routes.public.event(event.slug));

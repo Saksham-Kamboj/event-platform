@@ -46,6 +46,8 @@ function serializeTicketCategory(
 /** Refreshes the ticket category paths routes after its data changes. */
 function revalidateTicketCategoryPaths(eventId: string, slug: string) {
   revalidatePath(routes.dashboard.events.section(eventId, "tickets"));
+  revalidatePath(routes.dashboard.events.section(eventId, "builder"));
+  revalidatePath(routes.dashboard.events.section(eventId, "review"));
   revalidatePath(routes.dashboard.events.section(eventId, "overview"));
   revalidatePath(routes.dashboard.events.section(eventId, "participants"));
   revalidatePath(routes.public.event(slug));
