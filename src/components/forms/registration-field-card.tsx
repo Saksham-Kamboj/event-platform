@@ -164,6 +164,7 @@ export function RegistrationFieldCard({
             <Input
               id={labelId}
               value={field.label}
+              required
               maxLength={100}
               aria-invalid={Boolean(fieldErrors.label)}
               aria-describedby={fieldErrors.label ? labelErrorId : undefined}
@@ -242,12 +243,13 @@ export function RegistrationFieldCard({
         </div>
         {isChoiceType(field.type) && (
           <div className="space-y-2">
-            <Label htmlFor={`registration-field-${field.key}-options`}>
+            <Label htmlFor={`registration-field-${field.key}-options`} required>
               Options (one per line)
             </Label>
             <Textarea
               id={`registration-field-${field.key}-options`}
               rows={4}
+              required
               value={field.options.join("\n")}
               aria-invalid={Boolean(fieldErrors.options)}
               aria-describedby={

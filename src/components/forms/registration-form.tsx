@@ -19,6 +19,7 @@ import {
   getRegistrationFormValues,
   type RegistrationField,
 } from "@/lib/validations/registration-form";
+import { collectFieldErrors } from "@/lib/validations/errors";
 
 type Ticket = {
   id: string;
@@ -44,6 +45,17 @@ export function RegistrationForm({
   const [pending, startTransition] = useTransition();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
+  /** Clears the error for a single registration field once its value changes. */
+  function clearFieldError(key: string) {
+    setError("");
+    setFieldErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }
+
   /** Validates the registration submission and submits without resetting form inputs on error. */
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,12 +65,7 @@ export function RegistrationForm({
       getRegistrationFormValues(formData, fields),
     );
     if (!parsed.success) {
-      const nextErrors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        const key = String(issue.path[0] ?? "");
-        if (key && !nextErrors[key]) nextErrors[key] = issue.message;
-      }
-      setFieldErrors(nextErrors);
+      setFieldErrors(collectFieldErrors(parsed.error.issues));
       return;
     }
 
@@ -72,17 +79,21 @@ export function RegistrationForm({
       const result = await registerParticipant(slug, { error: "" }, formData);
       if (result?.error) {
         setError(result.error);
+        if (result.fieldErrors) {
+          setFieldErrors(result.fieldErrors);
+        }
       }
     });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {fields.map((field) => (
         <RegistrationFieldInput
           key={field.key}
           field={field}
           error={fieldErrors[field.key]}
+          onClearError={() => clearFieldError(field.key)}
         />
       ))}
       <div className="space-y-1.5">
@@ -93,10 +104,15 @@ export function RegistrationForm({
           name="ticketCategoryId"
           required
           defaultValue={tickets[0]?.id}
+          onValueChange={() => clearFieldError("ticketCategoryId")}
         >
           <DropdownMenuPickerTrigger
             id="ticket-category"
             className="h-9 w-full"
+            aria-invalid={Boolean(fieldErrors.ticketCategoryId)}
+            aria-describedby={
+              fieldErrors.ticketCategoryId ? "ticket-category-error" : undefined
+            }
           >
             <DropdownMenuPickerValue placeholder="Choose a ticket" />
           </DropdownMenuPickerTrigger>
@@ -122,6 +138,15 @@ export function RegistrationForm({
             ))}
           </DropdownMenuPickerContent>
         </DropdownMenuPicker>
+        {fieldErrors.ticketCategoryId && (
+          <p
+            id="ticket-category-error"
+            role="alert"
+            className="text-sm text-destructive"
+          >
+            {fieldErrors.ticketCategoryId}
+          </p>
+        )}
       </div>
       {error && (
         <Alert variant="destructive">

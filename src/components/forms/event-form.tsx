@@ -21,6 +21,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { eventSchema } from "@/lib/validations/event";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import { routes } from "@/lib/routes";
 
 type Props = {
@@ -28,6 +29,17 @@ type Props = {
   initialValues?: EventFormValues;
   editStep?: "details" | "media";
 };
+
+const detailsFieldKeys = new Set([
+  "name",
+  "category",
+  "description",
+  "date",
+  "startTime",
+  "endTime",
+  "mode",
+  "meetingLink",
+]);
 
 /** Renders the event form component. */
 export function EventForm({
@@ -62,20 +74,6 @@ export function EventForm({
     };
   }
 
-  /** Returns the field errors value or record to its caller. */
-  function getFieldErrors(
-    issues: { path: readonly unknown[]; message: string }[],
-  ) {
-    const fieldErrors: EventFormErrors = {};
-    for (const issue of issues) {
-      const field = issue.path[0];
-      if (typeof field === "string" && !fieldErrors[field]) {
-        fieldErrors[field] = issue.message;
-      }
-    }
-    return fieldErrors;
-  }
-
   /** Handles submit. */
   async function submit(form: SubmitEvent<HTMLFormElement>) {
     form.preventDefault();
@@ -87,7 +85,16 @@ export function EventForm({
 
     const parsed = eventSchema.safeParse(getFormValues(form.currentTarget));
     if (!parsed.success) {
-      setErrors(getFieldErrors(parsed.error.issues));
+      const nextErrors = collectFieldErrors(parsed.error.issues);
+      setErrors(nextErrors);
+      if (step === "media") {
+        const hiddenDetailError = Object.entries(nextErrors).find(([key]) =>
+          detailsFieldKeys.has(key),
+        )?.[1];
+        if (hiddenDetailError) {
+          setError(hiddenDetailError);
+        }
+      }
       toast.error("Please check the highlighted fields.");
       return;
     }
@@ -101,6 +108,9 @@ export function EventForm({
 
       if (!result.ok) {
         setError(result.error);
+        if ("fieldErrors" in result && result.fieldErrors) {
+          setErrors(result.fieldErrors);
+        }
         toast.error(result.error);
         return;
       }
@@ -132,7 +142,15 @@ export function EventForm({
   else if (isEditing) submitLabel = `Save ${editStep ?? "event"}`;
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4">
+    <form
+      onSubmit={submit}
+      noValidate
+      onChange={() => {
+        setError("");
+        setErrors({});
+      }}
+      className="space-y-4"
+    >
       {!isEditing && <EventSetupFlow currentStep={step} />}
       <div hidden={step !== "details"} className="space-y-4">
         <EventBasicFields values={values} errors={errors} />

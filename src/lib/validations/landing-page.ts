@@ -120,6 +120,62 @@ export type LandingSection = LandingPageData["sections"][number];
 export type LandingSectionItem = LandingSection["data"]["items"][number];
 export type LandingFont = LandingPageData["theme"]["font"];
 
+/** Builds the landing-page validation schema used when saving from the builder. */
+export function createLandingPageSaveSchema(eventMode: "ONLINE" | "OFFLINE") {
+  return landingPageSchema.superRefine((page, context) => {
+    const contactIndex = page.sections.findIndex(
+      (section) => section.type === "contact",
+    );
+    if (contactIndex === -1) {
+      context.addIssue({
+        code: "custom",
+        message: "Organizer & contact section is required",
+        path: ["sections"],
+      });
+    } else {
+      const contactData = page.sections[contactIndex].data;
+      if (!contactData.organizerName.trim()) {
+        context.addIssue({
+          code: "custom",
+          message: "Enter an organizer name",
+          path: ["sections", contactIndex, "data", "organizerName"],
+        });
+      }
+      if (!contactData.email?.trim() && !contactData.phone.trim()) {
+        context.addIssue({
+          code: "custom",
+          message: "Enter a contact email or phone number",
+          path: ["sections", contactIndex, "data", "email"],
+        });
+        context.addIssue({
+          code: "custom",
+          message: "Enter a contact email or phone number",
+          path: ["sections", contactIndex, "data", "phone"],
+        });
+      }
+    }
+
+    if (eventMode === "OFFLINE") {
+      const venueIndex = page.sections.findIndex(
+        (section) => section.type === "venue",
+      );
+      if (venueIndex === -1) {
+        context.addIssue({
+          code: "custom",
+          message: "Add a Venue details section for this in-person event",
+          path: ["sections"],
+        });
+      } else if (!page.sections[venueIndex].data.content.trim()) {
+        context.addIssue({
+          code: "custom",
+          message: "Enter venue details for this in-person event",
+          path: ["sections", venueIndex, "data", "content"],
+        });
+      }
+    }
+  });
+}
+
 export type LandingEventData = {
   id?: string;
   name: string;

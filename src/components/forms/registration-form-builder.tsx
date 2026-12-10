@@ -32,6 +32,7 @@ import {
   type RegistrationField,
   type RegistrationFieldType,
 } from "@/lib/validations/registration-form";
+import { collectFieldErrors } from "@/lib/validations/errors";
 
 type Props = {
   eventId: string;
@@ -128,12 +129,12 @@ export function RegistrationFormBuilder({
       fields.map((field, order) => ({ ...field, order })),
     );
     if (!parsed.success) {
-      const fieldErrors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        const path = issue.path.join(".") || "form";
-        if (!fieldErrors[path]) fieldErrors[path] = issue.message;
-      }
-      setErrors(fieldErrors);
+      setErrors(
+        collectFieldErrors(parsed.error.issues, {
+          fullPath: true,
+          fallbackKey: "form",
+        }),
+      );
       toast.error("Please fix the highlighted form fields.");
       return;
     }
@@ -143,6 +144,9 @@ export function RegistrationFormBuilder({
       const result = await saveRegistrationForm(eventId, parsed.data);
       if (!result.ok) {
         setSaveError(result.error);
+        if ("fieldErrors" in result && result.fieldErrors) {
+          setErrors(result.fieldErrors);
+        }
         toast.error(result.error);
         return;
       }

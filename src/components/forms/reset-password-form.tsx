@@ -4,6 +4,8 @@ import { useState, useTransition, type SubmitEvent } from "react";
 import Link from "next/link";
 import { resetPassword } from "@/server/actions/password-reset";
 import { routes } from "@/lib/routes";
+import { passwordResetSchema } from "@/lib/validations/auth";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +20,7 @@ import { Input } from "@/components/ui/input";
 /** Renders the reset password form component. */
 export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [complete, setComplete] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -27,10 +30,29 @@ export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
     const form = new FormData(event.currentTarget);
     form.set("token", token);
     setError("");
+    const parsed = passwordResetSchema.safeParse({
+      token,
+      password: form.get("password"),
+      confirmPassword: form.get("confirmPassword"),
+    });
+    if (!parsed.success) {
+      const nextErrors = collectFieldErrors(parsed.error.issues);
+      setFieldErrors(nextErrors);
+      if (nextErrors.token) {
+        setError(nextErrors.token);
+      }
+      return;
+    }
+    setFieldErrors({});
     startTransition(async () => {
       const result = await resetPassword(form);
       if (result.ok) setComplete(true);
-      else setError(result.error);
+      else {
+        setError(result.error);
+        if ("fieldErrors" in result && result.fieldErrors) {
+          setFieldErrors(result.fieldErrors);
+        }
+      }
     });
   }
 
@@ -50,7 +72,15 @@ export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
   }
 
   return (
-    <form onSubmit={submit} className="w-full">
+    <form
+      onSubmit={submit}
+      noValidate
+      onChange={() => {
+        setError("");
+        setFieldErrors({});
+      }}
+      className="w-full"
+    >
       <FieldGroup className="gap-2">
         <div className="text-center">
           <h1 className="text-2xl font-bold">Choose a new password</h1>
@@ -76,8 +106,17 @@ export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
             autoComplete="new-password"
             minLength={8}
             maxLength={72}
+            aria-invalid={Boolean(fieldErrors.password)}
+            aria-describedby={
+              fieldErrors.password ? "new-password-error" : undefined
+            }
             required
           />
+          {fieldErrors.password && (
+            <FieldError id="new-password-error">
+              {fieldErrors.password}
+            </FieldError>
+          )}
         </Field>
         <Field>
           <FieldLabel htmlFor="confirm-password" required>
@@ -90,8 +129,17 @@ export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
             autoComplete="new-password"
             minLength={8}
             maxLength={72}
+            aria-invalid={Boolean(fieldErrors.confirmPassword)}
+            aria-describedby={
+              fieldErrors.confirmPassword ? "confirm-password-error" : undefined
+            }
             required
           />
+          {fieldErrors.confirmPassword && (
+            <FieldError id="confirm-password-error">
+              {fieldErrors.confirmPassword}
+            </FieldError>
+          )}
         </Field>
         {error && <FieldError>{error}</FieldError>}
         <Button

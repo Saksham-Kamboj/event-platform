@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Camera, Save } from "lucide-react";
 import { updateAccountProfile } from "@/server/actions/profile";
 import { profileSchema } from "@/lib/validations/profile";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -45,12 +46,7 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
     setError("");
     setFieldErrors({});
     if (!parsed.success) {
-      const nextErrors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        const key = String(issue.path[0] ?? "");
-        if (key && !nextErrors[key]) nextErrors[key] = issue.message;
-      }
-      setFieldErrors(nextErrors);
+      setFieldErrors(collectFieldErrors(parsed.error.issues));
       toast.error("Please review the highlighted fields.");
       return;
     }
@@ -78,6 +74,7 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
   return (
     <form
       onSubmit={submit}
+      noValidate
       onChange={() => {
         setError("");
         setFieldErrors({});

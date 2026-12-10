@@ -67,7 +67,11 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
             <Label htmlFor="event-category" required>
               Category
             </Label>
-            <DropdownMenuPicker name="category" defaultValue={values.category}>
+            <DropdownMenuPicker
+              name="category"
+              defaultValue={values.category}
+              required
+            >
               <DropdownMenuPickerTrigger
                 id="event-category"
                 className="w-full"
@@ -180,6 +184,7 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
             <DropdownMenuPicker
               name="mode"
               value={mode}
+              required
               onValueChange={(next) => {
                 if (next === "ONLINE" || next === "OFFLINE") setMode(next);
               }}
@@ -188,6 +193,7 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
                 id="event-mode"
                 className="w-full"
                 aria-invalid={Boolean(errors.mode)}
+                aria-describedby="event-mode-error"
               >
                 <DropdownMenuPickerValue />
               </DropdownMenuPickerTrigger>
@@ -200,6 +206,7 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
                 </DropdownMenuPickerItem>
               </DropdownMenuPickerContent>
             </DropdownMenuPicker>
+            <EventFieldError id="event-mode-error" message={errors.mode} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="event-meeting-link" required={mode === "ONLINE"}>

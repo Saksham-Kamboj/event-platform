@@ -7,6 +7,7 @@ import { routes } from "@/lib/routes";
 import { isAppRole } from "@/lib/rbac";
 import { OrganizationModel } from "@/models/organization";
 import { profileSchema } from "@/lib/validations/profile";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import { hasValidRegistrationFileSignature } from "@/server/uploads/registration-files";
 import {
   deleteOrganizationLogo,
@@ -32,21 +33,20 @@ export async function updateAccountProfile(formData: FormData) {
     removeLogo: formData.get("removeLogo") === "on",
   });
   if (!parsed.success) {
-    const errors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
-      const field = String(issue.path[0] ?? "");
-      if (field && !errors[field]) errors[field] = issue.message;
-    }
     return {
       ok: false as const,
       error: "Please review the highlighted fields.",
-      fieldErrors: errors,
+      fieldErrors: collectFieldErrors(parsed.error.issues),
     };
   }
 
   const { logoFile, removeLogo, ...profileData } = parsed.data;
   if (logoFile && !(await hasValidRegistrationFileSignature(logoFile))) {
-    return { ok: false as const, error: "The logo file is not a valid image." };
+    return {
+      ok: false as const,
+      error: "The logo file is not a valid image.",
+      fieldErrors: { logoFile: "The logo file is not a valid image." },
+    };
   }
 
   let uploadedLogo: Awaited<ReturnType<typeof uploadOrganizationLogo>> | null =
@@ -58,7 +58,11 @@ export async function updateAccountProfile(formData: FormData) {
       _id: { $ne: accountId },
     });
     if (duplicate) {
-      return { ok: false as const, error: "This email is already in use." };
+      return {
+        ok: false as const,
+        error: "This email is already in use.",
+        fieldErrors: { email: "This email is already in use." },
+      };
     }
 
     if (logoFile) uploadedLogo = await uploadOrganizationLogo(logoFile);

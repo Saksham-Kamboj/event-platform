@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { ticketCategoryInputSchema } from "@/lib/validations/ticket-category";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import {
   deleteTicketCategory,
   saveTicketCategory,
@@ -125,27 +126,31 @@ export function TicketCategoryEditor({
     categoryId: string | null,
   ) {
     setError("");
+    const key = categoryId ?? "new";
     const parsed = ticketCategoryInputSchema.safeParse(category);
     if (!parsed.success) {
-      const key = categoryId ?? "new";
-      const nextErrors: Partial<Record<TicketField, string>> = {};
-      for (const issue of parsed.error.issues) {
-        const field = issue.path[0];
-        if (
-          (field === "name" ||
-            field === "description" ||
-            field === "quantity") &&
-          !nextErrors[field]
-        ) {
-          nextErrors[field] = issue.message;
-        }
-      }
-      setFieldErrors((current) => ({ ...current, [key]: nextErrors }));
+      setFieldErrors((current) => ({
+        ...current,
+        [key]: collectFieldErrors(parsed.error.issues),
+      }));
       toast.error("Please review the highlighted ticket fields.");
       return;
     }
 
-    const pendingKey = categoryId ?? "new";
+    const existingDraft = categoryId
+      ? categories.find((item) => item.id === categoryId)
+      : undefined;
+    if (existingDraft && parsed.data.quantity < existingDraft.soldCount) {
+      const message = `Quantity cannot be lower than ${existingDraft.soldCount} tickets already sold`;
+      setFieldErrors((current) => ({
+        ...current,
+        [key]: { quantity: message },
+      }));
+      toast.error("Please review the highlighted ticket fields.");
+      return;
+    }
+
+    const pendingKey = key;
     setFieldErrors((current) => {
       const nextErrors = { ...current };
       delete nextErrors[pendingKey];
@@ -156,6 +161,12 @@ export function TicketCategoryEditor({
       const result = await saveTicketCategory(eventId, categoryId, parsed.data);
       if (!result.ok) {
         setError(result.error);
+        if ("fieldErrors" in result && result.fieldErrors) {
+          setFieldErrors((current) => ({
+            ...current,
+            [pendingKey]: result.fieldErrors ?? {},
+          }));
+        }
         toast.error(result.error);
         return;
       }
@@ -265,7 +276,19 @@ export function TicketCategoryEditor({
   }
 
   return (
-    <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
+    <Dialog
+      open={addDialogOpen}
+      onOpenChange={(open) => {
+        setAddDialogOpen(open);
+        if (!open) {
+          setFieldErrors((current) => {
+            const next = { ...current };
+            delete next.new;
+            return next;
+          });
+        }
+      }}
+    >
       <div className="space-y-4">
         <EventStepHeader
           backHref={backHref}
@@ -319,6 +342,7 @@ export function TicketCategoryEditor({
                 <Input
                   id="new-ticket-name"
                   value={newCategory.name}
+                  required
                   maxLength={80}
                   disabled={pending !== null}
                   aria-invalid={Boolean(fieldErrors.new?.name)}
@@ -350,6 +374,7 @@ export function TicketCategoryEditor({
                 <Input
                   id="new-ticket-quantity"
                   type="number"
+                  required
                   min={1}
                   max={1_000_000}
                   step={1}
@@ -475,6 +500,7 @@ export function TicketCategoryEditor({
                     <Input
                       id={`${id}-name`}
                       value={category.name}
+                      required
                       maxLength={80}
                       disabled={pending !== null}
                       aria-invalid={Boolean(fieldErrors[category.id]?.name)}
@@ -508,6 +534,7 @@ export function TicketCategoryEditor({
                     <Input
                       id={`${id}-quantity`}
                       type="number"
+                      required
                       min={Math.max(category.soldCount, 1)}
                       max={1_000_000}
                       step={1}

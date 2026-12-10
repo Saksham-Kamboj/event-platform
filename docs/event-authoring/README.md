@@ -57,21 +57,21 @@ flowchart TD
 
 ### Editing sections
 
-Section pages load through the corresponding server queries and pass data to client components. Server actions check session ownership before writes and parse the matching Zod schema. Successful writes revalidate relevant dashboard sections and the public event path. Event and media fields are saved through `updateEvent`; uploaded images use `/api/upload` and the Cloudinary integration when configured. Setup saves advance the event's setup revision and invalidate reviews for earlier revisions. Event-field updates do this atomically with their data update; ticket, form, and landing-page actions track pending writes and advance the revision again when finished, so a review cannot complete in the middle of a multi-document save.
+Section pages load through the corresponding server queries and pass data to client components. Client editors validate required fields (`eventSchema`, `ticketCategoryInputSchema`, `registrationFieldsSchema`, `createLandingPageSaveSchema`) before invoking server actions and render inline errors beside missing or invalid fields. Server actions check session ownership and re-validate inputs before any write, returning `{ ok: false, error, fieldErrors? }` on failure so invalid submissions leave saved data and setup progress unchanged. Successful writes revalidate relevant dashboard sections and the public event path. Event and media fields are saved through `updateEvent`; uploaded images use `/api/upload` and the Cloudinary integration when configured. Setup saves advance the event's setup revision and invalidate reviews for earlier revisions. Event-field updates do this atomically with their data update; ticket, form, and landing-page actions track pending writes and advance the revision again when finished, so a review cannot complete in the middle of a multi-document save.
 
 The step progress shown above event setup pages uses `Event.setupProgress` for Details, Media, Tickets, Registration form, Landing page, and Publish. A step is marked complete only after its corresponding save succeeds (or publish succeeds); opening a page and navigating do not complete it. The Review step is derived from publish readiness and whether the reviewed setup revision is current. The event-specific `[eventId]/layout.tsx` calls the organization-scoped `getOwnedEventSetupProgress` query once when the workspace opens; the query lazily initializes legacy events from their current readiness when they have no progress record. Its initial value is held by `EventSetupProgressProvider`, which stays mounted across navigation among that event's nested pages. Successful save, review, and publish actions update this client state directly, without a progress read during page navigation. Changing event IDs remounts the provider with that event's progress, and a full refresh reloads persisted status. Progress updates also revalidate event setup page paths. This status UI is confined to the page progress; sidebar navigation is unchanged and all pages remain accessible.
 
-Ticket updates use `saveTicketCategory`. Quantity is a positive integer. Existing registrations prevent deletion; categories with sold seats should be archived. While an event accepts registrations, the last usable category cannot be removed or archived. Registration fields are saved by `saveRegistrationForm`; the schema requires at least the three default identity fields, limits forms to 30 fields, requires unique keys, and validates field options and numeric/length rules. Landing settings and ordered sections are saved by `saveLandingPage`; public page caches are revalidated.
+Ticket updates use `saveTicketCategory`. Quantity is a positive integer. Existing registrations prevent deletion; categories with sold seats should be archived. While an event accepts registrations, the last usable category cannot be removed or archived. Registration fields are saved by `saveRegistrationForm`; the schema requires at least the three default identity fields, limits forms to 30 fields, requires unique keys, and validates field options and numeric/length rules. Landing settings and ordered sections are saved by `saveLandingPage`, which validates base structure with `landingPageSchema` and enforces organizer name, contact email/phone, and offline venue details via `createLandingPageSaveSchema(event.mode)`; public page caches are revalidated.
 
 ## Data flow
 
-| Data                                 | Validation/transformation                                                                                                             | Storage                          |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Event details                        | `eventSchema`: future event time, end after start, online meeting URL, registration window before event start, URL and capacity rules | `events` collection              |
-| Media                                | URL validation; upload endpoint and Cloudinary configuration when uploading                                                           | Event URLs and Cloudinary assets |
-| Ticket categories                    | `ticketCategoryInputSchema`, unique event/name index, lifecycle service                                                               | `ticketcategories`               |
-| Registration fields                  | `registrationFieldsSchema`, unique keys, options and rule consistency                                                                 | `formfields`                     |
-| Landing-page appearance and sections | `landingPageSchema` and server ownership check                                                                                        | `landingpages`                   |
+| Data                                 | Validation/transformation                                                                                                                | Storage                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Event details                        | `eventSchema`: future event time, end after start, online meeting URL, registration window before event start, URL and capacity rules    | `events` collection              |
+| Media                                | URL validation; upload endpoint and Cloudinary configuration when uploading                                                              | Event URLs and Cloudinary assets |
+| Ticket categories                    | `ticketCategoryInputSchema`, unique event/name index, lifecycle service                                                                  | `ticketcategories`               |
+| Registration fields                  | `registrationFieldsSchema`, unique keys, options and rule consistency                                                                    | `formfields`                     |
+| Landing-page appearance and sections | `landingPageSchema` (defaults) and `createLandingPageSaveSchema` (organizer contact and offline venue rules) with server ownership check | `landingpages`                   |
 
 ## Errors, conditions and limits
 
@@ -85,21 +85,21 @@ Ticket updates use `saveTicketCategory`. Quantity is a positive integer. Existin
 
 ## Important files
 
-| File                                                                                            | Responsibility                                            |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `src/components/forms/event-setup-flow.tsx`                                                     | Setup navigation and persisted completion indicators      |
-| `src/server/actions/events.ts`                                                                  | Create/update event fields                                |
-| `src/server/services/event-creation.ts`                                                         | Initialize event defaults and cleanup                     |
-| `src/server/actions/ticket-categories.ts`, `src/server/services/ticket-category-lifecycle.ts`   | Category mutations and lifecycle safeguards               |
-| `src/server/actions/registration-forms.ts`                                                      | Registration field persistence                            |
-| `src/server/actions/landing-pages.ts`                                                           | Landing page persistence                                  |
-| `src/server/services/event-review.ts`                                                           | Setup revision changes that invalidate pre-publish review |
-| `src/server/queries/event-setup-progress.ts`                                                    | Organization-scoped progress and legacy initialization    |
-| `src/server/services/event-setup-progress-cache.ts`                                             | Progress route revalidation                               |
-| `src/app/(dashboard)/dashboard/events/[eventId]/layout.tsx`                                     | Load progress at the event workspace boundary             |
-| `src/components/dashboard/event-setup-progress-provider.tsx`                                    | Shared client state and successful-action updates         |
-| `src/lib/validations/event.ts`, `registration-form.ts`, `ticket-category.ts`, `landing-page.ts` | Input schemas                                             |
-| `src/models/event.ts`, `ticket-category.ts`, `form-field.ts`, `landing-page.ts`                 | Persistent structures                                     |
+| File                                                                                                         | Responsibility                                            |
+| ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| `src/components/forms/event-setup-flow.tsx`                                                                  | Setup navigation and persisted completion indicators      |
+| `src/server/actions/events.ts`                                                                               | Create/update event fields                                |
+| `src/server/services/event-creation.ts`                                                                      | Initialize event defaults and cleanup                     |
+| `src/server/actions/ticket-categories.ts`, `src/server/services/ticket-category-lifecycle.ts`                | Category mutations and lifecycle safeguards               |
+| `src/server/actions/registration-forms.ts`                                                                   | Registration field persistence                            |
+| `src/server/actions/landing-pages.ts`                                                                        | Landing page persistence                                  |
+| `src/server/services/event-review.ts`                                                                        | Setup revision changes that invalidate pre-publish review |
+| `src/server/queries/event-setup-progress.ts`                                                                 | Organization-scoped progress and legacy initialization    |
+| `src/server/services/event-setup-progress-cache.ts`                                                          | Progress route revalidation                               |
+| `src/app/(dashboard)/dashboard/events/[eventId]/layout.tsx`                                                  | Load progress at the event workspace boundary             |
+| `src/components/dashboard/event-setup-progress-provider.tsx`                                                 | Shared client state and successful-action updates         |
+| `src/lib/validations/event.ts`, `registration-form.ts`, `ticket-category.ts`, `landing-page.ts`, `errors.ts` | Input schemas and field errors                            |
+| `src/models/event.ts`, `ticket-category.ts`, `form-field.ts`, `landing-page.ts`                              | Persistent structures                                     |
 
 ## Screenshots
 

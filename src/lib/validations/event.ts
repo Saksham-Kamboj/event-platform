@@ -80,9 +80,16 @@ const galleryImageUrl = z
 
 export const eventSchema = z
   .object({
-    name: z.string().trim().min(3).max(120),
-    description: z.string().trim().min(10),
-    category: z.string().trim().min(2),
+    name: z
+      .string()
+      .trim()
+      .min(3, "Enter an event name (at least 3 characters)")
+      .max(120, "Event name must be 120 characters or fewer"),
+    description: z
+      .string()
+      .trim()
+      .min(10, "Enter a description (at least 10 characters)"),
+    category: z.string().trim().min(2, "Choose an event category"),
     date: dateSchema,
     startTime: timeSchema,
     endTime: timeSchema,

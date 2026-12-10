@@ -207,8 +207,12 @@ function getFieldValueSchema(field: RegistrationField): z.ZodType {
     case "text":
     case "textarea":
       schema = z
-        .string()
+        .string({ error: "This field is required" })
         .trim()
+        .refine(
+          (value) => !field.required || value.length > 0,
+          "This field is required",
+        )
         .refine(
           (value) =>
             value.length >= (minLength ?? (field.required ? 1 : 0)) &&
@@ -218,7 +222,10 @@ function getFieldValueSchema(field: RegistrationField): z.ZodType {
       break;
     case "email":
       schema = z
-        .email()
+        .string({ error: "Enter an email address" })
+        .trim()
+        .min(1, "Enter an email address")
+        .pipe(z.email({ error: "Enter a valid email address" }))
         .refine(
           (value) =>
             (minLength === undefined || value.length >= minLength) &&
@@ -228,8 +235,9 @@ function getFieldValueSchema(field: RegistrationField): z.ZodType {
       break;
     case "phone":
       schema = z
-        .string()
+        .string({ error: "Enter a phone number" })
         .trim()
+        .min(1, "Enter a phone number")
         .regex(/^\+?\d[\d\s()-]{6,23}$/, "Enter a valid phone number")
         .refine(
           (value) =>
@@ -239,7 +247,9 @@ function getFieldValueSchema(field: RegistrationField): z.ZodType {
         );
       break;
     case "number": {
-      let numberSchema = z.number();
+      let numberSchema = z
+        .number({ error: "Enter a number" })
+        .refine(Number.isFinite, "Enter a valid number");
       if (min !== undefined) {
         numberSchema = numberSchema.min(
           min,
@@ -252,19 +262,17 @@ function getFieldValueSchema(field: RegistrationField): z.ZodType {
           `Enter a number no greater than ${max}`,
         );
       }
-      schema = z.preprocess(
-        (value) =>
-          typeof value === "string" && value.trim() !== ""
-            ? Number(value)
-            : value,
-        numberSchema.refine(Number.isFinite, "Enter a number"),
-      );
+      schema = z.preprocess((value) => {
+        if (isBlank(value)) return undefined;
+        return typeof value === "string" ? Number(value.trim()) : value;
+      }, numberSchema);
       break;
     }
     case "select":
     case "radio":
       schema = z
-        .string()
+        .string({ error: "Choose an option" })
+        .min(1, "Choose an option")
         .refine(
           (value) => field.options.includes(value),
           "Choose one of the listed options",
@@ -287,7 +295,11 @@ function getFieldValueSchema(field: RegistrationField): z.ZodType {
       }
       return schema;
     case "date":
-      schema = z.iso.date();
+      schema = z
+        .string({ error: "Choose a date" })
+        .trim()
+        .min(1, "Choose a date")
+        .pipe(z.iso.date({ error: "Enter a valid date" }));
       break;
     case "file":
       schema = registrationFileSchema;
@@ -300,7 +312,9 @@ function getFieldValueSchema(field: RegistrationField): z.ZodType {
 /** Creates the registration schema record or value required by this feature. */
 export function createRegistrationSchema(fields: RegistrationField[]) {
   const shape: Record<string, z.ZodType> = {
-    ticketCategoryId: z.string().regex(/^[\da-f]{24}$/i, "Choose a ticket"),
+    ticketCategoryId: z
+      .string({ error: "Choose a ticket" })
+      .regex(/^[\da-f]{24}$/i, "Choose a ticket"),
   };
   for (const field of fields) {
     shape[field.key] = getFieldValueSchema(field);

@@ -3,7 +3,11 @@
 import { connectDB } from "@/lib/db";
 import { routes } from "@/lib/routes";
 import { eventIdSchema } from "@/lib/validations/event";
-import { landingPageSchema } from "@/lib/validations/landing-page";
+import {
+  createLandingPageSaveSchema,
+  landingPageSchema,
+} from "@/lib/validations/landing-page";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import { EventModel } from "@/models/event";
 import { LandingPageModel } from "@/models/landing-page";
 import { getOrganizationAccess } from "@/server/authz";
@@ -31,6 +35,10 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
     return {
       ok: false as const,
       error: parsedPage.error.issues[0]?.message ?? "Invalid landing page",
+      fieldErrors: collectFieldErrors(parsedPage.error.issues, {
+        fullPath: true,
+        fallbackKey: "sections",
+      }),
     };
   }
 
@@ -39,16 +47,29 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
     _id: parsedEventId.data,
     organizationId,
   })
-    .select("slug")
+    .select("slug mode")
     .lean();
 
   if (!event) return { ok: false as const, error: "Event not found" };
 
-  const { heroImageUrl, ...pageData } = parsedPage.data;
-  const venueContent = parsedPage.data.sections
+  const mode = event.mode === "ONLINE" ? "ONLINE" : "OFFLINE";
+  const validatedPage = createLandingPageSaveSchema(mode).safeParse(input);
+  if (!validatedPage.success) {
+    return {
+      ok: false as const,
+      error: validatedPage.error.issues[0]?.message ?? "Invalid landing page",
+      fieldErrors: collectFieldErrors(validatedPage.error.issues, {
+        fullPath: true,
+        fallbackKey: "sections",
+      }),
+    };
+  }
+
+  const { heroImageUrl, ...pageData } = validatedPage.data;
+  const venueContent = validatedPage.data.sections
     .find((section) => section.type === "venue")
     ?.data.content.trim();
-  const contactSection = parsedPage.data.sections.find(
+  const contactSection = validatedPage.data.sections.find(
     (section) => section.type === "contact",
   );
   const contactOrganizer = contactSection?.data.organizerName?.trim();

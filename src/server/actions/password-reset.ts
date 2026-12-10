@@ -9,6 +9,7 @@ import {
   passwordResetRequestSchema,
   passwordResetSchema,
 } from "@/lib/validations/auth";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import { OrganizationModel } from "@/models/organization";
 import { checkRateLimit, getClientIp } from "@/server/rate-limit";
 import {
@@ -81,8 +82,10 @@ function genericRequestResult() {
 }
 
 /** Builds a failed action result with the supplied error message. */
-function errorResult(error: string) {
-  return { ok: false as const, error };
+function errorResult(error: string, fieldErrors?: Record<string, string>) {
+  return fieldErrors
+    ? { ok: false as const, error, fieldErrors }
+    : { ok: false as const, error };
 }
 
 /** Requests the password reset operation from its service. */
@@ -91,7 +94,10 @@ export async function requestPasswordReset(formData: FormData) {
     email: formData.get("email"),
   });
   if (!parsed.success) {
-    return errorResult("Enter a valid email address.");
+    return errorResult(
+      "Enter a valid email address.",
+      collectFieldErrors(parsed.error.issues),
+    );
   }
 
   try {
@@ -158,6 +164,7 @@ export async function resetPassword(formData: FormData) {
   if (!parsed.success) {
     return errorResult(
       parsed.error.issues[0]?.message ?? "Check your password details.",
+      collectFieldErrors(parsed.error.issues),
     );
   }
 

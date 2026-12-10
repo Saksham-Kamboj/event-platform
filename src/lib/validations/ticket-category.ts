@@ -8,9 +8,22 @@ export const ticketCategoryInputSchema = z.object({
     z.string().trim().max(500).optional(),
   ),
   quantity: z.preprocess(
-    (value) =>
-      typeof value === "string" && value.trim() !== "" ? Number(value) : value,
-    z.number().int().min(1, "Quantity must be at least one").max(1_000_000),
+    (value) => {
+      if (value === "" || value === undefined || value === null) {
+        return undefined;
+      }
+      if (typeof value === "string") {
+        const trimmed = value.trim();
+        return trimmed === "" ? undefined : Number(trimmed);
+      }
+      return value;
+    },
+    z
+      .number({ error: "Enter a ticket quantity" })
+      .refine(Number.isFinite, "Enter a valid ticket quantity")
+      .int("Ticket quantity must be a whole number")
+      .min(1, "Quantity must be at least one")
+      .max(1_000_000, "Ticket quantity must be 1,000,000 or fewer"),
   ),
 });
 

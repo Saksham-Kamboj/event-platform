@@ -16,12 +16,13 @@ import { saveLandingPage } from "@/server/actions/landing-pages";
 import { routes } from "@/lib/routes";
 import { createDefaultLandingSection } from "@/lib/landing-page-defaults";
 import {
-  landingPageSchema,
+  createLandingPageSaveSchema,
   landingSectionLabels,
   landingSectionTypes,
   type LandingEventData,
   type LandingPageData,
 } from "@/lib/validations/landing-page";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import type { RegistrationField } from "@/lib/validations/registration-form";
 
 type Ticket = {
@@ -104,14 +105,19 @@ export function LandingPageBuilder({
   /** Validates and saves the save data. */
   async function save() {
     setSaveError("");
-    const parsed = landingPageSchema.safeParse(page);
+    if (pendingUploads > 0) {
+      toast.error("Wait for image uploads to finish before saving.");
+      return;
+    }
+
+    const parsed = createLandingPageSaveSchema(event.mode).safeParse(page);
     if (!parsed.success) {
-      const fieldErrors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        const path = issue.path.join(".");
-        if (path && !fieldErrors[path]) fieldErrors[path] = issue.message;
-      }
-      setErrors(fieldErrors);
+      setErrors(
+        collectFieldErrors(parsed.error.issues, {
+          fullPath: true,
+          fallbackKey: "sections",
+        }),
+      );
       toast.error("Please fix the highlighted landing page fields.");
       return;
     }
@@ -121,6 +127,9 @@ export function LandingPageBuilder({
       const result = await saveLandingPage(eventId, parsed.data);
       if (!result.ok) {
         setSaveError(result.error);
+        if ("fieldErrors" in result && result.fieldErrors) {
+          setErrors(result.fieldErrors);
+        }
         toast.error(result.error);
         return;
       }

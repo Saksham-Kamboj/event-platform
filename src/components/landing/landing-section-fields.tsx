@@ -52,7 +52,9 @@ export function LandingSectionFields({
   const titleErrorId = getErrorId(`${dataPath}.title`);
   const contentErrorId = getErrorId(`${dataPath}.content`);
   const linkErrorId = getErrorId(`${dataPath}.linkUrl`);
+  const organizerErrorId = getErrorId(`${dataPath}.organizerName`);
   const emailErrorId = getErrorId(`${dataPath}.email`);
+  const phoneErrorId = getErrorId(`${dataPath}.phone`);
   const itemLabels = getItemLabels(section.type);
   const hasItems = ["schedule", "speakers", "sponsors", "faq"].includes(
     section.type,
@@ -135,6 +137,7 @@ export function LandingSectionFields({
           <Textarea
             id={`section-${section.id}-content`}
             value={section.data.content}
+            required={section.type === "venue" && eventMode === "OFFLINE"}
             maxLength={5000}
             rows={4}
             aria-invalid={Boolean(errors[`${dataPath}.content`])}
@@ -209,12 +212,28 @@ export function LandingSectionFields({
             <Input
               id={`section-${section.id}-organizer`}
               value={section.data.organizerName ?? ""}
+              required
               maxLength={120}
               placeholder="Your name or team"
+              aria-invalid={Boolean(errors[`${dataPath}.organizerName`])}
+              aria-describedby={
+                errors[`${dataPath}.organizerName`]
+                  ? organizerErrorId
+                  : undefined
+              }
               onChange={(event) =>
                 updateData({ organizerName: event.currentTarget.value })
               }
             />
+            {errors[`${dataPath}.organizerName`] && (
+              <p
+                id={organizerErrorId}
+                role="alert"
+                className="text-sm text-destructive"
+              >
+                {errors[`${dataPath}.organizerName`]}
+              </p>
+            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor={`section-${section.id}-content`}>Message</Label>
@@ -279,10 +298,23 @@ export function LandingSectionFields({
                 id={`section-${section.id}-phone`}
                 type="tel"
                 value={section.data.phone}
+                aria-invalid={Boolean(errors[`${dataPath}.phone`])}
+                aria-describedby={
+                  errors[`${dataPath}.phone`] ? phoneErrorId : undefined
+                }
                 onChange={(event) =>
                   updateData({ phone: event.currentTarget.value })
                 }
               />
+              {errors[`${dataPath}.phone`] && (
+                <p
+                  id={phoneErrorId}
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
+                  {errors[`${dataPath}.phone`]}
+                </p>
+              )}
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
@@ -322,6 +354,7 @@ export function LandingSectionFields({
                   <Input
                     id={`${section.id}-${itemIndex}-title`}
                     value={item.title}
+                    required
                     maxLength={120}
                     aria-invalid={Boolean(errors[`${itemPath}.title`])}
                     aria-describedby={

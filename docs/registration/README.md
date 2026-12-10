@@ -60,7 +60,7 @@ flowchart TD
 
 ## Request, validation and persistence
 
-The visitor submits a `FormData` payload containing `ticketCategoryId` and values keyed by the current form-field keys. Checkbox values are collected as arrays. File controls submit browser `File` values. The server action is a Next.js Server Action, not a REST endpoint: `registerParticipant(slug, previousState, formData)` returns `{ error }` for recoverable failures and redirects on success.
+The visitor submits a `FormData` payload containing `ticketCategoryId` and values keyed by the current form-field keys. Checkbox values are collected as arrays. File controls submit browser `File` values. `RegistrationForm` runs client-side `createRegistrationSchema(fields)` validation (`noValidate`) before invoking the server action and displays inline errors beside each missing or invalid required field (including `ticketCategoryId`), leaving optional fields optional. The server action is a Next.js Server Action, not a REST endpoint: `registerParticipant(slug, previousState, formData)` returns `{ error, fieldErrors? }` for recoverable failures and redirects on success.
 
 `validateRegistrationSubmission` validates the slug, applies an IP/event rate limit, loads a `PUBLISHED` or `CLOSED` event, and then rejects statuses that do not accept registrations. It loads the current fields and validates `createRegistrationSchema(fields)`. It checks aggregate uploaded size (5 MB total), file signatures, and an IP/event/email rate limit. The identity values (`name`, `email`, `phone`) and selected category are required by the form schema.
 
@@ -81,16 +81,16 @@ The action attempts confirmation mail and records one of `PENDING`, `SENT`, `FAI
 
 ## Important files
 
-| File                                               | Responsibility                                                  |
-| -------------------------------------------------- | --------------------------------------------------------------- |
-| `src/server/actions/registrations.ts`              | Input validation, uploads, reservation call, email and redirect |
-| `src/server/services/registration-reservation.ts`  | Capacity-safe reservation and rollback                          |
-| `src/lib/validations/registration-form.ts`         | Field validation and answer extraction                          |
-| `src/server/services/registration-form-history.ts` | Historical field snapshots                                      |
-| `src/server/uploads/registration-files.ts`         | Private Cloudinary files and signature checks                   |
-| `src/app/event/[slug]/page.tsx`                    | Public event page                                               |
-| `src/app/event/[slug]/success/[code]/page.tsx`     | Registration pass                                               |
-| `src/models/registration.ts`                       | Registration record and indexes                                 |
+| File                                                                        | Responsibility                                                  |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `src/server/actions/registrations.ts`                                       | Input validation, uploads, reservation call, email and redirect |
+| `src/server/services/registration-reservation.ts`                           | Capacity-safe reservation and rollback                          |
+| `src/lib/validations/registration-form.ts`, `src/lib/validations/errors.ts` | Field validation, answer extraction and field errors            |
+| `src/server/services/registration-form-history.ts`                          | Historical field snapshots                                      |
+| `src/server/uploads/registration-files.ts`                                  | Private Cloudinary files and signature checks                   |
+| `src/app/event/[slug]/page.tsx`                                             | Public event page                                               |
+| `src/app/event/[slug]/success/[code]/page.tsx`                              | Registration pass                                               |
+| `src/models/registration.ts`                                                | Registration record and indexes                                 |
 
 ## Screenshots
 

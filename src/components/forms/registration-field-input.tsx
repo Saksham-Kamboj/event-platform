@@ -24,6 +24,7 @@ import {
 type Props = {
   field: RegistrationField;
   error?: string;
+  onClearError?: () => void;
 };
 
 type ChoiceFieldProps = {
@@ -32,6 +33,7 @@ type ChoiceFieldProps = {
   inputId: string;
   errorId: string;
   error?: string;
+  onClearError?: () => void;
 };
 
 /** Renders radio options as one labeled field group. */
@@ -41,6 +43,7 @@ function RadioFieldInput({
   inputId,
   errorId,
   error,
+  onClearError,
 }: Readonly<ChoiceFieldProps>) {
   return (
     <fieldset
@@ -56,6 +59,7 @@ function RadioFieldInput({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         className="gap-2.5"
+        onValueChange={() => onClearError?.()}
       >
         {field.options.map((option, index) => {
           const optionId = `${inputId}-${index}`;
@@ -160,12 +164,14 @@ function StandardFieldControl({
   error,
   errorId,
   commonProps,
+  onClearError,
 }: Readonly<{
   field: RegistrationField;
   inputId: string;
   error?: string;
   errorId: string;
   commonProps: CommonFieldControlProps;
+  onClearError?: () => void;
 }>) {
   if (field.type === "textarea") {
     return (
@@ -174,12 +180,17 @@ function StandardFieldControl({
         minLength={field.validation.minLength}
         maxLength={field.validation.maxLength}
         rows={4}
+        onChange={() => onClearError?.()}
       />
     );
   }
   if (field.type === "select") {
     return (
-      <DropdownMenuPicker name={field.key} required={field.required}>
+      <DropdownMenuPicker
+        name={field.key}
+        required={field.required}
+        onValueChange={() => onClearError?.()}
+      >
         <DropdownMenuPickerTrigger
           id={inputId}
           className="h-9 w-full"
@@ -216,12 +227,17 @@ function StandardFieldControl({
       pattern={
         field.type === "phone" ? String.raw`\+?\d[\d\s()\-]{6,23}` : undefined
       }
+      onChange={() => onClearError?.()}
     />
   );
 }
 
 /** Renders the registration field input component. */
-export function RegistrationFieldInput({ field, error }: Readonly<Props>) {
+export function RegistrationFieldInput({
+  field,
+  error,
+  onClearError,
+}: Readonly<Props>) {
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [dateValue, setDateValue] = useState("");
   const inputId = `registration-${field.key}`;
@@ -234,6 +250,7 @@ export function RegistrationFieldInput({ field, error }: Readonly<Props>) {
         ? [...current, option]
         : current.filter((value) => value !== option),
     );
+    onClearError?.();
   }
 
   const commonProps = {
@@ -262,6 +279,7 @@ export function RegistrationFieldInput({ field, error }: Readonly<Props>) {
         inputId={inputId}
         errorId={errorId}
         error={error}
+        onClearError={onClearError}
       />
     );
   }
@@ -289,6 +307,7 @@ export function RegistrationFieldInput({ field, error }: Readonly<Props>) {
           type="file"
           className="h-9"
           accept={registrationFileMimeTypes.join(",")}
+          onChange={() => onClearError?.()}
         />
         <p className="text-xs text-muted-foreground">
           PDF, JPG, PNG or WebP · 5 MB total across all uploads
@@ -309,7 +328,10 @@ export function RegistrationFieldInput({ field, error }: Readonly<Props>) {
         <CalendarDatePicker
           id={inputId}
           value={dateValue}
-          onValueChange={setDateValue}
+          onValueChange={(value) => {
+            setDateValue(value);
+            onClearError?.();
+          }}
           required={field.required}
           ariaInvalid={Boolean(error)}
           ariaDescribedBy={error ? errorId : undefined}
@@ -337,6 +359,7 @@ export function RegistrationFieldInput({ field, error }: Readonly<Props>) {
         error={error}
         errorId={errorId}
         commonProps={commonProps}
+        onClearError={onClearError}
       />
       {error && (
         <p id={errorId} role="alert" className="text-sm text-destructive">

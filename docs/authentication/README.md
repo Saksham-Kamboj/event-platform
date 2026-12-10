@@ -20,17 +20,17 @@ Organization users self-register. Platform administrators are seeded from enviro
 
 ## Entry points and dependencies
 
-| Entry                                                                                                 | Role and purpose                 |
-| ----------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `src/app/(auth)/register/page.tsx`, `src/components/forms/register-form.tsx`                          | Signup UI                        |
-| `src/app/(auth)/login/page.tsx`, `src/components/forms/login-form.tsx`                                | Shared login UI                  |
-| `src/app/(auth)/forgot-password/page.tsx`, `src/components/forms/forgot-password-form.tsx`            | Reset request UI                 |
-| `src/app/(auth)/reset-password/page.tsx`, `src/components/forms/reset-password-form.tsx`              | Token completion UI              |
-| `src/app/(dashboard)/dashboard/profile/page.tsx`, `src/components/forms/profile-form.tsx`             | Account profile UI               |
-| `src/auth.ts`, `src/proxy.ts`, `src/server/authorization-scope.ts`, `src/lib/rbac.ts`                 | Session setup and route access   |
-| `src/server/actions/auth.ts`, `src/server/actions/password-reset.ts`, `src/server/actions/profile.ts` | Mutations                        |
-| `src/server/services/password-reset.ts`, `src/server/uploads/organization-logo.ts`                    | Token lifecycle and logo storage |
-| `src/models/organization.ts`, `src/lib/validations/auth.ts`, `src/lib/validations/profile.ts`         | Persistence and validation       |
+| Entry                                                                                                                          | Role and purpose                      |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
+| `src/app/(auth)/register/page.tsx`, `src/components/forms/register-form.tsx`                                                   | Signup UI                             |
+| `src/app/(auth)/login/page.tsx`, `src/components/forms/login-form.tsx`                                                         | Shared login UI                       |
+| `src/app/(auth)/forgot-password/page.tsx`, `src/components/forms/forgot-password-form.tsx`                                     | Reset request UI                      |
+| `src/app/(auth)/reset-password/page.tsx`, `src/components/forms/reset-password-form.tsx`                                       | Token completion UI                   |
+| `src/app/(dashboard)/dashboard/profile/page.tsx`, `src/components/forms/profile-form.tsx`                                      | Account profile UI                    |
+| `src/auth.ts`, `src/proxy.ts`, `src/server/authorization-scope.ts`, `src/lib/rbac.ts`                                          | Session setup and route access        |
+| `src/server/actions/auth.ts`, `src/server/actions/password-reset.ts`, `src/server/actions/profile.ts`                          | Mutations                             |
+| `src/server/services/password-reset.ts`, `src/server/uploads/organization-logo.ts`                                             | Token lifecycle and logo storage      |
+| `src/models/organization.ts`, `src/lib/validations/auth.ts`, `src/lib/validations/profile.ts`, `src/lib/validations/errors.ts` | Persistence, schemas and field errors |
 
 Dependencies include MongoDB, Auth.js, bcryptjs, Zod, optional Cloudinary, optional SMTP/Nodemailer, and the shared rate limiter.
 
@@ -61,7 +61,7 @@ flowchart TD
 
 ### Signup and login details
 
-`register-form.tsx` sends `FormData` to `registerOrganization`. The action parses `registerSchema`, applies the per-IP signup limit, checks an optional logo signature, checks email uniqueness, uploads the logo if supplied, hashes the password with bcrypt cost 12, and creates an `OrganizationModel` record. Upload failure, duplicate email, or general persistence failure returns `{ ok: false, error }`; success returns `{ ok: true, data: { id } }`. If a later signup step fails after upload, it attempts to delete the uploaded logo.
+`register-form.tsx` validates `registerSchema` client-side before sending `FormData` to `registerOrganization`. `login-form.tsx` validates `loginSchema` before calling `signIn("credentials", ...)`. `forgot-password-form.tsx` and `reset-password-form.tsx` validate `passwordResetRequestSchema` and `passwordResetSchema` client-side before calling their server actions. Every form disables native popup-only validation (`noValidate`) while preserving `required` attributes and `*` indicators, displaying inline `FieldError` messages beside each missing or invalid field without invoking the server action when client validation fails. `registerOrganization` parses `registerSchema`, applies the per-IP signup limit, checks an optional logo signature, checks email uniqueness, uploads the logo if supplied, hashes the password with bcrypt cost 12, and creates an `OrganizationModel` record. Validation, upload failure, duplicate email, or general persistence failure returns `{ ok: false, error, fieldErrors? }`; success returns `{ ok: true, data: { id } }`. If a later signup step fails after upload, it attempts to delete the uploaded logo.
 
 The Auth.js Credentials provider in `src/auth.ts` validates the login payload, applies IP and IP/email limits, loads the organization by email, requires `isActive`, and compares the password hash. Its JWT stores account ID, role, and session version. On session reads it reloads the account and suppresses an inactive or stale session. `src/proxy.ts` and role-specific layouts redirect users who lack access. `/admin/login` redirects to `/login`; it is not a separate login implementation.
 
@@ -75,7 +75,7 @@ The Auth.js Credentials provider in `src/auth.ts` validates the login payload, a
 
 ## Validation, errors and limitations
 
-- Invalid signup/login input is rejected by Zod; inactive accounts cannot sign in.
+- Invalid signup, login, password-reset, and profile inputs are rejected both client-side and server-side with `fieldErrors` via Zod before any database write; inactive accounts cannot sign in.
 - Signup logo uploads require configured Cloudinary and valid image content; duplicate email is rejected.
 - Forgot-password responses do not confirm account existence. SMTP is optional, so a request may be accepted without a delivered message when no sender is configured.
 - Password reset tokens expire after 30 minutes and are single-use.

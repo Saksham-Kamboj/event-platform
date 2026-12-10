@@ -7,6 +7,7 @@ import {
   defaultRegistrationFields,
   registrationFieldsSchema,
 } from "@/lib/validations/registration-form";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import { EventModel } from "@/models/event";
 import { FormFieldModel } from "@/models/form-field";
 import { getOrganizationAccess } from "@/server/authz";
@@ -34,22 +35,32 @@ export async function saveRegistrationForm(eventId: unknown, input: unknown) {
     return {
       ok: false as const,
       error: parsedFields.error.issues[0]?.message ?? "Invalid form fields",
+      fieldErrors: collectFieldErrors(parsedFields.error.issues, {
+        fullPath: true,
+        fallbackKey: "form",
+      }),
     };
   }
 
   for (const requiredField of defaultRegistrationFields) {
-    const field = parsedFields.data.find(
+    const fieldIndex = parsedFields.data.findIndex(
       (candidate) => candidate.key === requiredField.key,
     );
+    const field = fieldIndex >= 0 ? parsedFields.data[fieldIndex] : undefined;
     if (
       field?.type !== requiredField.type ||
       !field.required ||
       (field.key === "name" && (field.validation.minLength ?? 0) < 2)
     ) {
+      const message =
+        "Name, email and phone must stay required, and name must allow at least two characters";
       return {
         ok: false as const,
-        error:
-          "Name, email and phone must stay required, and name must allow at least two characters",
+        error: message,
+        fieldErrors:
+          fieldIndex >= 0
+            ? { [`${fieldIndex}.label`]: message }
+            : { form: message },
       };
     }
   }

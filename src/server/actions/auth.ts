@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/db";
 import { headers } from "next/headers";
 import { OrganizationModel } from "@/models/organization";
 import { registerSchema } from "@/lib/validations/auth";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import { hasValidRegistrationFileSignature } from "@/server/uploads/registration-files";
 import {
   deleteOrganizationLogo,
@@ -21,7 +22,10 @@ export async function registerOrganization(formData: FormData) {
   if (!parsed.success)
     return {
       ok: false as const,
-      error: parsed.error.issues[0]?.message ?? "Invalid details",
+      error:
+        parsed.error.issues[0]?.message ??
+        "Please review the highlighted fields.",
+      fieldErrors: collectFieldErrors(parsed.error.issues),
     };
 
   const ip = getClientIp(await headers());
@@ -40,7 +44,11 @@ export async function registerOrganization(formData: FormData) {
 
   const { logoFile, ...organizationData } = parsed.data;
   if (logoFile && !(await hasValidRegistrationFileSignature(logoFile))) {
-    return { ok: false as const, error: "The logo file is not a valid image" };
+    return {
+      ok: false as const,
+      error: "The logo file is not a valid image",
+      fieldErrors: { logoFile: "The logo file is not a valid image" },
+    };
   }
 
   let uploadedLogo: Awaited<ReturnType<typeof uploadOrganizationLogo>> | null =
@@ -54,6 +62,7 @@ export async function registerOrganization(formData: FormData) {
       return {
         ok: false as const,
         error: "An account with this email already exists",
+        fieldErrors: { email: "An account with this email already exists" },
       };
 
     if (logoFile) uploadedLogo = await uploadOrganizationLogo(logoFile);

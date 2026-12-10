@@ -8,6 +8,7 @@ import {
   ticketCategoryInputSchema,
   ticketCategoryStatusSchema,
 } from "@/lib/validations/ticket-category";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
@@ -166,6 +167,7 @@ export async function saveTicketCategory(
     return {
       ok: false as const,
       error: parsedInput.error.issues[0]?.message ?? "Invalid ticket category",
+      fieldErrors: collectFieldErrors(parsedInput.error.issues),
     };
   }
 
@@ -198,9 +200,11 @@ export async function saveTicketCategory(
         category.name.toLowerCase() === normalizedName,
     )
   ) {
+    const message = "A ticket category with this name already exists";
     return {
       ok: false as const,
-      error: "A ticket category with this name already exists",
+      error: message,
+      fieldErrors: { name: message },
     };
   }
 
@@ -214,9 +218,11 @@ export async function saveTicketCategory(
     ? Math.max(existing.soldCount ?? 0, registeredCount)
     : 0;
   if (existing && parsedInput.data.quantity < effectiveSoldCount) {
+    const message = `Quantity cannot be lower than ${effectiveSoldCount} tickets already sold`;
     return {
       ok: false as const,
-      error: `Quantity cannot be lower than ${effectiveSoldCount} tickets already sold`,
+      error: message,
+      fieldErrors: { quantity: message },
     };
   }
 

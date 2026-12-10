@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { routes } from "@/lib/routes";
 import { slugify } from "@/lib/utils";
 import { eventIdSchema, eventSchema } from "@/lib/validations/event";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import { EventModel } from "@/models/event";
 import { FormFieldModel } from "@/models/form-field";
 import { LandingPageModel } from "@/models/landing-page";
@@ -36,6 +37,7 @@ export async function createEvent(input: unknown) {
     return {
       ok: false as const,
       error: parsed.error.issues[0]?.message ?? "Invalid event details",
+      fieldErrors: collectFieldErrors(parsed.error.issues),
     };
   try {
     await connectDB();
@@ -164,6 +166,7 @@ export async function updateEvent(
     return {
       ok: false as const,
       error: parsed.error.issues[0]?.message ?? "Invalid event details",
+      fieldErrors: collectFieldErrors(parsed.error.issues),
     };
   }
 
@@ -190,10 +193,12 @@ export async function updateEvent(
           }),
         );
   if (maxRegistrations !== undefined && registrationCount > maxRegistrations) {
+    const message =
+      "Maximum registrations cannot be lower than registrations already received";
     return {
       ok: false as const,
-      error:
-        "Maximum registrations cannot be lower than registrations already received",
+      error: message,
+      fieldErrors: { maxRegistrations: message },
     };
   }
 
