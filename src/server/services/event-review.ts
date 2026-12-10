@@ -1,4 +1,7 @@
 import { EventModel } from "@/models/event";
+import type { EventSetupStep } from "@/lib/event-workflow";
+
+type PersistedSetupStep = Exclude<EventSetupStep, "review">;
 
 type ReviewState = {
   setupRevision?: number | null;
@@ -40,6 +43,7 @@ export async function beginEventSetupChange(
 export async function finishEventSetupChange(
   eventId: string,
   organizationId?: string,
+  completedStep?: PersistedSetupStep,
 ) {
   const result = await EventModel.updateOne(
     {
@@ -49,6 +53,9 @@ export async function finishEventSetupChange(
     },
     {
       $inc: { setupRevision: 1, setupChangesPending: -1 },
+      ...(completedStep
+        ? { $set: { [`setupProgress.${completedStep}`]: "completed" } }
+        : {}),
       $unset: {
         reviewedSetupRevision: 1,
         reviewedBy: 1,

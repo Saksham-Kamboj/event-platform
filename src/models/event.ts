@@ -1,4 +1,40 @@
 import { model, models, Schema, InferSchemaType } from "mongoose";
+const eventSetupProgressSchema = new Schema(
+  {
+    details: {
+      type: String,
+      enum: ["pending", "completed"],
+      default: "pending",
+    },
+    media: {
+      type: String,
+      enum: ["pending", "completed"],
+      default: "pending",
+    },
+    tickets: {
+      type: String,
+      enum: ["pending", "completed"],
+      default: "pending",
+    },
+    form: {
+      type: String,
+      enum: ["pending", "completed"],
+      default: "pending",
+    },
+    landing: {
+      type: String,
+      enum: ["pending", "completed"],
+      default: "pending",
+    },
+    publish: {
+      type: String,
+      enum: ["pending", "completed"],
+      default: "pending",
+    },
+  },
+  { _id: false },
+);
+
 const eventSchema = new Schema(
   {
     organizationId: {
@@ -38,6 +74,10 @@ const eventSchema = new Schema(
     reviewedSetupRevision: Number,
     reviewedBy: { type: Schema.Types.ObjectId, ref: "Organization" },
     reviewedAt: Date,
+    setupProgress: {
+      type: eventSetupProgressSchema,
+      default: () => ({}),
+    },
   },
   { timestamps: true },
 );

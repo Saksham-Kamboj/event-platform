@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { routes, type EventSection } from "@/lib/routes";
 import {
   eventCreationSequence,
+  type EventSetupProgress,
   type EventSetupStep,
 } from "@/lib/event-workflow";
 
@@ -14,6 +15,7 @@ const steps = eventCreationSequence;
 type Props = {
   currentStep: EventSetupStep;
   eventId?: string;
+  progress?: EventSetupProgress;
   hideFooter?: boolean;
   children?: ReactNode;
 };
@@ -75,6 +77,7 @@ export function EventSetupFooter({
 export function EventSetupFlow({
   currentStep,
   eventId,
+  progress,
   hideFooter = false,
   children,
 }: Readonly<Props>) {
@@ -85,11 +88,13 @@ export function EventSetupFlow({
       <nav aria-label="Event creation steps" className="overflow-x-auto">
         <ol className="flex min-w-max items-center gap-2">
           {steps.map((step, index) => {
-            const complete = index < currentIndex;
+            const complete = progress?.[step.id] === "completed";
             const active = index === currentIndex;
-            let badgeVariant: "outline" | "success" | "default" = "outline";
-            if (complete) badgeVariant = "success";
-            if (active) badgeVariant = "default";
+            const badgeVariant = active
+              ? "default"
+              : complete
+                ? "success"
+                : "outline";
             const stepContent = (
               <>
                 <Badge

@@ -94,7 +94,7 @@ export function EventForm({
     setPending(true);
     try {
       const result = eventId
-        ? await updateEvent(eventId, parsed.data)
+        ? await updateEvent(eventId, parsed.data, editStep ?? "details")
         : await createEvent(parsed.data);
 
       if (!result.ok) {

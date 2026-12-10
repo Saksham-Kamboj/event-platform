@@ -11,6 +11,7 @@ import {
   beginEventSetupChange,
   finishEventSetupChange,
 } from "@/server/services/event-review";
+import { revalidateEventSetupProgress } from "@/server/services/event-setup-progress-cache";
 import { revalidatePath } from "next/cache";
 
 /** Validates and saves the landing page data. */
@@ -69,6 +70,7 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
     return { ok: false as const, error: "Event not found" };
   }
 
+  let saved = false;
   try {
     await Promise.all([
       LandingPageModel.findOneAndUpdate(
@@ -90,17 +92,16 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
         },
       ),
     ]);
+    saved = true;
   } finally {
-    await finishEventSetupChange(parsedEventId.data, organizationId);
+    await finishEventSetupChange(
+      parsedEventId.data,
+      organizationId,
+      saved ? "landing" : undefined,
+    );
   }
 
-  revalidatePath(
-    routes.dashboard.events.section(parsedEventId.data, "builder"),
-  );
-  revalidatePath(routes.dashboard.events.section(parsedEventId.data, "review"));
-  revalidatePath(
-    routes.dashboard.events.section(parsedEventId.data, "settings"),
-  );
+  revalidateEventSetupProgress(parsedEventId.data);
   revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "overview"),
   );

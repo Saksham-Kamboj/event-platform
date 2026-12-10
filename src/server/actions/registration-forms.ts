@@ -14,6 +14,7 @@ import {
   beginEventSetupChange,
   finishEventSetupChange,
 } from "@/server/services/event-review";
+import { revalidateEventSetupProgress } from "@/server/services/event-setup-progress-cache";
 import { revalidatePath } from "next/cache";
 
 /** Validates and saves the registration form data. */
@@ -69,6 +70,7 @@ export async function saveRegistrationForm(eventId: unknown, input: unknown) {
   if (!(await beginEventSetupChange(parsedEventId.data, organizationId))) {
     return { ok: false as const, error: "Event not found" };
   }
+  let saved = false;
   try {
     await FormFieldModel.bulkWrite(
       fields.map((field) => ({
@@ -84,18 +86,16 @@ export async function saveRegistrationForm(eventId: unknown, input: unknown) {
       eventId: parsedEventId.data,
       key: { $nin: fields.map((field) => field.key) },
     });
+    saved = true;
   } finally {
-    await finishEventSetupChange(parsedEventId.data, organizationId);
+    await finishEventSetupChange(
+      parsedEventId.data,
+      organizationId,
+      saved ? "form" : undefined,
+    );
   }
 
-  revalidatePath(routes.dashboard.events.section(parsedEventId.data, "form"));
-  revalidatePath(
-    routes.dashboard.events.section(parsedEventId.data, "builder"),
-  );
-  revalidatePath(routes.dashboard.events.section(parsedEventId.data, "review"));
-  revalidatePath(
-    routes.dashboard.events.section(parsedEventId.data, "settings"),
-  );
+  revalidateEventSetupProgress(parsedEventId.data);
   revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "participants"),
   );

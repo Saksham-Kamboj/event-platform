@@ -38,6 +38,7 @@ The supplied [Event Management Hiring Assignment](Event_Management_Hiring_Assign
 - Organization-scoped dashboard and event workspace.
 - Multi-step event authoring, event media, free ticket categories, configurable forms, and a landing-page builder.
 - Explicit pre-publish review tied to the current saved setup revision; later setup saves require another review before publishing.
+- Event setup progress reflects saved completion per step; navigation alone does not mark steps complete, and the sidebar remains unchanged.
 - Public event pages, registration windows and capacity checks, attendee confirmation, QR pass, and optional email.
 - Participant search/filtering, detail view, private attachment downloads, and CSV export.
 - Platform administrator dashboard, organization activation controls, event takedown, and restricted deletion.
@@ -69,15 +70,15 @@ erDiagram
     TICKET_CATEGORY ||--o{ REGISTRATION : selected_for
 ```
 
-| Collection         | Model                  | Main relationship or purpose                                                                           |
-| ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| `organizations`    | `OrganizationModel`    | Organization/admin accounts, role, active state and password-reset metadata                            |
-| `events`           | `EventModel`           | Organization-owned event details, status/capacity counters, setup revision, and reviewer/time metadata |
-| `landingpages`     | `LandingPageModel`     | One page per event, template/theme and ordered section documents                                       |
-| `formfields`       | `FormFieldModel`       | Ordered registration field definitions per event                                                       |
-| `ticketcategories` | `TicketCategoryModel`  | Free ticket choices and quantity/sold counters per event                                               |
-| `registrations`    | `RegistrationModel`    | Participant identity, ticket reference, answers and form snapshots                                     |
-| `ratelimitbuckets` | `RateLimitBucketModel` | Hashed fixed-window rate-limit keys with TTL expiry                                                    |
+| Collection         | Model                  | Main relationship or purpose                                                                                                    |
+| ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `organizations`    | `OrganizationModel`    | Organization/admin accounts, role, active state and password-reset metadata                                                     |
+| `events`           | `EventModel`           | Organization-owned event details, status/capacity counters, per-step setup progress, setup revision, and reviewer/time metadata |
+| `landingpages`     | `LandingPageModel`     | One page per event, template/theme and ordered section documents                                                                |
+| `formfields`       | `FormFieldModel`       | Ordered registration field definitions per event                                                                                |
+| `ticketcategories` | `TicketCategoryModel`  | Free ticket choices and quantity/sold counters per event                                                                        |
+| `registrations`    | `RegistrationModel`    | Participant identity, ticket reference, answers and form snapshots                                                              |
+| `ratelimitbuckets` | `RateLimitBucketModel` | Hashed fixed-window rate-limit keys with TTL expiry                                                                             |
 
 ## System architecture
 

@@ -3,6 +3,10 @@ import type { EventSection } from "@/lib/routes";
 export type EventSetupStep =
   "details" | "media" | "tickets" | "form" | "landing" | "review" | "publish";
 
+export type EventSetupStepStatus = "pending" | "completed";
+
+export type EventSetupProgress = Record<EventSetupStep, EventSetupStepStatus>;
+
 type WorkspaceItem = {
   section: EventSection;
   title: string;

@@ -16,6 +16,7 @@ import {
   beginEventSetupChange,
   finishEventSetupChange,
 } from "@/server/services/event-review";
+import { revalidateEventSetupProgress } from "@/server/services/event-setup-progress-cache";
 import {
   deleteTicketCategoryLifecycle,
   setTicketCategoryActiveLifecycle,
@@ -49,10 +50,7 @@ function serializeTicketCategory(
 
 /** Refreshes the ticket category paths routes after its data changes. */
 function revalidateTicketCategoryPaths(eventId: string, slug: string) {
-  revalidatePath(routes.dashboard.events.section(eventId, "tickets"));
-  revalidatePath(routes.dashboard.events.section(eventId, "builder"));
-  revalidatePath(routes.dashboard.events.section(eventId, "review"));
-  revalidatePath(routes.dashboard.events.section(eventId, "settings"));
+  revalidateEventSetupProgress(eventId);
   revalidatePath(routes.dashboard.events.section(eventId, "overview"));
   revalidatePath(routes.dashboard.events.section(eventId, "participants"));
   revalidatePath(routes.public.event(slug));
@@ -87,31 +85,43 @@ const ticketCategoryLifecycleStore: TicketCategoryLifecycleStore = {
   /** Deletes the empty category record and associated data when applicable. */
   async deleteEmptyCategory(eventId, categoryId) {
     if (!(await beginEventSetupChange(eventId))) return false;
+    let deleted = false;
     try {
-      const deleted = await TicketCategoryModel.findOneAndDelete({
+      const result = await TicketCategoryModel.findOneAndDelete({
         _id: categoryId,
         eventId,
         $or: [{ soldCount: 0 }, { soldCount: { $exists: false } }],
       })
         .select("_id")
         .lean();
-      return Boolean(deleted);
+      deleted = Boolean(result);
+      return deleted;
     } finally {
-      await finishEventSetupChange(eventId);
+      await finishEventSetupChange(
+        eventId,
+        undefined,
+        deleted ? "tickets" : undefined,
+      );
     }
   },
   /** Updates the category active value. */
   async setCategoryActive(eventId, categoryId, isActive) {
     if (!(await beginEventSetupChange(eventId))) return null;
+    let updatedCategory: LifecycleTicketCategory | null = null;
     try {
       const updated = await TicketCategoryModel.findOneAndUpdate(
         { _id: categoryId, eventId },
         { $set: { isActive } },
         { returnDocument: "after", runValidators: true },
       ).lean();
-      return updated ? serializeTicketCategory(updated) : null;
+      updatedCategory = updated ? serializeTicketCategory(updated) : null;
+      return updatedCategory;
     } finally {
-      await finishEventSetupChange(eventId);
+      await finishEventSetupChange(
+        eventId,
+        undefined,
+        updatedCategory ? "tickets" : undefined,
+      );
     }
   },
 };
@@ -214,6 +224,7 @@ export async function saveTicketCategory(
     return { ok: false as const, error: "Event not found" };
   }
 
+  let saved = false;
   try {
     const category = existing
       ? await TicketCategoryModel.findOneAndUpdate(
@@ -252,6 +263,7 @@ export async function saveTicketCategory(
       };
     }
 
+    saved = true;
     revalidateTicketCategoryPaths(parsedEventId.data, event.slug);
     return {
       ok: true as const,
@@ -266,7 +278,11 @@ export async function saveTicketCategory(
     }
     throw error;
   } finally {
-    await finishEventSetupChange(parsedEventId.data, organizationId);
+    await finishEventSetupChange(
+      parsedEventId.data,
+      organizationId,
+      saved ? "tickets" : undefined,
+    );
   }
 }
 

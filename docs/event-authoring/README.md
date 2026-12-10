@@ -58,6 +58,8 @@ flowchart TD
 
 Section pages load through the corresponding server queries and pass data to client components. Server actions check session ownership before writes and parse the matching Zod schema. Successful writes revalidate relevant dashboard sections and the public event path. Event and media fields are saved through `updateEvent`; uploaded images use `/api/upload` and the Cloudinary integration when configured. Setup saves advance the event's setup revision and invalidate reviews for earlier revisions. Event-field updates do this atomically with their data update; ticket, form, and landing-page actions track pending writes and advance the revision again when finished, so a review cannot complete in the middle of a multi-document save.
 
+The step progress shown above event setup pages uses `Event.setupProgress` for Details, Media, Tickets, Registration form, Landing page, and Publish. A step is marked complete only after its corresponding save succeeds (or publish succeeds); opening a page and navigating do not complete it. The Review step is derived from publish readiness and whether the reviewed setup revision is current. The organization-scoped `getOwnedEventSetupProgress` query reads these values and lazily initializes legacy events from their current readiness when they have no progress record. Progress updates revalidate all event setup page paths. This status UI is confined to the page progress; sidebar navigation is unchanged and all pages remain accessible.
+
 Ticket updates use `saveTicketCategory`. Quantity is a positive integer. Existing registrations prevent deletion; categories with sold seats should be archived. While an event accepts registrations, the last usable category cannot be removed or archived. Registration fields are saved by `saveRegistrationForm`; the schema requires at least the three default identity fields, limits forms to 30 fields, requires unique keys, and validates field options and numeric/length rules. Landing settings and ordered sections are saved by `saveLandingPage`; public page caches are revalidated.
 
 ## Data flow
@@ -84,13 +86,15 @@ Ticket updates use `saveTicketCategory`. Quantity is a positive integer. Existin
 
 | File                                                                                            | Responsibility                                            |
 | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `src/components/forms/event-setup-flow.tsx`                                                     | Setup navigation                                          |
+| `src/components/forms/event-setup-flow.tsx`                                                     | Setup navigation and persisted completion indicators      |
 | `src/server/actions/events.ts`                                                                  | Create/update event fields                                |
 | `src/server/services/event-creation.ts`                                                         | Initialize event defaults and cleanup                     |
 | `src/server/actions/ticket-categories.ts`, `src/server/services/ticket-category-lifecycle.ts`   | Category mutations and lifecycle safeguards               |
 | `src/server/actions/registration-forms.ts`                                                      | Registration field persistence                            |
 | `src/server/actions/landing-pages.ts`                                                           | Landing page persistence                                  |
 | `src/server/services/event-review.ts`                                                           | Setup revision changes that invalidate pre-publish review |
+| `src/server/queries/event-setup-progress.ts`                                                    | Organization-scoped progress and legacy initialization    |
+| `src/server/services/event-setup-progress-cache.ts`                                             | Progress route revalidation                               |
 | `src/lib/validations/event.ts`, `registration-form.ts`, `ticket-category.ts`, `landing-page.ts` | Input schemas                                             |
 | `src/models/event.ts`, `ticket-category.ts`, `form-field.ts`, `landing-page.ts`                 | Persistent structures                                     |
 

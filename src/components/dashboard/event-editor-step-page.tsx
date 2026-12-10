@@ -5,6 +5,7 @@ import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 import { toEventFormValues } from "@/components/forms/event-form-types";
 import { routes } from "@/lib/routes";
 import { getOwnedEvent } from "@/server/queries/events";
+import { getOwnedEventSetupProgress } from "@/server/queries/event-setup-progress";
 
 type Props = {
   eventId: string;
@@ -13,8 +14,11 @@ type Props = {
 
 /** Renders the event editor step page component. */
 export async function EventEditorStepPage({ eventId, step }: Readonly<Props>) {
-  const event = await getOwnedEvent(eventId);
-  if (!event) notFound();
+  const [event, progress] = await Promise.all([
+    getOwnedEvent(eventId),
+    getOwnedEventSetupProgress(eventId),
+  ]);
+  if (!event || !progress) notFound();
 
   const isDetails = step === "details";
   const title = isDetails ? "Event details" : "Event media";
@@ -23,7 +27,12 @@ export async function EventEditorStepPage({ eventId, step }: Readonly<Props>) {
     : "Update event images, gallery and registration availability.";
 
   return (
-    <EventSetupFlow eventId={eventId} currentStep={step} hideFooter>
+    <EventSetupFlow
+      eventId={eventId}
+      currentStep={step}
+      progress={progress}
+      hideFooter
+    >
       <div className="space-y-4">
         <EventStepHeader
           backHref={routes.dashboard.events.section(eventId, "overview")}

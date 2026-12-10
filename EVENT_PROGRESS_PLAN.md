@@ -44,7 +44,7 @@ No new collection or destructive migration is planned. Existing events have no r
 
 ## Plan 02 — Setup Step Completion Status
 
-**Status:** Pending
+**Status:** Complete
 
 ### Goal
 
@@ -78,7 +78,7 @@ No new collection or destructive migration is planned. The Review step uses Plan
 
 1. Add optional step-status fields to the Event model and initialize them for new events.
 2. Set the matching step to `completed` only after a successful save action.
-3. Return the persisted statuses from an organization-scoped server action.
+3. Return the persisted statuses from the organization-scoped `getOwnedEventSetupProgress` server query.
 4. Render a checkmark only for `completed`; keep pending steps in their normal numbered style.
 5. Refresh progress after successful saves, review, and publish.
 6. Keep page layout, active-step styling, sidebar behavior, and unrestricted navigation unchanged. Progress status appears only in the page step progress.

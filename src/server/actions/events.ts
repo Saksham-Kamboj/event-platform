@@ -14,7 +14,11 @@ import { notifyEventCancellation } from "@/server/services/event-cancellation";
 import { createEventWithDefaults } from "@/server/services/event-creation";
 import { getOwnedEventPublishReadiness } from "@/server/services/event-publish-readiness";
 import { isEventReviewCurrent } from "@/server/services/event-review";
+import { revalidateEventSetupProgress } from "@/server/services/event-setup-progress-cache";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
+
+const eventEditStepSchema = z.enum(["details", "media"]);
 
 /** Converts a local event date-time into its persisted India Standard Time instant. */
 function toIstDate(value: string) {
@@ -135,7 +139,11 @@ function buildEventUpdatePatch(input: ReturnType<typeof eventSchema.parse>) {
 }
 
 /** Updates an owned event and keeps its registration limit consistent with existing signups. */
-export async function updateEvent(eventId: unknown, input: unknown) {
+export async function updateEvent(
+  eventId: unknown,
+  input: unknown,
+  stepInput: unknown = "details",
+) {
   const access = await getOrganizationAccess();
   if (!access)
     return { ok: false as const, error: "Organization access is required" };
@@ -144,6 +152,11 @@ export async function updateEvent(eventId: unknown, input: unknown) {
   const parsedEventId = eventIdSchema.safeParse(eventId);
   if (!parsedEventId.success) {
     return { ok: false as const, error: "Invalid event" };
+  }
+
+  const parsedStep = eventEditStepSchema.safeParse(stepInput);
+  if (!parsedStep.success) {
+    return { ok: false as const, error: "Invalid event setup step" };
   }
 
   const parsed = eventSchema.safeParse(input);
@@ -197,7 +210,10 @@ export async function updateEvent(eventId: unknown, input: unknown) {
         : {}),
     },
     {
-      $set,
+      $set: {
+        ...$set,
+        [`setupProgress.${parsedStep.data}`]: "completed",
+      },
       $unset: {
         ...$unset,
         reviewedSetupRevision: 1,
@@ -244,14 +260,7 @@ export async function updateEvent(eventId: unknown, input: unknown) {
   revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "overview"),
   );
-  revalidatePath(
-    routes.dashboard.events.section(parsedEventId.data, "details"),
-  );
-  revalidatePath(routes.dashboard.events.section(parsedEventId.data, "media"));
-  revalidatePath(routes.dashboard.events.section(parsedEventId.data, "review"));
-  revalidatePath(
-    routes.dashboard.events.section(parsedEventId.data, "settings"),
-  );
+  revalidateEventSetupProgress(parsedEventId.data);
   revalidatePath(routes.public.event(event.slug));
   return { ok: true as const, data: { id: parsedEventId.data } };
 }
@@ -260,7 +269,7 @@ export async function updateEvent(eventId: unknown, input: unknown) {
 function revalidateEventStatus(eventId: string, slug: string) {
   revalidatePath(routes.dashboard.home);
   revalidatePath(routes.dashboard.events.section(eventId, "overview"));
-  revalidatePath(routes.dashboard.events.section(eventId, "settings"));
+  revalidateEventSetupProgress(eventId);
   revalidatePath(routes.public.event(slug));
 }
 
@@ -338,10 +347,7 @@ export async function markEventReviewComplete(input: unknown) {
     };
   }
 
-  revalidatePath(routes.dashboard.events.section(parsedEventId.data, "review"));
-  revalidatePath(
-    routes.dashboard.events.section(parsedEventId.data, "settings"),
-  );
+  revalidateEventSetupProgress(parsedEventId.data);
   return { ok: true as const };
 }
 
@@ -395,7 +401,12 @@ export async function publishEvent(input: unknown) {
         { setupChangesPending: { $exists: false } },
       ],
     },
-    { status: "PUBLISHED" },
+    {
+      $set: {
+        status: "PUBLISHED",
+        "setupProgress.publish": "completed",
+      },
+    },
     { returnDocument: "after" },
   ).lean();
   if (!event) {
