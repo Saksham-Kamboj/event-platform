@@ -8,7 +8,7 @@ import {
   registerSchema,
 } from "@/lib/validations/auth";
 import { profileSchema } from "@/lib/validations/profile";
-import { eventSchema } from "@/lib/validations/event";
+import { eventMediaSchema, eventSchema } from "@/lib/validations/event";
 import { ticketCategoryInputSchema } from "@/lib/validations/ticket-category";
 import {
   createLandingPageSaveSchema,
@@ -599,6 +599,104 @@ test("server actions reject invalid submissions before any database write or set
     true,
   );
 
+  assert.equal(dbWrites.count, 0);
+  assert.equal(dbWrites.setupProgressUpdates, 0);
+});
+
+test("eventMediaSchema requires positive integer maxRegistrations and valid IST registration window", () => {
+  const baseDetails = {
+    name: "Future Tech Conf",
+    description: "A full day event for engineers.",
+    category: "Technology",
+    date: "06-02-2027",
+    startTime: "09:00 AM",
+    endTime: "05:00 PM",
+    mode: "OFFLINE" as const,
+  };
+
+  const missingAll = eventMediaSchema.safeParse({
+    ...baseDetails,
+    maxRegistrations: "",
+    registrationStart: "",
+    registrationEnd: "",
+  });
+  assert.equal(missingAll.success, false);
+  if (!missingAll.success) {
+    const errors = collectFieldErrors(missingAll.error.issues);
+    assert.ok(errors.maxRegistrations);
+    assert.ok(errors.registrationStart);
+    assert.ok(errors.registrationEnd);
+  }
+
+  for (const badMax of ["0", "-5", "12.5", "abc"]) {
+    const invalidMax = eventMediaSchema.safeParse({
+      ...baseDetails,
+      maxRegistrations: badMax,
+      registrationStart: "01-01-2027 09:00 AM",
+      registrationEnd: "05-02-2027 09:00 PM",
+    });
+    assert.equal(invalidMax.success, false);
+  }
+
+  const incompleteDateTime = eventMediaSchema.safeParse({
+    ...baseDetails,
+    maxRegistrations: "100",
+    registrationStart: "incomplete",
+    registrationEnd: "05-02-2027 09:00 PM",
+  });
+  assert.equal(incompleteDateTime.success, false);
+
+  const closeBeforeOpen = eventMediaSchema.safeParse({
+    ...baseDetails,
+    maxRegistrations: "100",
+    registrationStart: "05-02-2027 09:00 PM",
+    registrationEnd: "05-02-2027 09:00 AM",
+  });
+  assert.equal(closeBeforeOpen.success, false);
+  if (!closeBeforeOpen.success) {
+    const errors = collectFieldErrors(closeBeforeOpen.error.issues);
+    assert.ok(errors.registrationEnd);
+  }
+
+  const valid = eventMediaSchema.safeParse({
+    ...baseDetails,
+    maxRegistrations: "250",
+    registrationStart: "01-01-2027 09:00 AM",
+    registrationEnd: "05-02-2027 09:00 PM",
+  });
+  assert.equal(valid.success, true);
+  if (valid.success) {
+    assert.equal(valid.data.maxRegistrations, 250);
+    assert.equal(valid.data.registrationStart, "2027-01-01T09:00");
+    assert.equal(valid.data.registrationEnd, "2027-02-05T21:00");
+  }
+});
+
+test("updateEvent media step rejects missing or invalid capacity and window before any DB write", async () => {
+  dbWrites.count = 0;
+  dbWrites.setupProgressUpdates = 0;
+
+  const result = await eventActions.updateEvent(
+    VALID_EVENT_ID,
+    {
+      name: "Future Tech Conf",
+      description: "A full day event for engineers.",
+      category: "Technology",
+      date: "06-02-2027",
+      startTime: "09:00 AM",
+      endTime: "05:00 PM",
+      mode: "OFFLINE",
+      maxRegistrations: "",
+      registrationStart: "",
+      registrationEnd: "",
+    },
+    "media",
+  );
+
+  assert.equal(result.ok, false);
+  assert.ok("fieldErrors" in result && result.fieldErrors?.maxRegistrations);
+  assert.ok("fieldErrors" in result && result.fieldErrors?.registrationStart);
+  assert.ok("fieldErrors" in result && result.fieldErrors?.registrationEnd);
   assert.equal(dbWrites.count, 0);
   assert.equal(dbWrites.setupProgressUpdates, 0);
 });

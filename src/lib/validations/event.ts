@@ -42,17 +42,22 @@ const localDateTimeSchema = z.string().transform((value, context) => {
   if (!normalized) {
     context.addIssue({
       code: "custom",
-      message: "Enter a valid date and time (dd-mm-yy hh:mm AM/PM)",
+      message: "Enter a valid date and time (dd-mm-yyyy hh:mm AM/PM)",
     });
     return z.NEVER;
   }
   return normalized;
 });
 
-const optionalLocalDateTime = z.preprocess(
-  (value) => (value === "" || value === undefined ? undefined : value),
-  localDateTimeSchema.optional(),
-);
+const optionalLocalDateTime = z.preprocess((value) => {
+  if (value === "" || value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === "string" && value.trim() === "") {
+    return undefined;
+  }
+  return value;
+}, localDateTimeSchema.optional());
 
 const optionalEmail = z.preprocess(
   (value) =>
@@ -106,9 +111,23 @@ export const eventSchema = z
     registrationStart: optionalLocalDateTime,
     registrationEnd: optionalLocalDateTime,
     maxRegistrations: z.preprocess(
-      (value) =>
-        value === "" || value === undefined ? undefined : Number(value),
-      z.number().int().positive().optional(),
+      (value) => {
+        if (value === "" || value === undefined || value === null) {
+          return undefined;
+        }
+        if (typeof value === "string") {
+          const trimmed = value.trim();
+          return trimmed === "" ? undefined : Number(trimmed);
+        }
+        return value;
+      },
+      z
+        .number({ error: "Enter a valid number of registrations" })
+        .refine(Number.isFinite, "Enter a valid number of registrations")
+        .int("Maximum registrations must be a whole number")
+        .min(1, "Maximum registrations must be at least 1")
+        .max(1_000_000, "Maximum registrations must be 1,000,000 or fewer")
+        .optional(),
     ),
   })
   .superRefine((event, context) => {
@@ -176,3 +195,28 @@ export const eventSchema = z
       });
     }
   });
+
+/** Validation schema for the Event Media step requiring capacity and registration window. */
+export const eventMediaSchema = eventSchema.superRefine((event, context) => {
+  if (event.maxRegistrations === undefined) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter maximum registrations",
+      path: ["maxRegistrations"],
+    });
+  }
+  if (!event.registrationStart) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter registration opening date and time",
+      path: ["registrationStart"],
+    });
+  }
+  if (!event.registrationEnd) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter registration closing date and time",
+      path: ["registrationEnd"],
+    });
+  }
+});

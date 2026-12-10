@@ -209,12 +209,14 @@ export function IstDateTimeInput({
   id,
   name,
   defaultValue,
+  required,
   ariaInvalid,
   ariaDescribedBy,
 }: Readonly<{
   id: string;
   name: string;
   defaultValue?: string;
+  required?: boolean;
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
 }>) {
@@ -236,9 +238,10 @@ export function IstDateTimeInput({
       <CalendarDatePicker
         id={id}
         placeholder="dd-mm-yyyy"
+        required={required}
         value={dateText}
-        aria-invalid={ariaInvalid}
-        aria-describedby={ariaDescribedBy}
+        ariaInvalid={ariaInvalid}
+        ariaDescribedBy={ariaDescribedBy}
         onValueChange={setDateText}
       />
       <Input
@@ -246,6 +249,7 @@ export function IstDateTimeInput({
         inputMode="numeric"
         placeholder="hh:mm"
         maxLength={5}
+        required={required}
         value={timeText}
         aria-label="Time (hh:mm)"
         className="w-20 shrink-0 text-center tabular-nums"

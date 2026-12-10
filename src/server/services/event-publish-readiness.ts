@@ -104,6 +104,7 @@ export function evaluateEventPublishReadiness({
       : null;
   const startTime = event.startTime?.trim() ?? "";
   const endTime = event.endTime?.trim() ?? "";
+  let eventStartInstant: Date | null = null;
   if (!eventDate || !startTime || !endTime || endTime <= startTime) {
     add(
       "details",
@@ -112,16 +113,20 @@ export function evaluateEventPublishReadiness({
     );
   } else {
     const eventIsoDate = getIstIsoDate(eventDate);
-    const eventStartInstant = new Date(`${eventIsoDate}T${startTime}:00+05:30`);
+    const parsedStartInstant = new Date(
+      `${eventIsoDate}T${startTime}:00+05:30`,
+    );
     if (
-      Number.isNaN(eventStartInstant.getTime()) ||
-      eventStartInstant.getTime() <= now.getTime()
+      Number.isNaN(parsedStartInstant.getTime()) ||
+      parsedStartInstant.getTime() <= now.getTime()
     ) {
       add(
         "details",
         "Details",
         "Event date and start time must be in the future.",
       );
+    } else {
+      eventStartInstant = parsedStartInstant;
     }
   }
 
@@ -133,22 +138,45 @@ export function evaluateEventPublishReadiness({
     );
   }
 
-  if (
+  const registrationStart =
+    event.registrationStart instanceof Date &&
+    !Number.isNaN(event.registrationStart.getTime())
+      ? event.registrationStart
+      : null;
+  const registrationEnd =
     event.registrationEnd instanceof Date &&
-    !Number.isNaN(event.registrationEnd.getTime()) &&
-    event.registrationEnd.getTime() <= now.getTime()
+    !Number.isNaN(event.registrationEnd.getTime())
+      ? event.registrationEnd
+      : null;
+
+  if (!registrationStart) {
+    add("media", "Media", "Set the registration opening date and time.");
+  } else if (
+    eventStartInstant &&
+    registrationStart.getTime() >= eventStartInstant.getTime()
   ) {
+    add("media", "Media", "Registration must open before the event starts.");
+  }
+
+  if (!registrationEnd) {
+    add("media", "Media", "Set the registration closing date and time.");
+  } else if (registrationEnd.getTime() <= now.getTime()) {
     add(
       "media",
       "Media",
       "Registration close date and time must be in the future.",
     );
+  } else if (
+    eventStartInstant &&
+    registrationEnd.getTime() > eventStartInstant.getTime()
+  ) {
+    add("media", "Media", "Registration must close before the event starts.");
   }
 
   if (
-    event.registrationStart instanceof Date &&
-    event.registrationEnd instanceof Date &&
-    event.registrationStart.getTime() >= event.registrationEnd.getTime()
+    registrationStart &&
+    registrationEnd &&
+    registrationStart.getTime() >= registrationEnd.getTime()
   ) {
     add(
       "media",
@@ -177,10 +205,13 @@ export function evaluateEventPublishReadiness({
   }
 
   if (
-    event.maxRegistrations !== undefined &&
-    event.maxRegistrations !== null &&
-    (event.registrationCount ?? 0) >= event.maxRegistrations
+    event.maxRegistrations === undefined ||
+    event.maxRegistrations === null ||
+    !Number.isInteger(event.maxRegistrations) ||
+    event.maxRegistrations < 1
   ) {
+    add("media", "Media", "Set a positive maximum registrations limit.");
+  } else if ((event.registrationCount ?? 0) >= event.maxRegistrations) {
     add(
       "media",
       "Media",

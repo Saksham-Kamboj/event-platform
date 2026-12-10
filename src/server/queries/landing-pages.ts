@@ -125,6 +125,14 @@ export async function getPublicLandingPage(slug: string) {
       ? Math.max(0, event.maxRegistrations - registrationCount)
       : null;
 
+  const now = Date.now();
+  let registrationWindowState: "not_open" | "closed" | "open" = "open";
+  if (event.registrationStart && event.registrationStart.getTime() > now) {
+    registrationWindowState = "not_open";
+  } else if (event.registrationEnd && event.registrationEnd.getTime() < now) {
+    registrationWindowState = "closed";
+  }
+
   return {
     cancelled: false as const,
     event: {
@@ -146,6 +154,9 @@ export async function getPublicLandingPage(slug: string) {
       status: event.status,
       remainingSeats,
       registrationCount,
+      registrationStart: event.registrationStart?.toISOString() ?? null,
+      registrationEnd: event.registrationEnd?.toISOString() ?? null,
+      registrationWindowState,
     },
     landingPage: getLandingPageData(landing),
     tickets: tickets

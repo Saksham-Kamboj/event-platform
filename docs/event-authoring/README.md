@@ -65,18 +65,19 @@ Ticket updates use `saveTicketCategory`. Quantity is a positive integer. Existin
 
 ## Data flow
 
-| Data                                 | Validation/transformation                                                                                                                | Storage                          |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Event details                        | `eventSchema`: future event time, end after start, online meeting URL, registration window before event start, URL and capacity rules    | `events` collection              |
-| Media                                | URL validation; upload endpoint and Cloudinary configuration when uploading                                                              | Event URLs and Cloudinary assets |
-| Ticket categories                    | `ticketCategoryInputSchema`, unique event/name index, lifecycle service                                                                  | `ticketcategories`               |
-| Registration fields                  | `registrationFieldsSchema`, unique keys, options and rule consistency                                                                    | `formfields`                     |
-| Landing-page appearance and sections | `landingPageSchema` (defaults) and `createLandingPageSaveSchema` (organizer contact and offline venue rules) with server ownership check | `landingpages`                   |
+| Data                                 | Validation/transformation                                                                                                                                                                                                                                        | Storage                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Event details                        | `eventSchema`: future event time, end after start, online meeting URL, registration window before event start, URL and capacity rules; `eventMediaSchema` additionally requires `maxRegistrations`, `registrationStart`, and `registrationEnd` when saving Media | `events` collection              |
+| Media                                | URL validation; upload endpoint and Cloudinary configuration when uploading                                                                                                                                                                                      | Event URLs and Cloudinary assets |
+| Ticket categories                    | `ticketCategoryInputSchema`, unique event/name index, lifecycle service                                                                                                                                                                                          | `ticketcategories`               |
+| Registration fields                  | `registrationFieldsSchema`, unique keys, options and rule consistency                                                                                                                                                                                            | `formfields`                     |
+| Landing-page appearance and sections | `landingPageSchema` (defaults) and `createLandingPageSaveSchema` (organizer contact and offline venue rules) with server ownership check                                                                                                                         | `landingpages`                   |
 
 ## Errors, conditions and limits
 
 - Organization access and event ownership are rechecked by each server mutation.
 - Event name must be 3–120 characters; description must contain at least 10 characters; event start must be in the future and end time after start.
+- Event Media requires a positive whole-number `maxRegistrations` (not lower than existing registrations) and both `registrationStart` and `registrationEnd` date-time values in IST, with `registrationEnd` after `registrationStart` and before event start. Saving Details does not clear previously saved capacity or registration window values.
 - An online event needs a meeting link. Registration start/end must precede the event, and start must precede end.
 - Gallery images are limited to eight. Cloudinary-backed upload behavior requires configured credentials.
 - A registration form must retain at least three fields and may contain at most 30. Choice fields need unique options; numeric limits apply only to number fields and length constraints only to text-like fields.

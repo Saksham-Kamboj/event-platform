@@ -212,7 +212,7 @@ Do not add Redis initially. Next.js's built-in in-memory cache is sufficient for
 
 ## Plan 06 — Require Registration Capacity and Window
 
-**Status:** Pending
+**Status:** Complete
 
 ### Goal
 

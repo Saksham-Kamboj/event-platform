@@ -3,7 +3,11 @@
 import { connectDB } from "@/lib/db";
 import { routes } from "@/lib/routes";
 import { slugify } from "@/lib/utils";
-import { eventIdSchema, eventSchema } from "@/lib/validations/event";
+import {
+  eventIdSchema,
+  eventMediaSchema,
+  eventSchema,
+} from "@/lib/validations/event";
 import { collectFieldErrors } from "@/lib/validations/errors";
 import { EventModel } from "@/models/event";
 import { FormFieldModel } from "@/models/form-field";
@@ -161,7 +165,8 @@ export async function updateEvent(
     return { ok: false as const, error: "Invalid event setup step" };
   }
 
-  const parsed = eventSchema.safeParse(input);
+  const schema = parsedStep.data === "media" ? eventMediaSchema : eventSchema;
+  const parsed = schema.safeParse(input);
   if (!parsed.success) {
     return {
       ok: false as const,
@@ -177,10 +182,25 @@ export async function updateEvent(
     _id: parsedEventId.data,
     organizationId: orgId,
   })
-    .select("registrationCount")
+    .select(
+      "registrationCount maxRegistrations registrationStart registrationEnd",
+    )
     .lean();
   if (!existing) {
     return { ok: false as const, error: "Event not found" };
+  }
+
+  // Never let a Details-step save clear previously saved registration limits or windows.
+  if (parsedStep.data === "details") {
+    if (maxRegistrations === undefined && existing.maxRegistrations != null) {
+      delete $unset.maxRegistrations;
+    }
+    if (!parsed.data.registrationStart && existing.registrationStart) {
+      delete $unset.registrationStart;
+    }
+    if (!parsed.data.registrationEnd && existing.registrationEnd) {
+      delete $unset.registrationEnd;
+    }
   }
 
   const registrationCount =
@@ -230,7 +250,7 @@ export async function updateEvent(
         ? { $max: { registrationCount } }
         : {}),
     },
-    { returnDocument: "after" },
+    { returnDocument: "after", runValidators: true },
   )
     .select("slug")
     .lean();
@@ -340,7 +360,7 @@ export async function markEventReviewComplete(input: unknown) {
         reviewedAt: new Date(),
       },
     },
-    { returnDocument: "after" },
+    { returnDocument: "after", runValidators: true },
   )
     .select("slug")
     .lean();
@@ -412,7 +432,7 @@ export async function publishEvent(input: unknown) {
         "setupProgress.publish": "completed",
       },
     },
-    { returnDocument: "after" },
+    { returnDocument: "after", runValidators: true },
   ).lean();
   if (!event) {
     return {
@@ -444,7 +464,7 @@ export async function unpublishEvent(input: unknown) {
       status: { $in: ["PUBLISHED", "CLOSED"] },
     },
     { status: "DRAFT" },
-    { returnDocument: "after" },
+    { returnDocument: "after", runValidators: true },
   )
     .select("slug")
     .lean();
@@ -479,7 +499,7 @@ export async function closeEventRegistrations(input: unknown) {
       status: "PUBLISHED",
     },
     { status: "CLOSED" },
-    { returnDocument: "after" },
+    { returnDocument: "after", runValidators: true },
   )
     .select("slug")
     .lean();
@@ -514,7 +534,7 @@ export async function cancelEvent(input: unknown) {
       status: { $in: ["DRAFT", "PUBLISHED", "CLOSED"] },
     },
     { status: "CANCELLED" },
-    { returnDocument: "after" },
+    { returnDocument: "after", runValidators: true },
   )
     .select("slug name date startTime organizerName contactEmail")
     .lean();

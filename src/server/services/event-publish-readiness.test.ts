@@ -11,6 +11,9 @@ const baseInput = {
     startTime: "10:00",
     endTime: "16:00",
     mode: "OFFLINE" as const,
+    maxRegistrations: 200,
+    registrationStart: new Date("2026-12-01T09:00:00+05:30"),
+    registrationEnd: new Date("2027-02-05T23:59:00+05:30"),
   },
   tickets: [{ quantity: 100, soldCount: 0, isActive: true }],
   fields: [
@@ -87,4 +90,20 @@ test("evaluateEventPublishReadiness blocks online event without meeting link and
     ),
   );
   assert.ok(result.missing.some((item) => item.step === "tickets"));
+});
+
+test("evaluateEventPublishReadiness blocks publish when capacity or registration window is missing", () => {
+  const result = evaluateEventPublishReadiness({
+    ...baseInput,
+    event: {
+      ...baseInput.event,
+      maxRegistrations: undefined,
+      registrationStart: undefined,
+      registrationEnd: undefined,
+    },
+  });
+
+  assert.equal(result.ready, false);
+  const mediaIssues = result.missing.filter((item) => item.step === "media");
+  assert.equal(mediaIssues.length, 3);
 });

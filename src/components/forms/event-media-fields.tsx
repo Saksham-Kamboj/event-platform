@@ -23,6 +23,8 @@ export function EventMediaFields({
   errors,
   onUploadPending,
 }: Readonly<Props>) {
+  const registrationCount = values.registrationCount ?? 0;
+
   return (
     <Card>
       <CardHeader>
@@ -30,15 +32,19 @@ export function EventMediaFields({
       </CardHeader>
       <CardContent className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="event-max">Maximum registrations</Label>
+          <Label htmlFor="event-max" required>
+            Maximum registrations
+          </Label>
           <Input
             id="event-max"
             name="maxRegistrations"
             type="number"
-            min="1"
+            required
+            min={Math.max(1, registrationCount)}
+            max={1_000_000}
             step="1"
             defaultValue={values.maxRegistrations}
-            placeholder="No event-wide limit"
+            placeholder="e.g. 200"
             aria-invalid={Boolean(errors.maxRegistrations)}
             aria-describedby="event-max-error"
           />
@@ -47,15 +53,21 @@ export function EventMediaFields({
             message={errors.maxRegistrations}
           />
           <p className="text-xs text-muted-foreground">
-            If blank, the default General Admission ticket starts with 100
-            spots.
+            Required positive whole number for the event-wide registration
+            limit.
+            {registrationCount > 0
+              ? ` Must be at least ${registrationCount} (registrations already received).`
+              : ""}
           </p>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="registration-start">Registration opens</Label>
+          <Label htmlFor="registration-start" required>
+            Registration opens
+          </Label>
           <IstDateTimeInput
             id="registration-start"
             name="registrationStart"
+            required
             defaultValue={values.registrationStart}
             ariaInvalid={Boolean(errors.registrationStart)}
             ariaDescribedBy="registration-start-error"
@@ -66,10 +78,13 @@ export function EventMediaFields({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="registration-end">Registration closes</Label>
+          <Label htmlFor="registration-end" required>
+            Registration closes
+          </Label>
           <IstDateTimeInput
             id="registration-end"
             name="registrationEnd"
+            required
             defaultValue={values.registrationEnd}
             ariaInvalid={Boolean(errors.registrationEnd)}
             ariaDescribedBy="registration-end-error"
@@ -80,8 +95,8 @@ export function EventMediaFields({
           />
         </div>
         <p className="text-xs text-muted-foreground sm:col-span-2">
-          Registration dates and times use IST. Leave blank for no scheduled
-          opening or closing time.
+          Registration opening and closing dates and times are required and
+          interpreted in IST. Closing must be after opening.
         </p>
         <CloudinaryImageField
           kind="banner"

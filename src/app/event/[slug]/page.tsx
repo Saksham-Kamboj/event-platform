@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 import { LandingPageRenderer } from "@/components/landing/landing-page-renderer";
 import { routes } from "@/lib/routes";
-import { formatDate, formatTime } from "@/lib/utils";
+import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 import { getPublicLandingPage } from "@/server/queries/landing-pages";
 
 /** Renders the public event page component. */
@@ -27,6 +27,13 @@ export default async function PublicEventPage({
   let registrationMessage: string | undefined;
   if (data.event.status === "CLOSED") {
     registrationMessage = "This event is no longer accepting registrations.";
+  } else if (
+    data.event.registrationWindowState === "not_open" &&
+    data.event.registrationStart
+  ) {
+    registrationMessage = `Registration opens on ${formatDateTime(data.event.registrationStart)} IST.`;
+  } else if (data.event.registrationWindowState === "closed") {
+    registrationMessage = "Registration has closed for this event.";
   } else if (data.event.remainingSeats === 0 || data?.tickets?.length === 0) {
     registrationMessage = "Registration is not available for this event.";
   }

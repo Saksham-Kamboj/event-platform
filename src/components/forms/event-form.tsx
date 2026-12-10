@@ -20,7 +20,7 @@ import {
 } from "@/components/forms/event-form-types";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { eventSchema } from "@/lib/validations/event";
+import { eventMediaSchema, eventSchema } from "@/lib/validations/event";
 import { collectFieldErrors } from "@/lib/validations/errors";
 import { routes } from "@/lib/routes";
 
@@ -83,7 +83,8 @@ export function EventForm({
       return;
     }
 
-    const parsed = eventSchema.safeParse(getFormValues(form.currentTarget));
+    const schema = step === "media" ? eventMediaSchema : eventSchema;
+    const parsed = schema.safeParse(getFormValues(form.currentTarget));
     if (!parsed.success) {
       const nextErrors = collectFieldErrors(parsed.error.issues);
       setErrors(nextErrors);
@@ -96,6 +97,19 @@ export function EventForm({
         }
       }
       toast.error("Please check the highlighted fields.");
+      return;
+    }
+
+    const registrationCount = values.registrationCount ?? 0;
+    if (
+      step === "media" &&
+      parsed.data.maxRegistrations !== undefined &&
+      parsed.data.maxRegistrations < registrationCount
+    ) {
+      const message =
+        "Maximum registrations cannot be lower than registrations already received";
+      setErrors({ maxRegistrations: message });
+      toast.error(message);
       return;
     }
 

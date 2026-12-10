@@ -71,7 +71,8 @@ The action attempts confirmation mail and records one of `PENDING`, `SENT`, `FAI
 ## Business rules and errors
 
 - Only `PUBLISHED` events accept submissions. `CLOSED` events can remain publicly viewable but do not accept registrations. `CANCELLED` events show a notice; drafts are unavailable.
-- Registration start/end timestamps and event status are checked again during reservation; category quantity and event maximum are guarded by conditional database updates.
+- The public event page (`/event/[slug]`) checks `registrationStart`, `registrationEnd`, and remaining seats to disable active registration outside the scheduled window or when capacity is exhausted.
+- Registration start/end timestamps and event status are checked again during reservation; category quantity and event maximum are guarded by conditional database updates, while legacy published events without saved window/capacity fields remain tolerated during rollout.
 - Duplicate email is scoped to an event and has both a pre-check and unique database index.
 - Text, email, phone, numeric bounds, option membership, date, and required rules are derived from each saved field schema.
 - Files are limited to PDF/JPG/PNG/WebP; content signatures are checked, and aggregate size cannot exceed 5 MB. Uploaded files are removed if later reservation fails.
