@@ -61,7 +61,7 @@ export function RegistrationForm({ slug, tickets, fields }: Readonly<Props>) {
     <form
       action={formAction}
       onSubmit={validateBeforeSubmit}
-      className="space-y-2"
+      className="space-y-4"
     >
       {fields.map((field) => (
         <RegistrationFieldInput
@@ -70,14 +70,17 @@ export function RegistrationForm({ slug, tickets, fields }: Readonly<Props>) {
           error={fieldErrors[field.key]}
         />
       ))}
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="ticket-category">Ticket category</Label>
         <DropdownMenuPicker
           name="ticketCategoryId"
           required
           defaultValue={tickets[0]?.id}
         >
-          <DropdownMenuPickerTrigger id="ticket-category" className="w-full">
+          <DropdownMenuPickerTrigger
+            id="ticket-category"
+            className="h-9 w-full"
+          >
             <DropdownMenuPickerValue placeholder="Choose a ticket" />
           </DropdownMenuPickerTrigger>
           <DropdownMenuPickerContent>
@@ -95,7 +98,9 @@ export function RegistrationForm({ slug, tickets, fields }: Readonly<Props>) {
                     </span>
                   )}
                 </span>
-                <span className="ml-auto">{ticket.remaining} left</span>
+                <span className="ml-auto pl-3 text-xs text-muted-foreground">
+                  {ticket.remaining} left
+                </span>
               </DropdownMenuPickerItem>
             ))}
           </DropdownMenuPickerContent>
@@ -106,17 +111,19 @@ export function RegistrationForm({ slug, tickets, fields }: Readonly<Props>) {
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       )}
-      <Button
-        type="submit"
-        className="w-full"
-        disabled={tickets.length === 0}
-        loading={pending}
-      >
-        {pending ? "Registering…" : "Complete registration"}
-      </Button>
-      <p className="text-center text-xs text-muted-foreground">
-        Free registration · No payment required
-      </p>
+      <div className="space-y-2 pt-2">
+        <Button
+          type="submit"
+          className="h-10 w-full"
+          disabled={tickets.length === 0}
+          loading={pending}
+        >
+          {pending ? "Registering…" : "Complete registration"}
+        </Button>
+        <p className="text-center text-xs text-muted-foreground">
+          Free registration · No payment required
+        </p>
+      </div>
     </form>
   );
 }

@@ -84,9 +84,9 @@ export default async function PublicEventPage({
       backLabel="Back to events"
       registrationPanel={
         <aside id="register" className="h-fit">
-          <Card>
-            <CardHeader>
-              <CardTitle>
+          <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
+            <CardHeader className="gap-1.5 border-b">
+              <CardTitle className="text-lg">
                 {data.event.status === "CLOSED"
                   ? "Registration closed"
                   : "Register for free"}
@@ -97,7 +97,7 @@ export default async function PublicEventPage({
                   : `Save your spot at ${data.event.name}.`}
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-1">
               {registrationMessage ? (
                 <p className="rounded-md bg-muted p-4 text-sm text-muted-foreground">
                   {registrationMessage}

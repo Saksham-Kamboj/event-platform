@@ -110,6 +110,7 @@ export function LandingPageRenderer({
                 alt=""
                 fill
                 preload
+                loading="eager"
                 unoptimized
                 className="object-cover"
               />
@@ -145,6 +146,7 @@ export function LandingPageRenderer({
                   alt={`${event.name} cover`}
                   fill
                   preload
+                  loading="eager"
                   unoptimized
                   className="object-cover"
                 />
@@ -156,7 +158,7 @@ export function LandingPageRenderer({
         </section>
       )}
       <div
-        className={`mx-auto grid max-w-6xl px-4 ${preview ? "gap-4 py-6" : "gap-4 py-8 lg:grid-cols-[minmax(0,1fr)_360px]"}`}
+        className={`mx-auto grid max-w-6xl px-4 ${preview ? "gap-4 py-6" : "gap-6 py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8"}`}
       >
         <div className="space-y-4">
           {landingPage.sections

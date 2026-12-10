@@ -42,27 +42,35 @@ function RadioFieldInput({
 }: Readonly<ChoiceFieldProps>) {
   return (
     <fieldset
-      className="min-w-0 space-y-2"
+      className="min-w-0 space-y-2.5"
       aria-describedby={error ? errorId : undefined}
     >
-      <legend className="text-sm font-medium">{fieldLabel}</legend>
+      <legend className="mb-2 text-sm leading-snug font-medium">
+        {fieldLabel}
+      </legend>
       <RadioGroup
         name={field.key}
         required={field.required}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
-        className="gap-2"
+        className="gap-2.5"
       >
         {field.options.map((option, index) => {
           const optionId = `${inputId}-${index}`;
           return (
-            <div key={option} className="flex items-center gap-2">
+            <div key={option} className="flex items-start gap-2.5">
               <RadioGroupItem
                 id={optionId}
                 value={option}
                 aria-label={option}
+                className="mt-0.5 shrink-0"
               />
-              <Label htmlFor={optionId}>{option}</Label>
+              <Label
+                htmlFor={optionId}
+                className="cursor-pointer leading-snug font-normal"
+              >
+                {option}
+              </Label>
             </div>
           );
         })}
@@ -93,15 +101,17 @@ function CheckboxFieldInput({
 >) {
   return (
     <fieldset
-      className="min-w-0 space-y-2"
+      className="min-w-0 space-y-2.5"
       aria-describedby={error ? errorId : undefined}
     >
-      <legend className="text-sm font-medium">{fieldLabel}</legend>
-      <div className="space-y-2">
+      <legend className="mb-2 text-sm leading-snug font-medium">
+        {fieldLabel}
+      </legend>
+      <div className="space-y-2.5">
         {field.options.map((option, index) => {
           const optionId = `${inputId}-${index}`;
           return (
-            <div key={option} className="flex items-center gap-2">
+            <div key={option} className="flex items-start gap-2.5">
               <Checkbox
                 id={optionId}
                 name={field.key}
@@ -109,11 +119,17 @@ function CheckboxFieldInput({
                 checked={selectedOptions.includes(option)}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? errorId : undefined}
+                className="mt-0.5 shrink-0"
                 onCheckedChange={(checked) =>
                   onOptionChange(option, checked === true)
                 }
               />
-              <Label htmlFor={optionId}>{option}</Label>
+              <Label
+                htmlFor={optionId}
+                className="cursor-pointer leading-snug font-normal"
+              >
+                {option}
+              </Label>
             </div>
           );
         })}
@@ -164,7 +180,7 @@ function StandardFieldControl({
       <DropdownMenuPicker name={field.key} required={field.required}>
         <DropdownMenuPickerTrigger
           id={inputId}
-          className="w-full"
+          className="h-9 w-full"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
         >
@@ -189,6 +205,7 @@ function StandardFieldControl({
     <Input
       {...commonProps}
       type={inputType}
+      className="h-9"
       min={field.type === "number" ? field.validation.min : undefined}
       max={field.type === "number" ? field.validation.max : undefined}
       step={field.type === "number" ? "any" : undefined}
@@ -262,11 +279,12 @@ export function RegistrationFieldInput({ field, error }: Readonly<Props>) {
 
   if (field.type === "file") {
     return (
-      <div className="space-y-2">
+      <div className="min-w-0 space-y-1.5">
         <Label htmlFor={inputId}>{fieldLabel}</Label>
         <Input
           {...commonProps}
           type="file"
+          className="h-9"
           accept={registrationFileMimeTypes.join(",")}
         />
         <p className="text-xs text-muted-foreground">
@@ -282,7 +300,7 @@ export function RegistrationFieldInput({ field, error }: Readonly<Props>) {
   }
 
   return (
-    <div className="space-y-2">
+    <div className="min-w-0 space-y-1.5">
       <Label htmlFor={inputId}>{fieldLabel}</Label>
       <StandardFieldControl
         field={field}
