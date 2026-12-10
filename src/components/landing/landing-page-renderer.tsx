@@ -71,37 +71,21 @@ export function LandingPageRenderer({
 
   return (
     <main className="min-h-screen bg-background text-foreground" style={style}>
-      {(backHref || event.logoUrl) && (
+      {backHref && (
         <header className="border-b border-border bg-card px-4 py-3">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              {backHref && (
-                <Button asChild variant="outline" size="sm">
-                  <Link href={backHref}>
-                    <ArrowLeft aria-hidden="true" />
-                    {backLabel}
-                  </Link>
-                </Button>
-              )}
-              {event.logoUrl && (
-                <Image
-                  src={event.logoUrl}
-                  alt={`${event.name} logo`}
-                  width={40}
-                  height={40}
-                  unoptimized
-                  className="size-10 rounded-md object-cover"
-                />
-              )}
-            </div>
-            {backHref && (
-              <Link
-                href={routes.home}
-                className="text-sm font-semibold text-foreground hover:text-primary"
-              >
-                Gatherly<span className="text-primary">.</span>
+            <Button asChild variant="outline" size="sm">
+              <Link href={backHref}>
+                <ArrowLeft aria-hidden="true" />
+                {backLabel}
               </Link>
-            )}
+            </Button>
+            <Link
+              href={routes.home}
+              className="text-sm font-semibold text-foreground hover:text-primary"
+            >
+              Gatherly<span className="text-primary">.</span>
+            </Link>
           </div>
         </header>
       )}
@@ -293,11 +277,23 @@ function HeroDetails({
     <div
       className={`relative mx-auto w-full max-w-6xl ${editorial ? "" : "text-white"}`}
     >
-      <span
-        className={`rounded-md px-3 py-1 text-xs font-semibold ${editorial ? "bg-(--landing-primary)/10 text-(--landing-primary)" : "bg-white/15"}`}
-      >
-        {event.category}
-      </span>
+      <div className="flex items-center gap-3">
+        {event.logoUrl && (
+          <Image
+            src={event.logoUrl}
+            alt={`${event.name} logo`}
+            width={44}
+            height={44}
+            unoptimized
+            className={`size-11 shrink-0 rounded-md border object-cover shadow-sm ${editorial ? "border-border" : "border-white/20"}`}
+          />
+        )}
+        <span
+          className={`rounded-md px-3 py-1 text-xs font-semibold ${editorial ? "bg-(--landing-primary)/10 text-(--landing-primary)" : "bg-white/15"}`}
+        >
+          {event.category}
+        </span>
+      </div>
       <h1
         className={`${titleSpacing} max-w-3xl font-bold leading-tight ${titleSize}`}
       >
