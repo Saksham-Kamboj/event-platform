@@ -1,6 +1,10 @@
 import { connectDB } from "@/lib/db";
 import { createDefaultLandingPage } from "@/lib/landing-page-defaults";
-import { landingPageSchema } from "@/lib/validations/landing-page";
+import {
+  landingPageSchema,
+  landingSectionLabels,
+  landingSectionTypes,
+} from "@/lib/validations/landing-page";
 import { EventModel } from "@/models/event";
 import { LandingPageModel } from "@/models/landing-page";
 import { TicketCategoryModel } from "@/models/ticket-category";
@@ -18,8 +22,30 @@ function getLandingPageData(landing: Record<string, unknown> | null) {
     return createDefaultLandingPage();
   }
 
+  const normalizedSections = landing.sections.map((section) => {
+    if (typeof section !== "object" || section === null) return section;
+    const raw = section as {
+      type?: unknown;
+      data?: Record<string, unknown>;
+    };
+    const type = landingSectionTypes.find(
+      (candidate) => candidate === raw.type,
+    );
+    const currentTitle =
+      typeof raw.data?.title === "string" ? raw.data.title.trim() : "";
+    if (currentTitle || !type) return section;
+    return {
+      ...raw,
+      data: {
+        ...raw.data,
+        title: landingSectionLabels[type],
+      },
+    };
+  });
+
   return landingPageSchema.parse({
     ...landing,
+    sections: normalizedSections,
     headline: typeof landing.headline === "string" ? landing.headline : "",
     subheading:
       typeof landing.subheading === "string" ? landing.subheading : "",

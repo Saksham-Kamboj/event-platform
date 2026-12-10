@@ -8,7 +8,6 @@ import { EventStepHeader } from "@/components/dashboard/event-step-header";
 import { EventSetupFooter } from "@/components/forms/event-setup-flow";
 import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
 import { LandingPageAppearance } from "@/components/landing/landing-page-appearance";
-import { LandingPagePreview } from "@/components/landing/landing-page-preview";
 import { LandingPageSectionEditor } from "@/components/landing/landing-page-section-editor";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -23,21 +22,11 @@ import {
   type LandingPageData,
 } from "@/lib/validations/landing-page";
 import { collectFieldErrors } from "@/lib/validations/errors";
-import type { RegistrationField } from "@/lib/validations/registration-form";
-
-type Ticket = {
-  id: string;
-  name: string;
-  description: string;
-  remaining: number;
-};
 
 type Props = {
   eventId: string;
   event: LandingEventData;
   initialPage: LandingPageData;
-  tickets: Ticket[];
-  fields: RegistrationField[];
 };
 
 /** Renders the landing page builder component. */
@@ -45,8 +34,6 @@ export function LandingPageBuilder({
   eventId,
   event,
   initialPage,
-  tickets,
-  fields,
 }: Readonly<Props>) {
   const setupProgress = useEventSetupProgress();
   const [page, setPage] = useState<LandingPageData>(() => {
@@ -154,23 +141,15 @@ export function LandingPageBuilder({
         backHref={routes.dashboard.events.section(eventId, "overview")}
         backLabel={`Back to ${event.name}`}
         title="Landing page builder"
-        description="Customize the public event page and preview it as you edit."
+        description="Customize the public event page sections and appearance."
         actions={
-          <>
-            <LandingPagePreview
-              event={event}
-              landingPage={page}
-              tickets={tickets}
-              fields={fields}
-            />
-            <Button
-              type="button"
-              disabled={availableSectionTypes.length === 0}
-              onClick={() => setAddSectionOpen(true)}
-            >
-              Add section
-            </Button>
-          </>
+          <Button
+            type="button"
+            disabled={availableSectionTypes.length === 0}
+            onClick={() => setAddSectionOpen(true)}
+          >
+            Add section
+          </Button>
         }
       />
       <LandingPageAppearance

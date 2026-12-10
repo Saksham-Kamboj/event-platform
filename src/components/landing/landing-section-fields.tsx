@@ -99,10 +99,13 @@ export function LandingSectionFields({
   return (
     <div className="space-y-3">
       <div className="space-y-2">
-        <Label htmlFor={`section-${section.id}-title`}>Section heading</Label>
+        <Label htmlFor={`section-${section.id}-title`} required>
+          Section heading
+        </Label>
         <Input
           id={`section-${section.id}-title`}
           value={section.data.title}
+          required
           maxLength={120}
           aria-invalid={Boolean(errors[`${dataPath}.title`])}
           aria-describedby={

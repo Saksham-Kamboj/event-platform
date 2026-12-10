@@ -700,3 +700,48 @@ test("updateEvent media step rejects missing or invalid capacity and window befo
   assert.equal(dbWrites.count, 0);
   assert.equal(dbWrites.setupProgressUpdates, 0);
 });
+
+test("landing page rejects blank and whitespace-only section headings in schema and server action", async () => {
+  dbWrites.count = 0;
+  dbWrites.setupProgressUpdates = 0;
+  currentLandingEventMode = "ONLINE";
+
+  const contact = createDefaultLandingSection("contact");
+  contact.data.organizerName = "Gatherly Team";
+  contact.data.email = "team@gatherly.test";
+
+  const about = createDefaultLandingSection("about");
+  about.data.title = "   ";
+
+  const pageWithBlankHeading = {
+    template: "classic" as const,
+    theme: { primary: "#4f46e5", font: "Geist" as const },
+    headline: "",
+    subheading: "",
+    sections: [contact, about],
+  };
+
+  const schemaResult =
+    createLandingPageSaveSchema("ONLINE").safeParse(pageWithBlankHeading);
+  assert.equal(schemaResult.success, false);
+  if (!schemaResult.success) {
+    const errors = collectFieldErrors(schemaResult.error.issues, {
+      fullPath: true,
+      fallbackKey: "sections",
+    });
+    assert.equal(errors["sections.1.data.title"], "Enter a section heading");
+  }
+
+  const actionResult = await landingPageActions.saveLandingPage(
+    VALID_EVENT_ID,
+    pageWithBlankHeading,
+  );
+  assert.equal(actionResult.ok, false);
+  assert.ok(
+    "fieldErrors" in actionResult &&
+      actionResult.fieldErrors?.["sections.1.data.title"] ===
+        "Enter a section heading",
+  );
+  assert.equal(dbWrites.count, 0);
+  assert.equal(dbWrites.setupProgressUpdates, 0);
+});

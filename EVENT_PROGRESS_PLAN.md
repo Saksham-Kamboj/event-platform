@@ -309,7 +309,7 @@ No new collection is needed. Existing ticket category and registration records r
 
 ## Plan 08 — Require Landing Page Section Headings
 
-**Status:** Pending
+**Status:** Complete
 
 ### Goal
 

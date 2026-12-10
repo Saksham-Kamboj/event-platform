@@ -19,8 +19,6 @@ export default async function BuilderPage({
           eventId={data.eventId}
           event={data.event}
           initialPage={data.landingPage}
-          tickets={data.tickets}
-          fields={data.fields}
         />
       </div>
     </EventSetupFlow>

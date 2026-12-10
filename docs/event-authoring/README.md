@@ -14,7 +14,7 @@ It turns event setup into editable dashboard sections and initializes related re
 - Banner, event logo, gallery images (up to eight), and promotional video URL.
 - Multiple free ticket categories; categories may be edited, archived/restored, or deleted subject to lifecycle rules.
 - Dynamic registration fields: text, textarea, email, phone, number, select, radio, checkbox, date, and file.
-- Classic/editorial landing templates, primary color, font, headline, subheading, hero image, seven section types, section visibility/order, and preview.
+- Classic/editorial landing templates, primary color, font, headline, subheading, hero image, seven section types, required section headings, and section visibility/order.
 
 The organization owning the event authors it. The server resolves ownership from the authenticated organization session.
 
@@ -26,7 +26,7 @@ The organization owning the event authors it. The server resolves ownership from
 | `/dashboard/events/[eventId]/details`, `/media`, `/tickets`, `/form`, `/builder`, `/review`                                    | Event authoring sections                                     |
 | `src/app/(dashboard)/dashboard/events/[eventId]/layout.tsx`, `src/components/dashboard/event-setup-progress-provider.tsx`      | Load once and share setup progress across an event workspace |
 | `src/components/forms/event-form.tsx`, `event-media-fields.tsx`, `ticket-category-editor.tsx`, `registration-form-builder.tsx` | Section interactions                                         |
-| `src/components/landing/landing-page-builder.tsx`, `landing-page-appearance.tsx`, `landing-page-preview.tsx`                   | Landing-page editor and preview                              |
+| `src/components/landing/landing-page-builder.tsx`, `landing-page-appearance.tsx`                                               | Landing-page editor                                          |
 | `src/server/actions/events.ts`, `ticket-categories.ts`, `registration-forms.ts`, `landing-pages.ts`                            | Mutations                                                    |
 | `src/server/services/event-creation.ts`, `event-setup.ts`, `ticket-category-lifecycle.ts`                                      | Setup and category lifecycle rules                           |
 | `src/server/queries/events.ts`, `ticket-categories.ts`, `registration-forms.ts`, `landing-pages.ts`                            | Data loading                                                 |
@@ -71,7 +71,7 @@ Ticket updates use `saveTicketCategory`. Quantity is a positive integer not belo
 | Media                                | URL validation; upload endpoint and Cloudinary configuration when uploading                                                                                                                                                                                      | Event URLs and Cloudinary assets |
 | Ticket categories                    | `ticketCategoryInputSchema`, unique event/name index, lifecycle service                                                                                                                                                                                          | `ticketcategories`               |
 | Registration fields                  | `registrationFieldsSchema`, unique keys, options and rule consistency                                                                                                                                                                                            | `formfields`                     |
-| Landing-page appearance and sections | `landingPageSchema` (defaults) and `createLandingPageSaveSchema` (organizer contact and offline venue rules) with server ownership check                                                                                                                         | `landingpages`                   |
+| Landing-page appearance and sections | `landingPageSchema` (including required trimmed section headings), legacy blank-heading backfill in `getLandingPageData`, and `createLandingPageSaveSchema` (organizer contact and offline venue rules) with server ownership check                              | `landingpages`                   |
 
 ## Errors, conditions and limits
 

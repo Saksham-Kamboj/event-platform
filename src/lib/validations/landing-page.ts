@@ -49,24 +49,20 @@ const landingSectionSchema = z.object({
   id: z.string().regex(/^[\da-z-]{1,80}$/i, "Invalid section identifier"),
   type: z.enum(landingSectionTypes),
   visible: z.boolean().default(true),
-  data: z
-    .object({
-      title: z.string().trim().max(120).default(""),
-      content: z.string().trim().max(5000).default(""),
-      imageUrl: optionalWebUrl,
-      linkUrl: optionalWebUrl,
-      email: optionalEmail,
-      phone: z.string().trim().max(40).default(""),
-      organizerName: z.string().trim().max(120).optional().default(""),
-      items: z.array(landingItemSchema).max(20).default([]),
-    })
-    .default({
-      title: "",
-      content: "",
-      phone: "",
-      organizerName: "",
-      items: [],
-    }),
+  data: z.object({
+    title: z
+      .string()
+      .trim()
+      .min(1, "Enter a section heading")
+      .max(120, "Section heading must be 120 characters or fewer"),
+    content: z.string().trim().max(5000).default(""),
+    imageUrl: optionalWebUrl,
+    linkUrl: optionalWebUrl,
+    email: optionalEmail,
+    phone: z.string().trim().max(40).default(""),
+    organizerName: z.string().trim().max(120).optional().default(""),
+    items: z.array(landingItemSchema).max(20).default([]),
+  }),
 });
 
 export const landingPageSchema = z
