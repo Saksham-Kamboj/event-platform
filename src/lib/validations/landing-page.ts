@@ -60,7 +60,13 @@ const landingSectionSchema = z.object({
       organizerName: z.string().trim().max(120).optional().default(""),
       items: z.array(landingItemSchema).max(20).default([]),
     })
-    .default({ title: "", content: "", phone: "", items: [] }),
+    .default({
+      title: "",
+      content: "",
+      phone: "",
+      organizerName: "",
+      items: [],
+    }),
 });
 
 export const landingPageSchema = z

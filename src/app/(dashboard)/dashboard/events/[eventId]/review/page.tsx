@@ -222,7 +222,7 @@ export default async function EventReviewPage({
               </p>
               {event.galleryImages?.length ? (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
-                  {event.galleryImages.map((url, index) => (
+                  {event.galleryImages.map((url: string, index: number) => (
                     <div
                       key={`${url}-${index}`}
                       className="relative aspect-video overflow-hidden rounded-md border bg-muted"
