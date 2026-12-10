@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pencil } from "lucide-react";
@@ -6,6 +5,7 @@ import { EventStepHeader } from "@/components/dashboard/event-step-header";
 import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 import { LandingPagePreview } from "@/components/landing/landing-page-preview";
 import { getMapEmbedUrl } from "@/components/landing/landing-section-content";
+import { PreviewableImage } from "@/components/shared/image-lightbox";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -160,13 +160,10 @@ export default async function EventReviewPage({
                 </p>
                 {event.bannerUrl ? (
                   <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
-                    <Image
+                    <PreviewableImage
                       src={event.bannerUrl}
                       alt={`${event.name} banner`}
-                      fill
                       sizes="(min-width: 768px) 50vw, 100vw"
-                      unoptimized
-                      className="object-cover"
                     />
                   </div>
                 ) : (
@@ -182,13 +179,10 @@ export default async function EventReviewPage({
                 {event.logoUrl ? (
                   <div className="flex aspect-video w-full items-center justify-center rounded-md border bg-muted/40 p-4">
                     <div className="relative size-32 overflow-hidden rounded-md border bg-background">
-                      <Image
+                      <PreviewableImage
                         src={event.logoUrl}
                         alt={`${event.name} logo`}
-                        fill
                         sizes="128px"
-                        unoptimized
-                        className="object-cover"
                       />
                     </div>
                   </div>
@@ -211,13 +205,10 @@ export default async function EventReviewPage({
                       key={`${url}-${index}`}
                       className="relative aspect-video overflow-hidden rounded-md border bg-muted"
                     >
-                      <Image
+                      <PreviewableImage
                         src={url}
                         alt={`${event.name} gallery ${index + 1}`}
-                        fill
                         sizes="200px"
-                        unoptimized
-                        className="object-cover"
                       />
                     </div>
                   ))}
@@ -444,16 +435,13 @@ export default async function EventReviewPage({
                                   Section image
                                 </p>
                                 <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
-                                  <Image
+                                  <PreviewableImage
                                     src={section.data.imageUrl}
                                     alt={
                                       section.data.title ||
                                       landingSectionLabels[section.type]
                                     }
-                                    fill
                                     sizes="(min-width: 768px) 50vw, 100vw"
-                                    unoptimized
-                                    className="object-cover"
                                   />
                                 </div>
                               </div>
@@ -500,13 +488,10 @@ export default async function EventReviewPage({
                             >
                               {item.imageUrl && (
                                 <div className="relative size-12 shrink-0 overflow-hidden rounded-md border bg-muted">
-                                  <Image
+                                  <PreviewableImage
                                     src={item.imageUrl}
                                     alt={item.title}
-                                    fill
                                     sizes="48px"
-                                    unoptimized
-                                    className="object-cover"
                                   />
                                 </div>
                               )}

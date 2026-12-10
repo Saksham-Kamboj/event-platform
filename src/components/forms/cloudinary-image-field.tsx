@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { routes } from "@/lib/routes";
 import { toast } from "sonner";
@@ -8,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EventFieldError } from "@/components/forms/event-field-error";
+import { ImageCropDialog } from "@/components/shared/image-crop-dialog";
+import { PreviewableImage } from "@/components/shared/image-lightbox";
 import { z } from "zod";
 
 export type CloudinaryMediaKind = "banner" | "logo" | "gallery" | "section";
@@ -55,6 +56,10 @@ export function CloudinaryImageField({
     localValue.initialUrl === initialUrl ? localValue.url : initialUrl;
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [cropQueue, setCropQueue] = useState<{
+    files: File[];
+    index: number;
+  } | null>(null);
   const inputId = id ?? `event-${kind}-upload`;
   const defaultFieldNameByKind = {
     banner: "bannerUrl",
@@ -95,21 +100,43 @@ export function CloudinaryImageField({
     return parsed.data.url;
   }
 
-  /** Uploads one or more selected files to storage while respecting any file limit. */
-  async function uploadFiles(selectedFiles: File[]) {
+  /** Queues selected files for adjustment/cropping before uploading. */
+  function queueFilesForCrop(selectedFiles: File[]) {
     if (!selectedFiles.length) return;
 
-    let filesToUpload = selectedFiles;
+    let filesToProcess = selectedFiles;
     if (maxFiles !== undefined && selectedFiles.length > maxFiles) {
       if (maxFiles <= 0) {
         toast.error("Maximum image limit reached.");
         return;
       }
-      filesToUpload = selectedFiles.slice(0, maxFiles);
+      filesToProcess = selectedFiles.slice(0, maxFiles);
       toast.warning(
-        `Only ${maxFiles} more image${maxFiles === 1 ? "" : "s"} can be added; uploading the first ${maxFiles}.`,
+        `Only ${maxFiles} more image${maxFiles === 1 ? "" : "s"} can be added; opening the first ${maxFiles}.`,
       );
     }
+
+    setCropQueue({ files: filesToProcess, index: 0 });
+  }
+
+  /** Uploads one file after crop/skip and advances any remaining queue items. */
+  async function handleCroppedFile(fileToUpload: File) {
+    const currentQueue = cropQueue;
+    if (currentQueue && currentQueue.index + 1 < currentQueue.files.length) {
+      setCropQueue({
+        files: currentQueue.files,
+        index: currentQueue.index + 1,
+      });
+    } else {
+      setCropQueue(null);
+    }
+
+    await uploadFiles([fileToUpload]);
+  }
+
+  /** Uploads one or more selected files to storage while respecting any file limit. */
+  async function uploadFiles(filesToUpload: File[]) {
+    if (!filesToUpload.length) return;
 
     setUploading(true);
     setUploadError("");
@@ -163,7 +190,7 @@ export function CloudinaryImageField({
         onChange={(event) => {
           const files = Array.from(event.currentTarget.files ?? []);
           event.currentTarget.value = "";
-          if (files.length) void uploadFiles(files);
+          if (files.length) queueFilesForCrop(files);
         }}
       />
       {inputName && <input type="hidden" name={inputName} value={url} />}
@@ -188,12 +215,10 @@ export function CloudinaryImageField({
                 : "relative aspect-video w-full overflow-hidden rounded-md bg-muted"
             }
           >
-            <Image
+            <PreviewableImage
               src={url}
               alt={`${label} preview`}
-              fill
-              unoptimized
-              className="object-cover"
+              caption={label}
             />
           </div>
           <Button
@@ -211,6 +236,16 @@ export function CloudinaryImageField({
           </Button>
         </div>
       )}
+      <ImageCropDialog
+        open={Boolean(cropQueue)}
+        file={cropQueue ? cropQueue.files[cropQueue.index] ?? null : null}
+        queueIndex={cropQueue?.index ?? 0}
+        queueTotal={cropQueue?.files.length ?? 0}
+        defaultAspect={kind === "logo" ? "1:1" : "16:9"}
+        onConfirm={(croppedFile) => void handleCroppedFile(croppedFile)}
+        onUseOriginal={(originalFile) => void handleCroppedFile(originalFile)}
+        onCancel={() => setCropQueue(null)}
+      />
     </div>
   );
 }

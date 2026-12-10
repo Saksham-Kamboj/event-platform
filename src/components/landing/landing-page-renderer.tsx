@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { RegistrationForm } from "@/components/forms/registration-form";
 import { LandingSectionContent } from "@/components/landing/landing-section-content";
+import { PreviewableImage } from "@/components/shared/image-lightbox";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -146,15 +147,12 @@ export function LandingPageRenderer({
             />
             <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
               {heroImage ? (
-                <Image
+                <PreviewableImage
                   src={heroImage}
                   alt={`${event.name} cover`}
-                  fill
                   sizes="(min-width: 768px) 50vw, 100vw"
                   preload
                   loading="eager"
-                  unoptimized
-                  className="object-cover"
                 />
               ) : (
                 <div className="absolute inset-0 bg-(--landing-primary)/15" />
@@ -239,13 +237,10 @@ export function LandingPageRenderer({
                   key={`${url}-${index}`}
                   className="relative aspect-video overflow-hidden rounded-md border border-border"
                 >
-                  <Image
+                  <PreviewableImage
                     src={url}
                     alt={`${event.name} gallery image ${index + 1}`}
-                    fill
                     sizes="(min-width: 640px) 33vw, 50vw"
-                    unoptimized
-                    className="object-cover"
                   />
                 </div>
               ))}
@@ -312,13 +307,14 @@ function HeroDetails({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           {event.logoUrl && (
-            <Image
+            <PreviewableImage
               src={event.logoUrl}
               alt={`${event.name} logo`}
               width={44}
               height={44}
-              unoptimized
-              className={`size-11 shrink-0 rounded-md border object-cover shadow-sm ${editorial ? "border-border" : "border-white/20"}`}
+              fill={false}
+              className={`size-11 shrink-0 rounded-md border shadow-sm ${editorial ? "border-border" : "border-white/20"}`}
+              imageClassName="size-11 object-cover"
             />
           )}
           <span

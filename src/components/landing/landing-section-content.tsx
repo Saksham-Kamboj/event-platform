@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { PreviewableImage } from "@/components/shared/image-lightbox";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   landingSectionLabels,
@@ -69,14 +69,7 @@ function SectionImage({
     <div
       className={`relative aspect-video overflow-hidden rounded-md bg-muted ${className}`}
     >
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        sizes={sizes}
-        unoptimized
-        className="object-cover"
-      />
+      <PreviewableImage src={src} alt={alt} sizes={sizes} />
     </div>
   );
 }
