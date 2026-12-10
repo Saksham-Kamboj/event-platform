@@ -91,6 +91,8 @@ const eventSchema = new Schema(
     },
     setupRevision: { type: Number, default: 0 },
     setupChangesPending: { type: Number, default: 0 },
+    ticketCapacityLockUntil: { type: Date, select: false },
+    ticketCapacityLockId: { type: String, select: false },
     reviewedSetupRevision: Number,
     reviewedBy: { type: Schema.Types.ObjectId, ref: "Organization" },
     reviewedAt: Date,

@@ -204,6 +204,19 @@ export function evaluateEventPublishReadiness({
     );
   }
 
+  if (tickets.some((ticket) => ticket.quantity < (ticket.soldCount ?? 0))) {
+    add(
+      "tickets",
+      "Tickets",
+      "Ticket category quantity cannot be lower than tickets already sold.",
+    );
+  }
+
+  const activeTicketCapacity = activeTickets.reduce(
+    (sum, ticket) => sum + ticket.quantity,
+    0,
+  );
+
   if (
     event.maxRegistrations === undefined ||
     event.maxRegistrations === null ||
@@ -211,12 +224,21 @@ export function evaluateEventPublishReadiness({
     event.maxRegistrations < 1
   ) {
     add("media", "Media", "Set a positive maximum registrations limit.");
-  } else if ((event.registrationCount ?? 0) >= event.maxRegistrations) {
-    add(
-      "media",
-      "Media",
-      "Increase maximum registrations above current registrations.",
-    );
+  } else {
+    if ((event.registrationCount ?? 0) >= event.maxRegistrations) {
+      add(
+        "media",
+        "Media",
+        "Increase maximum registrations above current registrations.",
+      );
+    }
+    if (activeTicketCapacity > event.maxRegistrations) {
+      add(
+        "tickets",
+        "Tickets",
+        "Total active ticket capacity cannot exceed maximum registrations.",
+      );
+    }
   }
 
   const fieldMap = new Map(fields.map((field) => [field.key, field]));

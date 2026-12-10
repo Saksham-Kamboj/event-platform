@@ -21,9 +21,11 @@ import { revalidateEventSetupProgress } from "@/server/services/event-setup-prog
 import {
   deleteTicketCategoryLifecycle,
   setTicketCategoryActiveLifecycle,
+  validateTicketCapacityLimit,
   type LifecycleTicketCategory,
   type TicketCategoryLifecycleStore,
 } from "@/server/services/ticket-category-lifecycle";
+import { withEventCapacityLock } from "@/server/services/ticket-capacity-lock";
 
 /** Converts or formats ticket category for its consumer. */
 function serializeTicketCategory(
@@ -61,10 +63,15 @@ const ticketCategoryLifecycleStore: TicketCategoryLifecycleStore = {
   /** Returns the owned event value or record to its caller. */
   async getOwnedEvent(eventId, organizationId) {
     const event = await EventModel.findOne({ _id: eventId, organizationId })
-      .select("slug status")
+      .select("slug status maxRegistrations")
       .lean();
     return event
-      ? { id: String(event._id), slug: event.slug, status: event.status }
+      ? {
+          id: String(event._id),
+          slug: event.slug,
+          status: event.status,
+          maxRegistrations: event.maxRegistrations ?? null,
+        }
       : null;
   },
   /** Loads the event categories in their configured order. */
@@ -172,124 +179,168 @@ export async function saveTicketCategory(
   }
 
   await connectDB();
-  const event = await EventModel.findOne({
-    _id: parsedEventId.data,
+  const lockResult = await withEventCapacityLock(
+    parsedEventId.data,
     organizationId,
-  })
-    .select("slug")
-    .lean();
-  if (!event) return { ok: false as const, error: "Event not found" };
-
-  const categories = await TicketCategoryModel.find({
-    eventId: parsedEventId.data,
-  })
-    .select("_id name order soldCount")
-    .lean();
-  const existing = parsedCategoryId
-    ? categories.find((category) => String(category._id) === parsedCategoryId)
-    : undefined;
-  if (parsedCategoryId && !existing) {
-    return { ok: false as const, error: "Ticket category not found" };
-  }
-
-  const normalizedName = parsedInput.data.name.toLowerCase();
-  if (
-    categories.some(
-      (category) =>
-        String(category._id) !== parsedCategoryId &&
-        category.name.toLowerCase() === normalizedName,
-    )
-  ) {
-    const message = "A ticket category with this name already exists";
-    return {
-      ok: false as const,
-      error: message,
-      fieldErrors: { name: message },
-    };
-  }
-
-  const registeredCount = existing
-    ? await RegistrationModel.countDocuments({
-        eventId: parsedEventId.data,
-        ticketCategoryId: parsedCategoryId,
+    async () => {
+      const event = await EventModel.findOne({
+        _id: parsedEventId.data,
+        organizationId,
       })
-    : 0;
-  const effectiveSoldCount = existing
-    ? Math.max(existing.soldCount ?? 0, registeredCount)
-    : 0;
-  if (existing && parsedInput.data.quantity < effectiveSoldCount) {
-    const message = `Quantity cannot be lower than ${effectiveSoldCount} tickets already sold`;
+        .select("slug maxRegistrations")
+        .lean();
+      if (!event) return { ok: false as const, error: "Event not found" };
+
+      const categories = await TicketCategoryModel.find({
+        eventId: parsedEventId.data,
+      })
+        .select("_id name order soldCount quantity isActive")
+        .lean();
+      const existing = parsedCategoryId
+        ? categories.find(
+            (category) => String(category._id) === parsedCategoryId,
+          )
+        : undefined;
+      if (parsedCategoryId && !existing) {
+        return { ok: false as const, error: "Ticket category not found" };
+      }
+
+      const normalizedName = parsedInput.data.name.toLowerCase();
+      if (
+        categories.some(
+          (category) =>
+            String(category._id) !== parsedCategoryId &&
+            category.name.toLowerCase() === normalizedName,
+        )
+      ) {
+        const message = "A ticket category with this name already exists";
+        return {
+          ok: false as const,
+          error: message,
+          fieldErrors: { name: message },
+        };
+      }
+
+      const registeredCount = existing
+        ? await RegistrationModel.countDocuments({
+            eventId: parsedEventId.data,
+            ticketCategoryId: parsedCategoryId,
+          })
+        : 0;
+      const effectiveSoldCount = existing
+        ? Math.max(existing.soldCount ?? 0, registeredCount)
+        : 0;
+      if (existing && parsedInput.data.quantity < effectiveSoldCount) {
+        const message = `Quantity cannot be lower than ${effectiveSoldCount} tickets already sold`;
+        return {
+          ok: false as const,
+          error: message,
+          fieldErrors: { quantity: message },
+        };
+      }
+
+      const isTargetActive = existing ? existing.isActive !== false : true;
+      const capacityCheck = validateTicketCapacityLimit({
+        maxRegistrations: event.maxRegistrations ?? null,
+        categories: categories.map((category) => ({
+          id: String(category._id),
+          quantity: category.quantity,
+          isActive: category.isActive !== false,
+        })),
+        categoryId: parsedCategoryId,
+        quantity: parsedInput.data.quantity,
+        isActive: isTargetActive,
+      });
+      if (!capacityCheck.ok) {
+        return {
+          ok: false as const,
+          error: capacityCheck.error,
+          fieldErrors: { quantity: capacityCheck.error },
+        };
+      }
+
+      if (!(await beginEventSetupChange(parsedEventId.data, organizationId))) {
+        return { ok: false as const, error: "Event not found" };
+      }
+
+      let saved = false;
+      try {
+        const category = existing
+          ? await TicketCategoryModel.findOneAndUpdate(
+              {
+                _id: parsedCategoryId,
+                eventId: parsedEventId.data,
+                $expr: {
+                  $lte: [
+                    { $ifNull: ["$soldCount", 0] },
+                    parsedInput.data.quantity,
+                  ],
+                },
+              },
+              {
+                $set: {
+                  name: parsedInput.data.name,
+                  description: parsedInput.data.description ?? "",
+                  quantity: parsedInput.data.quantity,
+                },
+              },
+              { returnDocument: "after", runValidators: true },
+            ).lean()
+          : await TicketCategoryModel.create({
+              eventId: parsedEventId.data,
+              name: parsedInput.data.name,
+              description: parsedInput.data.description,
+              quantity: parsedInput.data.quantity,
+              order:
+                Math.max(
+                  -1,
+                  ...categories.map((category) => category.order ?? -1),
+                ) + 1,
+            });
+
+        if (!category) {
+          return {
+            ok: false as const,
+            error: "Tickets were sold while saving. Reload and try again.",
+          };
+        }
+
+        saved = true;
+        revalidateTicketCategoryPaths(parsedEventId.data, event.slug);
+        return {
+          ok: true as const,
+          data: serializeTicketCategory(category),
+        };
+      } catch (error) {
+        if (isDuplicateKeyError(error)) {
+          return {
+            ok: false as const,
+            error: "A ticket category with this name already exists",
+            fieldErrors: {
+              name: "A ticket category with this name already exists",
+            },
+          };
+        }
+        throw error;
+      } finally {
+        await finishEventSetupChange(
+          parsedEventId.data,
+          organizationId,
+          saved ? "tickets" : undefined,
+        );
+      }
+    },
+  );
+  if (!lockResult.ok) {
     return {
       ok: false as const,
-      error: message,
-      fieldErrors: { quantity: message },
+      error:
+        lockResult.reason === "NOT_FOUND"
+          ? "Event not found"
+          : "Another ticket update is in progress. Please try again.",
     };
   }
-
-  if (!(await beginEventSetupChange(parsedEventId.data, organizationId))) {
-    return { ok: false as const, error: "Event not found" };
-  }
-
-  let saved = false;
-  try {
-    const category = existing
-      ? await TicketCategoryModel.findOneAndUpdate(
-          {
-            _id: parsedCategoryId,
-            eventId: parsedEventId.data,
-            $expr: {
-              $lte: [{ $ifNull: ["$soldCount", 0] }, parsedInput.data.quantity],
-            },
-          },
-          {
-            $set: {
-              name: parsedInput.data.name,
-              description: parsedInput.data.description ?? "",
-              quantity: parsedInput.data.quantity,
-            },
-          },
-          { returnDocument: "after", runValidators: true },
-        ).lean()
-      : await TicketCategoryModel.create({
-          eventId: parsedEventId.data,
-          name: parsedInput.data.name,
-          description: parsedInput.data.description,
-          quantity: parsedInput.data.quantity,
-          order:
-            Math.max(
-              -1,
-              ...categories.map((category) => category.order ?? -1),
-            ) + 1,
-        });
-
-    if (!category) {
-      return {
-        ok: false as const,
-        error: "Tickets were sold while saving. Reload and try again.",
-      };
-    }
-
-    saved = true;
-    revalidateTicketCategoryPaths(parsedEventId.data, event.slug);
-    return {
-      ok: true as const,
-      data: serializeTicketCategory(category),
-    };
-  } catch (error) {
-    if (isDuplicateKeyError(error)) {
-      return {
-        ok: false as const,
-        error: "A ticket category with this name already exists",
-      };
-    }
-    throw error;
-  } finally {
-    await finishEventSetupChange(
-      parsedEventId.data,
-      organizationId,
-      saved ? "tickets" : undefined,
-    );
-  }
+  return lockResult.value;
 }
 
 /** Deletes the ticket category record and associated data when applicable. */
@@ -313,12 +364,27 @@ export async function deleteTicketCategory(
   }
 
   await connectDB();
-  const result = await deleteTicketCategoryLifecycle(
+  const lockResult = await withEventCapacityLock(
     parsedEventId.data,
     access.organizationId,
-    parsedCategoryId.data,
-    ticketCategoryLifecycleStore,
+    () =>
+      deleteTicketCategoryLifecycle(
+        parsedEventId.data,
+        access.organizationId,
+        parsedCategoryId.data,
+        ticketCategoryLifecycleStore,
+      ),
   );
+  if (!lockResult.ok) {
+    return {
+      ok: false as const,
+      error:
+        lockResult.reason === "NOT_FOUND"
+          ? "Event not found"
+          : "Another ticket update is in progress. Please try again.",
+    };
+  }
+  const result = lockResult.value;
   if (!result.ok) return result;
 
   revalidateTicketCategoryPaths(parsedEventId.data, result.data.eventSlug);
@@ -352,13 +418,28 @@ export async function setTicketCategoryActive(
   }
 
   await connectDB();
-  const result = await setTicketCategoryActiveLifecycle(
+  const lockResult = await withEventCapacityLock(
     parsedEventId.data,
     access.organizationId,
-    parsedCategoryId.data,
-    parsedInput.data.isActive,
-    ticketCategoryLifecycleStore,
+    () =>
+      setTicketCategoryActiveLifecycle(
+        parsedEventId.data,
+        access.organizationId,
+        parsedCategoryId.data,
+        parsedInput.data.isActive,
+        ticketCategoryLifecycleStore,
+      ),
   );
+  if (!lockResult.ok) {
+    return {
+      ok: false as const,
+      error:
+        lockResult.reason === "NOT_FOUND"
+          ? "Event not found"
+          : "Another ticket update is in progress. Please try again.",
+    };
+  }
+  const result = lockResult.value;
   if (!result.ok) return result;
 
   revalidateTicketCategoryPaths(parsedEventId.data, result.data.eventSlug);

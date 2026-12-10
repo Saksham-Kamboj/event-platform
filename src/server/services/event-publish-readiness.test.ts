@@ -107,3 +107,30 @@ test("evaluateEventPublishReadiness blocks publish when capacity or registration
   const mediaIssues = result.missing.filter((item) => item.step === "media");
   assert.equal(mediaIssues.length, 3);
 });
+
+test("evaluateEventPublishReadiness blocks publish when active ticket capacity exceeds maxRegistrations or falls below soldCount", () => {
+  const overCapacity = evaluateEventPublishReadiness({
+    ...baseInput,
+    tickets: [
+      { quantity: 120, soldCount: 0, isActive: true },
+      { quantity: 100, soldCount: 0, isActive: true },
+    ],
+  });
+  assert.equal(overCapacity.ready, false);
+  assert.ok(
+    overCapacity.missing.some(
+      (item) => item.step === "tickets" && /exceed/i.test(item.message),
+    ),
+  );
+
+  const belowSold = evaluateEventPublishReadiness({
+    ...baseInput,
+    tickets: [{ quantity: 5, soldCount: 6, isActive: true }],
+  });
+  assert.equal(belowSold.ready, false);
+  assert.ok(
+    belowSold.missing.some(
+      (item) => item.step === "tickets" && /already sold/i.test(item.message),
+    ),
+  );
+});

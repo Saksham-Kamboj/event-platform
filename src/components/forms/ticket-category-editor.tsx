@@ -32,6 +32,7 @@ import {
   saveTicketCategory,
   setTicketCategoryActive,
 } from "@/server/actions/ticket-categories";
+import { validateTicketCapacityLimit } from "@/server/services/ticket-category-lifecycle";
 import { EventStepHeader } from "@/components/dashboard/event-step-header";
 
 type TicketCategory = {
@@ -150,6 +151,28 @@ export function TicketCategoryEditor({
       return;
     }
 
+    const capacityCheck = validateTicketCapacityLimit({
+      maxRegistrations,
+      categories: categories.map((item) => ({
+        id: item.id,
+        quantity: Number.isFinite(Number(item.quantity))
+          ? Number(item.quantity)
+          : 0,
+        isActive: item.isActive,
+      })),
+      categoryId: categoryId ?? undefined,
+      quantity: parsed.data.quantity,
+      isActive: existingDraft ? existingDraft.isActive : true,
+    });
+    if (!capacityCheck.ok) {
+      setFieldErrors((current) => ({
+        ...current,
+        [key]: { quantity: capacityCheck.error },
+      }));
+      toast.error(capacityCheck.error);
+      return;
+    }
+
     const pendingKey = key;
     setFieldErrors((current) => {
       const nextErrors = { ...current };
@@ -264,10 +287,16 @@ export function TicketCategoryEditor({
     }
   }
 
-  const remainingEventSeats =
+  const activeCategories = categories.filter((category) => category.isActive);
+  const activeCategoriesCount = activeCategories.length;
+  const activeTicketCapacity = activeCategories.reduce((sum, category) => {
+    const qty = Number(category.quantity);
+    return Number.isFinite(qty) && qty > 0 ? sum + qty : sum;
+  }, 0);
+  const remainingUnallocatedCapacity =
     maxRegistrations === null
       ? null
-      : Math.max(0, maxRegistrations - registrationCount);
+      : Math.max(0, maxRegistrations - activeTicketCapacity);
 
   let confirmationTitle = "";
   if (confirmAction) {
@@ -308,14 +337,15 @@ export function TicketCategoryEditor({
             <CardTitle>Event-wide capacity</CardTitle>
             <CardDescription>
               {maxRegistrations === null
-                ? `${registrationCount} registered · no event-wide limit`
-                : `${registrationCount} of ${maxRegistrations} registrations · ${remainingEventSeats} event-wide spots remaining`}
+                ? `${registrationCount} registered · ${activeTicketCapacity} allocated across ${activeCategoriesCount} active ticket categor${activeCategoriesCount === 1 ? "y" : "ies"} · no event-wide limit set`
+                : `${registrationCount} of ${maxRegistrations} registered · ${activeTicketCapacity} of ${maxRegistrations} allocated across active categories · ${remainingUnallocatedCapacity} remaining to allocate`}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              Each ticket category has its own quantity. The event-wide limit
-              can stop registrations before a category sells out.
+              Total active ticket capacity cannot exceed the event-wide maximum
+              registrations, and every event must keep at least one active
+              ticket category.
             </p>
           </CardContent>
         </Card>
@@ -402,6 +432,12 @@ export function TicketCategoryEditor({
                     {fieldErrors.new.quantity}
                   </p>
                 )}
+                {remainingUnallocatedCapacity !== null && (
+                  <p className="text-xs text-muted-foreground">
+                    {remainingUnallocatedCapacity} event-wide capacity remaining
+                    to allocate.
+                  </p>
+                )}
               </div>
             </div>
             <div className="space-y-2">
@@ -465,6 +501,27 @@ export function TicketCategoryEditor({
               : null;
           const id = `ticket-category-${category.id}`;
           const saving = pending === category.id;
+          const isLastActive = category.isActive && activeCategoriesCount <= 1;
+          const otherActiveCapacity = activeCategories.reduce(
+            (sum, item) =>
+              item.id === category.id
+                ? sum
+                : sum +
+                  (Number.isFinite(Number(item.quantity)) &&
+                  Number(item.quantity) > 0
+                    ? Number(item.quantity)
+                    : 0),
+            0,
+          );
+          const maxAllowedForCategory =
+            maxRegistrations === null
+              ? null
+              : Math.max(0, maxRegistrations - otherActiveCapacity);
+          const restoreExceedsCapacity =
+            !category.isActive &&
+            maxRegistrations !== null &&
+            activeTicketCapacity + (Number.isFinite(quantity) ? quantity : 0) >
+              maxRegistrations;
 
           return (
             <Card key={category.id}>
@@ -563,6 +620,16 @@ export function TicketCategoryEditor({
                         {fieldErrors[category.id].quantity}
                       </p>
                     )}
+                    {category.isActive && maxAllowedForCategory !== null && (
+                      <p className="text-xs text-muted-foreground">
+                        Up to {maxAllowedForCategory} allowed within the{" "}
+                        {maxRegistrations} event-wide limit
+                        {category.soldCount > 0
+                          ? ` (${category.soldCount} already sold)`
+                          : ""}
+                        .
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -601,13 +668,13 @@ export function TicketCategoryEditor({
                   )}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
+                  <div className="space-y-1">
                     {category.isActive && category.soldCount === 0 && (
                       <Button
                         type="button"
                         variant="destructive"
                         size="sm"
-                        disabled={pending !== null}
+                        disabled={pending !== null || isLastActive}
                         onClick={() =>
                           setConfirmAction({ type: "delete", category })
                         }
@@ -620,7 +687,7 @@ export function TicketCategoryEditor({
                         type="button"
                         variant="outline"
                         size="sm"
-                        disabled={pending !== null}
+                        disabled={pending !== null || isLastActive}
                         onClick={() =>
                           setConfirmAction({ type: "archive", category })
                         }
@@ -634,13 +701,25 @@ export function TicketCategoryEditor({
                         variant="outline"
                         size="sm"
                         loading={pending === `restore:${category.id}`}
-                        disabled={pending !== null}
+                        disabled={pending !== null || restoreExceedsCapacity}
                         onClick={() =>
                           handleSetCategoryActive(category.id, true)
                         }
                       >
                         Restore category
                       </Button>
+                    )}
+                    {isLastActive && (
+                      <p className="text-xs text-muted-foreground">
+                        At least one active category is required. Add or restore
+                        another category first.
+                      </p>
+                    )}
+                    {restoreExceedsCapacity && (
+                      <p className="text-xs text-muted-foreground">
+                        Cannot restore: restoring {category.quantity} spots
+                        would exceed the {maxRegistrations} event-wide limit.
+                      </p>
                     )}
                   </div>
                   <Button

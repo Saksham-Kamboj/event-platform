@@ -20,6 +20,7 @@ import { createEventWithDefaults } from "@/server/services/event-creation";
 import { getOwnedEventPublishReadiness } from "@/server/services/event-publish-readiness";
 import { isEventReviewCurrent } from "@/server/services/event-review";
 import { revalidateEventSetupProgress } from "@/server/services/event-setup-progress-cache";
+import { withEventCapacityLock } from "@/server/services/ticket-capacity-lock";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -177,117 +178,169 @@ export async function updateEvent(
 
   await connectDB();
 
-  const { $set, $unset, maxRegistrations } = buildEventUpdatePatch(parsed.data);
-  const existing = await EventModel.findOne({
-    _id: parsedEventId.data,
-    organizationId: orgId,
-  })
-    .select(
-      "registrationCount maxRegistrations registrationStart registrationEnd",
-    )
-    .lean();
-  if (!existing) {
-    return { ok: false as const, error: "Event not found" };
-  }
+  const lockResult = await withEventCapacityLock(
+    parsedEventId.data,
+    orgId,
+    async () => {
+      const { $set, $unset, maxRegistrations } = buildEventUpdatePatch(
+        parsed.data,
+      );
+      const existing = await EventModel.findOne({
+        _id: parsedEventId.data,
+        organizationId: orgId,
+      })
+        .select(
+          "registrationCount maxRegistrations registrationStart registrationEnd",
+        )
+        .lean();
+      if (!existing) {
+        return { ok: false as const, error: "Event not found" };
+      }
 
-  // Never let a Details-step save clear previously saved registration limits or windows.
-  if (parsedStep.data === "details") {
-    if (maxRegistrations === undefined && existing.maxRegistrations != null) {
-      delete $unset.maxRegistrations;
-    }
-    if (!parsed.data.registrationStart && existing.registrationStart) {
-      delete $unset.registrationStart;
-    }
-    if (!parsed.data.registrationEnd && existing.registrationEnd) {
-      delete $unset.registrationEnd;
-    }
-  }
+      // Never let a Details-step save clear previously saved registration limits or windows.
+      if (parsedStep.data === "details") {
+        if (
+          maxRegistrations === undefined &&
+          existing.maxRegistrations != null
+        ) {
+          delete $unset.maxRegistrations;
+        }
+        if (!parsed.data.registrationStart && existing.registrationStart) {
+          delete $unset.registrationStart;
+        }
+        if (!parsed.data.registrationEnd && existing.registrationEnd) {
+          delete $unset.registrationEnd;
+        }
+      }
 
-  const registrationCount =
-    maxRegistrations === undefined
-      ? (existing.registrationCount ?? 0)
-      : Math.max(
-          existing.registrationCount ?? 0,
-          await RegistrationModel.countDocuments({
-            eventId: parsedEventId.data,
-          }),
+      const registrationCount =
+        maxRegistrations === undefined
+          ? (existing.registrationCount ?? 0)
+          : Math.max(
+              existing.registrationCount ?? 0,
+              await RegistrationModel.countDocuments({
+                eventId: parsedEventId.data,
+              }),
+            );
+      if (
+        maxRegistrations !== undefined &&
+        registrationCount > maxRegistrations
+      ) {
+        const message =
+          "Maximum registrations cannot be lower than registrations already received";
+        return {
+          ok: false as const,
+          error: message,
+          fieldErrors: { maxRegistrations: message } as Record<string, string>,
+        };
+      }
+
+      if (maxRegistrations !== undefined) {
+        const activeCategories = await TicketCategoryModel.find({
+          eventId: parsedEventId.data,
+          isActive: { $ne: false },
+        })
+          .select("quantity")
+          .lean();
+        const activeTicketCapacity = activeCategories.reduce(
+          (sum, category) => sum + category.quantity,
+          0,
         );
-  if (maxRegistrations !== undefined && registrationCount > maxRegistrations) {
-    const message =
-      "Maximum registrations cannot be lower than registrations already received";
-    return {
-      ok: false as const,
-      error: message,
-      fieldErrors: { maxRegistrations: message },
-    };
-  }
+        if (maxRegistrations < activeTicketCapacity) {
+          const message = `Maximum registrations (${maxRegistrations}) cannot be lower than active ticket capacity (${activeTicketCapacity}). Reduce ticket quantities first.`;
+          return {
+            ok: false as const,
+            error: message,
+            fieldErrors: { maxRegistrations: message } as Record<
+              string,
+              string
+            >,
+          };
+        }
+      }
 
-  const event = await EventModel.findOneAndUpdate(
-    {
-      _id: parsedEventId.data,
-      organizationId: orgId,
-      ...(maxRegistrations !== undefined
-        ? {
-            $expr: {
-              $lte: [{ $ifNull: ["$registrationCount", 0] }, maxRegistrations],
-            },
-          }
-        : {}),
+      const event = await EventModel.findOneAndUpdate(
+        {
+          _id: parsedEventId.data,
+          organizationId: orgId,
+          ...(maxRegistrations !== undefined
+            ? {
+                $expr: {
+                  $lte: [
+                    { $ifNull: ["$registrationCount", 0] },
+                    maxRegistrations,
+                  ],
+                },
+              }
+            : {}),
+        },
+        {
+          $set: {
+            ...$set,
+            [`setupProgress.${parsedStep.data}`]: "completed",
+          },
+          $unset: {
+            ...$unset,
+            reviewedSetupRevision: 1,
+            reviewedBy: 1,
+            reviewedAt: 1,
+          },
+          $inc: { setupRevision: 1 },
+          ...(maxRegistrations !== undefined
+            ? { $max: { registrationCount } }
+            : {}),
+        },
+        { returnDocument: "after", runValidators: true },
+      )
+        .select("slug")
+        .lean();
+
+      if (!event) {
+        const latest = await EventModel.findOne({
+          _id: parsedEventId.data,
+          organizationId: orgId,
+        })
+          .select("registrationCount")
+          .lean();
+        if (!latest) {
+          return { ok: false as const, error: "Event not found" };
+        }
+        if (
+          maxRegistrations !== undefined &&
+          (latest.registrationCount ?? 0) > maxRegistrations
+        ) {
+          return {
+            ok: false as const,
+            error:
+              "Maximum registrations cannot be lower than registrations already received",
+          };
+        }
+        return {
+          ok: false as const,
+          error: "Event could not be updated. Please try again.",
+        };
+      }
+
+      revalidatePath(routes.dashboard.home);
+      revalidatePath(
+        routes.dashboard.events.section(parsedEventId.data, "overview"),
+      );
+      revalidateEventSetupProgress(parsedEventId.data);
+      revalidatePath(routes.public.event(event.slug));
+      return { ok: true as const, data: { id: parsedEventId.data } };
     },
-    {
-      $set: {
-        ...$set,
-        [`setupProgress.${parsedStep.data}`]: "completed",
-      },
-      $unset: {
-        ...$unset,
-        reviewedSetupRevision: 1,
-        reviewedBy: 1,
-        reviewedAt: 1,
-      },
-      $inc: { setupRevision: 1 },
-      ...(maxRegistrations !== undefined
-        ? { $max: { registrationCount } }
-        : {}),
-    },
-    { returnDocument: "after", runValidators: true },
-  )
-    .select("slug")
-    .lean();
-
-  if (!event) {
-    const latest = await EventModel.findOne({
-      _id: parsedEventId.data,
-      organizationId: orgId,
-    })
-      .select("registrationCount")
-      .lean();
-    if (!latest) {
-      return { ok: false as const, error: "Event not found" };
-    }
-    if (
-      maxRegistrations !== undefined &&
-      (latest.registrationCount ?? 0) > maxRegistrations
-    ) {
-      return {
-        ok: false as const,
-        error:
-          "Maximum registrations cannot be lower than registrations already received",
-      };
-    }
-    return {
-      ok: false as const,
-      error: "Event could not be updated. Please try again.",
-    };
-  }
-
-  revalidatePath(routes.dashboard.home);
-  revalidatePath(
-    routes.dashboard.events.section(parsedEventId.data, "overview"),
   );
-  revalidateEventSetupProgress(parsedEventId.data);
-  revalidatePath(routes.public.event(event.slug));
-  return { ok: true as const, data: { id: parsedEventId.data } };
+
+  if (!lockResult.ok) {
+    return {
+      ok: false as const,
+      error:
+        lockResult.reason === "NOT_FOUND"
+          ? "Event not found"
+          : "Another event capacity update is in progress. Please try again.",
+    };
+  }
+  return lockResult.value;
 }
 
 /** Refreshes dashboard and public routes affected by an event status change. */

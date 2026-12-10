@@ -4,6 +4,7 @@ import type { EventStatus } from "@/lib/event-status";
 import {
   deleteTicketCategoryLifecycle,
   setTicketCategoryActiveLifecycle,
+  validateTicketCapacityLimit,
   type LifecycleEvent,
   type LifecycleTicketCategory,
   type TicketCategoryLifecycleStore,
@@ -19,6 +20,7 @@ type State = {
 function createState(
   overrides: Partial<{
     status: EventStatus;
+    maxRegistrations: number | null;
     categories: LifecycleTicketCategory[];
     registrationsByCategory: Record<string, number>;
   }> = {},
@@ -29,6 +31,10 @@ function createState(
       id: "event-1",
       slug: "community-summit",
       status: overrides.status ?? "PUBLISHED",
+      maxRegistrations:
+        overrides.maxRegistrations === undefined
+          ? 200
+          : overrides.maxRegistrations,
     },
     categories: overrides.categories ?? [
       {
@@ -271,5 +277,84 @@ test("cannot delete or archive the last usable category when the event is open f
     "cat-1",
     createStore(draftSingle),
   );
-  assert.equal(draftDelete.ok, true);
+  const draftArchive = await setTicketCategoryActiveLifecycle(
+    "event-1",
+    "org-1",
+    "cat-1",
+    false,
+    createStore(draftSingle),
+  );
+  assert.equal(draftDelete.ok, false);
+  assert.equal(draftArchive.ok, false);
+});
+
+test("restoring an archived category enforces event-wide maximum capacity", async () => {
+  const state = createState({
+    maxRegistrations: 60,
+    categories: [
+      {
+        id: "cat-1",
+        name: "General Admission",
+        description: "",
+        quantity: 50,
+        soldCount: 0,
+        isActive: true,
+        order: 0,
+      },
+      {
+        id: "cat-2",
+        name: "VIP Pass",
+        description: "",
+        quantity: 20,
+        soldCount: 3,
+        isActive: false,
+        order: 1,
+      },
+    ],
+  });
+
+  const blockedRestore = await setTicketCategoryActiveLifecycle(
+    "event-1",
+    "org-1",
+    "cat-2",
+    true,
+    createStore(state),
+  );
+  assert.equal(blockedRestore.ok, false);
+  assert.equal(state.categories[1]?.isActive, false);
+
+  state.event.maxRegistrations = 70;
+  const allowedRestore = await setTicketCategoryActiveLifecycle(
+    "event-1",
+    "org-1",
+    "cat-2",
+    true,
+    createStore(state),
+  );
+  assert.equal(allowedRestore.ok, true);
+  assert.equal(state.categories[1]?.isActive, true);
+});
+
+test("validateTicketCapacityLimit enforces event-wide max across active categories only", () => {
+  const categories = [
+    { id: "cat-1", quantity: 60, isActive: true },
+    { id: "cat-2", quantity: 30, isActive: false },
+  ];
+
+  const overLimit = validateTicketCapacityLimit({
+    maxRegistrations: 100,
+    categories,
+    quantity: 45,
+    isActive: true,
+  });
+  assert.equal(overLimit.ok, false);
+  assert.equal(overLimit.remainingCapacity, 40);
+
+  const withinLimit = validateTicketCapacityLimit({
+    maxRegistrations: 100,
+    categories,
+    quantity: 40,
+    isActive: true,
+  });
+  assert.equal(withinLimit.ok, true);
 });
