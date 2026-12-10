@@ -12,7 +12,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { RegistrationForm } from "@/components/forms/registration-form";
 import { LandingPageRenderer } from "@/components/landing/landing-page-renderer";
 import type {
   LandingEventData,
@@ -42,7 +41,6 @@ export function LandingPagePreview({
   fields,
 }: Readonly<Props>) {
   const [fullPagePreviewOpen, setFullPagePreviewOpen] = useState(false);
-  const [registerDialogOpen, setRegisterDialogOpen] = useState(false);
 
   return (
     <Dialog open={fullPagePreviewOpen} onOpenChange={setFullPagePreviewOpen}>
@@ -81,28 +79,11 @@ export function LandingPagePreview({
           <LandingPageRenderer
             event={event}
             landingPage={landingPage}
+            tickets={tickets}
+            fields={fields}
             preview
-            onRegisterClick={() => setRegisterDialogOpen(true)}
           />
         </div>
-        <Dialog open={registerDialogOpen} onOpenChange={setRegisterDialogOpen}>
-          <DialogContent className="max-h-[85svh] overflow-y-auto sm:max-w-3xl">
-            <DialogHeader className="border-b pb-3">
-              <DialogTitle>Register for free</DialogTitle>
-              <DialogDescription>
-                Save your spot at {event.name}.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="pt-2">
-              <RegistrationForm
-                slug=""
-                tickets={tickets}
-                fields={fields}
-                preview
-              />
-            </div>
-          </DialogContent>
-        </Dialog>
       </DialogContent>
     </Dialog>
   );

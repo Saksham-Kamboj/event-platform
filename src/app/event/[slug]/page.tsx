@@ -11,7 +11,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { LandingPageRenderer } from "@/components/landing/landing-page-renderer";
-import { RegistrationForm } from "@/components/forms/registration-form";
 import { routes } from "@/lib/routes";
 import { formatDate, formatTime } from "@/lib/utils";
 import { getPublicLandingPage } from "@/server/queries/landing-pages";
@@ -80,39 +79,11 @@ export default async function PublicEventPage({
     <LandingPageRenderer
       event={data.event}
       landingPage={data.landingPage}
+      tickets={data.tickets}
+      fields={data.fields}
+      registrationMessage={registrationMessage}
       backHref={routes.home}
       backLabel="Back to events"
-      registrationPanel={
-        <aside id="register" className="h-fit lg:sticky lg:top-6">
-          <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardHeader className="gap-1.5 border-b">
-              <CardTitle className="text-lg">
-                {data.event.status === "CLOSED"
-                  ? "Registration closed"
-                  : "Register for free"}
-              </CardTitle>
-              <CardDescription>
-                {data.event.status === "CLOSED"
-                  ? `Registrations for ${data.event.name} are closed.`
-                  : `Save your spot at ${data.event.name}.`}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pt-1">
-              {registrationMessage ? (
-                <p className="rounded-md bg-muted p-4 text-sm text-muted-foreground">
-                  {registrationMessage}
-                </p>
-              ) : (
-                <RegistrationForm
-                  slug={slug}
-                  tickets={data.tickets}
-                  fields={data.fields}
-                />
-              )}
-            </CardContent>
-          </Card>
-        </aside>
-      }
     />
   );
 }
