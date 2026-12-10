@@ -16,6 +16,7 @@ import { routes } from "@/lib/routes";
 import { createDefaultLandingSection } from "@/lib/landing-page-defaults";
 import {
   landingPageSchema,
+  landingSectionTypes,
   type LandingEventData,
   type LandingPageData,
 } from "@/lib/validations/landing-page";
@@ -63,6 +64,14 @@ export function LandingPageBuilder({
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
   const [pendingUploads, setPendingUploads] = useState(0);
+  const [addSectionOpen, setAddSectionOpen] = useState(false);
+
+  const availableSectionTypes = landingSectionTypes.filter(
+    (type) =>
+      type !== "schedule" &&
+      type !== "contact" &&
+      !page.sections.some((section) => section.type === type),
+  );
 
   /** Updates the page record using the supplied values. */
   function updatePage(updatedPage: LandingPageData) {
@@ -126,12 +135,21 @@ export function LandingPageBuilder({
         title="Landing page builder"
         description="Customize the public event page and preview it as you edit."
         actions={
-          <LandingPagePreview
-            event={event}
-            landingPage={page}
-            tickets={tickets}
-            fields={fields}
-          />
+          <>
+            <LandingPagePreview
+              event={event}
+              landingPage={page}
+              tickets={tickets}
+              fields={fields}
+            />
+            <Button
+              type="button"
+              disabled={availableSectionTypes.length === 0}
+              onClick={() => setAddSectionOpen(true)}
+            >
+              Add section
+            </Button>
+          </>
         }
       />
       <LandingPageAppearance
@@ -141,6 +159,9 @@ export function LandingPageBuilder({
       />
       <LandingPageSectionEditor
         sections={page.sections}
+        availableTypes={availableSectionTypes}
+        addDialogOpen={addSectionOpen}
+        onAddDialogOpenChange={setAddSectionOpen}
         errors={errors}
         onChange={updateSections}
         onUploadPending={onUploadPending}
