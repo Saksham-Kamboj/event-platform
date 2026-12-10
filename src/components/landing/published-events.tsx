@@ -11,19 +11,20 @@ import type { getPublishedEvents } from "@/server/queries/public-events";
 
 type PublishedEvent = Awaited<ReturnType<typeof getPublishedEvents>>[number];
 
+/** Renders the showcase card body component. */
 function ShowcaseCardBody({
   badge,
   title,
   description,
   dateLabel,
   locationLabel,
-}: {
+}: Readonly<{
   badge: string;
   title: string;
   description: string;
   dateLabel: string;
   locationLabel: string;
-}) {
+}>) {
   return (
     <>
       <span
@@ -49,11 +50,12 @@ function ShowcaseCardBody({
   );
 }
 
+/** Renders the published event showcase component. */
 export function PublishedEventShowcase({
   events,
-}: {
+}: Readonly<{
   events: PublishedEvent[];
-}) {
+}>) {
   const event = events[0];
   const cardClassName =
     "relative isolate flex min-h-64 flex-col justify-end overflow-hidden rounded-md bg-linear-to-br from-primary to-chart-5 p-4 text-primary-foreground";
@@ -113,11 +115,12 @@ export function PublishedEventShowcase({
   );
 }
 
+/** Renders the published events section component. */
 export function PublishedEventsSection({
   events,
-}: {
+}: Readonly<{
   events: PublishedEvent[];
-}) {
+}>) {
   if (!events.length) return null;
 
   return (

@@ -2,6 +2,12 @@ import { createTransport } from "nodemailer";
 import QRCode from "qrcode";
 import { getServerEnv } from "@/lib/env";
 
+/** Includes optional display items only when their source value is present. */
+function includeWhen<T>(condition: unknown, values: T[]): T[] {
+  return condition ? values : [];
+}
+
+/** Converts or formats html for its consumer. */
 function escapeHtml(value: string) {
   return value
     .replaceAll("&", "&amp;")
@@ -11,6 +17,7 @@ function escapeHtml(value: string) {
     .replaceAll("'", "&#39;");
 }
 
+/** Wraps email content in the shared branded HTML layout. */
 function renderEmailShell({
   eyebrow,
   eyebrowColor,
@@ -59,6 +66,7 @@ function renderEmailShell({
 
 export type ConfirmationEmailStatus = "SENT" | "FAILED" | "NOT_CONFIGURED";
 
+/** Creates the smtp transport record or value required by this feature. */
 function createSmtpTransport() {
   const environment = getServerEnv();
   if (!environment.SMTP_HOST || !environment.EMAIL_FROM) return null;
@@ -80,6 +88,7 @@ function createSmtpTransport() {
   return { from: environment.EMAIL_FROM, transport };
 }
 
+/** Sends the password reset email message to its recipient. */
 export async function sendPasswordResetEmail({
   email,
   name,
@@ -110,6 +119,7 @@ export async function sendPasswordResetEmail({
   }
 }
 
+/** Sends the registration confirmation email message to its recipient. */
 export async function sendRegistrationConfirmationEmail({
   email,
   name,
@@ -160,12 +170,9 @@ export async function sendRegistrationConfirmationEmail({
     organizationName && organizerName && organizationName !== organizerName
       ? `${organizationName} (${organizerName})`
       : organizationName || organizerName;
-  const modeLabel =
-    eventMode === "ONLINE"
-      ? "Online"
-      : eventMode === "OFFLINE"
-        ? "In person"
-        : undefined;
+  let modeLabel: string | undefined;
+  if (eventMode === "ONLINE") modeLabel = "Online";
+  else if (eventMode === "OFFLINE") modeLabel = "In person";
 
   const lines = [
     `Hi ${name},`,
@@ -177,19 +184,19 @@ export async function sendRegistrationConfirmationEmail({
     `Ticket category: ${ticketName}`,
     `Attendee: ${name}`,
     `Email: ${email}`,
-    ...(participantPhone ? [`Phone: ${participantPhone}`] : []),
+    ...includeWhen(participantPhone, [`Phone: ${participantPhone}`]),
     "",
     "--- Event Details ---",
     `Event: ${eventName}`,
-    ...(eventCategory ? [`Category: ${eventCategory}`] : []),
+    ...includeWhen(eventCategory, [`Category: ${eventCategory}`]),
     `Date: ${eventDate}`,
     `Time: ${timeRange}`,
-    ...(modeLabel ? [`Mode: ${modeLabel}`] : []),
-    ...(location ? [`Location: ${location}`] : []),
-    ...(hostedBy ? [`Organized by: ${hostedBy}`] : []),
-    ...(contactEmail ? [`Organizer email: ${contactEmail}`] : []),
-    ...(contactPhone ? [`Organizer phone: ${contactPhone}`] : []),
-    ...(ticketUrl ? ["", `View & print ticket: ${ticketUrl}`] : []),
+    ...includeWhen(modeLabel, [`Mode: ${modeLabel}`]),
+    ...includeWhen(location, [`Location: ${location}`]),
+    ...includeWhen(hostedBy, [`Organized by: ${hostedBy}`]),
+    ...includeWhen(contactEmail, [`Organizer email: ${contactEmail}`]),
+    ...includeWhen(contactPhone, [`Organizer phone: ${contactPhone}`]),
+    ...includeWhen(ticketUrl, ["", `View & print ticket: ${ticketUrl}`]),
     "",
     "Keep this registration ID (and attached QR ticket) for event check-in.",
   ];
@@ -205,22 +212,24 @@ export async function sendRegistrationConfirmationEmail({
     ["Ticket", ticketName],
     ["Attendee", name],
     ["Email", email],
-    ...(participantPhone
-      ? [["Phone", participantPhone] as [string, string]]
-      : []),
+    ...includeWhen(participantPhone, [
+      ["Phone", participantPhone] as [string, string],
+    ]),
     ["Event", eventName],
-    ...(eventCategory ? [["Category", eventCategory] as [string, string]] : []),
+    ...includeWhen(eventCategory, [
+      ["Category", eventCategory] as [string, string],
+    ]),
     ["Date", eventDate],
     ["Time", timeRange],
-    ...(modeLabel ? [["Mode", modeLabel] as [string, string]] : []),
-    ...(location ? [["Location", location] as [string, string]] : []),
-    ...(hostedBy ? [["Organized by", hostedBy] as [string, string]] : []),
-    ...(contactEmail
-      ? [["Organizer email", contactEmail] as [string, string]]
-      : []),
-    ...(contactPhone
-      ? [["Organizer phone", contactPhone] as [string, string]]
-      : []),
+    ...includeWhen(modeLabel, [["Mode", modeLabel] as [string, string]]),
+    ...includeWhen(location, [["Location", location] as [string, string]]),
+    ...includeWhen(hostedBy, [["Organized by", hostedBy] as [string, string]]),
+    ...includeWhen(contactEmail, [
+      ["Organizer email", contactEmail] as [string, string],
+    ]),
+    ...includeWhen(contactPhone, [
+      ["Organizer phone", contactPhone] as [string, string],
+    ]),
   ];
 
   const html = renderEmailShell({
@@ -265,6 +274,7 @@ export async function sendRegistrationConfirmationEmail({
   }
 }
 
+/** Sends the event cancellation email message to its recipient. */
 export async function sendEventCancellationEmail({
   email,
   name,

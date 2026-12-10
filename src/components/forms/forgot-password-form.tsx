@@ -15,16 +15,19 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
+/** Renders the forgot password form component. */
 export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
+  /** Handles submit. */
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setEmail(String(form.get("email") ?? ""));
+    const emailValue = form.get("email");
+    setEmail(typeof emailValue === "string" ? emailValue : "");
     setSent(false);
     setError("");
     startTransition(async () => {

@@ -17,10 +17,12 @@ import { isRegistrationFileReference } from "@/server/uploads/registration-files
 const pageSize = 50;
 const istOffsetMilliseconds = 330 * 60 * 1000;
 
+/** Escapes regular-expression metacharacters before using participant search text. */
 function escapeRegex(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return value.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
 
+/** Calculates midnight IST at the beginning of the 30-day dashboard chart range. */
 function getLastThirtyDaysStart() {
   const todayInIst = new Date(Date.now() + istOffsetMilliseconds)
     .toISOString()
@@ -29,6 +31,7 @@ function getLastThirtyDaysStart() {
   return new Date(todayStart.getTime() - 29 * 24 * 60 * 60 * 1000);
 }
 
+/** Loads event totals, ticket availability, and daily registration chart data. */
 export async function getEventManagementOverview(eventId: string) {
   const event = await getOwnedEvent(eventId);
   if (!event) return null;
@@ -121,6 +124,7 @@ export async function getEventManagementOverview(eventId: string) {
 
 type ParticipantFilter = QueryFilter<Registration>;
 
+/** Encodes a registration code as the QR image displayed in participant records. */
 async function createRegistrationQrDataUrl(registrationCode: string) {
   return QRCode.toDataURL(registrationCode, {
     errorCorrectionLevel: "M",
@@ -129,6 +133,7 @@ async function createRegistrationQrDataUrl(registrationCode: string) {
   });
 }
 
+/** Builds the MongoDB query from the validated participant search filters. */
 function buildRegistrationFilter(
   eventId: Types.ObjectId,
   filters: ParticipantFilters,
@@ -160,6 +165,7 @@ function buildRegistrationFilter(
   return query;
 }
 
+/** Returns one page of an event's participants and their ticket/QR details. */
 export async function getEventParticipants(eventId: string, input: unknown) {
   const parsedEventId = eventIdSchema.safeParse(eventId);
   const parsedFilters = participantFiltersSchema.safeParse(input);
@@ -238,6 +244,7 @@ const answerValueSchema = z.union([
   z.array(z.union([z.string(), z.number(), z.boolean()])),
 ]);
 
+/** Recognizes older Cloudinary registration links that still need private migration. */
 function isLegacyRegistrationFileUrl(value: unknown, eventId: string) {
   if (typeof value !== "string") return false;
   try {
@@ -251,6 +258,7 @@ function isLegacyRegistrationFileUrl(value: unknown, eventId: string) {
   }
 }
 
+/** Loads one participant record with its event, ticket, QR code, and form answers. */
 export async function getEventParticipantDetails(
   eventId: string,
   registrationId: string,
@@ -310,43 +318,46 @@ export async function getEventParticipantDetails(
         registration.confirmationEmailStatus ?? "PENDING",
       createdAt: registration.createdAt.toISOString(),
     },
-    answers: answerFields.map((field) => {
-      const parsedValue = answerValueSchema.safeParse(answers[field.key]);
-      const value = parsedValue.success ? parsedValue.data : undefined;
-      const fileUploaded = isRegistrationFileReference(
-        answers[field.key],
+    answers: answerFields.map((field) =>
+      formatParticipantAnswer(
+        field,
+        answers,
         String(event._id),
-      );
-      const legacyFile = isLegacyRegistrationFileUrl(
-        answers[field.key],
-        String(event._id),
-      );
-      const displayValue = Array.isArray(value)
-        ? value.join(", ")
-        : typeof value === "boolean"
-          ? value
-            ? "Yes"
-            : "No"
-          : typeof value === "string" || typeof value === "number"
-            ? value
-            : "Not provided";
+        String(registration._id),
+      ),
+    ),
+  };
+}
 
-      return {
-        key: field.key,
-        label: field.label,
-        value: fileUploaded
-          ? "Uploaded file"
-          : legacyFile
-            ? "Private migration required"
-            : String(displayValue),
-        fileUrl: fileUploaded
-          ? routes.api.participantFile(
-              String(event._id),
-              String(registration._id),
-              field.key,
-            )
-          : null,
-      };
-    }),
+/** Formats one historical answer and protects uploaded-file references in participant details. */
+function formatParticipantAnswer(
+  field: { key: string; label: string },
+  answers: Record<string, unknown>,
+  eventId: string,
+  registrationId: string,
+) {
+  const answer = answers[field.key];
+  const parsedValue = answerValueSchema.safeParse(answer);
+  const value = parsedValue.success ? parsedValue.data : undefined;
+  const fileUploaded = isRegistrationFileReference(answer, eventId);
+  const legacyFile = isLegacyRegistrationFileUrl(answer, eventId);
+  let displayValue: string | number = "Not provided";
+  if (Array.isArray(value)) displayValue = value.join(", ");
+  else if (typeof value === "boolean") displayValue = value ? "Yes" : "No";
+  else if (typeof value === "string" || typeof value === "number") {
+    displayValue = value;
+  }
+
+  let displayAnswer = String(displayValue);
+  if (fileUploaded) displayAnswer = "Uploaded file";
+  else if (legacyFile) displayAnswer = "Private migration required";
+
+  return {
+    key: field.key,
+    label: field.label,
+    value: displayAnswer,
+    fileUrl: fileUploaded
+      ? routes.api.participantFile(eventId, registrationId, field.key)
+      : null,
   };
 }

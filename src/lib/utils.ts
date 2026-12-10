@@ -1,10 +1,12 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+/** Combines conditional class names and resolves conflicting Tailwind classes. */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** Converts a display name into a URL-safe lowercase slug. */
 export function slugify(value: string) {
   return value
     .toLowerCase()
@@ -13,6 +15,7 @@ export function slugify(value: string) {
     .replace(/^-|-$/g, "");
 }
 
+/** Converts or formats date for its consumer. */
 export function formatDate(value: string | Date) {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return "";
@@ -24,12 +27,14 @@ export function formatDate(value: string | Date) {
     timeZone: "Asia/Kolkata",
   }).formatToParts(date);
 
+  /** Returns the requested calendar component in the configured time zone. */
   const getPart = (type: "day" | "month" | "year") =>
     parts.find((part) => part.type === type)?.value ?? "";
 
   return `${getPart("day")}-${getPart("month")}-${getPart("year")}`;
 }
 
+/** Converts or formats time for its consumer. */
 export function formatTime(value: string | Date) {
   if (typeof value === "string") {
     const amPmMatch = /^(0?[1-9]|1[0-2]):([0-5]\d)\s*(AM|PM)$/i.exec(
@@ -62,12 +67,14 @@ export function formatTime(value: string | Date) {
   }).format(date);
 }
 
+/** Converts or formats date time for its consumer. */
 export function formatDateTime(value: string | Date) {
   const datePart = formatDate(value);
   const timePart = formatTime(value);
   return datePart && timePart ? `${datePart} ${timePart}` : "";
 }
 
+/** Checks whether the supplied year, month, and day form a real calendar date. */
 function isValidYearMonthDay(year: number, month: number, day: number) {
   const date = new Date(Date.UTC(year, month - 1, day));
   return (
@@ -114,14 +121,9 @@ export function parseDisplayTimeTo24Hour(value: string): string | null {
   const hours12 = Number(amPmMatch[1]);
   const minutes = amPmMatch[2];
   const period = amPmMatch[3].toUpperCase();
-  const hours24 =
-    period === "AM"
-      ? hours12 === 12
-        ? 0
-        : hours12
-      : hours12 === 12
-        ? 12
-        : hours12 + 12;
+  let hours24 = hours12;
+  if (period === "AM" && hours12 === 12) hours24 = 0;
+  else if (period === "PM" && hours12 !== 12) hours24 += 12;
   return `${String(hours24).padStart(2, "0")}:${minutes}`;
 }
 

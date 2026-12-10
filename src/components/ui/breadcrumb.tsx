@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { Slot } from "radix-ui";
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 
+/** Renders the breadcrumb component. */
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
@@ -14,6 +15,7 @@ function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
   );
 }
 
+/** Renders the breadcrumb list component. */
 function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
   return (
     <ol
@@ -27,6 +29,7 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
   );
 }
 
+/** Renders the breadcrumb item component. */
 function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
@@ -37,6 +40,7 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   );
 }
 
+/** Renders the breadcrumb link component. */
 function BreadcrumbLink({
   asChild,
   className,
@@ -55,11 +59,11 @@ function BreadcrumbLink({
   );
 }
 
+/** Renders the breadcrumb page component. */
 function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       data-slot="breadcrumb-page"
-      role="link"
       aria-disabled="true"
       aria-current="page"
       className={cn("font-normal text-foreground", className)}
@@ -68,6 +72,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
+/** Renders the breadcrumb separator component. */
 function BreadcrumbSeparator({
   children,
   className,
@@ -76,7 +81,6 @@ function BreadcrumbSeparator({
   return (
     <li
       data-slot="breadcrumb-separator"
-      role="presentation"
       aria-hidden="true"
       className={cn("[&>svg]:size-3.5", className)}
       {...props}
@@ -86,6 +90,7 @@ function BreadcrumbSeparator({
   );
 }
 
+/** Renders the breadcrumb ellipsis component. */
 function BreadcrumbEllipsis({
   className,
   ...props
@@ -93,7 +98,6 @@ function BreadcrumbEllipsis({
   return (
     <span
       data-slot="breadcrumb-ellipsis"
-      role="presentation"
       aria-hidden="true"
       className={cn(
         "flex size-5 items-center justify-center [&>svg]:size-4",

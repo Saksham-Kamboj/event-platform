@@ -6,6 +6,7 @@ import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
 import { getOrganizationAccess } from "@/server/authz";
 
+/** Returns event options visible to the current organization. */
 export const getOrganizationEventOptions = cache(async () => {
   const access = await getOrganizationAccess();
   if (!access) return null;
@@ -24,6 +25,7 @@ export const getOrganizationEventOptions = cache(async () => {
   }));
 });
 
+/** Returns the organization events value or record to its caller. */
 export async function getOrganizationEvents() {
   const access = await getOrganizationAccess();
   if (!access) return null;
@@ -58,6 +60,7 @@ export async function getOrganizationEvents() {
   }));
 }
 
+/** Returns an event only when it belongs to the current organization. */
 export const getOwnedEvent = cache(async (eventId: string) => {
   const parsedEventId = eventIdSchema.safeParse(eventId);
   if (!parsedEventId.success) return null;

@@ -25,10 +25,12 @@ export type PasswordResetStore = {
   ): Promise<boolean>;
 };
 
+/** Creates a one-way hash of a password-reset token for secure storage. */
 export function hashPasswordResetToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
+/** Requests the password reset operation from its service. */
 export async function requestPasswordReset(
   email: string,
   store: PasswordResetStore,
@@ -56,6 +58,7 @@ export async function requestPasswordReset(
   return { message: passwordResetResponse };
 }
 
+/** Completes the password reset workflow after its required checks pass. */
 export async function completePasswordReset(
   token: string,
   passwordHash: string,

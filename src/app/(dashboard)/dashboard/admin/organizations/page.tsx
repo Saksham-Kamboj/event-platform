@@ -23,46 +23,63 @@ type OrganizationsPageProps = {
   searchParams: Promise<{ page?: string | string[] }>;
 };
 
+type Organization = NonNullable<
+  Awaited<ReturnType<typeof getOrganizationsForAdmin>>
+>["organizations"][number];
+
+const columns: CommonTableColumn<Organization>[] = [
+  {
+    id: "organization",
+    header: "Organization",
+    /** Renders the cell content for its table row. */
+    cell: (organization) => (
+      <OrganizationIdentity
+        name={organization.name}
+        email={organization.email}
+        logoUrl={organization.logoUrl}
+      />
+    ),
+  },
+  {
+    id: "phone",
+    header: "Phone",
+    /** Renders the cell content for its table row. */
+    cell: (organization) => organization.phone,
+  },
+  {
+    id: "created",
+    header: "Created",
+    /** Renders the cell content for its table row. */
+    cell: (organization) => formatDate(organization.createdAt),
+  },
+  {
+    id: "access",
+    header: "Access",
+    /** Renders the cell content for its table row. */
+    cell: (organization) => (
+      <Badge variant={organization.isActive ? "success" : "secondary"}>
+        {organization.isActive ? "Active" : "Inactive"}
+      </Badge>
+    ),
+  },
+];
+
+/** Renders the available organization access action for a table row. */
+function renderOrganizationActions(organization: Organization) {
+  return (
+    <OrganizationStatusMenuItem
+      organizationId={organization.id}
+      isActive={organization.isActive}
+    />
+  );
+}
+
+/** Renders the organizations page component. */
 export default async function OrganizationsPage({
   searchParams,
-}: OrganizationsPageProps) {
+}: Readonly<OrganizationsPageProps>) {
   const data = await getOrganizationsForAdmin(await searchParams);
   if (!data) redirect(routes.dashboard.admin.organizations);
-
-  type Organization = (typeof data.organizations)[number];
-  const columns: CommonTableColumn<Organization>[] = [
-    {
-      id: "organization",
-      header: "Organization",
-      cell: (organization) => (
-        <OrganizationIdentity
-          name={organization.name}
-          email={organization.email}
-          logoUrl={organization.logoUrl}
-        />
-      ),
-    },
-    {
-      id: "phone",
-      header: "Phone",
-      cell: (organization) => organization.phone,
-    },
-    {
-      id: "created",
-      header: "Created",
-      cell: (organization) => formatDate(organization.createdAt),
-    },
-    {
-      id: "access",
-      header: "Access",
-      cell: (organization) => (
-        <Badge variant={organization.isActive ? "success" : "secondary"}>
-          {organization.isActive ? "Active" : "Inactive"}
-        </Badge>
-      ),
-    },
-  ];
-
   return (
     <Card>
       <CardHeader>
@@ -77,12 +94,7 @@ export default async function OrganizationsPage({
             rows={data.organizations}
             columns={columns}
             getRowKey={(organization) => organization.id}
-            rowActions={(organization) => (
-              <OrganizationStatusMenuItem
-                organizationId={organization.id}
-                isActive={organization.isActive}
-              />
-            )}
+            rowActions={renderOrganizationActions}
             emptyMessage="No organization accounts yet."
           />
         ) : (

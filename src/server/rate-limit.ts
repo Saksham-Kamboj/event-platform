@@ -14,14 +14,9 @@ const inputSchema = z.object({
 
 let indexesReady: Promise<void> | undefined;
 
+/** Ensures the indexes resource is available before use. */
 function ensureIndexes() {
-  indexesReady ??= Promise.all([
-    RateLimitBucketModel.collection.createIndex({ key: 1 }, { unique: true }),
-    RateLimitBucketModel.collection.createIndex(
-      { expiresAt: 1 },
-      { expireAfterSeconds: 0 },
-    ),
-  ])
+  indexesReady ??= RateLimitBucketModel.createIndexes()
     .then(() => undefined)
     .catch((error: unknown) => {
       indexesReady = undefined;
@@ -30,16 +25,17 @@ function ensureIndexes() {
   return indexesReady;
 }
 
+/** Extracts the client IP address from the available request headers. */
 export function getClientIp(headers: Headers) {
   const forwarded = headers.get("x-forwarded-for");
   const candidate = forwarded
     ?.split(",")
     .map((value) => value.trim())
-    .filter(Boolean)
-    .at(-1);
+    .findLast(Boolean);
   return candidate && isIP(candidate) ? candidate : "unknown";
 }
 
+/** Checks the rate limit condition before continuing. */
 export async function checkRateLimit(input: unknown, now = Date.now()) {
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) throw new Error("Invalid rate limit configuration");
@@ -57,6 +53,7 @@ export async function checkRateLimit(input: unknown, now = Date.now()) {
     .digest("hex");
   const key = `${scope}:${digest}`;
 
+  /** Atomically increments the selected rate-limit bucket, optionally creating it. */
   const increment = (upsert: boolean) =>
     RateLimitBucketModel.findOneAndUpdate(
       { key },

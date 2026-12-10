@@ -5,10 +5,14 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
 
-export function ExportParticipantsButton({ eventId }: { eventId: string }) {
+/** Renders the export participants button component. */
+export function ExportParticipantsButton({
+  eventId,
+}: Readonly<{ eventId: string }>) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
+  /** Starts a participant CSV download for the current event. */
   async function exportCsv() {
     setPending(true);
     setError("");

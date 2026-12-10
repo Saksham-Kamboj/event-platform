@@ -8,6 +8,7 @@ import { getOwnedEvent } from "@/server/queries/events";
 import { getRegistrationFields } from "@/server/queries/registration-forms";
 import { publicEventStatuses } from "@/lib/event-status";
 
+/** Returns the landing page data value or record to its caller. */
 function getLandingPageData(
   landing: Record<string, unknown> | null,
   event: {
@@ -33,6 +34,7 @@ function getLandingPageData(
   });
 }
 
+/** Returns the owned landing page value or record to its caller. */
 export async function getOwnedLandingPage(eventId: string) {
   const event = await getOwnedEvent(eventId);
   if (!event) return null;
@@ -59,6 +61,7 @@ export async function getOwnedLandingPage(eventId: string) {
   };
 }
 
+/** Returns the public landing page value or record to its caller. */
 export async function getPublicLandingPage(slug: string) {
   await connectDB();
   const event = await EventModel.findOne({

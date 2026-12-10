@@ -24,11 +24,26 @@ import { routes, type EventSection } from "@/lib/routes";
 import { BackIconLink } from "@/components/dashboard/back-icon-link";
 import { eventWorkspaceSequence } from "@/lib/event-workflow";
 
+type OverviewTicket = NonNullable<
+  Awaited<ReturnType<typeof getEventManagementOverview>>
+>["tickets"][number];
+
+/** Renders a ticket name and indicates when the category is archived. */
+function renderOverviewTicketCategory(ticket: OverviewTicket) {
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <span>{ticket.name}</span>
+      {!ticket.isActive && <Badge variant="secondary">Archived</Badge>}
+    </span>
+  );
+}
+
+/** Renders the event overview component. */
 export default async function EventOverview({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ eventId: string }>;
-}) {
+}>) {
   const { eventId } = await params;
   const data = await getEventManagementOverview(eventId);
   if (!data) notFound();
@@ -149,29 +164,26 @@ export default async function EventOverview({
                   {
                     id: "ticket",
                     header: "Ticket category",
-                    cell: (ticket) => (
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span>{ticket.name}</span>
-                        {!ticket.isActive && (
-                          <Badge variant="secondary">Archived</Badge>
-                        )}
-                      </span>
-                    ),
+                    /** Renders the cell content for its table row. */
+                    cell: renderOverviewTicketCategory,
                     cellClassName: "font-medium",
                   },
                   {
                     id: "registrations",
                     header: "Registrations",
+                    /** Renders the cell content for its table row. */
                     cell: (ticket) => ticket.registrations,
                   },
                   {
                     id: "capacity",
                     header: "Capacity",
+                    /** Renders the cell content for its table row. */
                     cell: (ticket) => ticket.quantity,
                   },
                   {
                     id: "remaining",
                     header: "Remaining",
+                    /** Renders the cell content for its table row. */
                     cell: (ticket) => ticket.remaining,
                   },
                 ]}

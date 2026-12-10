@@ -13,6 +13,7 @@ import { routes } from "@/lib/routes";
 import { formatDate } from "@/lib/utils";
 import { getAccountProfile } from "@/server/queries/profile";
 
+/** Renders the profile page component. */
 export default async function ProfilePage() {
   const profile = await getAccountProfile();
   if (!profile) redirect(routes.auth.login);

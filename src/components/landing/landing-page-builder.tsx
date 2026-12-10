@@ -23,27 +23,36 @@ type Props = {
   initialPage: LandingPageData;
 };
 
-export function LandingPageBuilder({ eventId, event, initialPage }: Props) {
+/** Renders the landing page builder component. */
+export function LandingPageBuilder({
+  eventId,
+  event,
+  initialPage,
+}: Readonly<Props>) {
   const [page, setPage] = useState(initialPage);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
   const [pendingUploads, setPendingUploads] = useState(0);
 
+  /** Updates the page record using the supplied values. */
   function updatePage(updatedPage: LandingPageData) {
     setPage(updatedPage);
     setErrors({});
     setSaveError("");
   }
 
+  /** Updates the sections record using the supplied values. */
   function updateSections(sections: LandingPageData["sections"]) {
     updatePage({ ...page, sections });
   }
 
+  /** Handles upload pending. */
   function onUploadPending(_kind: CloudinaryMediaKind, pending: boolean) {
     setPendingUploads((count) => Math.max(0, count + (pending ? 1 : -1)));
   }
 
+  /** Validates and saves the save data. */
   async function save() {
     setSaveError("");
     const parsed = landingPageSchema.safeParse(page);

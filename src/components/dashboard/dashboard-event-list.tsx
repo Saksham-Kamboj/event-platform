@@ -21,13 +21,14 @@ type Props = {
   events: DashboardEventSummary[];
 };
 
+/** Renders the dashboard event list component. */
 export function DashboardEventList({
   title,
   description,
   emptyTitle,
   emptyDescription,
   events,
-}: Props) {
+}: Readonly<Props>) {
   return (
     <Card>
       <CardHeader className="flex items-center justify-between gap-4">

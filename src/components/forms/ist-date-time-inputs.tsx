@@ -15,6 +15,7 @@ import { formatDate, formatTime } from "@/lib/utils";
 
 type Meridiem = "AM" | "PM";
 
+/** Converts or formats initial date text for its consumer. */
 function toInitialDateText(value?: string) {
   if (!value) return "";
   const trimmed = value.trim();
@@ -25,6 +26,7 @@ function toInitialDateText(value?: string) {
   return trimmed;
 }
 
+/** Converts or formats initial time parts for its consumer. */
 function toInitialTimeParts(value?: string): {
   time: string;
   period: Meridiem;
@@ -39,6 +41,7 @@ function toInitialTimeParts(value?: string): {
   };
 }
 
+/** Converts or formats initial date time parts for its consumer. */
 function toInitialDateTimeParts(value?: string): {
   date: string;
   time: string;
@@ -65,6 +68,7 @@ function toInitialDateTimeParts(value?: string): {
   return { date: "", time: "", period: "AM" };
 }
 
+/** Converts or formats date typing for its consumer. */
 function formatDateTyping(nextValue: string, previousValue: string) {
   const isoPaste = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nextValue.trim());
   if (isoPaste) {
@@ -87,6 +91,7 @@ function formatDateTyping(nextValue: string, previousValue: string) {
   return `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
 }
 
+/** Converts or formats time typing for its consumer. */
 function formatTimeTyping(nextValue: string, previousValue: string) {
   const digits = nextValue.replace(/\D/g, "").slice(0, 4);
   const isDeleting = nextValue.length < previousValue.length;
@@ -98,15 +103,16 @@ function formatTimeTyping(nextValue: string, previousValue: string) {
   return `${digits.slice(0, 2)}:${digits.slice(2)}`;
 }
 
+/** Renders the meridiem picker component. */
 function MeridiemPicker({
   value,
   onChange,
   ariaLabel,
-}: {
+}: Readonly<{
   value: Meridiem;
   onChange: (next: Meridiem) => void;
   ariaLabel: string;
-}) {
+}>) {
   return (
     <DropdownMenuPicker
       value={value}
@@ -126,6 +132,7 @@ function MeridiemPicker({
   );
 }
 
+/** Renders the ist date input component. */
 export function IstDateInput({
   id,
   name,
@@ -134,7 +141,7 @@ export function IstDateInput({
   ariaInvalid,
   ariaDescribedBy,
   onValueChange,
-}: {
+}: Readonly<{
   id: string;
   name: string;
   defaultValue?: string;
@@ -142,7 +149,7 @@ export function IstDateInput({
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
   onValueChange?: (value: string) => void;
-}) {
+}>) {
   const [dateText, setDateText] = useState(() =>
     toInitialDateText(defaultValue),
   );
@@ -171,6 +178,7 @@ export function IstDateInput({
   );
 }
 
+/** Renders the ist time input component. */
 export function IstTimeInput({
   id,
   name,
@@ -178,14 +186,14 @@ export function IstTimeInput({
   required,
   ariaInvalid,
   ariaDescribedBy,
-}: {
+}: Readonly<{
   id: string;
   name: string;
   defaultValue?: string;
   required?: boolean;
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
-}) {
+}>) {
   const initial = toInitialTimeParts(defaultValue);
   const [timeText, setTimeText] = useState(initial.time);
   const [period, setPeriod] = useState<Meridiem>(initial.period);
@@ -218,19 +226,20 @@ export function IstTimeInput({
   );
 }
 
+/** Renders the ist date time input component. */
 export function IstDateTimeInput({
   id,
   name,
   defaultValue,
   ariaInvalid,
   ariaDescribedBy,
-}: {
+}: Readonly<{
   id: string;
   name: string;
   defaultValue?: string;
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
-}) {
+}>) {
   const initial = toInitialDateTimeParts(defaultValue);
   const [dateText, setDateText] = useState(initial.date);
   const [timeText, setTimeText] = useState(initial.time);
@@ -238,12 +247,11 @@ export function IstDateTimeInput({
 
   const trimmedDate = dateText.trim();
   const trimmedTime = timeText.trim();
-  const submittedValue =
-    !trimmedDate && !trimmedTime
-      ? ""
-      : trimmedDate && trimmedTime
-        ? `${trimmedDate} ${trimmedTime} ${period}`
-        : "incomplete";
+  let submittedValue = "incomplete";
+  if (!trimmedDate && !trimmedTime) submittedValue = "";
+  else if (trimmedDate && trimmedTime) {
+    submittedValue = `${trimmedDate} ${trimmedTime} ${period}`;
+  }
 
   return (
     <div className="flex items-center gap-2">

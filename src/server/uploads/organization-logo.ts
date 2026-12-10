@@ -3,6 +3,7 @@ import { cloudinaryEnvSchema, getServerEnv } from "@/lib/env";
 
 export class OrganizationLogoUploadError extends Error {}
 
+/** Configures the cloudinary resource from the available settings. */
 function configureCloudinary() {
   const environment = cloudinaryEnvSchema.safeParse(getServerEnv());
   if (!environment.success) {
@@ -17,6 +18,7 @@ function configureCloudinary() {
   });
 }
 
+/** Uploads the organization logo file to its configured storage. */
 export async function uploadOrganizationLogo(file: File) {
   configureCloudinary();
   const dataUri = `data:${file.type};base64,${Buffer.from(
@@ -30,6 +32,7 @@ export async function uploadOrganizationLogo(file: File) {
   return { secureUrl: uploaded.secure_url, publicId: uploaded.public_id };
 }
 
+/** Deletes the organization logo record and associated data when applicable. */
 export async function deleteOrganizationLogo(publicId: string) {
   configureCloudinary();
   await cloudinary.uploader.destroy(publicId, { resource_type: "image" });

@@ -27,7 +27,7 @@ import {
   deleteRegistrationFile,
   hasValidRegistrationFileSignature,
   uploadRegistrationFile,
-  type UploadedRegistrationFile,
+  type RegistrationFileReference,
 } from "@/server/uploads/registration-files";
 import {
   createMongoRegistrationReservationAdapter,
@@ -44,6 +44,7 @@ export type RegistrationActionState = {
 
 const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
+/** Identifies MongoDB duplicate-key errors so registration conflicts can be reported safely. */
 function isDuplicateKeyError(error: unknown) {
   return (
     typeof error === "object" &&
@@ -53,7 +54,8 @@ function isDuplicateKeyError(error: unknown) {
   );
 }
 
-async function cleanupUploadedFiles(files: UploadedRegistrationFile[]) {
+/** Deletes uploaded files that are no longer needed after a failed registration. */
+async function cleanupUploadedFiles(files: RegistrationFileReference[]) {
   const results = await Promise.allSettled(
     files.map((uploaded) => deleteRegistrationFile(uploaded)),
   );
@@ -62,6 +64,121 @@ async function cleanupUploadedFiles(files: UploadedRegistrationFile[]) {
   }
 }
 
+/** Uploads file answers in field order and collects the submitted answers. */
+async function uploadRegistrationAnswers(
+  fields: Awaited<ReturnType<typeof getRegistrationFields>>,
+  values: z.output<ReturnType<typeof createRegistrationSchema>>,
+  eventId: string,
+): Promise<
+  | {
+      answers: Record<string, unknown>;
+      uploadedFiles: RegistrationFileReference[];
+    }
+  | { error: string }
+> {
+  const answers: Record<string, unknown> = {};
+  const uploadedFiles: RegistrationFileReference[] = [];
+
+  try {
+    let answerSequence = Promise.resolve();
+    for (const field of fields) {
+      answerSequence = answerSequence.then(async () => {
+        if (["name", "email", "phone"].includes(field.key)) return;
+
+        const value = values[field.key];
+        if (field.type === "file") {
+          if (!isRegistrationFile(value)) return;
+          const uploaded = await uploadRegistrationFile(
+            value,
+            eventId,
+            field.key,
+          );
+          uploadedFiles.push(uploaded);
+          answers[field.key] = uploaded;
+          return;
+        }
+        if (value !== undefined) answers[field.key] = value;
+      });
+    }
+    await answerSequence;
+    return { answers, uploadedFiles };
+  } catch (error) {
+    await cleanupUploadedFiles(uploadedFiles);
+    if (error instanceof CloudinaryNotConfiguredError) {
+      return { error: "File uploads are not configured on the server." };
+    }
+    console.error("Registration file upload failed");
+    return { error: "File upload failed. Please try again." };
+  }
+}
+
+type ConfirmationEmailContext = {
+  event: Awaited<ReturnType<typeof reserveRegistration>>["event"];
+  ticket: Awaited<ReturnType<typeof reserveRegistration>>["ticket"];
+  registrationCode: string;
+  slug: string;
+  email: string;
+  name: string;
+  phone: string;
+};
+
+/** Sends the ticket email and records delivery failures as a status value. */
+async function getConfirmationEmailStatus({
+  event,
+  ticket,
+  registrationCode,
+  slug,
+  email,
+  name,
+  phone,
+}: ConfirmationEmailContext): Promise<ConfirmationEmailStatus> {
+  try {
+    const organization = event.organizationId
+      ? await OrganizationModel.findById(event.organizationId)
+          .select("name")
+          .lean()
+      : null;
+    const authUrl = getServerEnv().AUTH_URL;
+    const ticketUrl = authUrl
+      ? new URL(
+          routes.public.registrationSuccess(slug, registrationCode),
+          authUrl,
+        ).toString()
+      : undefined;
+    const result = await sendRegistrationConfirmationEmail({
+      email: email.toLowerCase(),
+      name,
+      participantPhone: phone,
+      eventName: event.name,
+      eventCategory: event.category,
+      eventDate: formatDate(event.date),
+      startTime: formatTime(event.startTime),
+      endTime: formatTime(event.endTime),
+      eventMode: event.mode,
+      ticketName: ticket.name,
+      registrationCode,
+      venue: event.venue,
+      meetingLink: event.meetingLink,
+      organizationName: organization?.name,
+      organizerName: event.organizerName,
+      contactEmail: event.contactEmail,
+      contactPhone: event.contactPhone,
+      ticketUrl,
+    });
+    if (result.status === "FAILED") {
+      console.error("Registration confirmation email failed", result.error);
+    }
+    return result.status;
+  } catch (error) {
+    console.error(
+      "Registration confirmation email failed:",
+      error instanceof Error ? error.name : "Unknown error",
+    );
+    return "FAILED";
+  }
+}
+
+/** Maps a reservation error code to the message shown to registrants. */
 function getReservationErrorMessage(error: RegistrationReservationError) {
   switch (error.code) {
     case "EVENT_UNAVAILABLE":
@@ -79,6 +196,7 @@ function getReservationErrorMessage(error: RegistrationReservationError) {
   }
 }
 
+/** Returns the first validation issue with its field label when available. */
 function getIssueMessage(
   error: z.ZodError,
   fields: Awaited<ReturnType<typeof getRegistrationFields>>,
@@ -90,14 +208,17 @@ function getIssueMessage(
   return field ? `${field.label}: ${issue.message}` : issue.message;
 }
 
-export async function registerParticipant(
+/** Validates registration input, availability, and rate limits before file work. */
+async function validateRegistrationSubmission(
   slug: string,
-  _previousState: RegistrationActionState,
   formData: FormData,
-): Promise<RegistrationActionState> {
+) {
   const parsedSlug = slugSchema.safeParse(slug);
   if (!parsedSlug.success) {
-    return { error: "This event is not available for registration" };
+    return {
+      success: false as const,
+      error: "This event is not available for registration",
+    };
   }
 
   const ip = getClientIp(await headers());
@@ -108,7 +229,10 @@ export async function registerParticipant(
     windowSeconds: 60 * 60,
   });
   if (!ipLimit.allowed) {
-    return { error: "Too many registration attempts. Try again later." };
+    return {
+      success: false as const,
+      error: "Too many registration attempts. Try again later.",
+    };
   }
 
   await connectDB();
@@ -117,33 +241,47 @@ export async function registerParticipant(
     status: { $in: publicEventStatuses },
   });
   if (!event) {
-    return { error: "This event is not available for registration" };
+    return {
+      success: false as const,
+      error: "This event is not available for registration",
+    };
   }
   if (!acceptsRegistrations(event.status)) {
-    return { error: "Registration is closed" };
+    return { success: false as const, error: "Registration is closed" };
   }
 
   const fields = await getRegistrationFields(String(event._id));
   const formValues = getRegistrationFormValues(formData, fields);
   const parsed = createRegistrationSchema(fields).safeParse(formValues);
   if (!parsed.success) {
-    return { error: getIssueMessage(parsed.error, fields) };
+    return {
+      success: false as const,
+      error: getIssueMessage(parsed.error, fields),
+    };
   }
 
   let totalUploadSize = 0;
+  let fileValidationError: string | undefined;
+  let fileValidationSequence = Promise.resolve();
   for (const field of fields) {
-    const value = parsed.data[field.key];
-    if (field.type !== "file" || !isRegistrationFile(value)) continue;
+    fileValidationSequence = fileValidationSequence.then(async () => {
+      if (fileValidationError) return;
+      const value = parsed.data[field.key];
+      if (field.type !== "file" || !isRegistrationFile(value)) return;
 
-    totalUploadSize += value.size;
-    if (totalUploadSize > maxRegistrationUploadSize) {
-      return { error: "Uploaded files must total 5 MB or less" };
-    }
-    if (!(await hasValidRegistrationFileSignature(value))) {
-      return {
-        error: `${field.label}: The file contents do not match its type`,
-      };
-    }
+      totalUploadSize += value.size;
+      if (totalUploadSize > maxRegistrationUploadSize) {
+        fileValidationError = "Uploaded files must total 5 MB or less";
+        return;
+      }
+      if (!(await hasValidRegistrationFileSignature(value))) {
+        fileValidationError = `${field.label}: The file contents do not match its type`;
+      }
+    });
+  }
+  await fileValidationSequence;
+  if (fileValidationError) {
+    return { success: false as const, error: fileValidationError };
   }
 
   const name = parsed.data.name;
@@ -156,7 +294,10 @@ export async function registerParticipant(
     typeof phone !== "string" ||
     typeof ticketCategoryId !== "string"
   ) {
-    return { error: "Please check your registration details" };
+    return {
+      success: false as const,
+      error: "Please check your registration details",
+    };
   }
 
   const emailLimit = await checkRateLimit({
@@ -166,49 +307,59 @@ export async function registerParticipant(
     windowSeconds: 60 * 60,
   });
   if (!emailLimit.allowed) {
-    return { error: "Too many registration attempts. Try again later." };
+    return {
+      success: false as const,
+      error: "Too many registration attempts. Try again later.",
+    };
   }
 
-  const answers: Record<string, unknown> = {};
-  const uploadedFiles: UploadedRegistrationFile[] = [];
-  try {
-    for (const field of fields) {
-      if (["name", "email", "phone"].includes(field.key)) continue;
+  return {
+    success: true as const,
+    slug: parsedSlug.data,
+    ip,
+    event,
+    fields,
+    data: parsed.data,
+    name,
+    email,
+    phone,
+    ticketCategoryId,
+  };
+}
 
-      const value = parsed.data[field.key];
-      if (field.type === "file") {
-        if (isRegistrationFile(value)) {
-          const uploaded = await uploadRegistrationFile(
-            value,
-            String(event._id),
-            field.key,
-          );
-          uploadedFiles.push(uploaded);
-          answers[field.key] = uploaded;
-        }
-      } else if (value !== undefined) {
-        answers[field.key] = value;
-      }
-    }
-  } catch (error) {
-    await cleanupUploadedFiles(uploadedFiles);
-    if (error instanceof CloudinaryNotConfiguredError) {
-      return { error: "File uploads are not configured on the server." };
-    }
-    if (uploadedFiles.length > 0) {
-      console.error("Registration file upload failed");
-      return { error: "File upload failed. Please try again." };
-    }
-    console.error("Registration file upload failed");
-    return { error: "File upload failed. Please try again." };
-  }
+/** Validates and creates a participant registration, then returns its action state. */
+export async function registerParticipant(
+  slug: string,
+  _previousState: RegistrationActionState,
+  formData: FormData,
+): Promise<RegistrationActionState> {
+  const validation = await validateRegistrationSubmission(slug, formData);
+  if (!validation.success) return { error: validation.error };
+  const {
+    slug: validatedSlug,
+    event,
+    fields,
+    data,
+    name,
+    email,
+    phone,
+    ticketCategoryId,
+  } = validation;
+
+  const uploadResult = await uploadRegistrationAnswers(
+    fields,
+    data,
+    String(event._id),
+  );
+  if ("error" in uploadResult) return { error: uploadResult.error };
+  const { answers, uploadedFiles } = uploadResult;
 
   let reservation: Awaited<ReturnType<typeof reserveRegistration>>;
   try {
     reservation = await reserveRegistration(
       createMongoRegistrationReservationAdapter(),
       {
-        slug: parsedSlug.data,
+        slug: validatedSlug,
         ticketId: ticketCategoryId,
         registrationCode: createRegistrationCode(),
         name,
@@ -236,55 +387,15 @@ export async function registerParticipant(
   const { event: reservedEvent, ticket, registration } = reservation;
   const registrationCode = registration.registrationCode;
 
-  let confirmationEmailStatus: ConfirmationEmailStatus;
-  try {
-    const organization = reservedEvent.organizationId
-      ? await OrganizationModel.findById(reservedEvent.organizationId)
-          .select("name")
-          .lean()
-      : null;
-    const authUrl = getServerEnv().AUTH_URL;
-    const ticketUrl = authUrl
-      ? new URL(
-          routes.public.registrationSuccess(parsedSlug.data, registrationCode),
-          authUrl,
-        ).toString()
-      : undefined;
-
-    const emailResult = await sendRegistrationConfirmationEmail({
-      email: email.toLowerCase(),
-      name,
-      participantPhone: phone,
-      eventName: reservedEvent.name,
-      eventCategory: reservedEvent.category,
-      eventDate: formatDate(reservedEvent.date),
-      startTime: formatTime(reservedEvent.startTime),
-      endTime: formatTime(reservedEvent.endTime),
-      eventMode: reservedEvent.mode,
-      ticketName: ticket.name,
-      registrationCode,
-      venue: reservedEvent.venue,
-      meetingLink: reservedEvent.meetingLink,
-      organizationName: organization?.name,
-      organizerName: reservedEvent.organizerName,
-      contactEmail: reservedEvent.contactEmail,
-      contactPhone: reservedEvent.contactPhone,
-      ticketUrl,
-    });
-    confirmationEmailStatus = emailResult.status;
-    if (emailResult.status === "FAILED") {
-      console.error(
-        "Registration confirmation email failed",
-        emailResult.error,
-      );
-    }
-  } catch (error) {
-    confirmationEmailStatus = "FAILED";
-    console.error(
-      "Registration confirmation email failed:",
-      error instanceof Error ? error.name : "Unknown error",
-    );
-  }
+  const confirmationEmailStatus = await getConfirmationEmailStatus({
+    event: reservedEvent,
+    ticket,
+    registrationCode,
+    slug: validatedSlug,
+    email,
+    name,
+    phone,
+  });
 
   try {
     const updateResult = await RegistrationModel.updateOne(
@@ -301,7 +412,5 @@ export async function registerParticipant(
     );
   }
 
-  redirect(
-    routes.public.registrationSuccess(parsedSlug.data, registrationCode),
-  );
+  redirect(routes.public.registrationSuccess(validatedSlug, registrationCode));
 }

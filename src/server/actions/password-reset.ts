@@ -20,6 +20,7 @@ import {
 import { sendPasswordResetEmail } from "@/lib/email";
 
 const passwordResetStore: PasswordResetStore = {
+  /** Finds the active account record matching the supplied criteria. */
   async findActiveAccount(email) {
     const account = await OrganizationModel.findOne({
       email,
@@ -32,6 +33,7 @@ const passwordResetStore: PasswordResetStore = {
       ? { id: account._id.toString(), name: account.name, email: account.email }
       : null;
   },
+  /** Validates and saves the token data. */
   async saveToken(accountId, tokenHash, expiresAt) {
     const result = await OrganizationModel.updateOne(
       { _id: accountId, isActive: true, role: { $in: ["ORG", "ADMIN"] } },
@@ -44,12 +46,14 @@ const passwordResetStore: PasswordResetStore = {
     );
     return result.modifiedCount === 1;
   },
+  /** Clears the token value from the current state. */
   async clearToken(tokenHash) {
     await OrganizationModel.updateOne(
       { passwordResetTokenHash: tokenHash },
       { $unset: { passwordResetTokenHash: 1, passwordResetExpiresAt: 1 } },
     );
   },
+  /** Consumes a reset token once and returns its associated account. */
   async consumeToken(tokenHash, passwordHash, now) {
     const account = await OrganizationModel.findOneAndUpdate(
       {
@@ -71,14 +75,17 @@ const passwordResetStore: PasswordResetStore = {
   },
 };
 
+/** Builds the generic response used to avoid revealing account existence. */
 function genericRequestResult() {
   return { ok: true as const, message: passwordResetResponse };
 }
 
+/** Builds a failed action result with the supplied error message. */
 function errorResult(error: string) {
   return { ok: false as const, error };
 }
 
+/** Requests the password reset operation from its service. */
 export async function requestPasswordReset(formData: FormData) {
   const parsed = passwordResetRequestSchema.safeParse({
     email: formData.get("email"),
@@ -141,6 +148,7 @@ export async function requestPasswordReset(formData: FormData) {
   }
 }
 
+/** Resets the password state to its initial value. */
 export async function resetPassword(formData: FormData) {
   const parsed = passwordResetSchema.safeParse({
     token: formData.get("token"),

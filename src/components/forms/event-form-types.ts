@@ -24,6 +24,7 @@ export type EventFormValues = {
 
 export type EventFormErrors = Record<string, string>;
 
+/** Converts or formats event form values for its consumer. */
 export function toEventFormValues(event: {
   name: string;
   description: string;

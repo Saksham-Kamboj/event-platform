@@ -34,6 +34,7 @@ type Props = {
   backLabel?: string;
 };
 
+/** Selects readable foreground contrast for the supplied background color. */
 function getContrastColor(hex: string) {
   const red = Number.parseInt(hex.slice(1, 3), 16) / 255;
   const green = Number.parseInt(hex.slice(3, 5), 16) / 255;
@@ -42,6 +43,7 @@ function getContrastColor(hex: string) {
   return luminance > 0.45 ? "#172033" : "#ffffff";
 }
 
+/** Renders the landing page renderer component. */
 export function LandingPageRenderer({
   event,
   landingPage,
@@ -49,7 +51,7 @@ export function LandingPageRenderer({
   preview = false,
   backHref,
   backLabel = "Back to events",
-}: Props) {
+}: Readonly<Props>) {
   const { theme } = landingPage;
   const style: CSSProperties & {
     "--landing-primary": string;
@@ -107,7 +109,7 @@ export function LandingPageRenderer({
                 src={heroImage}
                 alt=""
                 fill
-                priority
+                preload
                 unoptimized
                 className="object-cover"
               />
@@ -142,7 +144,7 @@ export function LandingPageRenderer({
                   src={heroImage}
                   alt={`${event.name} cover`}
                   fill
-                  priority
+                  preload
                   unoptimized
                   className="object-cover"
                 />
@@ -156,7 +158,7 @@ export function LandingPageRenderer({
       <div
         className={`mx-auto grid max-w-6xl px-4 ${preview ? "gap-4 py-6" : "gap-4 py-8 lg:grid-cols-[minmax(0,1fr)_360px]"}`}
       >
-        <div className={preview ? "space-y-4" : "space-y-4"}>
+        <div className="space-y-4">
           {landingPage.sections
             .filter((section) => section.visible)
             .map((section) => (
@@ -200,22 +202,23 @@ export function LandingPageRenderer({
   );
 }
 
+/** Renders the hero details component. */
 function HeroDetails({
   event,
   landingPage,
   editorial = false,
   preview = false,
-}: {
+}: Readonly<{
   event: LandingEventData;
   landingPage: LandingPageData;
   editorial?: boolean;
   preview?: boolean;
-}) {
+}>) {
   const titleSize = preview ? "text-3xl md:text-4xl" : "text-4xl md:text-6xl";
-  const titleSpacing = preview ? "mt-4" : "mt-4";
-  const descriptionSpacing = preview ? "mt-4" : "mt-4";
-  const detailsSpacing = preview ? "mt-4" : "mt-4";
-  const actionsSpacing = preview ? "mt-4" : "mt-4";
+  const titleSpacing = "mt-4";
+  const descriptionSpacing = "mt-4";
+  const detailsSpacing = "mt-4";
+  const actionsSpacing = "mt-4";
   return (
     <div
       className={`relative mx-auto w-full max-w-6xl ${editorial ? "" : "text-white"}`}

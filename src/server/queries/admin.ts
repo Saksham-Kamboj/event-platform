@@ -8,6 +8,7 @@ import { getAdminAccess } from "@/server/authz";
 
 const pageSize = 50;
 
+/** Returns the admin platform summary value or record to its caller. */
 export async function getAdminPlatformSummary() {
   if (!(await getAdminAccess())) return null;
 
@@ -35,6 +36,7 @@ export async function getAdminPlatformSummary() {
   };
 }
 
+/** Returns the organizations for admin value or record to its caller. */
 export async function getOrganizationsForAdmin(input: unknown = {}) {
   const parsed = adminEventsQuerySchema.safeParse(input);
   if (!parsed.success || !(await getAdminAccess())) return null;
@@ -66,6 +68,7 @@ export async function getOrganizationsForAdmin(input: unknown = {}) {
   };
 }
 
+/** Returns the admin events value or record to its caller. */
 export async function getAdminEvents(input: unknown) {
   const parsed = adminEventsQuerySchema.safeParse(input);
   if (!parsed.success || !(await getAdminAccess())) return null;

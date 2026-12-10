@@ -3,6 +3,7 @@ import { TicketCategoryModel } from "@/models/ticket-category";
 import { RegistrationModel } from "@/models/registration";
 import { getOwnedEvent } from "@/server/queries/events";
 
+/** Returns the owned ticket categories value or record to its caller. */
 export async function getOwnedTicketCategories(eventId: string) {
   const event = await getOwnedEvent(eventId);
   if (!event) return null;

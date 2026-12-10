@@ -24,80 +24,99 @@ type AdminEventsPageProps = {
   searchParams: Promise<{ page?: string | string[] }>;
 };
 
+type AdminEvent = NonNullable<
+  Awaited<ReturnType<typeof getAdminEvents>>
+>["events"][number];
+
+const columns: CommonTableColumn<AdminEvent>[] = [
+  {
+    id: "event",
+    header: "Event",
+    /** Renders the cell content for its table row. */
+    cell: (event) => (
+      <div>
+        <p className="font-medium">{event.name}</p>
+        <p className="text-xs text-muted-foreground">
+          {event.category} ·{" "}
+          {event.status === "PUBLISHED" || event.status === "CLOSED" ? (
+            <Link
+              className="underline underline-offset-2"
+              href={routes.public.event(event.slug)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Public page
+            </Link>
+          ) : (
+            event.slug
+          )}
+        </p>
+      </div>
+    ),
+  },
+  {
+    id: "organization",
+    header: "Organization",
+    /** Renders the cell content for its table row. */
+    cell: (event) =>
+      event.organization ? (
+        <OrganizationIdentity
+          name={event.organization.name}
+          email={event.organization.email}
+          logoUrl={event.organization.logoUrl}
+        />
+      ) : (
+        "Organization unavailable"
+      ),
+  },
+  {
+    id: "date",
+    header: "Event date",
+    /** Renders the cell content for its table row. */
+    cell: (event) => formatDate(event.date),
+  },
+  {
+    id: "registrations",
+    header: "Registrations",
+    /** Renders the cell content for its table row. */
+    cell: (event) => event.registrationCount.toLocaleString("en-IN"),
+  },
+  {
+    id: "status",
+    header: "Status",
+    /** Renders the cell content for its table row. */
+    cell: (event) => {
+      let statusVariant: "secondary" | "success" | "destructive" = "secondary";
+      if (event.status === "PUBLISHED") statusVariant = "success";
+      else if (event.status === "CANCELLED") statusVariant = "destructive";
+      return <Badge variant={statusVariant}>{event.status}</Badge>;
+    },
+  },
+];
+
+/** Renders administrative actions available for an event row. */
+function renderAdminEventActions(event: AdminEvent) {
+  if (event.status === "PUBLISHED" || event.status === "CLOSED") {
+    return <EventTakedownMenuItem eventId={event.id} eventName={event.name} />;
+  }
+  if (event.status === "CANCELLED" && event.registrationCount === 0) {
+    return (
+      <DeleteEventMenuItem
+        eventId={event.id}
+        eventName={event.name}
+        scope="admin"
+      />
+    );
+  }
+  return null;
+}
+
+/** Renders the admin events page component. */
 export default async function AdminEventsPage({
   searchParams,
-}: AdminEventsPageProps) {
+}: Readonly<AdminEventsPageProps>) {
   const data = await getAdminEvents(await searchParams);
   if (!data) redirect(routes.dashboard.admin.events);
-
-  type AdminEvent = (typeof data.events)[number];
-  const columns: CommonTableColumn<AdminEvent>[] = [
-    {
-      id: "event",
-      header: "Event",
-      cell: (event) => (
-        <div>
-          <p className="font-medium">{event.name}</p>
-          <p className="text-xs text-muted-foreground">
-            {event.category} ·{" "}
-            {event.status === "PUBLISHED" || event.status === "CLOSED" ? (
-              <Link
-                className="underline underline-offset-2"
-                href={routes.public.event(event.slug)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Public page
-              </Link>
-            ) : (
-              event.slug
-            )}
-          </p>
-        </div>
-      ),
-    },
-    {
-      id: "organization",
-      header: "Organization",
-      cell: (event) =>
-        event.organization ? (
-          <OrganizationIdentity
-            name={event.organization.name}
-            email={event.organization.email}
-            logoUrl={event.organization.logoUrl}
-          />
-        ) : (
-          "Organization unavailable"
-        ),
-    },
-    {
-      id: "date",
-      header: "Event date",
-      cell: (event) => formatDate(event.date),
-    },
-    {
-      id: "registrations",
-      header: "Registrations",
-      cell: (event) => event.registrationCount.toLocaleString("en-IN"),
-    },
-    {
-      id: "status",
-      header: "Status",
-      cell: (event) => (
-        <Badge
-          variant={
-            event.status === "PUBLISHED"
-              ? "success"
-              : event.status === "CANCELLED"
-                ? "destructive"
-                : "secondary"
-          }
-        >
-          {event.status}
-        </Badge>
-      ),
-    },
-  ];
 
   return (
     <Card>
@@ -115,21 +134,7 @@ export default async function AdminEventsPage({
             rows={data.events}
             columns={columns}
             getRowKey={(event) => event.id}
-            rowActions={(event) =>
-              event.status === "PUBLISHED" || event.status === "CLOSED" ? (
-                <EventTakedownMenuItem
-                  eventId={event.id}
-                  eventName={event.name}
-                />
-              ) : event.status === "CANCELLED" &&
-                event.registrationCount === 0 ? (
-                <DeleteEventMenuItem
-                  eventId={event.id}
-                  eventName={event.name}
-                  scope="admin"
-                />
-              ) : null
-            }
+            rowActions={renderAdminEventActions}
             emptyMessage="No events have been created yet."
           />
         ) : (

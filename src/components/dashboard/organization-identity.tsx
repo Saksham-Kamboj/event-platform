@@ -3,19 +3,20 @@
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+/** Renders the organization identity component. */
 export function OrganizationIdentity({
   name,
   email,
   logoUrl,
   density = "default",
   className,
-}: {
+}: Readonly<{
   name: string;
   email: string;
   logoUrl?: string | null;
   density?: "default" | "compact";
   className?: string;
-}) {
+}>) {
   const initials = name
     .split(/\s+/)
     .slice(0, 2)

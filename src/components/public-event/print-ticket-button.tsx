@@ -3,6 +3,7 @@
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+/** Renders the print ticket button component. */
 export function PrintTicketButton() {
   return (
     <Button

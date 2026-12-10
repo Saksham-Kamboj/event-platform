@@ -6,28 +6,35 @@ import { XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
-function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
+/** Renders the dialog component. */
+function Dialog(
+  props: Readonly<React.ComponentProps<typeof DialogPrimitive.Root>>,
+) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
 
+/** Renders the dialog trigger component. */
 function DialogTrigger(
   props: React.ComponentProps<typeof DialogPrimitive.Trigger>,
 ) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
+/** Renders the dialog portal component. */
 function DialogPortal(
-  props: React.ComponentProps<typeof DialogPrimitive.Portal>,
+  props: Readonly<React.ComponentProps<typeof DialogPrimitive.Portal>>,
 ) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
 }
 
+/** Renders the dialog close component. */
 function DialogClose(
   props: React.ComponentProps<typeof DialogPrimitive.Close>,
 ) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
+/** Renders the dialog overlay component. */
 function DialogOverlay({
   className,
   ...props
@@ -44,6 +51,7 @@ function DialogOverlay({
   );
 }
 
+/** Renders the dialog content component. */
 function DialogContent({
   className,
   children,
@@ -82,6 +90,7 @@ function DialogContent({
   );
 }
 
+/** Renders the dialog header component. */
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -92,6 +101,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the dialog footer component. */
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -105,6 +115,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the dialog title component. */
 function DialogTitle({
   className,
   ...props
@@ -118,6 +129,7 @@ function DialogTitle({
   );
 }
 
+/** Renders the dialog description component. */
 function DialogDescription({
   className,
   ...props

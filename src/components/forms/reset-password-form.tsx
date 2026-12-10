@@ -15,11 +15,13 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
-export function ResetPasswordForm({ token }: { token: string }) {
+/** Renders the reset password form component. */
+export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
   const [error, setError] = useState("");
   const [complete, setComplete] = useState(false);
   const [pending, startTransition] = useTransition();
 
+  /** Handles submit. */
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);

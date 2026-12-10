@@ -17,7 +17,12 @@ type Props = {
   onUploadPending: (kind: CloudinaryMediaKind, pending: boolean) => void;
 };
 
-export function EventMediaFields({ values, errors, onUploadPending }: Props) {
+/** Renders the event media fields component. */
+export function EventMediaFields({
+  values,
+  errors,
+  onUploadPending,
+}: Readonly<Props>) {
   return (
     <Card>
       <CardHeader>

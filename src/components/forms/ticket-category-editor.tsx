@@ -68,10 +68,12 @@ const emptyCategory: Omit<
   quantity: "100",
 };
 
+/** Converts the numeric category quantity to the editable string input value. */
 function toDraft(category: TicketCategory): TicketCategoryDraft {
   return { ...category, quantity: String(category.quantity) };
 }
 
+/** Renders and manages ticket categories, including edits and status confirmations. */
 export function TicketCategoryEditor({
   eventId,
   backHref,
@@ -79,7 +81,7 @@ export function TicketCategoryEditor({
   categories: initialCategories,
   maxRegistrations,
   registrationCount,
-}: Props) {
+}: Readonly<Props>) {
   const [categories, setCategories] = useState(initialCategories.map(toDraft));
   const [newCategory, setNewCategory] = useState(emptyCategory);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -92,6 +94,7 @@ export function TicketCategoryEditor({
     Record<string, Partial<Record<TicketField, string>>>
   >({});
 
+  /** Clears one field's validation message after that value changes. */
   function clearFieldError(categoryId: string, field: TicketField) {
     setFieldErrors((current) => {
       const nextErrors = { ...current[categoryId] };
@@ -100,6 +103,7 @@ export function TicketCategoryEditor({
     });
   }
 
+  /** Updates a category draft and clears its stale field and form errors. */
   function updateCategory(id: string, key: TicketField, value: string) {
     setCategories((current) =>
       current.map((category) =>
@@ -110,6 +114,7 @@ export function TicketCategoryEditor({
     setError("");
   }
 
+  /** Validates and persists a category, then updates the matching local draft. */
   async function saveCategory(
     category: Omit<
       TicketCategoryDraft,
@@ -178,6 +183,7 @@ export function TicketCategoryEditor({
     }
   }
 
+  /** Deletes an empty category and removes it from the editor after success. */
   async function handleDeleteCategory(categoryId: string) {
     setError("");
     setPending(`delete:${categoryId}`);
@@ -205,6 +211,7 @@ export function TicketCategoryEditor({
     }
   }
 
+  /** Archives or restores a category and synchronizes the returned server state. */
   async function handleSetCategoryActive(
     categoryId: string,
     isActive: boolean,
@@ -245,6 +252,12 @@ export function TicketCategoryEditor({
     maxRegistrations === null
       ? null
       : Math.max(0, maxRegistrations - registrationCount);
+
+  let confirmationTitle = "";
+  if (confirmAction) {
+    const actionName = confirmAction.type === "delete" ? "Delete" : "Archive";
+    confirmationTitle = `${actionName} “${confirmAction.category.name}”?`;
+  }
 
   return (
     <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
@@ -554,33 +567,33 @@ export function TicketCategoryEditor({
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    {category.isActive ? (
-                      category.soldCount === 0 ? (
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="sm"
-                          disabled={pending !== null}
-                          onClick={() =>
-                            setConfirmAction({ type: "delete", category })
-                          }
-                        >
-                          Delete category
-                        </Button>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={pending !== null}
-                          onClick={() =>
-                            setConfirmAction({ type: "archive", category })
-                          }
-                        >
-                          Archive category
-                        </Button>
-                      )
-                    ) : (
+                    {category.isActive && category.soldCount === 0 && (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        disabled={pending !== null}
+                        onClick={() =>
+                          setConfirmAction({ type: "delete", category })
+                        }
+                      >
+                        Delete category
+                      </Button>
+                    )}
+                    {category.isActive && category.soldCount > 0 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={pending !== null}
+                        onClick={() =>
+                          setConfirmAction({ type: "archive", category })
+                        }
+                      >
+                        Archive category
+                      </Button>
+                    )}
+                    {!category.isActive && (
                       <Button
                         type="button"
                         variant="outline"
@@ -626,13 +639,7 @@ export function TicketCategoryEditor({
         >
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>
-                {confirmAction?.type === "delete"
-                  ? `Delete “${confirmAction.category.name}”?`
-                  : confirmAction
-                    ? `Archive “${confirmAction.category.name}”?`
-                    : ""}
-              </DialogTitle>
+              <DialogTitle>{confirmationTitle}</DialogTitle>
               <DialogDescription>
                 {confirmAction?.type === "delete"
                   ? "This ticket category has no registrations and will be permanently removed."
@@ -648,7 +655,7 @@ export function TicketCategoryEditor({
               >
                 Cancel
               </Button>
-              {confirmAction?.type === "delete" ? (
+              {confirmAction?.type === "delete" && (
                 <Button
                   type="button"
                   variant="destructive"
@@ -660,7 +667,8 @@ export function TicketCategoryEditor({
                 >
                   Delete category
                 </Button>
-              ) : confirmAction ? (
+              )}
+              {confirmAction && confirmAction.type !== "delete" && (
                 <Button
                   type="button"
                   loading={pending === `archive:${confirmAction.category.id}`}
@@ -671,7 +679,7 @@ export function TicketCategoryEditor({
                 >
                   Archive category
                 </Button>
-              ) : null}
+              )}
             </DialogFooter>
           </DialogContent>
         </Dialog>

@@ -48,10 +48,9 @@ export const registrationFileReferenceSchema = z
 export type RegistrationFileReference = z.infer<
   typeof registrationFileReferenceSchema
 >;
-export type UploadedRegistrationFile = RegistrationFileReference;
-
 export class CloudinaryNotConfiguredError extends Error {}
 
+/** Configures the cloudinary resource from the available settings. */
 function configureCloudinary() {
   const environment = cloudinaryEnvSchema.safeParse(getServerEnv());
   if (!environment.success) {
@@ -66,8 +65,10 @@ function configureCloudinary() {
   });
 }
 
+/** Verifies uploaded file bytes against the file type declared by the browser. */
 export async function hasValidRegistrationFileSignature(file: File) {
   const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  /** Checks whether the file bytes begin with the expected format signature. */
   const startsWith = (...expected: number[]) =>
     expected.every((byte, index) => bytes[index] === byte);
 
@@ -91,11 +92,12 @@ export async function hasValidRegistrationFileSignature(file: File) {
   }
 }
 
+/** Uploads the registration file file to its configured storage. */
 export async function uploadRegistrationFile(
   file: File,
   eventId: string,
   fieldKey: string,
-): Promise<UploadedRegistrationFile> {
+): Promise<RegistrationFileReference> {
   configureCloudinary();
   const dataUri = `data:${file.type};base64,${Buffer.from(
     await file.arrayBuffer(),
@@ -127,8 +129,9 @@ export async function uploadRegistrationFile(
   return fileReference.data;
 }
 
+/** Deletes the registration file record and associated data when applicable. */
 export async function deleteRegistrationFile(
-  uploaded: UploadedRegistrationFile,
+  uploaded: RegistrationFileReference,
 ) {
   configureCloudinary();
   await cloudinary.uploader.destroy(uploaded.publicId, {
@@ -137,6 +140,7 @@ export async function deleteRegistrationFile(
   });
 }
 
+/** Checks that a stored registration-file reference belongs to the requested event. */
 export function isRegistrationFileReference(
   value: unknown,
   eventId: string,
@@ -148,6 +152,7 @@ export function isRegistrationFileReference(
   );
 }
 
+/** Creates the registration file download url record or value required by this feature. */
 export function createRegistrationFileDownloadUrl(
   file: RegistrationFileReference,
 ) {

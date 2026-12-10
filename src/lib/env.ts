@@ -23,17 +23,12 @@ const optionalSmtpPort = z.preprocess(
   (value) => (value === "" || value === undefined ? undefined : Number(value)),
   z.number().int().min(1).max(65_535).optional(),
 );
-const optionalBoolean = z.preprocess(
-  (value) =>
-    value === "" || value === undefined
-      ? undefined
-      : value === "true"
-        ? true
-        : value === "false"
-          ? false
-          : value,
-  z.boolean().optional(),
-);
+const optionalBoolean = z.preprocess((value) => {
+  if (value === "" || value === undefined) return undefined;
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return value;
+}, z.boolean().optional());
 
 export const serverEnvSchema = z
   .object({
@@ -116,6 +111,7 @@ export const demoOrganizationEnvSchema = z.object({
   DEMO_ORG_PASSWORD: z.string().min(8).max(72),
 });
 
+/** Returns the demo login accounts value or record to its caller. */
 export function getDemoLoginAccounts() {
   const environment = getServerEnv();
 
@@ -137,6 +133,7 @@ export function getDemoLoginAccounts() {
   return accounts;
 }
 
+/** Returns the server env value or record to its caller. */
 export function getServerEnv() {
   const parsed = serverEnvSchema.safeParse(process.env);
   if (!parsed.success) {

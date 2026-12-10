@@ -1,10 +1,11 @@
+/** Renders the event field error component. */
 export function EventFieldError({
   id,
   message,
-}: {
+}: Readonly<{
   id: string;
   message?: string;
-}) {
+}>) {
   if (!message) return null;
 
   return (

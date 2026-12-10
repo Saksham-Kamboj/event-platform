@@ -4,6 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Avatar as AvatarPrimitive } from "radix-ui";
 
+/** Renders the avatar component. */
 function Avatar({
   className,
   size = "default",
@@ -24,6 +25,7 @@ function Avatar({
   );
 }
 
+/** Renders the avatar image component. */
 function AvatarImage({
   className,
   ...props
@@ -40,6 +42,7 @@ function AvatarImage({
   );
 }
 
+/** Renders the avatar fallback component. */
 function AvatarFallback({
   className,
   ...props
@@ -56,6 +59,7 @@ function AvatarFallback({
   );
 }
 
+/** Renders the avatar badge component. */
 function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -72,6 +76,7 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
+/** Renders the avatar group component. */
 function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -85,6 +90,7 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the avatar group count component. */
 function AvatarGroupCount({
   className,
   ...props

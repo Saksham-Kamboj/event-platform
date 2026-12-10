@@ -39,6 +39,7 @@ export type RegistrationReservationErrorCode =
   | "EVENT_FULL";
 
 export class RegistrationReservationError extends Error {
+  /** Creates a reservation error with the stable code used by callers. */
   constructor(readonly code: RegistrationReservationErrorCode) {
     super(code);
     this.name = "RegistrationReservationError";
@@ -94,6 +95,7 @@ type RegistrationReservationInput = {
   formFieldSnapshots?: RegistrationFieldSnapshot[];
 };
 
+/** Checks whether MongoDB rejected the operation because transactions are unavailable. */
 function isUnsupportedTransaction(error: unknown) {
   return (
     typeof error === "object" &&
@@ -103,26 +105,36 @@ function isUnsupportedTransaction(error: unknown) {
   );
 }
 
+/** Returns the registration availability error for an event at the given instant. */
+function getRegistrationAvailabilityError(
+  event: RegistrationEvent | null,
+  now: Date,
+): RegistrationReservationErrorCode | null {
+  if (!event || !isPublicEventStatus(event.status)) return "EVENT_UNAVAILABLE";
+  if (!acceptsRegistrations(event.status)) return "REGISTRATION_CLOSED";
+  if (event.registrationStart && event.registrationStart > now) {
+    return "REGISTRATION_NOT_OPEN";
+  }
+  if (event.registrationEnd && event.registrationEnd < now) {
+    return "REGISTRATION_CLOSED";
+  }
+  return null;
+}
+
+/** Reserves event and ticket capacity, falling back when the database lacks transactions. */
 export async function reserveRegistration<Session>(
   adapter: RegistrationReservationAdapter<Session | null>,
   input: RegistrationReservationInput,
 ) {
+  /** Executes one reservation attempt and rolls back manual reservations on failure. */
   async function execute(session: Session | null) {
     const event = await adapter.getEvent(input.slug, session);
-    if (!event || !isPublicEventStatus(event.status)) {
-      throw new RegistrationReservationError("EVENT_UNAVAILABLE");
-    }
-    if (!acceptsRegistrations(event.status)) {
-      throw new RegistrationReservationError("REGISTRATION_CLOSED");
-    }
-
     const now = new Date();
-    if (event.registrationStart && event.registrationStart > now) {
-      throw new RegistrationReservationError("REGISTRATION_NOT_OPEN");
+    const availabilityError = getRegistrationAvailabilityError(event, now);
+    if (availabilityError) {
+      throw new RegistrationReservationError(availabilityError);
     }
-    if (event.registrationEnd && event.registrationEnd < now) {
-      throw new RegistrationReservationError("REGISTRATION_CLOSED");
-    }
+    if (!event) throw new RegistrationReservationError("EVENT_UNAVAILABLE");
     if (await adapter.hasDuplicate(event.id, input.email, session)) {
       throw new RegistrationReservationError("DUPLICATE_EMAIL");
     }
@@ -141,20 +153,12 @@ export async function reserveRegistration<Session>(
       eventReserved = await adapter.reserveEvent(event, now, session);
       if (!eventReserved) {
         const latestEvent = await adapter.getEvent(input.slug, session);
-        if (!latestEvent || !isPublicEventStatus(latestEvent.status)) {
-          throw new RegistrationReservationError("EVENT_UNAVAILABLE");
-        }
-        if (!acceptsRegistrations(latestEvent.status)) {
-          throw new RegistrationReservationError("REGISTRATION_CLOSED");
-        }
-        if (
-          latestEvent.registrationStart &&
-          latestEvent.registrationStart > now
-        ) {
-          throw new RegistrationReservationError("REGISTRATION_NOT_OPEN");
-        }
-        if (latestEvent.registrationEnd && latestEvent.registrationEnd < now) {
-          throw new RegistrationReservationError("REGISTRATION_CLOSED");
+        const latestAvailabilityError = getRegistrationAvailabilityError(
+          latestEvent,
+          now,
+        );
+        if (latestAvailabilityError) {
+          throw new RegistrationReservationError(latestAvailabilityError);
         }
         throw new RegistrationReservationError("EVENT_FULL");
       }
@@ -193,8 +197,10 @@ export async function reserveRegistration<Session>(
   }
 }
 
+/** Creates the Mongoose-backed adapter used by the public registration workflow. */
 export function createMongoRegistrationReservationAdapter(): RegistrationReservationAdapter<ClientSession | null> {
   return {
+    /** Runs reservation work in a MongoDB transaction. */
     async transaction<T>(
       work: (activeSession: ClientSession | null) => Promise<T>,
     ): Promise<T> {
@@ -205,6 +211,7 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
         await session.endSession();
       }
     },
+    /** Loads the event fields needed to validate a registration attempt. */
     async getEvent(slug, session) {
       const query = EventModel.findOne({ slug })
         .select(
@@ -235,11 +242,13 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
         contactPhone: event.contactPhone,
       };
     },
+    /** Checks whether the event already has a registration for this email. */
     async hasDuplicate(eventId, email, session) {
       const query = RegistrationModel.exists({ eventId, email });
       if (session) query.session(session);
       return Boolean(await query);
     },
+    /** Atomically reserves one available ticket in its category. */
     async reserveTicket(eventId, ticketId, session) {
       const query = TicketCategoryModel.findOneAndUpdate(
         {
@@ -256,6 +265,7 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
       const ticket = await query;
       return ticket ? { id: ticket._id.toString(), name: ticket.name } : null;
     },
+    /** Atomically increments the event registration count if capacity remains. */
     async reserveEvent(event, now, session) {
       const query = EventModel.findOneAndUpdate(
         {
@@ -299,6 +309,7 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
         .lean();
       return Boolean(await query);
     },
+    /** Persists the registration using the current transaction session, if present. */
     async createRegistration(input, session) {
       const [registration] = await RegistrationModel.create(
         [
@@ -320,6 +331,7 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
         registrationCode: registration.registrationCode,
       };
     },
+    /** Reverses capacity increments after a failed non-transactional reservation. */
     async rollbackReservation(eventId, ticketId, rollbackEvent) {
       const results = await Promise.allSettled([
         TicketCategoryModel.updateOne(
@@ -342,6 +354,7 @@ export function createMongoRegistrationReservationAdapter(): RegistrationReserva
   };
 }
 
+/** Creates the public registration code shown on a participant's ticket. */
 export function createRegistrationCode() {
   return `GT${Date.now().toString().slice(-6)}-${randomBytes(4).toString("hex").toUpperCase()}`;
 }

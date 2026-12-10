@@ -28,6 +28,7 @@ type ChartContextProps = {
 
 const ChartContext = React.createContext<ChartContextProps | null>(null);
 
+/** Provides chart to the component that calls this hook. */
 function useChart() {
   const context = React.useContext(ChartContext);
 
@@ -38,6 +39,7 @@ function useChart() {
   return context;
 }
 
+/** Renders the chart container component. */
 function ChartContainer({
   id,
   className,
@@ -58,8 +60,10 @@ function ChartContainer({
   const uniqueId = React.useId();
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`;
 
+  const contextValue = React.useMemo(() => ({ config }), [config]);
+
   return (
-    <ChartContext.Provider value={{ config }}>
+    <ChartContext.Provider value={contextValue}>
       <div
         data-slot="chart"
         data-chart={chartId}
@@ -80,6 +84,7 @@ function ChartContainer({
   );
 }
 
+/** Defines the CSS variables used by the chart's configured color themes. */
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   const colorConfig = Object.entries(config).filter(
     ([, config]) => config.theme ?? config.color,
@@ -115,6 +120,7 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
 
+/** Renders the chart tooltip content component. */
 function ChartTooltipContent({
   active,
   payload,
@@ -205,7 +211,7 @@ function ChartTooltipContent({
 
             return (
               <div
-                key={index}
+                key={String(item.dataKey ?? item.name ?? item.value ?? index)}
                 className={cn(
                   "flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground",
                   indicator === "dot" && "items-center",
@@ -271,6 +277,7 @@ function ChartTooltipContent({
 
 const ChartLegend = RechartsPrimitive.Legend;
 
+/** Renders the chart legend content component. */
 function ChartLegendContent({
   className,
   hideIcon = false,
@@ -303,7 +310,7 @@ function ChartLegendContent({
 
           return (
             <div
-              key={index}
+              key={String(item.dataKey ?? item.value ?? item.color ?? index)}
               className={cn(
                 "flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground",
               )}
@@ -326,6 +333,7 @@ function ChartLegendContent({
   );
 }
 
+/** Returns the payload config from payload value or record to its caller. */
 function getPayloadConfigFromPayload(
   config: ChartConfig,
   payload: unknown,

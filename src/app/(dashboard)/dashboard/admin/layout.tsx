@@ -3,6 +3,7 @@ import { getRoleHome, isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
 import { redirect } from "next/navigation";
 
+/** Renders the admin layout component. */
 export default async function AdminLayout({
   children,
 }: {

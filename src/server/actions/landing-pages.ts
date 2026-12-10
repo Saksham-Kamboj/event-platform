@@ -9,6 +9,7 @@ import { LandingPageModel } from "@/models/landing-page";
 import { getOrganizationAccess } from "@/server/authz";
 import { revalidatePath } from "next/cache";
 
+/** Validates and saves the landing page data. */
 export async function saveLandingPage(eventId: unknown, input: unknown) {
   const access = await getOrganizationAccess();
   if (!access)

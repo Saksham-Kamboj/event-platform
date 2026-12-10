@@ -6,15 +6,17 @@ import { toast } from "sonner";
 import { takeDownEvent } from "@/server/actions/admin";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
+/** Renders the event takedown menu item component. */
 export function EventTakedownMenuItem({
   eventId,
   eventName,
-}: {
+}: Readonly<{
   eventId: string;
   eventName: string;
-}) {
+}>) {
   const [pending, startTransition] = useTransition();
 
+  /** Confirms and submits the administrator event takedown action. */
   function takeDown() {
     if (
       !window.confirm(

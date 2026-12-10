@@ -18,6 +18,7 @@ const alertVariants = cva(
   },
 );
 
+/** Renders the alert component. */
 function Alert({
   className,
   variant,
@@ -33,6 +34,7 @@ function Alert({
   );
 }
 
+/** Renders the alert title component. */
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -46,6 +48,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the alert description component. */
 function AlertDescription({
   className,
   ...props
@@ -62,6 +65,7 @@ function AlertDescription({
   );
 }
 
+/** Renders the alert action component. */
 function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

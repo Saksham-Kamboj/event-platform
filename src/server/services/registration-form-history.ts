@@ -18,6 +18,8 @@ export type RegistrationFieldSnapshot = z.infer<
   typeof registrationFieldSnapshotSchema
 >;
 
+type RegistrationSnapshotFieldKey = "key" | "label" | "type" | "order";
+
 export type ResolvedAnswerField = {
   key: string;
   label: string;
@@ -33,6 +35,7 @@ export type ExportAnswerColumn = {
 
 const snapshotArraySchema = z.array(registrationFieldSnapshotSchema);
 
+/** Checks whether a form-field key identifies a standard attendee field. */
 export function isIdentityFieldKey(key: string) {
   return identityFieldKeys.has(key);
 }
@@ -42,10 +45,7 @@ export function isIdentityFieldKey(key: string) {
  * edits cannot alter or obscure historical participant answers.
  */
 export function createRegistrationFieldSnapshots(
-  fields: readonly Pick<
-    RegistrationField,
-    "key" | "label" | "type" | "order"
-  >[],
+  fields: readonly Pick<RegistrationField, RegistrationSnapshotFieldKey>[],
 ): RegistrationFieldSnapshot[] {
   return fields
     .filter((field) => !isIdentityFieldKey(field.key))
@@ -59,6 +59,7 @@ export function createRegistrationFieldSnapshots(
     }));
 }
 
+/** Parses the registration field snapshots input into its supported shape. */
 export function parseRegistrationFieldSnapshots(
   value: unknown,
 ): RegistrationFieldSnapshot[] {
@@ -131,6 +132,7 @@ export function resolveParticipantAnswerFields({
   ];
 }
 
+/** Creates a stable spreadsheet column identifier from a field key and label. */
 function columnId(key: string, label: string) {
   return `${key}\0${label}`;
 }
@@ -165,6 +167,7 @@ export function buildExportAnswerColumns({
     Pick<RegistrationField, "key" | "label" | "type">
   >();
 
+  /** Adds a custom-answer column while avoiding duplicate spreadsheet identifiers. */
   function addColumn(
     key: string,
     label: string,
@@ -203,10 +206,11 @@ export function buildExportAnswerColumns({
     for (const key of registration.answers.keys()) {
       if (isIdentityFieldKey(key)) continue;
       if (snapshotMap?.has(key) || currentByKey.has(key)) continue;
-      addColumn(key, key, undefined);
+      addColumn(key, key);
     }
   }
 
+  /** Returns the cell for registration value or record to its caller. */
   function getCellForRegistration(
     registration: {
       id: string;

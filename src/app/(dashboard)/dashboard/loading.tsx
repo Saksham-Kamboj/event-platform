@@ -1,9 +1,10 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
+/** Renders the dashboard loading component. */
 export default function DashboardLoading() {
   return (
-    <div role="status" aria-label="Loading dashboard" className="space-y-4 p-2">
+    <output aria-label="Loading dashboard" className="space-y-4 p-2">
       <Card className="gap-4 p-4">
         <CardHeader className="space-y-3 p-0">
           <Skeleton className="h-4 w-36" />
@@ -38,6 +39,6 @@ export default function DashboardLoading() {
         ))}
       </div>
       <span className="sr-only">Loading dashboard content…</span>
-    </div>
+    </output>
   );
 }

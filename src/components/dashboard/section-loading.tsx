@@ -1,9 +1,10 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
+/** Renders the section loading component. */
 export function SectionLoading() {
   return (
-    <div role="status" aria-label="Loading section" className="space-y-4">
+    <output aria-label="Loading section" className="space-y-4">
       <div className="space-y-2">
         <Skeleton className="h-8 w-56 max-w-full" />
         <Skeleton className="h-4 w-80 max-w-full" />
@@ -20,6 +21,6 @@ export function SectionLoading() {
         </CardContent>
       </Card>
       <span className="sr-only">Loading section…</span>
-    </div>
+    </output>
   );
 }

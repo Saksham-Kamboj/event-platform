@@ -13,6 +13,7 @@ import {
 } from "@/server/uploads/organization-logo";
 import { checkRateLimit, getClientIp } from "@/server/rate-limit";
 
+/** Registers the organization record after validating its submitted data. */
 export async function registerOrganization(formData: FormData) {
   const parsed = registerSchema.safeParse(
     Object.fromEntries(formData.entries()),
