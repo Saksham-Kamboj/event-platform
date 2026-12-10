@@ -17,11 +17,21 @@ import {
   type LandingEventData,
   type LandingPageData,
 } from "@/lib/validations/landing-page";
+import type { RegistrationField } from "@/lib/validations/registration-form";
+
+type Ticket = {
+  id: string;
+  name: string;
+  description: string;
+  remaining: number;
+};
 
 type Props = {
   eventId: string;
   event: LandingEventData;
   initialPage: LandingPageData;
+  tickets: Ticket[];
+  fields: RegistrationField[];
 };
 
 /** Renders the landing page builder component. */
@@ -29,6 +39,8 @@ export function LandingPageBuilder({
   eventId,
   event,
   initialPage,
+  tickets,
+  fields,
 }: Readonly<Props>) {
   const [page, setPage] = useState(initialPage);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -101,7 +113,12 @@ export function LandingPageBuilder({
             />
             <h1 className="text-3xl font-bold">Landing page builder</h1>
           </div>
-          <LandingPagePreview event={event} landingPage={page} />
+          <LandingPagePreview
+            event={event}
+            landingPage={page}
+            tickets={tickets}
+            fields={fields}
+          />
         </div>
         <p className="mt-1 text-muted-foreground">
           Customize the public event page and preview it as you edit.

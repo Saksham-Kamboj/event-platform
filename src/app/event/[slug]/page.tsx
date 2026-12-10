@@ -83,7 +83,7 @@ export default async function PublicEventPage({
       backHref={routes.home}
       backLabel="Back to events"
       registrationPanel={
-        <aside id="register" className="h-fit">
+        <aside id="register" className="h-fit lg:sticky lg:top-6">
           <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
             <CardHeader className="gap-1.5 border-b">
               <CardTitle className="text-lg">

@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import { Eye } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,19 +18,35 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { RegistrationForm } from "@/components/forms/registration-form";
 import { LandingPageRenderer } from "@/components/landing/landing-page-renderer";
 import type {
   LandingEventData,
   LandingPageData,
 } from "@/lib/validations/landing-page";
+import type { RegistrationField } from "@/lib/validations/registration-form";
+
+type Ticket = {
+  id: string;
+  name: string;
+  description: string;
+  remaining: number;
+};
 
 type Props = {
   event: LandingEventData;
   landingPage: LandingPageData;
+  tickets: Ticket[];
+  fields: RegistrationField[];
 };
 
 /** Renders the landing page preview component. */
-export function LandingPagePreview({ event, landingPage }: Readonly<Props>) {
+export function LandingPagePreview({
+  event,
+  landingPage,
+  tickets,
+  fields,
+}: Readonly<Props>) {
   const [fullPagePreviewOpen, setFullPagePreviewOpen] = useState(false);
 
   return (
@@ -46,7 +68,13 @@ export function LandingPagePreview({ event, landingPage }: Readonly<Props>) {
           <LandingPageRenderer
             event={event}
             landingPage={landingPage}
-            registrationPanel={<RegistrationPreview />}
+            registrationPanel={
+              <RegistrationPreview
+                eventName={event.name}
+                tickets={tickets}
+                fields={fields}
+              />
+            }
           />
         </div>
       </DialogContent>
@@ -55,20 +83,24 @@ export function LandingPagePreview({ event, landingPage }: Readonly<Props>) {
 }
 
 /** Renders the registration preview component. */
-function RegistrationPreview() {
+function RegistrationPreview({
+  eventName,
+  tickets,
+  fields,
+}: Readonly<{
+  eventName: string;
+  tickets: Ticket[];
+  fields: RegistrationField[];
+}>) {
   return (
-    <aside id="register" className="h-fit">
-      <Card>
-        <CardHeader>
-          <CardTitle>Registration preview</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Attendees can register from this area.
-          </p>
+    <aside id="register" className="h-fit lg:sticky lg:top-6">
+      <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
+        <CardHeader className="gap-1.5 border-b">
+          <CardTitle className="text-lg">Register for free</CardTitle>
+          <CardDescription>Save your spot at {eventName}.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <Button type="button" disabled className="w-full">
-            Register for free
-          </Button>
+        <CardContent className="pt-1">
+          <RegistrationForm slug="" tickets={tickets} fields={fields} preview />
         </CardContent>
       </Card>
     </aside>

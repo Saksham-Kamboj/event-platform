@@ -29,16 +29,26 @@ type Props = {
   slug: string;
   tickets: Ticket[];
   fields: RegistrationField[];
+  preview?: boolean;
 };
 
 /** Renders the registration form component. */
-export function RegistrationForm({ slug, tickets, fields }: Readonly<Props>) {
+export function RegistrationForm({
+  slug,
+  tickets,
+  fields,
+  preview = false,
+}: Readonly<Props>) {
   const action = registerParticipant.bind(null, slug);
   const [state, formAction, pending] = useActionState(action, { error: "" });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   /** Validates the before submit input against its declared constraints. */
   function validateBeforeSubmit(event: SubmitEvent<HTMLFormElement>) {
+    if (preview) {
+      event.preventDefault();
+      return;
+    }
     const formData = new FormData(event.currentTarget);
     const parsed = createRegistrationSchema(fields).safeParse(
       getRegistrationFormValues(formData, fields),
@@ -115,7 +125,7 @@ export function RegistrationForm({ slug, tickets, fields }: Readonly<Props>) {
         <Button
           type="submit"
           className="h-10 w-full"
-          disabled={tickets.length === 0}
+          disabled={preview || tickets.length === 0}
           loading={pending}
         >
           {pending ? "Registering…" : "Complete registration"}

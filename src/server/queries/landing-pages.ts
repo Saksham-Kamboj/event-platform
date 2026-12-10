@@ -39,7 +39,22 @@ export async function getOwnedLandingPage(eventId: string) {
   const event = await getOwnedEvent(eventId);
   if (!event) return null;
 
-  const landing = await LandingPageModel.findOne({ eventId: event._id }).lean();
+  const [landing, tickets, fields] = await Promise.all([
+    LandingPageModel.findOne({ eventId: event._id }).lean(),
+    TicketCategoryModel.find({
+      eventId: event._id,
+      isActive: { $ne: false },
+    })
+      .sort({ order: 1 })
+      .lean(),
+    getRegistrationFields(String(event._id)),
+  ]);
+  const registrationCount = event.registrationCount ?? 0;
+  const remainingSeats =
+    event.maxRegistrations !== undefined && event.maxRegistrations !== null
+      ? Math.max(0, event.maxRegistrations - registrationCount)
+      : null;
+
   return {
     eventId: String(event._id),
     event: {
@@ -58,6 +73,22 @@ export async function getOwnedLandingPage(eventId: string) {
       promotionalVideoUrl: event.promotionalVideoUrl ?? "",
     },
     landingPage: getLandingPageData(landing, event),
+    tickets: tickets.map((ticket) => {
+      const categoryRemaining = Math.max(
+        0,
+        ticket.quantity - (ticket.soldCount ?? 0),
+      );
+      return {
+        id: String(ticket._id),
+        name: ticket.name,
+        description: ticket.description ?? "",
+        remaining:
+          remainingSeats === null
+            ? categoryRemaining
+            : Math.min(categoryRemaining, remainingSeats),
+      };
+    }),
+    fields,
   };
 }
 
