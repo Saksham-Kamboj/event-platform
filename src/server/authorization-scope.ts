@@ -26,6 +26,7 @@ type MutableSession = {
   };
 };
 
+/** Applies the active account to session rules to the supplied value. */
 export function applyActiveAccountToSession<T extends MutableSession>(
   session: T,
   account: AccountForSession,
@@ -49,16 +50,19 @@ export function applyActiveAccountToSession<T extends MutableSession>(
   return session;
 }
 
+/** Applies active-account and organization membership constraints to a session user. */
 export function organizationScope(user: SessionUser) {
   if (user?.role !== "ORG" || !user.orgId) return null;
   return { organizationId: user.orgId, name: user.name ?? null };
 }
 
+/** Returns administrator access only for an active administrator session user. */
 export function administratorScope(user: SessionUser) {
   if (user?.role !== "ADMIN" || !user.orgId) return null;
   return { administratorId: user.orgId };
 }
 
+/** Checks whether a session version still matches the user's current version. */
 export function isSessionVersionCurrent(
   tokenVersion: number | undefined,
   accountVersion: number | undefined,

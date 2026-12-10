@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/card";
 import { getOrganizationDashboardData } from "@/server/queries/dashboard";
 
+/** Renders the dashboard page component. */
 export default async function DashboardPage() {
   const session = await auth();
   if (!session?.user?.orgId || !isAppRole(session.user.role))

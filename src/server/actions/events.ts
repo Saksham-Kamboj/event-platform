@@ -2,21 +2,24 @@
 
 import { connectDB } from "@/lib/db";
 import { routes } from "@/lib/routes";
+import { slugify } from "@/lib/utils";
 import { eventIdSchema, eventSchema } from "@/lib/validations/event";
 import { EventModel } from "@/models/event";
-import { RegistrationModel } from "@/models/registration";
-import { TicketCategoryModel } from "@/models/ticket-category";
 import { FormFieldModel } from "@/models/form-field";
 import { LandingPageModel } from "@/models/landing-page";
-import { slugify } from "@/lib/utils";
+import { RegistrationModel } from "@/models/registration";
+import { TicketCategoryModel } from "@/models/ticket-category";
 import { getOrganizationAccess } from "@/server/authz";
-import { revalidatePath } from "next/cache";
-import { createEventWithDefaults } from "@/server/services/event-creation";
 import { notifyEventCancellation } from "@/server/services/event-cancellation";
+import { createEventWithDefaults } from "@/server/services/event-creation";
+import { revalidatePath } from "next/cache";
+
+/** Converts a local event date-time into its persisted India Standard Time instant. */
 function toIstDate(value: string) {
   return new Date(`${value}:00+05:30`);
 }
 
+/** Validates and creates an event, retrying when a generated public slug collides. */
 export async function createEvent(input: unknown) {
   const access = await getOrganizationAccess();
   if (!access)
@@ -71,6 +74,7 @@ export async function createEvent(input: unknown) {
   }
 }
 
+/** Identifies MongoDB duplicate-key errors so slug collisions can be retried. */
 function isDuplicateKeyError(error: unknown) {
   return (
     typeof error === "object" &&
@@ -80,6 +84,54 @@ function isDuplicateKeyError(error: unknown) {
   );
 }
 
+/** Builds the Mongo update operators while preserving optional-field unset behavior. */
+function buildEventUpdatePatch(input: ReturnType<typeof eventSchema.parse>) {
+  const {
+    venue,
+    meetingLink,
+    organizerName,
+    contactEmail,
+    contactPhone,
+    bannerUrl,
+    logoUrl,
+    promotionalVideoUrl,
+    registrationStart,
+    registrationEnd,
+    maxRegistrations,
+    ...eventDetails
+  } = input;
+
+  const $set = {
+    ...eventDetails,
+    ...(venue ? { venue } : {}),
+    ...(meetingLink ? { meetingLink } : {}),
+    ...(organizerName ? { organizerName } : {}),
+    ...(contactEmail ? { contactEmail } : {}),
+    ...(contactPhone ? { contactPhone } : {}),
+    ...(bannerUrl ? { bannerUrl } : {}),
+    ...(logoUrl ? { logoUrl } : {}),
+    ...(promotionalVideoUrl ? { promotionalVideoUrl } : {}),
+    ...(registrationStart
+      ? { registrationStart: toIstDate(registrationStart) }
+      : {}),
+    ...(registrationEnd ? { registrationEnd: toIstDate(registrationEnd) } : {}),
+    ...(maxRegistrations !== undefined ? { maxRegistrations } : {}),
+  };
+  const $unset = {
+    ...(!venue ? { venue: 1 } : {}),
+    ...(!meetingLink ? { meetingLink: 1 } : {}),
+    ...(!bannerUrl ? { bannerUrl: 1 } : {}),
+    ...(!logoUrl ? { logoUrl: 1 } : {}),
+    ...(!promotionalVideoUrl ? { promotionalVideoUrl: 1 } : {}),
+    ...(!registrationStart ? { registrationStart: 1 } : {}),
+    ...(!registrationEnd ? { registrationEnd: 1 } : {}),
+    ...(maxRegistrations === undefined ? { maxRegistrations: 1 } : {}),
+  };
+
+  return { $set, $unset, maxRegistrations };
+}
+
+/** Updates an owned event and keeps its registration limit consistent with existing signups. */
 export async function updateEvent(eventId: unknown, input: unknown) {
   const access = await getOrganizationAccess();
   if (!access)
@@ -101,40 +153,7 @@ export async function updateEvent(eventId: unknown, input: unknown) {
 
   await connectDB();
 
-  const {
-    venue,
-    meetingLink,
-    bannerUrl,
-    logoUrl,
-    promotionalVideoUrl,
-    registrationStart,
-    registrationEnd,
-    maxRegistrations,
-    ...eventDetails
-  } = parsed.data;
-  const $set = {
-    ...eventDetails,
-    ...(venue ? { venue } : {}),
-    ...(meetingLink ? { meetingLink } : {}),
-    ...(bannerUrl ? { bannerUrl } : {}),
-    ...(logoUrl ? { logoUrl } : {}),
-    ...(promotionalVideoUrl ? { promotionalVideoUrl } : {}),
-    ...(registrationStart
-      ? { registrationStart: toIstDate(registrationStart) }
-      : {}),
-    ...(registrationEnd ? { registrationEnd: toIstDate(registrationEnd) } : {}),
-    ...(maxRegistrations !== undefined ? { maxRegistrations } : {}),
-  };
-  const $unset = {
-    ...(!venue ? { venue: 1 } : {}),
-    ...(!meetingLink ? { meetingLink: 1 } : {}),
-    ...(!bannerUrl ? { bannerUrl: 1 } : {}),
-    ...(!logoUrl ? { logoUrl: 1 } : {}),
-    ...(!promotionalVideoUrl ? { promotionalVideoUrl: 1 } : {}),
-    ...(!registrationStart ? { registrationStart: 1 } : {}),
-    ...(!registrationEnd ? { registrationEnd: 1 } : {}),
-    ...(maxRegistrations === undefined ? { maxRegistrations: 1 } : {}),
-  };
+  const { $set, $unset, maxRegistrations } = buildEventUpdatePatch(parsed.data);
   const existing = await EventModel.findOne({
     _id: parsedEventId.data,
     organizationId: orgId,
@@ -227,6 +246,7 @@ export async function updateEvent(eventId: unknown, input: unknown) {
   return { ok: true as const, data: { id: parsedEventId.data } };
 }
 
+/** Refreshes dashboard and public routes affected by an event status change. */
 function revalidateEventStatus(eventId: string, slug: string) {
   revalidatePath(routes.dashboard.home);
   revalidatePath(routes.dashboard.events.section(eventId, "overview"));
@@ -234,6 +254,7 @@ function revalidateEventStatus(eventId: string, slug: string) {
   revalidatePath(routes.public.event(slug));
 }
 
+/** Publishes an owned draft or closed event and refreshes its related routes. */
 export async function publishEvent(input: unknown) {
   const access = await getOrganizationAccess();
   if (!access)
@@ -263,6 +284,7 @@ export async function publishEvent(input: unknown) {
   return { ok: true as const };
 }
 
+/** Returns a published or closed event to draft status. */
 export async function unpublishEvent(input: unknown) {
   const access = await getOrganizationAccess();
   if (!access)
@@ -297,6 +319,7 @@ export async function unpublishEvent(input: unknown) {
   return { ok: true as const };
 }
 
+/** Closes registrations for an owned event that is currently published. */
 export async function closeEventRegistrations(input: unknown) {
   const access = await getOrganizationAccess();
   if (!access)
@@ -331,6 +354,7 @@ export async function closeEventRegistrations(input: unknown) {
   return { ok: true as const };
 }
 
+/** Cancels an owned event, sends cancellation notices, and refreshes its routes. */
 export async function cancelEvent(input: unknown) {
   const access = await getOrganizationAccess();
   if (!access)
@@ -366,6 +390,7 @@ export async function cancelEvent(input: unknown) {
   return { ok: true as const };
 }
 
+/** Deletes an eligible event and its setup records when no registrations exist. */
 export async function deleteOrganizationEvent(input: unknown) {
   const access = await getOrganizationAccess();
   if (!access)

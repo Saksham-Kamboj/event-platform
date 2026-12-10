@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
+/** Renders the not-found page for unavailable routes. */
 export default function NotFound() {
   return (
     <main className="flex min-h-svh items-center justify-center bg-background px-4 py-6">

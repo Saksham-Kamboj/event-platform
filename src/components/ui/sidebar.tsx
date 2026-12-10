@@ -43,6 +43,7 @@ type SidebarContextProps = {
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
 
+/** Provides sidebar to the component that calls this hook. */
 function useSidebar() {
   const context = React.useContext(SidebarContext);
   if (!context) {
@@ -52,6 +53,7 @@ function useSidebar() {
   return context;
 }
 
+/** Renders the sidebar provider component. */
 function SidebarProvider({
   defaultOpen = true,
   open: openProp,
@@ -88,12 +90,14 @@ function SidebarProvider({
   );
 
   // Helper to toggle the sidebar.
+  /** Handles sidebar. */
   const toggleSidebar = React.useCallback(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
   }, [isMobile, setOpen, setOpenMobile]);
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
+    /** Handles the key down action and its associated state changes. */
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
         event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
@@ -148,6 +152,7 @@ function SidebarProvider({
   );
 }
 
+/** Renders the sidebar component. */
 function Sidebar({
   side = "left",
   variant = "sidebar",
@@ -250,6 +255,7 @@ function Sidebar({
   );
 }
 
+/** Renders the sidebar trigger component. */
 function SidebarTrigger({
   className,
   onClick,
@@ -276,6 +282,7 @@ function SidebarTrigger({
   );
 }
 
+/** Renders the sidebar rail component. */
 function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
   const { toggleSidebar } = useSidebar();
 
@@ -301,6 +308,7 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
   );
 }
 
+/** Renders the sidebar inset component. */
 function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
   return (
     <main
@@ -314,6 +322,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
   );
 }
 
+/** Renders the sidebar input component. */
 function SidebarInput({
   className,
   ...props
@@ -328,6 +337,7 @@ function SidebarInput({
   );
 }
 
+/** Renders the sidebar header component. */
 function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -339,6 +349,7 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the sidebar footer component. */
 function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -350,6 +361,7 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the sidebar separator component. */
 function SidebarSeparator({
   className,
   ...props
@@ -364,6 +376,7 @@ function SidebarSeparator({
   );
 }
 
+/** Renders the sidebar content component. */
 function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -378,6 +391,7 @@ function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the sidebar group component. */
 function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -389,6 +403,7 @@ function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Renders the sidebar group label component. */
 function SidebarGroupLabel({
   className,
   asChild = false,
@@ -409,6 +424,7 @@ function SidebarGroupLabel({
   );
 }
 
+/** Renders the sidebar group action component. */
 function SidebarGroupAction({
   className,
   asChild = false,
@@ -429,6 +445,7 @@ function SidebarGroupAction({
   );
 }
 
+/** Renders the sidebar group content component. */
 function SidebarGroupContent({
   className,
   ...props
@@ -443,6 +460,7 @@ function SidebarGroupContent({
   );
 }
 
+/** Renders the sidebar menu component. */
 function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
@@ -454,6 +472,7 @@ function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
   );
 }
 
+/** Renders the sidebar menu item component. */
 function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
@@ -487,6 +506,7 @@ const sidebarMenuButtonVariants = cva(
   },
 );
 
+/** Renders the sidebar menu button component. */
 function SidebarMenuButton({
   asChild = false,
   isActive = false,
@@ -537,6 +557,7 @@ function SidebarMenuButton({
   );
 }
 
+/** Renders the sidebar menu action component. */
 function SidebarMenuAction({
   className,
   asChild = false,
@@ -563,6 +584,7 @@ function SidebarMenuAction({
   );
 }
 
+/** Renders the sidebar menu badge component. */
 function SidebarMenuBadge({
   className,
   ...props
@@ -580,6 +602,7 @@ function SidebarMenuBadge({
   );
 }
 
+/** Renders the sidebar menu skeleton component. */
 function SidebarMenuSkeleton({
   className,
   showIcon = false,
@@ -618,6 +641,7 @@ function SidebarMenuSkeleton({
   );
 }
 
+/** Renders the sidebar menu sub component. */
 function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
@@ -632,6 +656,7 @@ function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
   );
 }
 
+/** Renders the sidebar menu sub item component. */
 function SidebarMenuSubItem({
   className,
   ...props
@@ -646,6 +671,7 @@ function SidebarMenuSubItem({
   );
 }
 
+/** Renders the sidebar menu sub button component. */
 function SidebarMenuSubButton({
   asChild = false,
   size = "md",

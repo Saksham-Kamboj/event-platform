@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
+import { EventStepHeader } from "@/components/dashboard/event-step-header";
 import { ShareEventLinkCard } from "@/components/dashboard/share-event-link-card";
 import { DeleteEventButton } from "@/components/forms/delete-event-button";
 import { EventPublishingControls } from "@/components/forms/event-publishing-controls";
@@ -11,17 +11,42 @@ import { getServerEnv } from "@/lib/env";
 import { routes } from "@/lib/routes";
 import { getOwnedEvent } from "@/server/queries/events";
 
+/** Returns the status variant value or record to its caller. */
 function getStatusVariant(status: string) {
   if (status === "PUBLISHED") return "success" as const;
   if (status === "CANCELLED") return "destructive" as const;
   return "secondary" as const;
 }
 
+const publicationStatusMessages: Record<
+  string,
+  { summary: string; details: string }
+> = {
+  CLOSED: {
+    summary: "The public page is live, but registrations are closed.",
+    details: "Reopen registrations anytime, or unpublish to return to draft.",
+  },
+  PUBLISHED: {
+    summary: "The public page is live and accepting registrations.",
+    details:
+      "Closing registrations keeps the event page visible without accepting new signups.",
+  },
+  DRAFT: {
+    summary: "Publish this event to make its public page available.",
+    details: "Review your tickets, form, and landing page before publishing.",
+  },
+  CANCELLED: {
+    summary: "This event is cancelled and is not publicly available.",
+    details: "Cancelled events remain visible only in your workspace.",
+  },
+};
+
+/** Renders the settings page component. */
 export default async function SettingsPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ eventId: string }>;
-}) {
+}>) {
   const { eventId } = await params;
   const [event, requestHeaders] = await Promise.all([
     getOwnedEvent(eventId),
@@ -42,26 +67,22 @@ export default async function SettingsPage({
     ? new URL(publicPath, origin).toString()
     : publicPath;
   const isPublic = event.status === "PUBLISHED" || event.status === "CLOSED";
+  const statusMessages = publicationStatusMessages[event.status];
 
   return (
     <EventSetupFlow eventId={eventId} currentStep="publish">
       <div className="mt-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <BackIconLink
-              href={routes.dashboard.events.section(eventId, "overview")}
-              label={`Back to ${event.name}`}
-            />
-            <div>
-              <h1 className="text-3xl font-bold">Event settings</h1>
-              <p className="text-sm text-muted-foreground">
-                Control event availability and share the public registration
-                link.
-              </p>
-            </div>
-          </div>
-          <Badge variant={getStatusVariant(event.status)}>{event.status}</Badge>
-        </div>
+        <EventStepHeader
+          backHref={routes.dashboard.events.section(eventId, "overview")}
+          backLabel={`Back to ${event.name}`}
+          title="Event settings"
+          description="Control event availability and share the public registration link."
+          actions={
+            <Badge variant={getStatusVariant(event.status)}>
+              {event.status}
+            </Badge>
+          }
+        />
 
         <div className="grid gap-4">
           <Card>
@@ -71,22 +92,10 @@ export default async function SettingsPage({
                   Publishing &amp; registrations
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  {event.status === "CLOSED"
-                    ? "The public page is live, but registrations are closed."
-                    : event.status === "PUBLISHED"
-                      ? "The public page is live and accepting registrations."
-                      : event.status === "DRAFT"
-                        ? "Publish this event to make its public page available."
-                        : "This event is cancelled and is not publicly available."}
+                  {statusMessages.summary}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {event.status === "PUBLISHED"
-                    ? "Closing registrations keeps the event page visible without accepting new signups."
-                    : event.status === "CLOSED"
-                      ? "Reopen registrations anytime, or unpublish to return to draft."
-                      : event.status === "DRAFT"
-                        ? "Review your tickets, form, and landing page before publishing."
-                        : "Cancelled events remain visible only in your workspace."}
+                  {statusMessages.details}
                 </p>
               </div>
               <div className="shrink-0">

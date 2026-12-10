@@ -19,7 +19,7 @@ export const landingSectionLabels: Record<LandingSectionType, string> = {
   sponsors: "Sponsors",
   venue: "Venue details",
   faq: "FAQs",
-  contact: "Contact information",
+  contact: "Organizer & contact",
 };
 
 const landingFontSchema = z.enum(["Geist", "Inter", "Serif", "Monospace"]);
@@ -27,8 +27,7 @@ const landingFontSchema = z.enum(["Geist", "Inter", "Serif", "Monospace"]);
 const optionalWebUrl = z.preprocess(
   (value) => (value === "" || value === undefined ? undefined : value),
   z
-    .string()
-    .url("Enter a valid URL")
+    .url({ error: "Enter a valid URL" })
     .refine((value) => /^https?:\/\//i.test(value), "Use an HTTP or HTTPS URL")
     .optional(),
 );
@@ -58,6 +57,7 @@ const landingSectionSchema = z.object({
       linkUrl: optionalWebUrl,
       email: optionalEmail,
       phone: z.string().trim().max(40).default(""),
+      organizerName: z.string().trim().max(120).optional().default(""),
       items: z.array(landingItemSchema).max(20).default([]),
     })
     .default({ title: "", content: "", phone: "", items: [] }),
@@ -72,8 +72,8 @@ export const landingPageSchema = z
         .regex(/^#[\da-f]{6}$/i, "Choose a valid six-digit color"),
       font: landingFontSchema,
     }),
-    headline: z.string().trim().min(1, "Enter a page headline").max(120),
-    subheading: z.string().trim().max(600),
+    headline: z.string().trim().max(120).optional().default(""),
+    subheading: z.string().trim().max(600).optional().default(""),
     heroImageUrl: optionalWebUrl,
     sections: z.array(landingSectionSchema).min(1).max(7),
   })

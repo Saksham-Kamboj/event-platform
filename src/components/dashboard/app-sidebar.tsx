@@ -44,6 +44,7 @@ type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
   signOutAction: () => Promise<void>;
 };
 
+/** Renders the app sidebar component. */
 export function AppSidebar({
   user,
   events,
@@ -54,6 +55,7 @@ export function AppSidebar({
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebar();
 
+  /** Handles mobile navigation. */
   function closeMobileNavigation() {
     if (isMobile) setOpenMobile(false);
   }

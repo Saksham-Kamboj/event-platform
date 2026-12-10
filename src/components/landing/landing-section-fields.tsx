@@ -19,10 +19,12 @@ type Props = {
   onUploadPending: (kind: CloudinaryMediaKind, pending: boolean) => void;
 };
 
+/** Builds a stable input identifier from a validation field path. */
 function getErrorId(path: string) {
   return `landing-error-${path.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 }
 
+/** Returns the item labels value or record to its caller. */
 function getItemLabels(type: LandingSection["type"]) {
   switch (type) {
     case "schedule":
@@ -36,13 +38,14 @@ function getItemLabels(type: LandingSection["type"]) {
   }
 }
 
+/** Renders the landing section fields component. */
 export function LandingSectionFields({
   section,
   index,
   errors,
   onChange,
   onUploadPending,
-}: Props) {
+}: Readonly<Props>) {
   const dataPath = `sections.${index}.data`;
   const titleErrorId = getErrorId(`${dataPath}.title`);
   const contentErrorId = getErrorId(`${dataPath}.content`);
@@ -53,10 +56,12 @@ export function LandingSectionFields({
     section.type,
   );
 
+  /** Updates the data record using the supplied values. */
   function updateData(updates: Partial<LandingSection["data"]>) {
     onChange({ ...section, data: { ...section.data, ...updates } });
   }
 
+  /** Updates the item record using the supplied values. */
   function updateItem(
     itemIndex: number,
     key: keyof LandingSectionItem,
@@ -68,6 +73,7 @@ export function LandingSectionFields({
     updateData({ items });
   }
 
+  /** Adds a blank item to the current repeatable section field. */
   function addItem() {
     updateData({
       items: [
@@ -77,6 +83,7 @@ export function LandingSectionFields({
     });
   }
 
+  /** Removes the item item from the current collection. */
   function removeItem(itemIndex: number) {
     updateData({
       items: section.data.items.filter(
@@ -183,6 +190,20 @@ export function LandingSectionFields({
 
       {section.type === "contact" && (
         <>
+          <div className="space-y-2">
+            <Label htmlFor={`section-${section.id}-organizer`}>
+              Organizer name
+            </Label>
+            <Input
+              id={`section-${section.id}-organizer`}
+              value={section.data.organizerName ?? ""}
+              maxLength={120}
+              placeholder="Your name or team"
+              onChange={(event) =>
+                updateData({ organizerName: event.currentTarget.value })
+              }
+            />
+          </div>
           <div className="space-y-2">
             <Label htmlFor={`section-${section.id}-content`}>Message</Label>
             <Textarea

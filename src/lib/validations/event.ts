@@ -50,6 +50,12 @@ const optionalLocalDateTime = z.preprocess(
   localDateTimeSchema.optional(),
 );
 
+const optionalEmail = z.preprocess(
+  (value) =>
+    typeof value === "string" && value.trim() === "" ? undefined : value,
+  z.email().optional(),
+);
+
 const optionalText = z.preprocess(
   (value) =>
     typeof value === "string" && value.trim() === "" ? undefined : value,
@@ -59,15 +65,13 @@ const optionalText = z.preprocess(
 const optionalWebUrl = z.preprocess(
   (value) => (value === "" || value === undefined ? undefined : value),
   z
-    .string()
-    .url("Enter a valid URL")
+    .url({ error: "Enter a valid URL" })
     .refine((value) => /^https?:\/\//i.test(value), "Use an HTTP or HTTPS URL")
     .optional(),
 );
 
 const galleryImageUrl = z
-  .string()
-  .url("Enter a valid image URL")
+  .url({ error: "Enter a valid image URL" })
   .refine((value) => /^https?:\/\//i.test(value), "Use an HTTP or HTTPS URL");
 
 export const eventSchema = z
@@ -81,9 +85,9 @@ export const eventSchema = z
     mode: z.enum(["ONLINE", "OFFLINE"]),
     venue: optionalText,
     meetingLink: optionalWebUrl,
-    organizerName: z.string().trim().min(2),
-    contactEmail: z.email(),
-    contactPhone: z.string().trim().min(7),
+    organizerName: optionalText,
+    contactEmail: optionalEmail,
+    contactPhone: optionalText,
     bannerUrl: optionalWebUrl,
     logoUrl: optionalWebUrl,
     galleryImages: z.array(galleryImageUrl).max(8).default([]),
@@ -102,14 +106,6 @@ export const eventSchema = z
         code: "custom",
         message: "End time must be after start time",
         path: ["endTime"],
-      });
-    }
-
-    if (event.mode === "OFFLINE" && !event.venue) {
-      context.addIssue({
-        code: "custom",
-        message: "Enter the event venue",
-        path: ["venue"],
       });
     }
 

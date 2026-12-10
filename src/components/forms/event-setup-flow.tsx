@@ -14,18 +14,71 @@ const steps = eventCreationSequence;
 type Props = {
   currentStep: EventSetupStep;
   eventId?: string;
+  hideFooter?: boolean;
   children?: ReactNode;
 };
 
-export function EventSetupFlow({ currentStep, eventId, children }: Props) {
+/** Returns the previous and next step metadata for an event setup step. */
+function getStepNavigation(currentStep: EventSetupStep) {
   const currentIndex = steps.findIndex((step) => step.id === currentStep);
-  const previousStep: { label: string; route?: EventSection } | undefined =
-    currentIndex > 0
-      ? steps[currentIndex - 1]
-      : currentIndex === 0
-        ? { label: "Event overview", route: "overview" }
-        : undefined;
+  let previousStep: { label: string; route?: EventSection } | undefined;
+  if (currentIndex > 0) previousStep = steps[currentIndex - 1];
+  else if (currentIndex === 0) {
+    previousStep = { label: "Event overview", route: "overview" };
+  }
   const nextStep = steps[currentIndex + 1];
+  return { currentIndex, previousStep, nextStep };
+}
+
+/** Renders the shared single-row footer with step navigation and optional form actions. */
+export function EventSetupFooter({
+  eventId,
+  currentStep,
+  actions,
+}: Readonly<{
+  eventId: string;
+  currentStep: EventSetupStep;
+  actions?: ReactNode;
+}>) {
+  const { previousStep, nextStep } = getStepNavigation(currentStep);
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+      {previousStep?.route ? (
+        <Button asChild variant="outline">
+          <Link
+            href={routes.dashboard.events.section(eventId, previousStep.route)}
+          >
+            Back: {previousStep.label}
+          </Link>
+        </Button>
+      ) : (
+        <span />
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        {actions}
+        {nextStep?.route && (
+          <Button asChild variant={actions ? "outline" : "default"}>
+            <Link
+              href={routes.dashboard.events.section(eventId, nextStep.route)}
+            >
+              Continue to {nextStep.label}
+            </Link>
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Renders the event setup flow component. */
+export function EventSetupFlow({
+  currentStep,
+  eventId,
+  hideFooter = false,
+  children,
+}: Readonly<Props>) {
+  const { currentIndex } = getStepNavigation(currentStep);
 
   return (
     <div className="space-y-4">
@@ -34,12 +87,13 @@ export function EventSetupFlow({ currentStep, eventId, children }: Props) {
           {steps.map((step, index) => {
             const complete = index < currentIndex;
             const active = index === currentIndex;
+            let badgeVariant: "outline" | "success" | "default" = "outline";
+            if (complete) badgeVariant = "success";
+            if (active) badgeVariant = "default";
             const stepContent = (
               <>
                 <Badge
-                  variant={
-                    active ? "default" : complete ? "success" : "outline"
-                  }
+                  variant={badgeVariant}
                   className="size-6 justify-center p-0"
                 >
                   {complete ? <Check aria-hidden="true" /> : index + 1}
@@ -90,32 +144,8 @@ export function EventSetupFlow({ currentStep, eventId, children }: Props) {
         </ol>
       </nav>
       {children}
-      {eventId && (
-        <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5">
-          {previousStep?.route ? (
-            <Button asChild variant="outline">
-              <Link
-                href={routes.dashboard.events.section(
-                  eventId,
-                  previousStep.route,
-                )}
-              >
-                Back: {previousStep.label}
-              </Link>
-            </Button>
-          ) : (
-            <span />
-          )}
-          {nextStep?.route && (
-            <Button asChild>
-              <Link
-                href={routes.dashboard.events.section(eventId, nextStep.route)}
-              >
-                Continue to {nextStep.label}
-              </Link>
-            </Button>
-          )}
-        </div>
+      {eventId && !hideFooter && (
+        <EventSetupFooter eventId={eventId} currentStep={currentStep} />
       )}
     </div>
   );

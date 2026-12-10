@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 const maxImageSize = 5 * 1024 * 1024;
 const maxRequestSize = maxImageSize + 128 * 1024;
-const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
+const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const uploadSchema = z.object({
   kind: z.enum(["banner", "logo", "gallery", "section"]),
   file: z
@@ -23,11 +23,12 @@ const uploadSchema = z.object({
       "Image must be 5 MB or smaller",
     )
     .refine(
-      (file) => allowedImageTypes.includes(file.type),
+      (file) => allowedImageTypes.has(file.type),
       "Use a JPG, PNG or WebP image",
     ),
 });
 
+/** Handles the HTTP POST request in upload. */
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin || origin !== new URL(request.url).origin) {

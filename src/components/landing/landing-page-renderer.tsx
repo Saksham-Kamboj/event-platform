@@ -1,15 +1,29 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useState, type CSSProperties } from "react";
 import {
   ArrowLeft,
   CalendarDays,
+  Clock,
+  Command,
   ExternalLink,
   MapPin,
   Users,
 } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import { RegistrationForm } from "@/components/forms/registration-form";
 import { LandingSectionContent } from "@/components/landing/landing-section-content";
+import { PreviewableImage } from "@/components/shared/image-lightbox";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { routes } from "@/lib/routes";
 import { formatDate, formatTime } from "@/lib/utils";
 import type {
@@ -17,6 +31,7 @@ import type {
   LandingFont,
   LandingPageData,
 } from "@/lib/validations/landing-page";
+import type { RegistrationField } from "@/lib/validations/registration-form";
 
 const fontFamilies: Record<LandingFont, string> = {
   Geist: "var(--font-sans), Arial, sans-serif",
@@ -25,15 +40,25 @@ const fontFamilies: Record<LandingFont, string> = {
   Monospace: "ui-monospace, SFMono-Regular, Menlo, monospace",
 };
 
+type Ticket = {
+  id: string;
+  name: string;
+  description: string;
+  remaining: number;
+};
+
 type Props = {
   event: LandingEventData;
   landingPage: LandingPageData;
-  registrationPanel?: ReactNode;
+  tickets: Ticket[];
+  fields: RegistrationField[];
+  registrationMessage?: string;
   preview?: boolean;
   backHref?: string;
   backLabel?: string;
 };
 
+/** Selects readable foreground contrast for the supplied background color. */
 function getContrastColor(hex: string) {
   const red = Number.parseInt(hex.slice(1, 3), 16) / 255;
   const green = Number.parseInt(hex.slice(3, 5), 16) / 255;
@@ -42,14 +67,18 @@ function getContrastColor(hex: string) {
   return luminance > 0.45 ? "#172033" : "#ffffff";
 }
 
+/** Renders the landing page renderer component. */
 export function LandingPageRenderer({
   event,
   landingPage,
-  registrationPanel,
+  tickets,
+  fields,
+  registrationMessage,
   preview = false,
   backHref,
   backLabel = "Back to events",
-}: Props) {
+}: Readonly<Props>) {
+  const [registerDialogOpen, setRegisterDialogOpen] = useState(false);
   const { theme } = landingPage;
   const style: CSSProperties & {
     "--landing-primary": string;
@@ -59,55 +88,37 @@ export function LandingPageRenderer({
     "--landing-primary-foreground": getContrastColor(theme.primary),
     fontFamily: fontFamilies[theme.font],
   };
-  const heroImage = landingPage.heroImageUrl || event.bannerUrl;
+  const heroImage = event.bannerUrl || landingPage.heroImageUrl;
+  const venueLocation =
+    landingPage.sections
+      .find((section) => section.type === "venue")
+      ?.data.content.trim() || event.venue;
 
   return (
     <main className="min-h-screen bg-background text-foreground" style={style}>
-      {(backHref || event.logoUrl) && (
+      {backHref && (
         <header className="border-b border-border bg-card px-4 py-3">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              {backHref && (
-                <Button asChild variant="outline" size="sm">
-                  <Link href={backHref}>
-                    <ArrowLeft aria-hidden="true" />
-                    {backLabel}
-                  </Link>
-                </Button>
-              )}
-              {event.logoUrl && (
-                <Image
-                  src={event.logoUrl}
-                  alt={`${event.name} logo`}
-                  width={40}
-                  height={40}
-                  unoptimized
-                  className="size-10 rounded-md object-cover"
-                />
-              )}
-            </div>
-            {backHref && (
-              <Link
-                href={routes.home}
-                className="text-sm font-semibold text-foreground hover:text-primary"
-              >
-                Gatherly<span className="text-primary">.</span>
+            <Button asChild variant="outline" size="sm">
+              <Link href={backHref}>
+                <ArrowLeft aria-hidden="true" />
+                {backLabel}
               </Link>
-            )}
+            </Button>
           </div>
         </header>
       )}
       {landingPage.template === "classic" ? (
-        <section
-          className={`relative isolate overflow-hidden bg-(--landing-primary) px-4 text-white ${preview ? "py-6 md:py-8" : "py-8 md:py-8"}`}
-        >
+        <section className="relative isolate overflow-hidden bg-(--landing-primary) px-4 py-6 text-white">
           {heroImage && (
             <>
               <Image
                 src={heroImage}
                 alt=""
                 fill
-                priority
+                sizes="100vw"
+                preload
+                loading="eager"
                 unoptimized
                 className="object-cover"
               />
@@ -120,31 +131,28 @@ export function LandingPageRenderer({
           <HeroDetails
             event={event}
             landingPage={landingPage}
-            preview={preview}
+            onRegisterClick={() => setRegisterDialogOpen(true)}
+            registrationClosed={Boolean(registrationMessage)}
           />
         </section>
       ) : (
-        <section
-          className={`bg-card px-4 ${preview ? "py-6" : "py-8 md:py-8"}`}
-        >
-          <div
-            className={`mx-auto grid max-w-6xl items-center ${preview ? "gap-4" : "gap-4 md:grid-cols-2"}`}
-          >
+        <section className="bg-card px-4 py-6">
+          <div className="mx-auto grid max-w-6xl items-center gap-4 md:grid-cols-2">
             <HeroDetails
               event={event}
               landingPage={landingPage}
               editorial
-              preview={preview}
+              onRegisterClick={() => setRegisterDialogOpen(true)}
+              registrationClosed={Boolean(registrationMessage)}
             />
             <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
               {heroImage ? (
-                <Image
+                <PreviewableImage
                   src={heroImage}
                   alt={`${event.name} cover`}
-                  fill
-                  priority
-                  unoptimized
-                  className="object-cover"
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  preload
+                  loading="eager"
                 />
               ) : (
                 <div className="absolute inset-0 bg-(--landing-primary)/15" />
@@ -153,87 +161,185 @@ export function LandingPageRenderer({
           </div>
         </section>
       )}
-      <div
-        className={`mx-auto grid max-w-6xl px-4 ${preview ? "gap-4 py-6" : "gap-4 py-8 lg:grid-cols-[minmax(0,1fr)_360px]"}`}
-      >
-        <div className={preview ? "space-y-4" : "space-y-4"}>
-          {landingPage.sections
-            .filter((section) => section.visible)
-            .map((section) => (
-              <LandingSectionContent key={section.id} section={section} />
-            ))}
-          {event.galleryImages.length > 0 && (
-            <section aria-labelledby="landing-gallery-title">
-              <h2
-                id="landing-gallery-title"
-                className="text-2xl font-bold tracking-tight"
-              >
-                Event gallery
-              </h2>
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {event.galleryImages.map((url, index) => (
-                  <div
-                    key={`${url}-${index}`}
-                    className="relative aspect-video overflow-hidden rounded-md border border-border"
-                  >
-                    <Image
-                      src={url}
-                      alt={`${event.name} gallery image ${index + 1}`}
-                      fill
-                      unoptimized
-                      className="object-cover"
-                    />
-                  </div>
-                ))}
+      <div className="mx-auto max-w-6xl space-y-6 px-4 py-6">
+        <Card
+          aria-labelledby="landing-event-timing-title"
+          className="[--card-spacing:--spacing(4)]"
+        >
+          <CardHeader className="border-b">
+            <CardTitle id="landing-event-timing-title" className="text-base">
+              Event date &amp; timing
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-3">
+            <div className="flex items-start gap-2.5">
+              <CalendarDays
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-(--landing-primary)"
+              />
+              <div className="space-y-0.5">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Date
+                </p>
+                <p className="text-sm font-medium">{formatDate(event.date)}</p>
               </div>
-            </section>
-          )}
-        </div>
-        {registrationPanel}
+            </div>
+            <div className="flex items-start gap-2.5">
+              <Clock
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-(--landing-primary)"
+              />
+              <div className="space-y-0.5">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Time
+                </p>
+                <p className="text-sm font-medium">
+                  {formatTime(event.startTime)} – {formatTime(event.endTime)} IST
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <MapPin
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-(--landing-primary)"
+              />
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {event.mode === "ONLINE" ? "Format" : "Location"}
+                </p>
+                <p className="text-sm font-medium wrap-break-word">
+                  {event.mode === "ONLINE"
+                    ? "Online event"
+                    : venueLocation || "Venue to be announced"}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        {landingPage.sections
+          .filter(
+            (section) => section.visible && section.type !== "schedule",
+          )
+          .map((section) => (
+            <LandingSectionContent key={section.id} section={section} />
+          ))}
+        {event.galleryImages.length > 0 && (
+          <section aria-labelledby="landing-gallery-title">
+            <h2
+              id="landing-gallery-title"
+              className="text-2xl font-bold tracking-tight"
+            >
+              Event gallery
+            </h2>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {event.galleryImages.map((url, index) => (
+                <div
+                  key={`${url}-${index}`}
+                  className="relative aspect-video overflow-hidden rounded-md border border-border"
+                >
+                  <PreviewableImage
+                    src={url}
+                    alt={`${event.name} gallery image ${index + 1}`}
+                    sizes="(min-width: 640px) 33vw, 50vw"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
-      <footer
-        className={`border-t border-border px-4 text-center text-xs text-muted-foreground ${preview ? "py-4" : "py-6"}`}
-      >
+      <footer className="border-t border-border px-4 py-4 text-center text-xs text-muted-foreground">
         Powered by Gatherly
       </footer>
+      <Dialog open={registerDialogOpen} onOpenChange={setRegisterDialogOpen}>
+        <DialogContent className="max-h-[85svh] overflow-y-auto sm:max-w-3xl">
+          <DialogHeader className="border-b pb-3">
+            <DialogTitle>
+              {registrationMessage ? "Registration unavailable" : "Register for free"}
+            </DialogTitle>
+            <DialogDescription>
+              Save your spot at {event.name}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="pt-2">
+            {registrationMessage ? (
+              <p className="rounded-md bg-muted p-4 text-sm text-muted-foreground">
+                {registrationMessage}
+              </p>
+            ) : (
+              <RegistrationForm
+                slug={event.slug ?? ""}
+                tickets={tickets}
+                fields={fields}
+                preview={preview}
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }
 
+/** Renders the hero details component. */
 function HeroDetails({
   event,
   landingPage,
   editorial = false,
-  preview = false,
-}: {
+  onRegisterClick,
+  registrationClosed = false,
+}: Readonly<{
   event: LandingEventData;
   landingPage: LandingPageData;
   editorial?: boolean;
-  preview?: boolean;
-}) {
-  const titleSize = preview ? "text-3xl md:text-4xl" : "text-4xl md:text-6xl";
-  const titleSpacing = preview ? "mt-4" : "mt-4";
-  const descriptionSpacing = preview ? "mt-4" : "mt-4";
-  const detailsSpacing = preview ? "mt-4" : "mt-4";
-  const actionsSpacing = preview ? "mt-4" : "mt-4";
+  onRegisterClick: () => void;
+  registrationClosed?: boolean;
+}>) {
+  const titleSize = "text-3xl md:text-5xl";
+  const titleSpacing = "mt-3";
+  const descriptionSpacing = "mt-3";
+  const detailsSpacing = "mt-3";
+  const actionsSpacing = "mt-3";
   return (
     <div
       className={`relative mx-auto w-full max-w-6xl ${editorial ? "" : "text-white"}`}
     >
-      <span
-        className={`rounded-md px-3 py-1 text-xs font-semibold ${editorial ? "bg-(--landing-primary)/10 text-(--landing-primary)" : "bg-white/15"}`}
-      >
-        {event.category}
-      </span>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          {event.logoUrl && (
+            <PreviewableImage
+              src={event.logoUrl}
+              alt={`${event.name} logo`}
+              width={44}
+              height={44}
+              fill={false}
+              className={`size-11 shrink-0 rounded-md border shadow-sm ${editorial ? "border-border" : "border-white/20"}`}
+              imageClassName="size-11 object-cover"
+            />
+          )}
+          <span
+            className={`rounded-md px-3 py-1 text-xs font-semibold ${editorial ? "bg-(--landing-primary)/10 text-(--landing-primary)" : "bg-white/15"}`}
+          >
+            {event.category}
+          </span>
+        </div>
+        <Link
+          href={routes.home}
+          className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-semibold ${editorial ? "border border-border bg-background text-foreground hover:text-primary" : "bg-white/15 text-white hover:bg-white/25"}`}
+        >
+          <Command aria-hidden="true" className="size-4" />
+          <span>Gatherly.</span>
+        </Link>
+      </div>
       <h1
         className={`${titleSpacing} max-w-3xl font-bold leading-tight ${titleSize}`}
       >
-        {landingPage.headline}
+        {landingPage.headline || event.name}
       </h1>
       <p
-        className={`${descriptionSpacing} max-w-2xl text-lg leading-8 ${editorial ? "text-muted-foreground" : "text-white/85"}`}
+        className={`${descriptionSpacing} line-clamp-2 max-w-2xl text-lg leading-8 ${editorial ? "text-muted-foreground" : "text-white/85"}`}
       >
-        {landingPage.subheading}
+        {landingPage.subheading || event.description}
       </p>
       <div
         className={`${detailsSpacing} flex flex-wrap gap-4 text-sm ${editorial ? "text-muted-foreground" : "text-white/85"}`}
@@ -244,7 +350,13 @@ function HeroDetails({
         </span>
         <span className="flex items-center gap-2">
           <MapPin aria-hidden="true" size={17} />
-          {event.mode === "ONLINE" ? "Online event" : event.venue}
+          {event.mode === "ONLINE"
+            ? "Online event"
+            : landingPage.sections
+                .find((section) => section.type === "venue")
+                ?.data.content.trim() ||
+              event.venue ||
+              "Venue to be announced"}
         </span>
         {event.remainingSeats !== null &&
           event.remainingSeats !== undefined && (
@@ -255,12 +367,13 @@ function HeroDetails({
           )}
       </div>
       <div className={`${actionsSpacing} flex flex-wrap gap-3`}>
-        <Link
-          href="#register"
-          className="inline-flex items-center gap-2 rounded-md bg-(--landing-primary) px-4 py-2 text-sm font-semibold text-(--landing-primary-foreground) hover:opacity-90"
+        <button
+          type="button"
+          onClick={onRegisterClick}
+          className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-(--landing-primary) px-4 py-2 text-sm font-semibold text-(--landing-primary-foreground) hover:opacity-90"
         >
-          Register for free
-        </Link>
+          {registrationClosed ? "Registration closed" : "Register for free"}
+        </button>
         {event.mode === "ONLINE" && event.meetingLink && (
           <Link
             href={event.meetingLink}

@@ -19,6 +19,7 @@ import {
   type TicketCategoryLifecycleStore,
 } from "@/server/services/ticket-category-lifecycle";
 
+/** Converts or formats ticket category for its consumer. */
 function serializeTicketCategory(
   category: {
     _id: unknown;
@@ -42,14 +43,18 @@ function serializeTicketCategory(
   };
 }
 
+/** Refreshes the ticket category paths routes after its data changes. */
 function revalidateTicketCategoryPaths(eventId: string, slug: string) {
   revalidatePath(routes.dashboard.events.section(eventId, "tickets"));
+  revalidatePath(routes.dashboard.events.section(eventId, "builder"));
+  revalidatePath(routes.dashboard.events.section(eventId, "review"));
   revalidatePath(routes.dashboard.events.section(eventId, "overview"));
   revalidatePath(routes.dashboard.events.section(eventId, "participants"));
   revalidatePath(routes.public.event(slug));
 }
 
 const ticketCategoryLifecycleStore: TicketCategoryLifecycleStore = {
+  /** Returns the owned event value or record to its caller. */
   async getOwnedEvent(eventId, organizationId) {
     const event = await EventModel.findOne({ _id: eventId, organizationId })
       .select("slug status")
@@ -58,6 +63,7 @@ const ticketCategoryLifecycleStore: TicketCategoryLifecycleStore = {
       ? { id: String(event._id), slug: event.slug, status: event.status }
       : null;
   },
+  /** Loads the event categories in their configured order. */
   async listCategories(eventId) {
     const categories = await TicketCategoryModel.find({ eventId })
       .sort({ order: 1 })
@@ -66,12 +72,14 @@ const ticketCategoryLifecycleStore: TicketCategoryLifecycleStore = {
       serializeTicketCategory(category, index),
     );
   },
+  /** Counts registrations assigned to the specified category. */
   async countRegistrations(eventId, categoryId) {
     return RegistrationModel.countDocuments({
       eventId,
       ticketCategoryId: categoryId,
     });
   },
+  /** Deletes the empty category record and associated data when applicable. */
   async deleteEmptyCategory(eventId, categoryId) {
     const deleted = await TicketCategoryModel.findOneAndDelete({
       _id: categoryId,
@@ -82,6 +90,7 @@ const ticketCategoryLifecycleStore: TicketCategoryLifecycleStore = {
       .lean();
     return Boolean(deleted);
   },
+  /** Updates the category active value. */
   async setCategoryActive(eventId, categoryId, isActive) {
     const updated = await TicketCategoryModel.findOneAndUpdate(
       { _id: categoryId, eventId },
@@ -92,6 +101,7 @@ const ticketCategoryLifecycleStore: TicketCategoryLifecycleStore = {
   },
 };
 
+/** Identifies MongoDB duplicate-key errors so category name conflicts can be reported. */
 function isDuplicateKeyError(error: unknown) {
   return (
     typeof error === "object" &&
@@ -101,6 +111,7 @@ function isDuplicateKeyError(error: unknown) {
   );
 }
 
+/** Validates and saves the ticket category data. */
 export async function saveTicketCategory(
   eventId: unknown,
   categoryId: unknown,
@@ -238,6 +249,7 @@ export async function saveTicketCategory(
   }
 }
 
+/** Deletes the ticket category record and associated data when applicable. */
 export async function deleteTicketCategory(
   eventId: unknown,
   categoryId: unknown,
@@ -270,6 +282,7 @@ export async function deleteTicketCategory(
   return { ok: true as const, data: { id: result.data.id } };
 }
 
+/** Updates the ticket category active value. */
 export async function setTicketCategoryActive(
   eventId: unknown,
   categoryId: unknown,

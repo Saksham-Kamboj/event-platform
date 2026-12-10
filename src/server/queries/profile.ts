@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/db";
 import { isAppRole } from "@/lib/rbac";
 import { OrganizationModel } from "@/models/organization";
 
+/** Returns the account profile value or record to its caller. */
 export async function getAccountProfile() {
   const session = await auth();
   const accountId = session?.user?.orgId;

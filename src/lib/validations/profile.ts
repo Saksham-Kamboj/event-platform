@@ -27,7 +27,11 @@ const logoFileSchema = z.preprocess(
 export const profileSchema = z
   .object({
     name: z.string().trim().min(2, "Enter at least 2 characters").max(100),
-    email: z.string().trim().email("Enter a valid email").toLowerCase(),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .pipe(z.email({ error: "Enter a valid email" })),
     phone: z.string().trim().min(7, "Enter a valid phone number").max(20),
     description: z.string().trim().max(500).optional(),
     logoFile: logoFileSchema,

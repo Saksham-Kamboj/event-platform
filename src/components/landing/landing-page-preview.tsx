@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Eye } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Eye, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -17,80 +17,74 @@ import type {
   LandingEventData,
   LandingPageData,
 } from "@/lib/validations/landing-page";
+import type { RegistrationField } from "@/lib/validations/registration-form";
+
+type Ticket = {
+  id: string;
+  name: string;
+  description: string;
+  remaining: number;
+};
 
 type Props = {
   event: LandingEventData;
   landingPage: LandingPageData;
+  tickets: Ticket[];
+  fields: RegistrationField[];
 };
 
-export function LandingPagePreview({ event, landingPage }: Props) {
+/** Renders the landing page preview component. */
+export function LandingPagePreview({
+  event,
+  landingPage,
+  tickets,
+  fields,
+}: Readonly<Props>) {
   const [fullPagePreviewOpen, setFullPagePreviewOpen] = useState(false);
 
   return (
-    <>
-      <Dialog open={fullPagePreviewOpen} onOpenChange={setFullPagePreviewOpen}>
-        <Card className="overflow-hidden">
-          <CardHeader className="gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>Live preview</CardTitle>
-              <DialogTrigger asChild>
-                <Button type="button" variant="outline" size="sm">
-                  <Eye aria-hidden="true" />
-                  Full page preview
-                </Button>
-              </DialogTrigger>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              See how the page will look when published.
-            </p>
-          </CardHeader>
-          <CardContent className="px-3 pb-3">
-            <div className="max-h-[80vh] overflow-y-auto rounded-md border border-border">
-              <LandingPageRenderer
-                event={event}
-                landingPage={landingPage}
-                preview
-                registrationPanel={<RegistrationPreview />}
-              />
-            </div>
-          </CardContent>
-        </Card>
-        <DialogContent className="top-0 left-0 flex h-svh max-h-svh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none p-0">
-          <DialogHeader className="shrink-0 border-b border-border px-4 py-3 pr-14">
-            <DialogTitle>Full page preview</DialogTitle>
-            <DialogDescription>
+    <Dialog open={fullPagePreviewOpen} onOpenChange={setFullPagePreviewOpen}>
+      <DialogTrigger asChild>
+        <Button type="button" variant="outline">
+          <Eye aria-hidden="true" />
+          Preview
+        </Button>
+      </DialogTrigger>
+      <DialogContent
+        showCloseButton={false}
+        className="top-0 left-0 flex h-svh max-h-svh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 p-0"
+      >
+        <DialogHeader className="shrink-0 flex-row items-center justify-between gap-3 border-b border-border px-4 py-2 text-left">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
+            <DialogTitle className="text-sm font-semibold">
+              Full page preview
+            </DialogTitle>
+            <DialogDescription className="text-xs">
               Showing your current edits. Save the page to keep your changes.
             </DialogDescription>
-          </DialogHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <LandingPageRenderer
-              event={event}
-              landingPage={landingPage}
-              registrationPanel={<RegistrationPreview />}
-            />
           </div>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
-}
-
-function RegistrationPreview() {
-  return (
-    <aside id="register" className="h-fit">
-      <Card>
-        <CardHeader>
-          <CardTitle>Registration preview</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Attendees can register from this area.
-          </p>
-        </CardHeader>
-        <CardContent>
-          <Button type="button" disabled className="w-full">
-            Register for free
-          </Button>
-        </CardContent>
-      </Card>
-    </aside>
+          <DialogClose asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="shrink-0"
+              aria-label="Close preview"
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </DialogClose>
+        </DialogHeader>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <LandingPageRenderer
+            event={event}
+            landingPage={landingPage}
+            tickets={tickets}
+            fields={fields}
+            preview
+          />
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

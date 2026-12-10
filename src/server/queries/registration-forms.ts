@@ -10,6 +10,7 @@ const defaultFieldKeys = new Set(
   defaultRegistrationFields.map((field) => field.key),
 );
 
+/** Returns the registration fields value or record to its caller. */
 export async function getRegistrationFields(eventId: string) {
   const stored = await FormFieldModel.find({ eventId })
     .sort({ order: 1 })
@@ -47,6 +48,7 @@ export async function getRegistrationFields(eventId: string) {
   return registrationFieldsSchema.parse(fields);
 }
 
+/** Returns the owned registration form value or record to its caller. */
 export async function getOwnedRegistrationForm(eventId: string) {
   const event = await getOwnedEvent(eventId);
   if (!event) return null;

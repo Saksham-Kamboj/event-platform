@@ -29,31 +29,40 @@ const actionMessages: Record<PublishingAction, string> = {
   cancel: "Event cancelled",
 };
 
+/** Renders the event publishing controls component. */
 export function EventPublishingControls({
   eventId,
   status,
-}: {
+}: Readonly<{
   eventId: string;
   status: EventStatus;
-}) {
+}>) {
   const [error, setError] = useState("");
   const [pendingAction, setPendingAction] = useState<PublishingAction | null>(
     null,
   );
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
 
+  /** Runs the action operation and returns its result. */
   async function runAction(action: PublishingAction) {
     setError("");
     setPendingAction(action);
     try {
-      const result =
-        action === "publish"
-          ? await publishEvent(eventId)
-          : action === "unpublish"
-            ? await unpublishEvent(eventId)
-            : action === "close"
-              ? await closeEventRegistrations(eventId)
-              : await cancelEvent(eventId);
+      let result;
+      switch (action) {
+        case "publish":
+          result = await publishEvent(eventId);
+          break;
+        case "unpublish":
+          result = await unpublishEvent(eventId);
+          break;
+        case "close":
+          result = await closeEventRegistrations(eventId);
+          break;
+        case "cancel":
+          result = await cancelEvent(eventId);
+          break;
+      }
       if (!result.ok) {
         setError(result.error);
         toast.error(result.error);

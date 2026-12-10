@@ -20,6 +20,52 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+type ParticipantsPageData = NonNullable<
+  Awaited<ReturnType<typeof getEventParticipants>>
+>;
+type ParticipantRow = ParticipantsPageData["participants"][number];
+type ParticipantEvent = ParticipantsPageData["event"];
+
+/** Creates a row renderer that supplies event details to each QR ticket. */
+function createParticipantQrRenderer(eventId: string, event: ParticipantEvent) {
+  return function renderParticipantQr(participant: ParticipantRow) {
+    return (
+      <QrTicketDialog
+        registrationCode={participant.registrationCode}
+        qrCode={participant.qrCode}
+        attendeeName={participant.name}
+        attendeeEmail={participant.email}
+        attendeePhone={participant.phone}
+        eventName={event.name}
+        eventSchedule={`${formatDate(event.date)} \u00b7 ${formatTime(event.startTime)}`}
+        eventLocation={event.location}
+        ticketCategory={participant.ticketCategory}
+        registeredAt={formatDateTime(participant.createdAt)}
+        detailsHref={routes.dashboard.events.participant(
+          eventId,
+          participant.id,
+        )}
+      />
+    );
+  };
+}
+
+/** Creates a row-action renderer that links to the selected participant. */
+function createParticipantActionRenderer(eventId: string) {
+  return function renderParticipantAction(participant: ParticipantRow) {
+    return (
+      <DropdownMenuItem asChild>
+        <Link
+          href={routes.dashboard.events.participant(eventId, participant.id)}
+        >
+          View details
+        </Link>
+      </DropdownMenuItem>
+    );
+  };
+}
+
+/** Builds a participant-list URL while preserving the active filters. */
 function getPageHref(
   eventId: string,
   filters: {
@@ -42,10 +88,11 @@ function getPageHref(
   return routes.dashboard.events.participants(eventId, query);
 }
 
+/** Renders the participants page component. */
 export default async function ParticipantsPage({
   params,
   searchParams,
-}: Props) {
+}: Readonly<Props>) {
   const [{ eventId }, rawSearchParams] = await Promise.all([
     params,
     searchParams,
@@ -115,72 +162,51 @@ export default async function ParticipantsPage({
                   {
                     id: "participant",
                     header: "Participant",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) => participant.name,
                     cellClassName: "font-semibold",
                   },
                   {
                     id: "email",
                     header: "Email",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) => participant.email,
                   },
                   {
                     id: "phone",
                     header: "Phone",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) => participant.phone,
                   },
                   {
                     id: "ticket",
                     header: "Ticket",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) => participant.ticketCategory,
                   },
                   {
                     id: "registration",
                     header: "Registration ID",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) => participant.registrationCode,
                     cellClassName: "font-mono text-xs",
                   },
                   {
                     id: "qr",
                     header: "QR ticket",
-                    cell: (participant) => (
-                      <QrTicketDialog
-                        registrationCode={participant.registrationCode}
-                        qrCode={participant.qrCode}
-                        attendeeName={participant.name}
-                        attendeeEmail={participant.email}
-                        attendeePhone={participant.phone}
-                        eventName={data.event.name}
-                        eventSchedule={`${formatDate(data.event.date)} · ${formatTime(data.event.startTime)}`}
-                        eventLocation={data.event.location}
-                        ticketCategory={participant.ticketCategory}
-                        registeredAt={formatDateTime(participant.createdAt)}
-                        detailsHref={routes.dashboard.events.participant(
-                          eventId,
-                          participant.id,
-                        )}
-                      />
-                    ),
+                    /** Renders the cell content for its table row. */
+                    cell: createParticipantQrRenderer(eventId, data.event),
                   },
                   {
                     id: "date",
                     header: "Date",
+                    /** Renders the cell content for its table row. */
                     cell: (participant) =>
                       formatDateTime(participant.createdAt),
                     cellClassName: "text-muted-foreground",
                   },
                 ]}
-                rowActions={(participant) => (
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href={routes.dashboard.events.participant(
-                        eventId,
-                        participant.id,
-                      )}
-                    >
-                      View details
-                    </Link>
-                  </DropdownMenuItem>
-                )}
+                rowActions={createParticipantActionRenderer(eventId)}
                 emptyMessage="No participants match these filters."
               />
               <div className="flex flex-wrap items-center justify-between gap-3">

@@ -1,9 +1,9 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
+/** Renders the loading state for this route segment. */
 export default function Loading() {
   return (
-    <div
-      role="status"
+    <output
       aria-label="Loading page"
       className="mx-auto max-w-7xl space-y-4 p-4 sm:p-4"
     >
@@ -15,6 +15,6 @@ export default function Loading() {
       </div>
       <Skeleton className="h-72" />
       <span className="sr-only">Loading page content…</span>
-    </div>
+    </output>
   );
 }

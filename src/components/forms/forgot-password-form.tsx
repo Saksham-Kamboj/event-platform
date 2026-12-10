@@ -15,16 +15,19 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
+/** Renders the forgot password form component. */
 export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
+  /** Handles submit. */
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setEmail(String(form.get("email") ?? ""));
+    const emailValue = form.get("email");
+    setEmail(typeof emailValue === "string" ? emailValue : "");
     setSent(false);
     setError("");
     startTransition(async () => {
@@ -37,7 +40,7 @@ export function ForgotPasswordForm() {
   if (sent) {
     return (
       <div className="grid gap-4 text-center">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-md bg-emerald-100 text-emerald-700">
           <MailCheck aria-hidden="true" className="size-6" />
         </div>
         <div className="grid gap-1.5">

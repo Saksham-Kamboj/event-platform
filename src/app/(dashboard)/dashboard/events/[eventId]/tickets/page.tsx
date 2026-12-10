@@ -4,11 +4,12 @@ import { TicketCategoryEditor } from "@/components/forms/ticket-category-editor"
 import { getOwnedTicketCategories } from "@/server/queries/ticket-categories";
 import { routes } from "@/lib/routes";
 
+/** Renders the tickets page component. */
 export default async function TicketsPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ eventId: string }>;
-}) {
+}>) {
   const { eventId } = await params;
   const data = await getOwnedTicketCategories(eventId);
   if (!data) notFound();

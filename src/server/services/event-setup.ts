@@ -6,6 +6,7 @@ export type EventSetupAdapter<Session, Event> = {
   createLandingPage(event: Event, session: Session): Promise<void>;
 };
 
+/** Creates the event setup record or value required by this feature. */
 export async function createEventSetup<Session, Event>(
   adapter: EventSetupAdapter<Session, Event>,
 ) {

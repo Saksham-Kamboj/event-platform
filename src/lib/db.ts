@@ -12,6 +12,7 @@ const globalCache = globalThis as typeof globalThis & {
 
 const cache = (globalCache.mongooseCache ??= { conn: null, promise: null });
 
+/** Connects to MongoDB, reusing the existing connection when possible. */
 export async function connectDB() {
   if (cache.conn?.connection.readyState === 1) {
     return cache.conn;

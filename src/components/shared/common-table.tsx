@@ -24,13 +24,14 @@ type CommonTableProps<T> = {
   emptyMessage: string;
 };
 
+/** Renders the common table component. */
 export function CommonTable<T>({
   rows,
   columns,
   getRowKey,
   rowActions,
   emptyMessage,
-}: CommonTableProps<T>) {
+}: Readonly<CommonTableProps<T>>) {
   return (
     <Table>
       <TableHeader>

@@ -15,11 +15,12 @@ import { getEventParticipantDetails } from "@/server/queries/event-management";
 import { routes } from "@/lib/routes";
 import { BackIconLink } from "@/components/dashboard/back-icon-link";
 
+/** Renders the participant details page component. */
 export default async function ParticipantDetailsPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ eventId: string; registrationId: string }>;
-}) {
+}>) {
   const { eventId, registrationId } = await params;
   const data = await getEventParticipantDetails(eventId, registrationId);
   if (!data) notFound();
@@ -84,7 +85,7 @@ export default async function ParticipantDetailsPage({
               </div>
               <div className="sm:col-span-2">
                 <dt className="text-sm text-muted-foreground">Location</dt>
-                <dd className="mt-1 break-words font-medium">
+                <dd className="mt-1 wrap-break-word font-medium">
                   {data.event.location}
                 </dd>
               </div>

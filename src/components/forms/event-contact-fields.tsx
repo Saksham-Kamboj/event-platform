@@ -12,25 +12,15 @@ type Props = {
   errors: EventFormErrors;
 };
 
-export function EventContactFields({ values, errors }: Props) {
+/** Renders the event contact fields component. */
+export function EventContactFields({ values, errors }: Readonly<Props>) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Location and organizer</CardTitle>
+        <CardTitle>Organizer and meeting</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="event-venue">Venue / location</Label>
-          <Input
-            id="event-venue"
-            name="venue"
-            defaultValue={values.venue}
-            placeholder="Venue name and address"
-            aria-invalid={Boolean(errors.venue)}
-            aria-describedby="event-venue-error"
-          />
-          <EventFieldError id="event-venue-error" message={errors.venue} />
-        </div>
+        <input type="hidden" name="venue" value={values.venue} />
         <div className="space-y-2">
           <Label htmlFor="event-meeting-link">Online meeting link</Label>
           <Input

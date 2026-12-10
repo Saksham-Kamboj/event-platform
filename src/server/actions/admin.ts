@@ -18,6 +18,7 @@ const organizationStatusSchema = z.object({
   isActive: z.boolean(),
 });
 
+/** Updates the organization status value. */
 export async function setOrganizationStatus(input: unknown) {
   const parsed = organizationStatusSchema.safeParse(input);
   if (!parsed.success)
@@ -56,6 +57,7 @@ const eventTakedownSchema = z.object({
   eventId: z.string().regex(/^[\da-f]{24}$/i),
 });
 
+/** Takes an event down from public availability after administrator authorization. */
 export async function takeDownEvent(input: unknown) {
   const parsed = eventTakedownSchema.safeParse(input);
   if (!parsed.success)
@@ -99,6 +101,7 @@ export async function takeDownEvent(input: unknown) {
   }
 }
 
+/** Deletes the cancelled event record and associated data when applicable. */
 export async function deleteCancelledEvent(input: unknown) {
   const parsed = eventTakedownSchema.safeParse(input);
   if (!parsed.success)

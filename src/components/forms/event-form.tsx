@@ -6,9 +6,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createEvent, updateEvent } from "@/server/actions/events";
 import { EventBasicFields } from "@/components/forms/event-basic-fields";
-import { EventContactFields } from "@/components/forms/event-contact-fields";
 import { EventMediaFields } from "@/components/forms/event-media-fields";
-import { EventSetupFlow } from "@/components/forms/event-setup-flow";
+import { EventSetupFlow, EventSetupFooter } from "@/components/forms/event-setup-flow";
 import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
 import {
   emptyEventFormValues,
@@ -26,7 +25,12 @@ type Props = {
   editStep?: "details" | "media";
 };
 
-export function EventForm({ eventId, initialValues, editStep }: Props) {
+/** Renders the event form component. */
+export function EventForm({
+  eventId,
+  initialValues,
+  editStep,
+}: Readonly<Props>) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<EventFormErrors>({});
@@ -52,12 +56,14 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
     "contactPhone",
   ]);
 
+  /** Handles upload pending. */
   function onUploadPending(kind: CloudinaryMediaKind, isPending: boolean) {
     if (isPending) activeUploads.current.add(kind);
     else activeUploads.current.delete(kind);
     setMediaPending(activeUploads.current.size > 0);
   }
 
+  /** Returns the form values value or record to its caller. */
   function getFormValues(form: HTMLFormElement) {
     const formData = new FormData(form);
     return {
@@ -66,6 +72,7 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
     };
   }
 
+  /** Returns the field errors value or record to its caller. */
   function getFieldErrors(
     issues: { path: readonly unknown[]; message: string }[],
   ) {
@@ -79,6 +86,7 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
     return fieldErrors;
   }
 
+  /** Validates the current step before advancing to event media fields. */
   function continueToMedia() {
     const form = formRef.current;
     if (!form) return;
@@ -98,6 +106,7 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
     setStep("media");
   }
 
+  /** Handles submit. */
   async function submit(form: SubmitEvent<HTMLFormElement>) {
     form.preventDefault();
     setError("");
@@ -148,12 +157,20 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
     }
   }
 
+  let submitLabel = "Create event";
+  if (pending && isEditing) submitLabel = "Saving…";
+  else if (pending) submitLabel = "Creating…";
+  else if (isEditing) submitLabel = `Save ${editStep ?? "event"}`;
+
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="space-y-4">
       {!isEditing && <EventSetupFlow currentStep={step} />}
       <div hidden={step !== "details"} className="space-y-4">
         <EventBasicFields values={values} errors={errors} />
-        <EventContactFields values={values} errors={errors} />
+        <input type="hidden" name="venue" value={values.venue} />
+        <input type="hidden" name="organizerName" value={values.organizerName} />
+        <input type="hidden" name="contactEmail" value={values.contactEmail} />
+        <input type="hidden" name="contactPhone" value={values.contactPhone} />
       </div>
       <div hidden={step !== "media"} className="space-y-4">
         <EventMediaFields
@@ -167,44 +184,59 @@ export function EventForm({ eventId, initialValues, editStep }: Props) {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-      <div className="flex flex-wrap justify-end gap-3">
-        <Button variant="outline" asChild>
-          <Link
-            href={
-              eventId
-                ? routes.dashboard.events.section(eventId, "overview")
-                : routes.dashboard.home
-            }
-          >
-            Cancel
-          </Link>
-        </Button>
-        {!isEditing && step === "media" && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setStep("details")}
-            disabled={pending}
-          >
-            Back to details
+      {isEditing && eventId && editStep ? (
+        <EventSetupFooter
+          eventId={eventId}
+          currentStep={editStep}
+          actions={
+            <>
+              <Button variant="outline" asChild>
+                <Link
+                  href={routes.dashboard.events.section(eventId, "overview")}
+                >
+                  Cancel
+                </Link>
+              </Button>
+              <Button type="submit" loading={pending} disabled={mediaPending}>
+                {submitLabel}
+              </Button>
+            </>
+          }
+        />
+      ) : (
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button variant="outline" asChild>
+            <Link
+              href={
+                eventId
+                  ? routes.dashboard.events.section(eventId, "overview")
+                  : routes.dashboard.home
+              }
+            >
+              Cancel
+            </Link>
           </Button>
-        )}
-        {!isEditing && step === "details" ? (
-          <Button type="button" onClick={continueToMedia}>
-            Continue to media
-          </Button>
-        ) : (
-          <Button type="submit" loading={pending} disabled={mediaPending}>
-            {pending
-              ? isEditing
-                ? "Saving…"
-                : "Creating…"
-              : isEditing
-                ? `Save ${editStep ?? "event"}`
-                : "Create event"}
-          </Button>
-        )}
-      </div>
+          {!isEditing && step === "media" && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setStep("details")}
+              disabled={pending}
+            >
+              Back to details
+            </Button>
+          )}
+          {!isEditing && step === "details" ? (
+            <Button type="button" onClick={continueToMedia}>
+              Continue to media
+            </Button>
+          ) : (
+            <Button type="submit" loading={pending} disabled={mediaPending}>
+              {submitLabel}
+            </Button>
+          )}
+        </div>
+      )}
     </form>
   );
 }

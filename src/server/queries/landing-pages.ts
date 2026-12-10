@@ -8,36 +8,45 @@ import { getOwnedEvent } from "@/server/queries/events";
 import { getRegistrationFields } from "@/server/queries/registration-forms";
 import { publicEventStatuses } from "@/lib/event-status";
 
-function getLandingPageData(
-  landing: Record<string, unknown> | null,
-  event: {
-    name: string;
-    description: string;
-    venue?: string;
-    bannerUrl?: string;
-  },
-) {
+/** Returns the landing page data value or record to its caller. */
+function getLandingPageData(landing: Record<string, unknown> | null) {
   if (
     !landing ||
     !Array.isArray(landing.sections) ||
     !landing.sections.length
   ) {
-    return createDefaultLandingPage(event);
+    return createDefaultLandingPage();
   }
 
   return landingPageSchema.parse({
     ...landing,
-    headline: landing.headline ?? event.name,
-    subheading: landing.subheading ?? event.description,
-    heroImageUrl: landing.heroImageUrl ?? event.bannerUrl,
+    headline: typeof landing.headline === "string" ? landing.headline : "",
+    subheading:
+      typeof landing.subheading === "string" ? landing.subheading : "",
   });
 }
 
+/** Returns the owned landing page value or record to its caller. */
 export async function getOwnedLandingPage(eventId: string) {
   const event = await getOwnedEvent(eventId);
   if (!event) return null;
 
-  const landing = await LandingPageModel.findOne({ eventId: event._id }).lean();
+  const [landing, tickets, fields] = await Promise.all([
+    LandingPageModel.findOne({ eventId: event._id }).lean(),
+    TicketCategoryModel.find({
+      eventId: event._id,
+      isActive: { $ne: false },
+    })
+      .sort({ order: 1 })
+      .lean(),
+    getRegistrationFields(String(event._id)),
+  ]);
+  const registrationCount = event.registrationCount ?? 0;
+  const remainingSeats =
+    event.maxRegistrations !== undefined && event.maxRegistrations !== null
+      ? Math.max(0, event.maxRegistrations - registrationCount)
+      : null;
+
   return {
     eventId: String(event._id),
     event: {
@@ -55,10 +64,27 @@ export async function getOwnedLandingPage(eventId: string) {
       galleryImages: event.galleryImages ?? [],
       promotionalVideoUrl: event.promotionalVideoUrl ?? "",
     },
-    landingPage: getLandingPageData(landing, event),
+    landingPage: getLandingPageData(landing),
+    tickets: tickets.map((ticket) => {
+      const categoryRemaining = Math.max(
+        0,
+        ticket.quantity - (ticket.soldCount ?? 0),
+      );
+      return {
+        id: String(ticket._id),
+        name: ticket.name,
+        description: ticket.description ?? "",
+        remaining:
+          remainingSeats === null
+            ? categoryRemaining
+            : Math.min(categoryRemaining, remainingSeats),
+      };
+    }),
+    fields,
   };
 }
 
+/** Returns the public landing page value or record to its caller. */
 export async function getPublicLandingPage(slug: string) {
   await connectDB();
   const event = await EventModel.findOne({
@@ -121,7 +147,7 @@ export async function getPublicLandingPage(slug: string) {
       remainingSeats,
       registrationCount,
     },
-    landingPage: getLandingPageData(landing, event),
+    landingPage: getLandingPageData(landing),
     tickets: tickets
       .map((ticket) => {
         const categoryRemaining = Math.max(

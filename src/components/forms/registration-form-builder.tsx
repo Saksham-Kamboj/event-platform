@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { RegistrationFieldCard } from "@/components/forms/registration-field-card";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
+import { EventStepHeader } from "@/components/dashboard/event-step-header";
+import { EventSetupFooter } from "@/components/forms/event-setup-flow";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,12 +52,13 @@ const typeLabels: Record<RegistrationFieldType, string> = {
   file: "File upload",
 };
 
+/** Renders the registration form builder component. */
 export function RegistrationFormBuilder({
   eventId,
   initialFields,
   backHref,
   backLabel,
-}: Props) {
+}: Readonly<Props>) {
   const [fields, setFields] = useState(initialFields);
   const [selectedType, setSelectedType] =
     useState<RegistrationFieldType>("text");
@@ -65,12 +67,14 @@ export function RegistrationFormBuilder({
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  /** Updates the fields record using the supplied values. */
   function updateFields(nextFields: RegistrationField[]) {
     setFields(nextFields);
     setErrors({});
     setSaveError("");
   }
 
+  /** Updates the field record using the supplied values. */
   function updateField(updatedField: RegistrationField) {
     updateFields(
       fields.map((field) =>
@@ -79,6 +83,7 @@ export function RegistrationFormBuilder({
     );
   }
 
+  /** Handles field. */
   function moveField(from: number, to: number) {
     if (to < 0 || to >= fields.length) return;
     const nextFields = [...fields];
@@ -87,6 +92,7 @@ export function RegistrationFormBuilder({
     updateFields(nextFields);
   }
 
+  /** Adds a registration field using the currently selected field type. */
   function addField() {
     if (fields.length >= 30) return;
     const type = selectedType;
@@ -108,10 +114,12 @@ export function RegistrationFormBuilder({
     setAddDialogOpen(false);
   }
 
+  /** Removes the field item from the current collection. */
   function removeField(key: string) {
     updateFields(fields.filter((field) => field.key !== key));
   }
 
+  /** Validates and saves the save data. */
   async function save() {
     setSaveError("");
     const parsed = registrationFieldsSchema.safeParse(
@@ -150,20 +158,19 @@ export function RegistrationFormBuilder({
   return (
     <div className="space-y-4">
       <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <BackIconLink href={backHref} label={backLabel} />
-            <h1 className="text-3xl font-bold">Registration form</h1>
-          </div>
-          <DialogTrigger asChild>
-            <Button type="button" disabled={fields.length >= 30}>
-              Add attendee field
-            </Button>
-          </DialogTrigger>
-        </div>
-        <p className="text-muted-foreground">
-          Define the information you want to collect from attendees.
-        </p>
+        <EventStepHeader
+          backHref={backHref}
+          backLabel={backLabel}
+          title="Registration form"
+          description="Define the information you want to collect from attendees."
+          actions={
+            <DialogTrigger asChild>
+              <Button type="button" disabled={fields.length >= 30}>
+                Add attendee field
+              </Button>
+            </DialogTrigger>
+          }
+        />
         <Card>
           <CardHeader>
             <CardTitle>Attendee fields</CardTitle>
@@ -258,11 +265,15 @@ export function RegistrationFormBuilder({
           <AlertDescription>{saveError}</AlertDescription>
         </Alert>
       )}
-      <div className="flex justify-end">
-        <Button type="button" loading={saving} onClick={save}>
-          Save registration form
-        </Button>
-      </div>
+      <EventSetupFooter
+        eventId={eventId}
+        currentStep="form"
+        actions={
+          <Button type="button" loading={saving} onClick={save}>
+            Save registration form
+          </Button>
+        }
+      />
     </div>
   );
 }

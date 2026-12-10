@@ -43,14 +43,17 @@ type Props = {
   onRemove: (key: string) => void;
 };
 
+/** Identifies attendee fields that are always present and cannot be removed. */
 function isDefaultField(key: string) {
   return ["name", "email", "phone"].includes(key);
 }
 
+/** Checks whether a field type needs configurable choice options. */
 function isChoiceType(type: RegistrationFieldType) {
   return ["select", "radio", "checkbox"].includes(type);
 }
 
+/** Renders one editable registration field and its type-specific validation controls. */
 export function RegistrationFieldCard({
   field,
   index,
@@ -59,7 +62,7 @@ export function RegistrationFieldCard({
   onChange,
   onMove,
   onRemove,
-}: Props) {
+}: Readonly<Props>) {
   const isDefault = isDefaultField(field.key);
   const labelId = `registration-field-${field.key}-label`;
   const labelErrorId = `${labelId}-error`;
@@ -70,6 +73,7 @@ export function RegistrationFieldCard({
   const minLengthErrorId = `${labelId}-min-length-error`;
   const maxLengthErrorId = `${labelId}-max-length-error`;
 
+  /** Updates one numeric validation constraint while preserving the other constraints. */
   function updateValidation(
     key: keyof RegistrationField["validation"],
     value: string,
@@ -84,31 +88,31 @@ export function RegistrationFieldCard({
     });
   }
 
+  /** Changes the field type and resets or preserves only compatible settings. */
   function updateType(type: RegistrationFieldType) {
     const isChoice = isChoiceType(type);
+    let options: string[] = [];
+    if (isChoice) {
+      options = field.options.length ? field.options : ["Option 1", "Option 2"];
+    }
+    let validation: RegistrationField["validation"] = {};
+    if (["text", "textarea", "email", "phone"].includes(type)) {
+      validation = {
+        minLength: field.validation.minLength,
+        maxLength: field.validation.maxLength,
+      };
+    }
     onChange({
       ...field,
       type,
-      options: isChoice
-        ? field.options.length
-          ? field.options
-          : ["Option 1", "Option 2"]
-        : [],
-      validation:
-        type === "number"
-          ? {}
-          : ["text", "textarea", "email", "phone"].includes(type)
-            ? {
-                minLength: field.validation.minLength,
-                maxLength: field.validation.maxLength,
-              }
-            : {},
+      options,
+      validation,
     });
   }
 
   return (
     <Card>
-      <CardHeader className="flex-row items-center justify-between gap-3">
+      <CardHeader className="flex flex-row items-center justify-between gap-3">
         <div className="min-w-0">
           <CardTitle className="truncate">
             {field.label || `Field ${index + 1}`}
@@ -288,11 +292,9 @@ export function RegistrationFieldCard({
                 value={field.validation.min ?? ""}
                 aria-invalid={Boolean(fieldErrors["validation.min"])}
                 aria-describedby={
-                  fieldErrors["validation.min"]
-                    ? minErrorId
-                    : fieldErrors.validation
-                      ? validationErrorId
-                      : undefined
+                  (fieldErrors["validation.min"] && minErrorId) ||
+                  (fieldErrors.validation && validationErrorId) ||
+                  undefined
                 }
                 onChange={(event) =>
                   updateValidation("min", event.currentTarget.value)
@@ -318,11 +320,9 @@ export function RegistrationFieldCard({
                 value={field.validation.max ?? ""}
                 aria-invalid={Boolean(fieldErrors["validation.max"])}
                 aria-describedby={
-                  fieldErrors["validation.max"]
-                    ? maxErrorId
-                    : fieldErrors.validation
-                      ? validationErrorId
-                      : undefined
+                  (fieldErrors["validation.max"] && maxErrorId) ||
+                  (fieldErrors.validation && validationErrorId) ||
+                  undefined
                 }
                 onChange={(event) =>
                   updateValidation("max", event.currentTarget.value)
@@ -360,11 +360,9 @@ export function RegistrationFieldCard({
                 value={field.validation.minLength ?? ""}
                 aria-invalid={Boolean(fieldErrors["validation.minLength"])}
                 aria-describedby={
-                  fieldErrors["validation.minLength"]
-                    ? minLengthErrorId
-                    : fieldErrors.validation
-                      ? validationErrorId
-                      : undefined
+                  (fieldErrors["validation.minLength"] && minLengthErrorId) ||
+                  (fieldErrors.validation && validationErrorId) ||
+                  undefined
                 }
                 onChange={(event) =>
                   updateValidation("minLength", event.currentTarget.value)
@@ -393,11 +391,9 @@ export function RegistrationFieldCard({
                 value={field.validation.maxLength ?? ""}
                 aria-invalid={Boolean(fieldErrors["validation.maxLength"])}
                 aria-describedby={
-                  fieldErrors["validation.maxLength"]
-                    ? maxLengthErrorId
-                    : fieldErrors.validation
-                      ? validationErrorId
-                      : undefined
+                  (fieldErrors["validation.maxLength"] && maxLengthErrorId) ||
+                  (fieldErrors.validation && validationErrorId) ||
+                  undefined
                 }
                 onChange={(event) =>
                   updateValidation("maxLength", event.currentTarget.value)

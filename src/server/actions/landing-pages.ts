@@ -9,6 +9,7 @@ import { LandingPageModel } from "@/models/landing-page";
 import { getOrganizationAccess } from "@/server/authz";
 import { revalidatePath } from "next/cache";
 
+/** Validates and saves the landing page data. */
 export async function saveLandingPage(eventId: unknown, input: unknown) {
   const access = await getOrganizationAccess();
   if (!access)
@@ -39,20 +40,56 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
   if (!event) return { ok: false as const, error: "Event not found" };
 
   const { heroImageUrl, ...pageData } = parsedPage.data;
-  await LandingPageModel.findOneAndUpdate(
-    { eventId: parsedEventId.data },
-    {
-      $set: {
-        ...pageData,
-        ...(heroImageUrl ? { heroImageUrl } : {}),
-      },
-      ...(!heroImageUrl ? { $unset: { heroImageUrl: 1 } } : {}),
-    },
-    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
+  const venueContent = parsedPage.data.sections
+    .find((section) => section.type === "venue")
+    ?.data.content.trim();
+  const contactSection = parsedPage.data.sections.find(
+    (section) => section.type === "contact",
   );
+  const contactOrganizer = contactSection?.data.organizerName?.trim();
+  const contactEmail = contactSection?.data.email?.trim();
+  const contactPhone = contactSection?.data.phone?.trim();
+
+  const eventSet: Record<string, string> = {};
+  const eventUnset: Record<string, 1> = {};
+  if (venueContent) eventSet.venue = venueContent;
+  else eventUnset.venue = 1;
+  if (contactOrganizer) eventSet.organizerName = contactOrganizer;
+  else if (contactSection) eventUnset.organizerName = 1;
+  if (contactEmail) eventSet.contactEmail = contactEmail;
+  else if (contactSection) eventUnset.contactEmail = 1;
+  if (contactPhone) eventSet.contactPhone = contactPhone;
+  else if (contactSection) eventUnset.contactPhone = 1;
+
+  await Promise.all([
+    LandingPageModel.findOneAndUpdate(
+      { eventId: parsedEventId.data },
+      {
+        $set: {
+          ...pageData,
+          ...(heroImageUrl ? { heroImageUrl } : {}),
+        },
+        ...(!heroImageUrl ? { $unset: { heroImageUrl: 1 } } : {}),
+      },
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
+    ),
+    EventModel.updateOne(
+      { _id: parsedEventId.data, organizationId },
+      {
+        ...(Object.keys(eventSet).length ? { $set: eventSet } : {}),
+        ...(Object.keys(eventUnset).length ? { $unset: eventUnset } : {}),
+      },
+    ),
+  ]);
 
   revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "builder"),
+  );
+  revalidatePath(
+    routes.dashboard.events.section(parsedEventId.data, "review"),
+  );
+  revalidatePath(
+    routes.dashboard.events.section(parsedEventId.data, "overview"),
   );
   revalidatePath(routes.public.event(event.slug));
   return { ok: true as const, data: { id: parsedEventId.data } };

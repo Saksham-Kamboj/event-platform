@@ -29,6 +29,7 @@ type Props = {
   detailsHref: string;
 };
 
+/** Renders the qr ticket dialog component. */
 export function QrTicketDialog({
   registrationCode,
   qrCode,
@@ -41,7 +42,7 @@ export function QrTicketDialog({
   ticketCategory,
   registeredAt,
   detailsHref,
-}: Props) {
+}: Readonly<Props>) {
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -59,7 +60,7 @@ export function QrTicketDialog({
             height={28}
             alt={`QR code for ${registrationCode}`}
             unoptimized
-            className="size-7 rounded-xs object-contain"
+            className="size-7 rounded-md object-contain"
           />
         </Button>
       </DialogTrigger>
@@ -104,7 +105,7 @@ export function QrTicketDialog({
             {eventLocation && (
               <div className="col-span-2">
                 <dt className="text-muted-foreground">Location</dt>
-                <dd className="break-words font-medium">{eventLocation}</dd>
+                <dd className="wrap-break-word font-medium">{eventLocation}</dd>
               </div>
             )}
             <div className="col-span-2">

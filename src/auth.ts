@@ -20,6 +20,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
+      /** Applies the authorization rules for the authorize resource. */
       async authorize(raw, request) {
         const parsed = loginSchema.safeParse(raw);
         if (!parsed.success) return null;
@@ -43,7 +44,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const user = await OrganizationModel.findOne({
           email: parsed.data.email,
         }).select("+passwordHash +sessionVersion");
-        if (!user || !user.isActive) return null;
+        if (!user?.isActive) return null;
         const valid = await bcrypt.compare(
           parsed.data.password,
           user.passwordHash,
@@ -60,6 +61,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
+    /** Copies the authenticated user claims into the JWT used by later requests. */
     jwt({ token, user }) {
       if (user) {
         token.orgId = user.id;
@@ -68,6 +70,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
       return token;
     },
+    /** Exposes the authenticated JWT claims on the application session. */
     async session({ session, token }) {
       if (!session.user) return session;
 

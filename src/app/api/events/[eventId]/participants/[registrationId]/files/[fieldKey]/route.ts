@@ -11,6 +11,7 @@ import { z } from "zod";
 
 const fieldKeySchema = z.string().regex(/^[a-z][a-z0-9_]{0,63}$/i);
 
+/** Builds a safe attachment filename from the stored upload name. */
 function attachmentName(value: string) {
   return (
     value
@@ -20,6 +21,7 @@ function attachmentName(value: string) {
   );
 }
 
+/** Handles the HTTP GET request in [fieldKey]. */
 export async function GET(
   _request: Request,
   {

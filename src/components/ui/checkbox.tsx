@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
 import { CheckIcon } from "lucide-react";
 
+/** Renders the checkbox component. */
 function Checkbox({
   className,
   ...props

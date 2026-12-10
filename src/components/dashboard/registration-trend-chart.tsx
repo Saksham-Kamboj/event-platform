@@ -28,11 +28,14 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
+/** Converts or formats day for its consumer. */
 function formatDay(value: string) {
   return formatDate(`${value}T00:00:00+05:30`);
 }
 
-export function RegistrationTrendChart({ data }: Props) {
+/** Renders the registration trend chart component. */
+export function RegistrationTrendChart({ data }: Readonly<Props>) {
+  /** Returns whether registrations meets the required condition. */
   const hasRegistrations = data.some((item) => item.registrations > 0);
 
   return (

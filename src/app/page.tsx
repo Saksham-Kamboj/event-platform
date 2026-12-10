@@ -12,6 +12,7 @@ import { getRoleHome, isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
 import { getPublishedEvents } from "@/server/queries/public-events";
 
+/** Renders the public home page. */
 export default async function Home() {
   const [session, publishedEvents] = await Promise.all([
     auth(),
@@ -65,7 +66,7 @@ export default async function Home() {
       <section className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-8 sm:px-4 sm:py-8 lg:grid-cols-2 lg:gap-4 lg:py-8">
         <div>
           <Badge variant="secondary" className="gap-2 px-3 py-1.5">
-            <span aria-hidden="true" className="size-2 rounded-md bg-primary" />
+            <span aria-hidden="true" className="size-2 rounded-md bg-primary" />{" "}
             THE EVENT PLATFORM FOR TEAMS
           </Badge>
           <h1 className="mt-4 text-4xl leading-tight font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
