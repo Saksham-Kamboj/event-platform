@@ -113,7 +113,7 @@ export function RegistrationForm({
                     </span>
                   )}
                 </span>
-                <span className="ml-auto pl-3 text-xs text-muted-foreground">
+                <span className="ml-auto shrink-0 pl-3 text-xs whitespace-nowrap text-muted-foreground">
                   {ticket.remaining} left
                 </span>
               </DropdownMenuPickerItem>
