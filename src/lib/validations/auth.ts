@@ -27,19 +27,19 @@ const organizationLogoSchema = z.preprocess(
 
 export const registerSchema = z.object({
   organizationName: z.string().trim().min(2).max(100),
-  email: z.string().trim().pipe(z.email()).toLowerCase(),
+  email: z.string().trim().toLowerCase().pipe(z.email()),
   phone: z.string().trim().min(7).max(20),
   password: z.string().min(8).max(72),
   description: z.string().trim().max(500).optional(),
   logoFile: organizationLogoSchema,
 });
 export const loginSchema = z.object({
-  email: z.string().trim().pipe(z.email()).toLowerCase(),
+  email: z.string().trim().toLowerCase().pipe(z.email()),
   password: z.string().min(1),
 });
 
 export const passwordResetRequestSchema = z.object({
-  email: z.string().trim().pipe(z.email()).toLowerCase(),
+  email: z.string().trim().toLowerCase().pipe(z.email()),
 });
 
 export const passwordResetSchema = z

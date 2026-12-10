@@ -568,30 +568,30 @@ export function TicketCategoryEditor({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     {category.isActive && category.soldCount === 0 && (
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="sm"
-                          disabled={pending !== null}
-                          onClick={() =>
-                            setConfirmAction({ type: "delete", category })
-                          }
-                        >
-                          Delete category
-                        </Button>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        disabled={pending !== null}
+                        onClick={() =>
+                          setConfirmAction({ type: "delete", category })
+                        }
+                      >
+                        Delete category
+                      </Button>
                     )}
                     {category.isActive && category.soldCount > 0 && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={pending !== null}
-                          onClick={() =>
-                            setConfirmAction({ type: "archive", category })
-                          }
-                        >
-                          Archive category
-                        </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={pending !== null}
+                        onClick={() =>
+                          setConfirmAction({ type: "archive", category })
+                        }
+                      >
+                        Archive category
+                      </Button>
                     )}
                     {!category.isActive && (
                       <Button

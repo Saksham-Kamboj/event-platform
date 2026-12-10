@@ -471,6 +471,7 @@ function DropdownMenuPickerItem({
   disabled,
 }: Readonly<{
   value: string;
+  label?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   disabled?: boolean;

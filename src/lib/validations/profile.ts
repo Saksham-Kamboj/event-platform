@@ -30,8 +30,8 @@ export const profileSchema = z
     email: z
       .string()
       .trim()
-      .pipe(z.email({ error: "Enter a valid email" }))
-      .toLowerCase(),
+      .toLowerCase()
+      .pipe(z.email({ error: "Enter a valid email" })),
     phone: z.string().trim().min(7, "Enter a valid phone number").max(20),
     description: z.string().trim().max(500).optional(),
     logoFile: logoFileSchema,

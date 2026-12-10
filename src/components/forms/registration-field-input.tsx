@@ -127,6 +127,14 @@ function CheckboxFieldInput({
   );
 }
 
+type CommonFieldControlProps = {
+  id: string;
+  name: string;
+  required: boolean;
+  "aria-invalid": boolean;
+  "aria-describedby"?: string;
+};
+
 /** Renders textarea, select, and scalar input controls for a field. */
 function StandardFieldControl({
   field,
@@ -139,7 +147,7 @@ function StandardFieldControl({
   inputId: string;
   error?: string;
   errorId: string;
-  commonProps: React.ComponentProps<typeof Input>;
+  commonProps: CommonFieldControlProps;
 }>) {
   if (field.type === "textarea") {
     return (

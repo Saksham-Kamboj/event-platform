@@ -28,32 +28,41 @@ type ParticipantEvent = ParticipantsPageData["event"];
 
 /** Creates a row renderer that supplies event details to each QR ticket. */
 function createParticipantQrRenderer(eventId: string, event: ParticipantEvent) {
-  return (participant: ParticipantRow) => (
-    <QrTicketDialog
-      registrationCode={participant.registrationCode}
-      qrCode={participant.qrCode}
-      attendeeName={participant.name}
-      attendeeEmail={participant.email}
-      attendeePhone={participant.phone}
-      eventName={event.name}
-      eventSchedule={`${formatDate(event.date)} \u00b7 ${formatTime(event.startTime)}`}
-      eventLocation={event.location}
-      ticketCategory={participant.ticketCategory}
-      registeredAt={formatDateTime(participant.createdAt)}
-      detailsHref={routes.dashboard.events.participant(eventId, participant.id)}
-    />
-  );
+  return function renderParticipantQr(participant: ParticipantRow) {
+    return (
+      <QrTicketDialog
+        registrationCode={participant.registrationCode}
+        qrCode={participant.qrCode}
+        attendeeName={participant.name}
+        attendeeEmail={participant.email}
+        attendeePhone={participant.phone}
+        eventName={event.name}
+        eventSchedule={`${formatDate(event.date)} \u00b7 ${formatTime(event.startTime)}`}
+        eventLocation={event.location}
+        ticketCategory={participant.ticketCategory}
+        registeredAt={formatDateTime(participant.createdAt)}
+        detailsHref={routes.dashboard.events.participant(
+          eventId,
+          participant.id,
+        )}
+      />
+    );
+  };
 }
 
 /** Creates a row-action renderer that links to the selected participant. */
 function createParticipantActionRenderer(eventId: string) {
-  return (participant: ParticipantRow) => (
-    <DropdownMenuItem asChild>
-      <Link href={routes.dashboard.events.participant(eventId, participant.id)}>
-        View details
-      </Link>
-    </DropdownMenuItem>
-  );
+  return function renderParticipantAction(participant: ParticipantRow) {
+    return (
+      <DropdownMenuItem asChild>
+        <Link
+          href={routes.dashboard.events.participant(eventId, participant.id)}
+        >
+          View details
+        </Link>
+      </DropdownMenuItem>
+    );
+  };
 }
 
 /** Builds a participant-list URL while preserving the active filters. */
