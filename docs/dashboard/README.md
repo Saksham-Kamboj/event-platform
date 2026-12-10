@@ -19,14 +19,14 @@ The organization dashboard requires an active `ORG` session. An `ADMIN` is route
 
 ## Entry points and dependencies
 
-| Entry | Responsibility |
-| --- | --- |
-| `/dashboard`, `src/app/(dashboard)/dashboard/page.tsx` | Organization dashboard page |
-| `src/app/(dashboard)/dashboard/layout.tsx` | Authenticated dashboard layout |
-| `src/components/dashboard/dashboard-event-list.tsx`, `recent-registrations-card.tsx` | Event and registration summaries |
-| `src/server/queries/dashboard.ts` | Organization-scoped dashboard read model |
-| `src/server/authz.ts`, `src/server/authorization-scope.ts`, `src/lib/rbac.ts` | Session identity and role checks |
-| `src/lib/routes.ts` | Dashboard navigation paths |
+| Entry                                                                                | Responsibility                           |
+| ------------------------------------------------------------------------------------ | ---------------------------------------- |
+| `/dashboard`, `src/app/(dashboard)/dashboard/page.tsx`                               | Organization dashboard page              |
+| `src/app/(dashboard)/dashboard/layout.tsx`                                           | Authenticated dashboard layout           |
+| `src/components/dashboard/dashboard-event-list.tsx`, `recent-registrations-card.tsx` | Event and registration summaries         |
+| `src/server/queries/dashboard.ts`                                                    | Organization-scoped dashboard read model |
+| `src/server/authz.ts`, `src/server/authorization-scope.ts`, `src/lib/rbac.ts`        | Session identity and role checks         |
+| `src/lib/routes.ts`                                                                  | Dashboard navigation paths               |
 
 ## Execution sequence
 
@@ -59,14 +59,14 @@ The create shortcut links into the event-authoring flow. Existing event links op
 
 ## Important files
 
-| File | Responsibility |
-| --- | --- |
-| `src/app/(dashboard)/dashboard/page.tsx` | Dashboard route |
-| `src/server/queries/dashboard.ts` | Dashboard data access |
-| `src/app/(dashboard)/dashboard/layout.tsx` | Role-aware workspace layout |
-| `src/components/dashboard/dashboard-event-list.tsx` | Event list presentation |
+| File                                                     | Responsibility               |
+| -------------------------------------------------------- | ---------------------------- |
+| `src/app/(dashboard)/dashboard/page.tsx`                 | Dashboard route              |
+| `src/server/queries/dashboard.ts`                        | Dashboard data access        |
+| `src/app/(dashboard)/dashboard/layout.tsx`               | Role-aware workspace layout  |
+| `src/components/dashboard/dashboard-event-list.tsx`      | Event list presentation      |
 | `src/components/dashboard/recent-registrations-card.tsx` | Recent activity presentation |
-| `src/lib/routes.ts`, `src/lib/rbac.ts` | Navigation and role routing |
+| `src/lib/routes.ts`, `src/lib/rbac.ts`                   | Navigation and role routing  |
 
 ## Screenshots
 

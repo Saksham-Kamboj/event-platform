@@ -13,7 +13,7 @@ The current code structure and important application flows must be documented in
 
 ## Plan 01 — Pre-Publish Review
 
-**Status:** Pending
+**Status:** In progress
 
 ### Goal
 
@@ -459,4 +459,3 @@ Replace the same generic loading design used across pages with loading states th
 - Shared skeleton primitives remain visually consistent with the app's design system.
 - Route transitions do not unnecessarily replace stable shared navigation or layout.
 - Loading states work on narrow and wide screens, announce loading accessibly, and do not require motion to understand.
-

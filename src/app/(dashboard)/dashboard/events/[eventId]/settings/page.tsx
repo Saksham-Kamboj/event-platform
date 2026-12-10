@@ -15,6 +15,7 @@ import { getServerEnv } from "@/lib/env";
 import { routes } from "@/lib/routes";
 import { getOwnedEvent } from "@/server/queries/events";
 import { getOwnedEventPublishReadiness } from "@/server/services/event-publish-readiness";
+import { isEventReviewCurrent } from "@/server/services/event-review";
 
 /** Returns the status variant value or record to its caller. */
 function getStatusVariant(status: string) {
@@ -80,7 +81,8 @@ export default async function SettingsPage({
           event.organizationId.toString(),
         )
       : null;
-  const canPublish = readiness?.ready ?? true;
+  const reviewIsCurrent = isEventReviewCurrent(readiness?.event ?? event);
+  const canPublish = (readiness?.ready ?? true) && reviewIsCurrent;
 
   return (
     <EventSetupFlow eventId={eventId} currentStep="publish">
@@ -124,7 +126,9 @@ export default async function SettingsPage({
           {readiness && !readiness.ready && (
             <Alert variant="destructive">
               <AlertCircle aria-hidden="true" />
-              <AlertTitle>Complete required fields before publishing</AlertTitle>
+              <AlertTitle>
+                Complete required fields before publishing
+              </AlertTitle>
               <AlertDescription className="mt-2 space-y-2">
                 <ul className="space-y-2">
                   {readiness.missing.map((item) => (
@@ -151,6 +155,27 @@ export default async function SettingsPage({
                     </li>
                   ))}
                 </ul>
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {readiness?.ready && !reviewIsCurrent && (
+            <Alert>
+              <AlertCircle aria-hidden="true" />
+              <AlertTitle>
+                Review the current setup before publishing
+              </AlertTitle>
+              <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+                <span>
+                  Publishing is available after the review is complete.
+                </span>
+                <Button asChild size="sm" variant="outline">
+                  <Link
+                    href={routes.dashboard.events.section(eventId, "review")}
+                  >
+                    Go to review
+                  </Link>
+                </Button>
               </AlertDescription>
             </Alert>
           )}

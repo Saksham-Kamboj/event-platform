@@ -37,22 +37,23 @@ The supplied [Event Management Hiring Assignment](Event_Management_Hiring_Assign
 - Organization signup, credential login, logout, profile editing, and password reset.
 - Organization-scoped dashboard and event workspace.
 - Multi-step event authoring, event media, free ticket categories, configurable forms, and a landing-page builder.
+- Explicit pre-publish review tied to the current saved setup revision; later setup saves require another review before publishing.
 - Public event pages, registration windows and capacity checks, attendee confirmation, QR pass, and optional email.
 - Participant search/filtering, detail view, private attachment downloads, and CSV export.
 - Platform administrator dashboard, organization activation controls, event takedown, and restricted deletion.
 
 ## Technology stack
 
-| Area | Implementation |
-| --- | --- |
-| Web framework | Next.js 16 App Router, React 19, TypeScript |
-| Server operations | Next.js Server Actions and Route Handlers |
-| Database | MongoDB with Mongoose |
-| Authentication | Auth.js v5 Credentials, JWT sessions, bcryptjs password hashes |
-| Validation | Zod schemas on server-side action and route boundaries |
-| UI | Tailwind CSS v4, shadcn/ui, Radix UI, Lucide React |
-| Integrations | Cloudinary uploads, SMTP via Nodemailer, QRCode, Recharts |
-| Tests | Node test runner and TypeScript via `tsx` |
+| Area              | Implementation                                                 |
+| ----------------- | -------------------------------------------------------------- |
+| Web framework     | Next.js 16 App Router, React 19, TypeScript                    |
+| Server operations | Next.js Server Actions and Route Handlers                      |
+| Database          | MongoDB with Mongoose                                          |
+| Authentication    | Auth.js v5 Credentials, JWT sessions, bcryptjs password hashes |
+| Validation        | Zod schemas on server-side action and route boundaries         |
+| UI                | Tailwind CSS v4, shadcn/ui, Radix UI, Lucide React             |
+| Integrations      | Cloudinary uploads, SMTP via Nodemailer, QRCode, Recharts      |
+| Tests             | Node test runner and TypeScript via `tsx`                      |
 
 MongoDB stores the event’s related records in separate collections; flexible participant answers and landing-section content use mixed document fields. The code does not use a separate REST backend: pages, server actions, route handlers, services, and models are within the Next.js application.
 
@@ -68,15 +69,15 @@ erDiagram
     TICKET_CATEGORY ||--o{ REGISTRATION : selected_for
 ```
 
-| Collection | Model | Main relationship or purpose |
-| --- | --- | --- |
-| `organizations` | `OrganizationModel` | Organization/admin accounts, role, active state and password-reset metadata |
-| `events` | `EventModel` | Organization-owned event details, status and capacity counters |
-| `landingpages` | `LandingPageModel` | One page per event, template/theme and ordered section documents |
-| `formfields` | `FormFieldModel` | Ordered registration field definitions per event |
-| `ticketcategories` | `TicketCategoryModel` | Free ticket choices and quantity/sold counters per event |
-| `registrations` | `RegistrationModel` | Participant identity, ticket reference, answers and form snapshots |
-| `ratelimitbuckets` | `RateLimitBucketModel` | Hashed fixed-window rate-limit keys with TTL expiry |
+| Collection         | Model                  | Main relationship or purpose                                                                           |
+| ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------ |
+| `organizations`    | `OrganizationModel`    | Organization/admin accounts, role, active state and password-reset metadata                            |
+| `events`           | `EventModel`           | Organization-owned event details, status/capacity counters, setup revision, and reviewer/time metadata |
+| `landingpages`     | `LandingPageModel`     | One page per event, template/theme and ordered section documents                                       |
+| `formfields`       | `FormFieldModel`       | Ordered registration field definitions per event                                                       |
+| `ticketcategories` | `TicketCategoryModel`  | Free ticket choices and quantity/sold counters per event                                               |
+| `registrations`    | `RegistrationModel`    | Participant identity, ticket reference, answers and form snapshots                                     |
+| `ratelimitbuckets` | `RateLimitBucketModel` | Hashed fixed-window rate-limit keys with TTL expiry                                                    |
 
 ## System architecture
 
@@ -111,15 +112,18 @@ flowchart TD
     E --> F[Build and preview landing page]
     F --> G{Publish readiness passes?}
     G -->|No| F
-    G -->|Yes| H[Publish public event URL]
-    H --> I[Visitor selects ticket and submits form]
-    I --> J{Validation, availability and capacity pass?}
-    J -->|No| I
-    J -->|Yes| K[Save registration and reserve capacity]
-    K --> L[Success pass, QR code and optional email]
-    K --> M[Organizer views participant and exports CSV]
-    N[Administrator] --> O[Manage organization access and events]
-    O -->|Takedown| H
+    G -->|Yes| H[Organizer marks the current setup review complete]
+    H --> I{Setup revision still current?}
+    I -->|No| F
+    I -->|Yes| J[Publish public event URL]
+    J --> K[Visitor selects ticket and submits form]
+    K --> L{Validation, availability and capacity pass?}
+    L -->|No| K
+    L -->|Yes| M[Save registration and reserve capacity]
+    M --> N[Success pass, QR code and optional email]
+    M --> O[Organizer views participant and exports CSV]
+    P[Administrator] --> Q[Manage organization access and events]
+    Q -->|Takedown| J
 ```
 
 ## Project structure
@@ -162,14 +166,14 @@ pnpm seed
 
 Names below are read from `.env.example` and `src/lib/env.ts`; values are intentionally omitted.
 
-| Variable names | Purpose |
-| --- | --- |
-| `MONGODB_URI` | MongoDB connection; required |
-| `AUTH_SECRET`, `AUTH_URL`, `NODE_ENV` | Auth.js and environment configuration |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Optional image and registration-file storage |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | Optional email delivery |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD` | Administrator seed and optional login-prefill configuration |
-| `DEMO_ORG_NAME`, `DEMO_ORG_EMAIL`, `DEMO_ORG_PHONE`, `DEMO_ORG_PASSWORD` | Development organization seed and optional login-prefill configuration |
+| Variable names                                                                      | Purpose                                                                |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `MONGODB_URI`                                                                       | MongoDB connection; required                                           |
+| `AUTH_SECRET`, `AUTH_URL`, `NODE_ENV`                                               | Auth.js and environment configuration                                  |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`              | Optional image and registration-file storage                           |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | Optional email delivery                                                |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD`                        | Administrator seed and optional login-prefill configuration            |
+| `DEMO_ORG_NAME`, `DEMO_ORG_EMAIL`, `DEMO_ORG_PHONE`, `DEMO_ORG_PASSWORD`            | Development organization seed and optional login-prefill configuration |
 
 ## Run the application
 
@@ -183,31 +187,31 @@ Open `http://localhost:3000`. Other available scripts are `pnpm build`, `pnpm st
 
 Each document covers one connected user workflow and traces the actual UI, server entry points, persistence, validations, and edge cases.
 
-| Workflow | Documentation |
-| --- | --- |
-| Signup, login, password reset, authorization and profile | [Authentication and account](docs/authentication/README.md) |
-| Organization-scoped dashboard and event summaries | [Organization dashboard](docs/dashboard/README.md) |
-| Dashboard, event creation, details, media, tickets, form and landing-page builder | [Event authoring](docs/event-authoring/README.md) |
-| Readiness, publishing, closing, cancellation and deletion | [Publishing and event lifecycle](docs/publishing/README.md) |
-| Public event, dynamic registration, capacity reservation and confirmation | [Public registration](docs/registration/README.md) |
-| Event statistics, participant search, details, files and CSV export | [Participant management](docs/participants/README.md) |
-| Admin totals, organization status, takedown and restricted deletion | [Platform administration](docs/administration/README.md) |
+| Workflow                                                                          | Documentation                                               |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Signup, login, password reset, authorization and profile                          | [Authentication and account](docs/authentication/README.md) |
+| Organization-scoped dashboard and event summaries                                 | [Organization dashboard](docs/dashboard/README.md)          |
+| Dashboard, event creation, details, media, tickets, form and landing-page builder | [Event authoring](docs/event-authoring/README.md)           |
+| Readiness, publishing, closing, cancellation and deletion                         | [Publishing and event lifecycle](docs/publishing/README.md) |
+| Public event, dynamic registration, capacity reservation and confirmation         | [Public registration](docs/registration/README.md)          |
+| Event statistics, participant search, details, files and CSV export               | [Participant management](docs/participants/README.md)       |
+| Admin totals, organization status, takedown and restricted deletion               | [Platform administration](docs/administration/README.md)    |
 
 ## Assignment coverage
 
-| Assignment area | Verified implementation |
-| --- | --- |
-| Organization registration and authentication | Implemented: registration, login/logout, hashed passwords, role checks and organization-scoped server access. |
-| Organization dashboard | Implemented: totals, active/upcoming/past event views and recent registrations; event overview includes registration trend chart. |
-| Event creation | Implemented: details, IST date/time input, location/mode, organizer contacts, banner/logo, gallery and promo video URL. |
-| Landing-page builder | Implemented: classic/editorial templates, theme, preview, seven section types, visibility and drag-and-drop ordering. |
-| Dynamic registration forms | Implemented: ten field types including file, options, required state, length/number rules, server validation and public rendering. |
-| Ticket categories and capacity | Implemented: free categories, quantities, active/archive lifecycle, event maximum, registration window, remaining capacity and automatic availability checks. |
-| Publishing and public link | Implemented: generated unique slug, publish/unpublish, close, public event route and readiness validation. |
-| Participant registration | Implemented: identity/custom answers, chosen category, unique registration code, success page, QR pass, optional email. |
-| Event management workspace | Implemented: stats, category breakdown, trend chart, participant filters/details, CSV and authorized file downloads. |
-| Admin panel (bonus) | Implemented: aggregate dashboard, organization activation, event takedown and deletion restricted to cancelled events without registrations. |
-| UI/UX | Responsive Next.js UI, loading/error/empty states and client/server validation are present in the inspected routes and components. |
+| Assignment area                              | Verified implementation                                                                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organization registration and authentication | Implemented: registration, login/logout, hashed passwords, role checks and organization-scoped server access.                                                 |
+| Organization dashboard                       | Implemented: totals, active/upcoming/past event views and recent registrations; event overview includes registration trend chart.                             |
+| Event creation                               | Implemented: details, IST date/time input, location/mode, organizer contacts, banner/logo, gallery and promo video URL.                                       |
+| Landing-page builder                         | Implemented: classic/editorial templates, theme, preview, seven section types, visibility and drag-and-drop ordering.                                         |
+| Dynamic registration forms                   | Implemented: ten field types including file, options, required state, length/number rules, server validation and public rendering.                            |
+| Ticket categories and capacity               | Implemented: free categories, quantities, active/archive lifecycle, event maximum, registration window, remaining capacity and automatic availability checks. |
+| Publishing and public link                   | Implemented: generated unique slug, publish/unpublish, close, public event route and readiness validation.                                                    |
+| Participant registration                     | Implemented: identity/custom answers, chosen category, unique registration code, success page, QR pass, optional email.                                       |
+| Event management workspace                   | Implemented: stats, category breakdown, trend chart, participant filters/details, CSV and authorized file downloads.                                          |
+| Admin panel (bonus)                          | Implemented: aggregate dashboard, organization activation, event takedown and deletion restricted to cancelled events without registrations.                  |
+| UI/UX                                        | Responsive Next.js UI, loading/error/empty states and client/server validation are present in the inspected routes and components.                            |
 
 ## Additional implementations
 

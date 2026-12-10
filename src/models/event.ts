@@ -33,6 +33,11 @@ const eventSchema = new Schema(
     registrationCount: { type: Number, default: 0 },
     registrationStart: Date,
     registrationEnd: Date,
+    setupRevision: { type: Number, default: 0 },
+    setupChangesPending: { type: Number, default: 0 },
+    reviewedSetupRevision: Number,
+    reviewedBy: { type: Schema.Types.ObjectId, ref: "Organization" },
+    reviewedAt: Date,
   },
   { timestamps: true },
 );

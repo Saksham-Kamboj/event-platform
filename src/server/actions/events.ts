@@ -13,6 +13,7 @@ import { getOrganizationAccess } from "@/server/authz";
 import { notifyEventCancellation } from "@/server/services/event-cancellation";
 import { createEventWithDefaults } from "@/server/services/event-creation";
 import { getOwnedEventPublishReadiness } from "@/server/services/event-publish-readiness";
+import { isEventReviewCurrent } from "@/server/services/event-review";
 import { revalidatePath } from "next/cache";
 
 /** Converts a local event date-time into its persisted India Standard Time instant. */
@@ -197,7 +198,13 @@ export async function updateEvent(eventId: unknown, input: unknown) {
     },
     {
       $set,
-      $unset,
+      $unset: {
+        ...$unset,
+        reviewedSetupRevision: 1,
+        reviewedBy: 1,
+        reviewedAt: 1,
+      },
+      $inc: { setupRevision: 1 },
       ...(maxRegistrations !== undefined
         ? { $max: { registrationCount } }
         : {}),
@@ -241,6 +248,7 @@ export async function updateEvent(eventId: unknown, input: unknown) {
     routes.dashboard.events.section(parsedEventId.data, "details"),
   );
   revalidatePath(routes.dashboard.events.section(parsedEventId.data, "media"));
+  revalidatePath(routes.dashboard.events.section(parsedEventId.data, "review"));
   revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "settings"),
   );
@@ -254,6 +262,87 @@ function revalidateEventStatus(eventId: string, slug: string) {
   revalidatePath(routes.dashboard.events.section(eventId, "overview"));
   revalidatePath(routes.dashboard.events.section(eventId, "settings"));
   revalidatePath(routes.public.event(slug));
+}
+
+/** Records that the organization reviewed the current, publish-ready setup. */
+export async function markEventReviewComplete(input: unknown) {
+  const access = await getOrganizationAccess();
+  if (!access)
+    return { ok: false as const, error: "Organization access is required" };
+
+  const parsedEventId = eventIdSchema.safeParse(input);
+  if (!parsedEventId.success) {
+    return { ok: false as const, error: "Invalid event" };
+  }
+
+  await connectDB();
+  const readiness = await getOwnedEventPublishReadiness(
+    parsedEventId.data,
+    access.organizationId,
+  );
+  if (!readiness) {
+    return { ok: false as const, error: "Event not found" };
+  }
+  if (readiness.event.status === "CANCELLED") {
+    return {
+      ok: false as const,
+      error: "A cancelled event cannot be marked as reviewed",
+    };
+  }
+  if (!readiness.ready) {
+    return {
+      ok: false as const,
+      error:
+        readiness.missing[0]?.message ??
+        "Complete the required event setup before marking it reviewed",
+    };
+  }
+
+  const setupRevision = readiness.event.setupRevision ?? 0;
+  const revisionFilter =
+    setupRevision === 0 && readiness.event.setupRevision === undefined
+      ? {
+          $or: [{ setupRevision: 0 }, { setupRevision: { $exists: false } }],
+        }
+      : { setupRevision };
+  const noPendingSetupChanges = {
+    $or: [
+      { setupChangesPending: 0 },
+      { setupChangesPending: { $exists: false } },
+    ],
+  };
+  const event = await EventModel.findOneAndUpdate(
+    {
+      _id: parsedEventId.data,
+      organizationId: access.organizationId,
+      status: { $ne: "CANCELLED" },
+      $and: [revisionFilter, noPendingSetupChanges],
+    },
+    {
+      $set: {
+        setupRevision,
+        reviewedSetupRevision: setupRevision,
+        reviewedBy: access.organizationId,
+        reviewedAt: new Date(),
+      },
+    },
+    { returnDocument: "after" },
+  )
+    .select("slug")
+    .lean();
+
+  if (!event) {
+    return {
+      ok: false as const,
+      error: "Event setup changed during review. Reload and review it again.",
+    };
+  }
+
+  revalidatePath(routes.dashboard.events.section(parsedEventId.data, "review"));
+  revalidatePath(
+    routes.dashboard.events.section(parsedEventId.data, "settings"),
+  );
+  return { ok: true as const };
 }
 
 /** Publishes an owned draft or closed event and refreshes its related routes. */
@@ -285,12 +374,26 @@ export async function publishEvent(input: unknown) {
         "Complete all required fields before publishing.",
     };
   }
+  if (!isEventReviewCurrent(readiness.event)) {
+    return {
+      ok: false as const,
+      error: "Review the current event setup before publishing.",
+    };
+  }
+
+  const setupRevision = readiness.event.setupRevision ?? 0;
 
   const event = await EventModel.findOneAndUpdate(
     {
       _id: parsedEventId.data,
       organizationId: orgId,
       status: { $in: ["DRAFT", "CLOSED"] },
+      setupRevision,
+      reviewedSetupRevision: setupRevision,
+      $or: [
+        { setupChangesPending: 0 },
+        { setupChangesPending: { $exists: false } },
+      ],
     },
     { status: "PUBLISHED" },
     { returnDocument: "after" },

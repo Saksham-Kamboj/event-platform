@@ -1,13 +1,7 @@
 import type { EventSection } from "@/lib/routes";
 
 export type EventSetupStep =
-  | "details"
-  | "media"
-  | "tickets"
-  | "form"
-  | "landing"
-  | "review"
-  | "publish";
+  "details" | "media" | "tickets" | "form" | "landing" | "review" | "publish";
 
 type WorkspaceItem = {
   section: EventSection;

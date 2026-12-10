@@ -227,9 +227,9 @@ export function evaluateEventPublishReadiness({
   );
   const hasContactInfo = Boolean(
     contactSection?.data?.email?.trim() ||
-      contactSection?.data?.phone?.trim() ||
-      event.contactEmail?.trim() ||
-      event.contactPhone?.trim(),
+    contactSection?.data?.phone?.trim() ||
+    event.contactEmail?.trim() ||
+    event.contactPhone?.trim(),
   );
   if (!hasOrganizerName) {
     add(
@@ -267,7 +267,10 @@ export async function getOwnedEventPublishReadiness(
   eventId: string,
   organizationId: string,
 ) {
-  const event = await EventModel.findOne({ _id: eventId, organizationId }).lean();
+  const event = await EventModel.findOne({
+    _id: eventId,
+    organizationId,
+  }).lean();
   if (!event) return null;
 
   const [tickets, fields, landingPage] = await Promise.all([

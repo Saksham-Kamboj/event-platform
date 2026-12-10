@@ -20,16 +20,16 @@ Administrator credentials are provisioned by the seed script, not through organi
 
 ## Entry points and dependencies
 
-| Entry | Responsibility |
-| --- | --- |
-| `/dashboard/admin`, `src/app/(dashboard)/dashboard/admin/page.tsx` | Aggregate overview |
-| `/dashboard/admin/organizations` | Organization list and status controls |
-| `/dashboard/admin/events` | Cross-platform event list and takedown/delete controls |
-| `src/app/(dashboard)/dashboard/admin/layout.tsx`, `src/proxy.ts` | Admin role gate |
-| `src/server/queries/admin.ts` | Platform totals and paginated reads |
-| `src/server/actions/admin.ts` | `setOrganizationStatus`, `takeDownEvent`, `deleteCancelledEvent` |
-| `src/server/authz.ts`, `src/lib/rbac.ts` | Server role authorization |
-| `src/server/services/event-cancellation.ts` | Optional attendee notices |
+| Entry                                                              | Responsibility                                                   |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `/dashboard/admin`, `src/app/(dashboard)/dashboard/admin/page.tsx` | Aggregate overview                                               |
+| `/dashboard/admin/organizations`                                   | Organization list and status controls                            |
+| `/dashboard/admin/events`                                          | Cross-platform event list and takedown/delete controls           |
+| `src/app/(dashboard)/dashboard/admin/layout.tsx`, `src/proxy.ts`   | Admin role gate                                                  |
+| `src/server/queries/admin.ts`                                      | Platform totals and paginated reads                              |
+| `src/server/actions/admin.ts`                                      | `setOrganizationStatus`, `takeDownEvent`, `deleteCancelledEvent` |
+| `src/server/authz.ts`, `src/lib/rbac.ts`                           | Server role authorization                                        |
+| `src/server/services/event-cancellation.ts`                        | Optional attendee notices                                        |
 
 ## Execution sequence
 
@@ -75,15 +75,15 @@ Admin pages read via `src/server/queries/admin.ts`. Mutations are Server Actions
 
 ## Important files
 
-| File | Responsibility |
-| --- | --- |
-| `src/app/(dashboard)/dashboard/admin/page.tsx` | Admin dashboard |
-| `src/app/(dashboard)/dashboard/admin/organizations/page.tsx` | Organization management |
-| `src/app/(dashboard)/dashboard/admin/events/page.tsx` | Event management |
-| `src/server/queries/admin.ts` | Admin data reads |
-| `src/server/actions/admin.ts` | Admin mutations |
-| `src/server/authz.ts`, `src/lib/rbac.ts`, `src/proxy.ts` | Authorization and routing |
-| `src/server/services/event-cancellation.ts` | Optional cancellation mail |
+| File                                                         | Responsibility             |
+| ------------------------------------------------------------ | -------------------------- |
+| `src/app/(dashboard)/dashboard/admin/page.tsx`               | Admin dashboard            |
+| `src/app/(dashboard)/dashboard/admin/organizations/page.tsx` | Organization management    |
+| `src/app/(dashboard)/dashboard/admin/events/page.tsx`        | Event management           |
+| `src/server/queries/admin.ts`                                | Admin data reads           |
+| `src/server/actions/admin.ts`                                | Admin mutations            |
+| `src/server/authz.ts`, `src/lib/rbac.ts`, `src/proxy.ts`     | Authorization and routing  |
+| `src/server/services/event-cancellation.ts`                  | Optional cancellation mail |
 
 ## Screenshots
 

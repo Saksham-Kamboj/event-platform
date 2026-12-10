@@ -7,7 +7,10 @@ import { toast } from "sonner";
 import { createEvent, updateEvent } from "@/server/actions/events";
 import { EventBasicFields } from "@/components/forms/event-basic-fields";
 import { EventMediaFields } from "@/components/forms/event-media-fields";
-import { EventSetupFlow, EventSetupFooter } from "@/components/forms/event-setup-flow";
+import {
+  EventSetupFlow,
+  EventSetupFooter,
+} from "@/components/forms/event-setup-flow";
 import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
 import {
   emptyEventFormValues,
@@ -131,7 +134,11 @@ export function EventForm({
       <div hidden={step !== "details"} className="space-y-4">
         <EventBasicFields values={values} errors={errors} />
         <input type="hidden" name="venue" value={values.venue} />
-        <input type="hidden" name="organizerName" value={values.organizerName} />
+        <input
+          type="hidden"
+          name="organizerName"
+          value={values.organizerName}
+        />
         <input type="hidden" name="contactEmail" value={values.contactEmail} />
         <input type="hidden" name="contactPhone" value={values.contactPhone} />
       </div>

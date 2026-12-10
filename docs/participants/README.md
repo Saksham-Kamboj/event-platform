@@ -19,16 +19,16 @@ It supports event operations after publication and provides event owners with at
 
 ## Entry points and dependencies
 
-| Entry | Responsibility |
-| --- | --- |
-| `/dashboard/events/[eventId]/overview` | Event metrics and chart |
-| `/dashboard/events/[eventId]/participants` | Search, filters, paging, QR dialog and export action |
-| `/dashboard/events/[eventId]/participants/[registrationId]` | Registration detail and answers |
-| `src/server/queries/event-management.ts` | Stats, participant list and detail query functions |
-| `src/server/queries/events.ts` | `getOwnedEvent` scope check |
-| `src/components/dashboard/participant-filters.tsx`, `qr-ticket-dialog.tsx`, `export-participants-button.tsx` | Workspace controls |
-| `/api/events/[eventId]/participants/export` | CSV Route Handler (`GET`) |
-| `/api/events/[eventId]/participants/[registrationId]/files/[fieldKey]` | Private file Route Handler (`GET`) |
+| Entry                                                                                                        | Responsibility                                       |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| `/dashboard/events/[eventId]/overview`                                                                       | Event metrics and chart                              |
+| `/dashboard/events/[eventId]/participants`                                                                   | Search, filters, paging, QR dialog and export action |
+| `/dashboard/events/[eventId]/participants/[registrationId]`                                                  | Registration detail and answers                      |
+| `src/server/queries/event-management.ts`                                                                     | Stats, participant list and detail query functions   |
+| `src/server/queries/events.ts`                                                                               | `getOwnedEvent` scope check                          |
+| `src/components/dashboard/participant-filters.tsx`, `qr-ticket-dialog.tsx`, `export-participants-button.tsx` | Workspace controls                                   |
+| `/api/events/[eventId]/participants/export`                                                                  | CSV Route Handler (`GET`)                            |
+| `/api/events/[eventId]/participants/[registrationId]/files/[fieldKey]`                                       | Private file Route Handler (`GET`)                   |
 
 ## Execution sequence
 
@@ -57,10 +57,10 @@ The participant page parses query parameters `q`, `ticket`, `from`, `to`, and `p
 
 The overview loads the event and aggregates registration counts by ticket and by day for the most recent 30 days. The event’s stored registration count is compared with actual registration documents when determining totals; sold count similarly accounts for persisted registrations.
 
-| Route | Request and authorization | Successful response | Errors |
-| --- | --- | --- | --- |
-| `GET /api/events/{eventId}/participants/export` | Auth.js session must contain an organization ID and role `ORG`; `eventId` must be a 24-character hex Mongo ID; event must belong to that organization | `text/csv; charset=utf-8`, attachment named `{slug}-participants.csv`, no-store | 401 unauthenticated, 403 wrong role, 400 invalid ID, 404 unowned/missing event |
-| `GET /api/events/{eventId}/participants/{registrationId}/files/{fieldKey}` | Session role `ORG` or `ADMIN`; all identifiers/field key validated; organization event scoped to owner; registration must belong to event; answer must be a valid file reference | Private no-store attachment stream from authenticated Cloudinary delivery | 401, 403, 400, 404, or 502 if upstream file unavailable |
+| Route                                                                      | Request and authorization                                                                                                                                                        | Successful response                                                             | Errors                                                                         |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `GET /api/events/{eventId}/participants/export`                            | Auth.js session must contain an organization ID and role `ORG`; `eventId` must be a 24-character hex Mongo ID; event must belong to that organization                            | `text/csv; charset=utf-8`, attachment named `{slug}-participants.csv`, no-store | 401 unauthenticated, 403 wrong role, 400 invalid ID, 404 unowned/missing event |
+| `GET /api/events/{eventId}/participants/{registrationId}/files/{fieldKey}` | Session role `ORG` or `ADMIN`; all identifiers/field key validated; organization event scoped to owner; registration must belong to event; answer must be a valid file reference | Private no-store attachment stream from authenticated Cloudinary delivery       | 401, 403, 400, 404, or 502 if upstream file unavailable                        |
 
 CSV columns include Name, Email, Phone, Registration ID, Ticket Category, Registered At, and dynamic answer columns built from current form fields plus saved snapshots. File answers are represented as “Uploaded file” rather than exposing storage URLs. Values beginning with `=`, `+`, `-`, or `@` are prefixed with an apostrophe, quotes are doubled, and cells are quoted.
 
@@ -79,15 +79,15 @@ The detail query resolves answers using historical form snapshots first, then co
 
 ## Important files
 
-| File | Responsibility |
-| --- | --- |
-| `src/server/queries/event-management.ts` | Event overview, list and detail reads |
-| `src/app/(dashboard)/dashboard/events/[eventId]/participants/page.tsx` | List page and UI wiring |
-| `src/app/(dashboard)/dashboard/events/[eventId]/participants/[registrationId]/page.tsx` | Detail page |
-| `src/app/api/events/[eventId]/participants/export/route.ts` | CSV construction and download |
-| `src/app/api/events/[eventId]/participants/[registrationId]/files/[fieldKey]/route.ts` | Private file delivery |
-| `src/server/services/registration-form-history.ts` | Historical columns and fields |
-| `src/lib/validations/participants.ts` | Filter validation |
+| File                                                                                    | Responsibility                        |
+| --------------------------------------------------------------------------------------- | ------------------------------------- |
+| `src/server/queries/event-management.ts`                                                | Event overview, list and detail reads |
+| `src/app/(dashboard)/dashboard/events/[eventId]/participants/page.tsx`                  | List page and UI wiring               |
+| `src/app/(dashboard)/dashboard/events/[eventId]/participants/[registrationId]/page.tsx` | Detail page                           |
+| `src/app/api/events/[eventId]/participants/export/route.ts`                             | CSV construction and download         |
+| `src/app/api/events/[eventId]/participants/[registrationId]/files/[fieldKey]/route.ts`  | Private file delivery                 |
+| `src/server/services/registration-form-history.ts`                                      | Historical columns and fields         |
+| `src/lib/validations/participants.ts`                                                   | Filter validation                     |
 
 ## Screenshots
 

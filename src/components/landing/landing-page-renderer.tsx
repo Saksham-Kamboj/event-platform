@@ -194,7 +194,8 @@ export function LandingPageRenderer({
                   Time
                 </p>
                 <p className="text-sm font-medium">
-                  {formatTime(event.startTime)} – {formatTime(event.endTime)} IST
+                  {formatTime(event.startTime)} – {formatTime(event.endTime)}{" "}
+                  IST
                 </p>
               </div>
             </div>
@@ -217,9 +218,7 @@ export function LandingPageRenderer({
           </CardContent>
         </Card>
         {landingPage.sections
-          .filter(
-            (section) => section.visible && section.type !== "schedule",
-          )
+          .filter((section) => section.visible && section.type !== "schedule")
           .map((section) => (
             <LandingSectionContent key={section.id} section={section} />
           ))}
@@ -255,7 +254,9 @@ export function LandingPageRenderer({
         <DialogContent className="max-h-[85svh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader className="border-b pb-3">
             <DialogTitle>
-              {registrationMessage ? "Registration unavailable" : "Register for free"}
+              {registrationMessage
+                ? "Registration unavailable"
+                : "Register for free"}
             </DialogTitle>
             <DialogDescription>
               Save your spot at {event.name}.

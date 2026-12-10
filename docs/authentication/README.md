@@ -20,17 +20,17 @@ Organization users self-register. Platform administrators are seeded from enviro
 
 ## Entry points and dependencies
 
-| Entry | Role and purpose |
-| --- | --- |
-| `src/app/(auth)/register/page.tsx`, `src/components/forms/register-form.tsx` | Signup UI |
-| `src/app/(auth)/login/page.tsx`, `src/components/forms/login-form.tsx` | Shared login UI |
-| `src/app/(auth)/forgot-password/page.tsx`, `src/components/forms/forgot-password-form.tsx` | Reset request UI |
-| `src/app/(auth)/reset-password/page.tsx`, `src/components/forms/reset-password-form.tsx` | Token completion UI |
-| `src/app/(dashboard)/dashboard/profile/page.tsx`, `src/components/forms/profile-form.tsx` | Account profile UI |
-| `src/auth.ts`, `src/proxy.ts`, `src/server/authorization-scope.ts`, `src/lib/rbac.ts` | Session setup and route access |
-| `src/server/actions/auth.ts`, `src/server/actions/password-reset.ts`, `src/server/actions/profile.ts` | Mutations |
-| `src/server/services/password-reset.ts`, `src/server/uploads/organization-logo.ts` | Token lifecycle and logo storage |
-| `src/models/organization.ts`, `src/lib/validations/auth.ts`, `src/lib/validations/profile.ts` | Persistence and validation |
+| Entry                                                                                                 | Role and purpose                 |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `src/app/(auth)/register/page.tsx`, `src/components/forms/register-form.tsx`                          | Signup UI                        |
+| `src/app/(auth)/login/page.tsx`, `src/components/forms/login-form.tsx`                                | Shared login UI                  |
+| `src/app/(auth)/forgot-password/page.tsx`, `src/components/forms/forgot-password-form.tsx`            | Reset request UI                 |
+| `src/app/(auth)/reset-password/page.tsx`, `src/components/forms/reset-password-form.tsx`              | Token completion UI              |
+| `src/app/(dashboard)/dashboard/profile/page.tsx`, `src/components/forms/profile-form.tsx`             | Account profile UI               |
+| `src/auth.ts`, `src/proxy.ts`, `src/server/authorization-scope.ts`, `src/lib/rbac.ts`                 | Session setup and route access   |
+| `src/server/actions/auth.ts`, `src/server/actions/password-reset.ts`, `src/server/actions/profile.ts` | Mutations                        |
+| `src/server/services/password-reset.ts`, `src/server/uploads/organization-logo.ts`                    | Token lifecycle and logo storage |
+| `src/models/organization.ts`, `src/lib/validations/auth.ts`, `src/lib/validations/profile.ts`         | Persistence and validation       |
 
 Dependencies include MongoDB, Auth.js, bcryptjs, Zod, optional Cloudinary, optional SMTP/Nodemailer, and the shared rate limiter.
 
@@ -84,15 +84,15 @@ The Auth.js Credentials provider in `src/auth.ts` validates the login payload, a
 
 ## Important files
 
-| File | Responsibility |
-| --- | --- |
-| `src/auth.ts` | Auth.js provider, callbacks and session claims |
-| `src/proxy.ts`, `src/lib/rbac.ts` | Dashboard route gating and redirects |
-| `src/server/actions/auth.ts` | Organization signup |
-| `src/server/actions/password-reset.ts`, `src/server/services/password-reset.ts` | Reset lifecycle |
-| `src/server/actions/profile.ts`, `src/server/queries/profile.ts` | Profile read/update |
-| `src/models/organization.ts` | Organization identity, role and reset fields |
-| `src/server/rate-limit.ts` | Shared MongoDB rate limiting |
+| File                                                                            | Responsibility                                 |
+| ------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `src/auth.ts`                                                                   | Auth.js provider, callbacks and session claims |
+| `src/proxy.ts`, `src/lib/rbac.ts`                                               | Dashboard route gating and redirects           |
+| `src/server/actions/auth.ts`                                                    | Organization signup                            |
+| `src/server/actions/password-reset.ts`, `src/server/services/password-reset.ts` | Reset lifecycle                                |
+| `src/server/actions/profile.ts`, `src/server/queries/profile.ts`                | Profile read/update                            |
+| `src/models/organization.ts`                                                    | Organization identity, role and reset fields   |
+| `src/server/rate-limit.ts`                                                      | Shared MongoDB rate limiting                   |
 
 ## Screenshots
 

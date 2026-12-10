@@ -91,15 +91,6 @@ export function ImageCropDialog({
   }, [objectUrl]);
 
   useEffect(() => {
-    setPreset(defaultAspect);
-    setZoom(1);
-    setRotation(0);
-    setOffset({ x: 0, y: 0 });
-    setNaturalSize(null);
-    loadedImageRef.current = null;
-  }, [file, defaultAspect]);
-
-  useEffect(() => {
     if (!objectUrl) return;
     const img = new Image();
     img.onload = () => {

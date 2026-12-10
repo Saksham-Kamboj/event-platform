@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { routes } from "@/lib/routes";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -57,9 +57,11 @@ export function CloudinaryImageField({
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [cropQueue, setCropQueue] = useState<{
+    id: number;
     files: File[];
     index: number;
   } | null>(null);
+  const cropQueueSequence = useRef(0);
   const inputId = id ?? `event-${kind}-upload`;
   const defaultFieldNameByKind = {
     banner: "bannerUrl",
@@ -116,7 +118,12 @@ export function CloudinaryImageField({
       );
     }
 
-    setCropQueue({ files: filesToProcess, index: 0 });
+    cropQueueSequence.current += 1;
+    setCropQueue({
+      id: cropQueueSequence.current,
+      files: filesToProcess,
+      index: 0,
+    });
   }
 
   /** Uploads one file after crop/skip and advances any remaining queue items. */
@@ -124,6 +131,7 @@ export function CloudinaryImageField({
     const currentQueue = cropQueue;
     if (currentQueue && currentQueue.index + 1 < currentQueue.files.length) {
       setCropQueue({
+        id: currentQueue.id,
         files: currentQueue.files,
         index: currentQueue.index + 1,
       });
@@ -241,8 +249,11 @@ export function CloudinaryImageField({
         </div>
       )}
       <ImageCropDialog
+        key={
+          cropQueue ? `${kind}-${cropQueue.id}-${cropQueue.index}` : "closed"
+        }
         open={Boolean(cropQueue)}
-        file={cropQueue ? cropQueue.files[cropQueue.index] ?? null : null}
+        file={cropQueue ? (cropQueue.files[cropQueue.index] ?? null) : null}
         queueIndex={cropQueue?.index ?? 0}
         queueTotal={cropQueue?.files.length ?? 0}
         defaultAspect={kind === "logo" ? "1:1" : "16:9"}

@@ -7,6 +7,10 @@ import { landingPageSchema } from "@/lib/validations/landing-page";
 import { EventModel } from "@/models/event";
 import { LandingPageModel } from "@/models/landing-page";
 import { getOrganizationAccess } from "@/server/authz";
+import {
+  beginEventSetupChange,
+  finishEventSetupChange,
+} from "@/server/services/event-review";
 import { revalidatePath } from "next/cache";
 
 /** Validates and saves the landing page data. */
@@ -61,32 +65,41 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
   if (contactPhone) eventSet.contactPhone = contactPhone;
   else if (contactSection) eventUnset.contactPhone = 1;
 
-  await Promise.all([
-    LandingPageModel.findOneAndUpdate(
-      { eventId: parsedEventId.data },
-      {
-        $set: {
-          ...pageData,
-          ...(heroImageUrl ? { heroImageUrl } : {}),
+  if (!(await beginEventSetupChange(parsedEventId.data, organizationId))) {
+    return { ok: false as const, error: "Event not found" };
+  }
+
+  try {
+    await Promise.all([
+      LandingPageModel.findOneAndUpdate(
+        { eventId: parsedEventId.data },
+        {
+          $set: {
+            ...pageData,
+            ...(heroImageUrl ? { heroImageUrl } : {}),
+          },
+          ...(!heroImageUrl ? { $unset: { heroImageUrl: 1 } } : {}),
         },
-        ...(!heroImageUrl ? { $unset: { heroImageUrl: 1 } } : {}),
-      },
-      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
-    ),
-    EventModel.updateOne(
-      { _id: parsedEventId.data, organizationId },
-      {
-        ...(Object.keys(eventSet).length ? { $set: eventSet } : {}),
-        ...(Object.keys(eventUnset).length ? { $unset: eventUnset } : {}),
-      },
-    ),
-  ]);
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
+      ),
+      EventModel.updateOne(
+        { _id: parsedEventId.data, organizationId },
+        {
+          ...(Object.keys(eventSet).length ? { $set: eventSet } : {}),
+          ...(Object.keys(eventUnset).length ? { $unset: eventUnset } : {}),
+        },
+      ),
+    ]);
+  } finally {
+    await finishEventSetupChange(parsedEventId.data, organizationId);
+  }
 
   revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "builder"),
   );
+  revalidatePath(routes.dashboard.events.section(parsedEventId.data, "review"));
   revalidatePath(
-    routes.dashboard.events.section(parsedEventId.data, "review"),
+    routes.dashboard.events.section(parsedEventId.data, "settings"),
   );
   revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "overview"),

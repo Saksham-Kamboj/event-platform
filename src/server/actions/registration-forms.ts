@@ -10,6 +10,10 @@ import {
 import { EventModel } from "@/models/event";
 import { FormFieldModel } from "@/models/form-field";
 import { getOrganizationAccess } from "@/server/authz";
+import {
+  beginEventSetupChange,
+  finishEventSetupChange,
+} from "@/server/services/event-review";
 import { revalidatePath } from "next/cache";
 
 /** Validates and saves the registration form data. */
@@ -62,27 +66,35 @@ export async function saveRegistrationForm(eventId: unknown, input: unknown) {
     ...field,
     order,
   }));
-  await FormFieldModel.bulkWrite(
-    fields.map((field) => ({
-      updateOne: {
-        filter: { eventId: parsedEventId.data, key: field.key },
-        update: { $set: { ...field, eventId: parsedEventId.data } },
-        upsert: true,
-      },
-    })),
-    { ordered: true },
-  );
-  await FormFieldModel.deleteMany({
-    eventId: parsedEventId.data,
-    key: { $nin: fields.map((field) => field.key) },
-  });
+  if (!(await beginEventSetupChange(parsedEventId.data, organizationId))) {
+    return { ok: false as const, error: "Event not found" };
+  }
+  try {
+    await FormFieldModel.bulkWrite(
+      fields.map((field) => ({
+        updateOne: {
+          filter: { eventId: parsedEventId.data, key: field.key },
+          update: { $set: { ...field, eventId: parsedEventId.data } },
+          upsert: true,
+        },
+      })),
+      { ordered: true },
+    );
+    await FormFieldModel.deleteMany({
+      eventId: parsedEventId.data,
+      key: { $nin: fields.map((field) => field.key) },
+    });
+  } finally {
+    await finishEventSetupChange(parsedEventId.data, organizationId);
+  }
 
   revalidatePath(routes.dashboard.events.section(parsedEventId.data, "form"));
   revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "builder"),
   );
+  revalidatePath(routes.dashboard.events.section(parsedEventId.data, "review"));
   revalidatePath(
-    routes.dashboard.events.section(parsedEventId.data, "review"),
+    routes.dashboard.events.section(parsedEventId.data, "settings"),
   );
   revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "participants"),

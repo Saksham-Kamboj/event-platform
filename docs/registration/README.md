@@ -19,17 +19,17 @@ Visitors register without signing in. Event owners configure the event in the da
 
 ## Entry points and dependencies
 
-| Entry | Responsibility |
-| --- | --- |
-| `src/app/event/[slug]/page.tsx` | Public event route and status-dependent rendering |
-| `src/components/landing/landing-page-renderer.tsx` | Landing display and registration dialog |
-| `src/components/forms/registration-form.tsx`, `registration-field-input.tsx` | Dynamic visitor form |
-| `src/server/actions/registrations.ts` | `registerParticipant` action and validation/upload sequence |
-| `src/server/services/registration-reservation.ts` | Capacity, duplicate and persistence workflow |
-| `src/server/services/registration-form-history.ts` | Form snapshots and answer display/export columns |
-| `src/server/queries/public-events.ts`, `registration-forms.ts`, `ticket-categories.ts` | Public data reads |
-| `src/app/event/[slug]/success/[code]/page.tsx`, `src/components/public-event/print-ticket-button.tsx` | Confirmation pass |
-| `src/models/registration.ts`, `event.ts`, `ticket-category.ts` | Persisted registration and capacity |
+| Entry                                                                                                 | Responsibility                                              |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `src/app/event/[slug]/page.tsx`                                                                       | Public event route and status-dependent rendering           |
+| `src/components/landing/landing-page-renderer.tsx`                                                    | Landing display and registration dialog                     |
+| `src/components/forms/registration-form.tsx`, `registration-field-input.tsx`                          | Dynamic visitor form                                        |
+| `src/server/actions/registrations.ts`                                                                 | `registerParticipant` action and validation/upload sequence |
+| `src/server/services/registration-reservation.ts`                                                     | Capacity, duplicate and persistence workflow                |
+| `src/server/services/registration-form-history.ts`                                                    | Form snapshots and answer display/export columns            |
+| `src/server/queries/public-events.ts`, `registration-forms.ts`, `ticket-categories.ts`                | Public data reads                                           |
+| `src/app/event/[slug]/success/[code]/page.tsx`, `src/components/public-event/print-ticket-button.tsx` | Confirmation pass                                           |
+| `src/models/registration.ts`, `event.ts`, `ticket-category.ts`                                        | Persisted registration and capacity                         |
 
 Integrations include optional Cloudinary private file storage, optional SMTP email, QRCode rendering, MongoDB/Mongoose, and Zod.
 
@@ -81,16 +81,16 @@ The action attempts confirmation mail and records one of `PENDING`, `SENT`, `FAI
 
 ## Important files
 
-| File | Responsibility |
-| --- | --- |
-| `src/server/actions/registrations.ts` | Input validation, uploads, reservation call, email and redirect |
-| `src/server/services/registration-reservation.ts` | Capacity-safe reservation and rollback |
-| `src/lib/validations/registration-form.ts` | Field validation and answer extraction |
-| `src/server/services/registration-form-history.ts` | Historical field snapshots |
-| `src/server/uploads/registration-files.ts` | Private Cloudinary files and signature checks |
-| `src/app/event/[slug]/page.tsx` | Public event page |
-| `src/app/event/[slug]/success/[code]/page.tsx` | Registration pass |
-| `src/models/registration.ts` | Registration record and indexes |
+| File                                               | Responsibility                                                  |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| `src/server/actions/registrations.ts`              | Input validation, uploads, reservation call, email and redirect |
+| `src/server/services/registration-reservation.ts`  | Capacity-safe reservation and rollback                          |
+| `src/lib/validations/registration-form.ts`         | Field validation and answer extraction                          |
+| `src/server/services/registration-form-history.ts` | Historical field snapshots                                      |
+| `src/server/uploads/registration-files.ts`         | Private Cloudinary files and signature checks                   |
+| `src/app/event/[slug]/page.tsx`                    | Public event page                                               |
+| `src/app/event/[slug]/success/[code]/page.tsx`     | Registration pass                                               |
+| `src/models/registration.ts`                       | Registration record and indexes                                 |
 
 ## Screenshots
 

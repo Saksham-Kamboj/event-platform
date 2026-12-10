@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { EventStepHeader } from "@/components/dashboard/event-step-header";
+import { EventReviewControls } from "@/components/forms/event-review-controls";
 import { EventSetupFlow } from "@/components/forms/event-setup-flow";
 import { LandingPagePreview } from "@/components/landing/landing-page-preview";
 import { getMapEmbedUrl } from "@/components/landing/landing-section-content";
@@ -14,6 +15,8 @@ import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 import { landingSectionLabels } from "@/lib/validations/landing-page";
 import { getOwnedEvent } from "@/server/queries/events";
 import { getOwnedLandingPage } from "@/server/queries/landing-pages";
+import { getOwnedEventPublishReadiness } from "@/server/services/event-publish-readiness";
+import { isEventReviewCurrent } from "@/server/services/event-review";
 
 /** Renders a labelled detail item inside a review summary grid. */
 function ReviewField({
@@ -43,6 +46,11 @@ export default async function EventReviewPage({
     getOwnedLandingPage(eventId),
   ]);
   if (!event || !landingData) notFound();
+  const readiness = await getOwnedEventPublishReadiness(
+    eventId,
+    event.organizationId.toString(),
+  );
+  if (!readiness) notFound();
 
   const reviewSections = landingData.landingPage.sections.filter(
     (section) => section.type !== "schedule",
@@ -74,6 +82,20 @@ export default async function EventReviewPage({
               />
             </>
           }
+        />
+
+        <EventReviewControls
+          eventId={eventId}
+          isCurrent={isEventReviewCurrent(readiness.event)}
+          reviewedAt={
+            readiness.event.reviewedAt
+              ? formatDateTime(readiness.event.reviewedAt)
+              : ""
+          }
+          canMarkComplete={
+            readiness.ready && readiness.event.status !== "CANCELLED"
+          }
+          issue={readiness.missing[0]}
         />
 
         <Card>
