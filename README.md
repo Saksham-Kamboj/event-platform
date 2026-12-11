@@ -42,6 +42,7 @@ The supplied [Event Management Hiring Assignment](Event_Management_Hiring_Assign
 - Event setup progress is loaded by the event-specific workspace layout and shared across that event's pages; successful actions update the shared display immediately.
 - Client-side and server-side required-field validation across authentication, profile, event authoring, and public registration forms blocks saving missing or invalid required inputs and returns field-level errors without updating stored records or setup progress.
 - Public event pages, registration windows and capacity checks, attendee confirmation, QR pass, and optional email.
+- Selective Next.js Cache Components (`use cache`, `cacheLife`, `cacheTag`) with `updateTag` invalidation for published events, organization summaries/options, event overviews, public landing content (keeping seat counts, registration windows, and participant/registration flows live), and admin totals.
 - Participant search/filtering, detail view, private attachment downloads, and CSV export.
 - Platform administrator dashboard, organization activation controls, event takedown, and restricted deletion.
 

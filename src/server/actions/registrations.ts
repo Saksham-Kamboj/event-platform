@@ -1,7 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { updateTag } from "next/cache";
 import { headers } from "next/headers";
+import { cacheTags } from "@/server/cache-tags";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { getServerEnv } from "@/lib/env";
@@ -430,6 +432,10 @@ export async function registerParticipant(
       error,
     );
   }
+
+  updateTag(cacheTags.orgDashboard(String(reservedEvent.organizationId)));
+  updateTag(cacheTags.eventOverview(String(reservedEvent.id)));
+  updateTag(cacheTags.adminSummary);
 
   redirect(routes.public.registrationSuccess(validatedSlug, registrationCode));
 }

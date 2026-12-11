@@ -16,7 +16,8 @@ import {
   finishEventSetupChange,
 } from "@/server/services/event-review";
 import { revalidateEventSetupProgress } from "@/server/services/event-setup-progress-cache";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { cacheTags } from "@/server/cache-tags";
 
 /** Validates and saves the landing page data. */
 export async function saveLandingPage(eventId: unknown, input: unknown) {
@@ -123,6 +124,9 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
   }
 
   revalidateEventSetupProgress(parsedEventId.data);
+  updateTag(cacheTags.publicEventLanding(event.slug));
+  updateTag(cacheTags.publishedEvents);
+  updateTag(cacheTags.eventOverview(parsedEventId.data));
   revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "overview"),
   );

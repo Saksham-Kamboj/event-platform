@@ -1,6 +1,8 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { Types, type QueryFilter } from "mongoose";
 import QRCode from "qrcode";
 import { z } from "zod";
+import { connectDB } from "@/lib/db";
 import { eventIdSchema } from "@/lib/validations/event";
 import {
   participantFiltersSchema,
@@ -9,6 +11,7 @@ import {
 import { routes } from "@/lib/routes";
 import { RegistrationModel, type Registration } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
+import { cacheTags } from "@/server/cache-tags";
 import { getOwnedEvent } from "@/server/queries/events";
 import { getRegistrationFields } from "@/server/queries/registration-forms";
 import { resolveParticipantAnswerFields } from "@/server/services/registration-form-history";
@@ -31,27 +34,34 @@ function getLastThirtyDaysStart() {
   return new Date(todayStart.getTime() - 29 * 24 * 60 * 60 * 1000);
 }
 
-/** Loads event totals, ticket availability, and daily registration chart data. */
-export async function getEventManagementOverview(eventId: string) {
-  const event = await getOwnedEvent(eventId);
-  if (!event) return null;
+/** Caches per-event overview totals, ticket breakdown, and 30-day chart data. */
+async function getCachedEventOverviewMetrics(
+  eventId: string,
+  eventRegistrationCount: number,
+  maxRegistrations: number | null,
+) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(cacheTags.eventOverview(eventId));
 
+  await connectDB();
+  const objectId = new Types.ObjectId(eventId);
   const rangeStart = getLastThirtyDaysStart();
   const [registrationCount, categories, categoryCounts, dailyCounts] =
     await Promise.all([
-      RegistrationModel.countDocuments({ eventId: event._id }),
-      TicketCategoryModel.find({ eventId: event._id })
+      RegistrationModel.countDocuments({ eventId: objectId }),
+      TicketCategoryModel.find({ eventId: objectId })
         .sort({ order: 1 })
         .lean(),
       RegistrationModel.aggregate<{
         _id: Types.ObjectId;
         count: number;
       }>([
-        { $match: { eventId: event._id } },
+        { $match: { eventId: objectId } },
         { $group: { _id: "$ticketCategoryId", count: { $sum: 1 } } },
       ]),
       RegistrationModel.aggregate<{ _id: string; count: number }>([
-        { $match: { eventId: event._id, createdAt: { $gte: rangeStart } } },
+        { $match: { eventId: objectId, createdAt: { $gte: rangeStart } } },
         {
           $group: {
             _id: {
@@ -98,8 +108,30 @@ export async function getEventManagementOverview(eventId: string) {
     };
   });
   const effectiveRegistrationCount = Math.max(
-    event.registrationCount ?? 0,
+    eventRegistrationCount,
     registrationCount,
+  );
+
+  return {
+    registrationCount: effectiveRegistrationCount,
+    remaining:
+      maxRegistrations === null
+        ? null
+        : Math.max(0, maxRegistrations - effectiveRegistrationCount),
+    tickets,
+    chartData,
+  };
+}
+
+/** Loads event totals, ticket availability, and daily registration chart data. */
+export async function getEventManagementOverview(eventId: string) {
+  const event = await getOwnedEvent(eventId);
+  if (!event) return null;
+
+  const metrics = await getCachedEventOverviewMetrics(
+    String(event._id),
+    event.registrationCount ?? 0,
+    event.maxRegistrations ?? null,
   );
 
   return {
@@ -111,14 +143,11 @@ export async function getEventManagementOverview(eventId: string) {
       date: event.date.toISOString(),
       startTime: event.startTime,
       maxRegistrations: event.maxRegistrations ?? null,
-      registrationCount: effectiveRegistrationCount,
-      remaining:
-        event.maxRegistrations === undefined || event.maxRegistrations === null
-          ? null
-          : Math.max(0, event.maxRegistrations - effectiveRegistrationCount),
+      registrationCount: metrics.registrationCount,
+      remaining: metrics.remaining,
     },
-    tickets,
-    chartData,
+    tickets: metrics.tickets,
+    chartData: metrics.chartData,
   };
 }
 

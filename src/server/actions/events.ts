@@ -21,7 +21,8 @@ import { getOwnedEventPublishReadiness } from "@/server/services/event-publish-r
 import { isEventReviewCurrent } from "@/server/services/event-review";
 import { revalidateEventSetupProgress } from "@/server/services/event-setup-progress-cache";
 import { withEventCapacityLock } from "@/server/services/ticket-capacity-lock";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { cacheTags } from "@/server/cache-tags";
 import { z } from "zod";
 
 const eventEditStepSchema = z.enum(["details", "media"]);
@@ -66,6 +67,9 @@ export async function createEvent(input: unknown) {
           slug,
           ticketQuantity: parsed.data.maxRegistrations ?? 100,
         });
+        updateTag(cacheTags.orgEvents(orgId));
+        updateTag(cacheTags.orgDashboard(orgId));
+        updateTag(cacheTags.adminSummary);
         revalidatePath(routes.dashboard.home, "layout");
         revalidatePath(routes.dashboard.events.list);
         return {
@@ -321,6 +325,11 @@ export async function updateEvent(
         };
       }
 
+      updateTag(cacheTags.orgEvents(orgId));
+      updateTag(cacheTags.orgDashboard(orgId));
+      updateTag(cacheTags.eventOverview(parsedEventId.data));
+      updateTag(cacheTags.publicEventLanding(event.slug));
+      updateTag(cacheTags.publishedEvents);
       revalidatePath(routes.dashboard.home);
       revalidatePath(
         routes.dashboard.events.section(parsedEventId.data, "overview"),
@@ -344,7 +353,17 @@ export async function updateEvent(
 }
 
 /** Refreshes dashboard and public routes affected by an event status change. */
-function revalidateEventStatus(eventId: string, slug: string) {
+function revalidateEventStatus(
+  eventId: string,
+  slug: string,
+  organizationId: string,
+) {
+  updateTag(cacheTags.publishedEvents);
+  updateTag(cacheTags.orgEvents(organizationId));
+  updateTag(cacheTags.orgDashboard(organizationId));
+  updateTag(cacheTags.eventOverview(eventId));
+  updateTag(cacheTags.publicEventLanding(slug));
+  updateTag(cacheTags.adminSummary);
   revalidatePath(routes.dashboard.home);
   revalidatePath(routes.dashboard.events.section(eventId, "overview"));
   revalidateEventSetupProgress(eventId);
@@ -493,7 +512,7 @@ export async function publishEvent(input: unknown) {
       error: "Event not found or cannot be published",
     };
   }
-  revalidateEventStatus(parsedEventId.data, event.slug);
+  revalidateEventStatus(parsedEventId.data, event.slug, access.organizationId);
   return { ok: true as const };
 }
 
@@ -528,7 +547,7 @@ export async function unpublishEvent(input: unknown) {
     };
   }
 
-  revalidateEventStatus(parsedEventId.data, event.slug);
+  revalidateEventStatus(parsedEventId.data, event.slug, access.organizationId);
   return { ok: true as const };
 }
 
@@ -563,7 +582,7 @@ export async function closeEventRegistrations(input: unknown) {
     };
   }
 
-  revalidateEventStatus(parsedEventId.data, event.slug);
+  revalidateEventStatus(parsedEventId.data, event.slug, access.organizationId);
   return { ok: true as const };
 }
 
@@ -599,7 +618,7 @@ export async function cancelEvent(input: unknown) {
   }
 
   await notifyEventCancellation(event);
-  revalidateEventStatus(parsedEventId.data, event.slug);
+  revalidateEventStatus(parsedEventId.data, event.slug, access.organizationId);
   return { ok: true as const };
 }
 
@@ -668,6 +687,12 @@ export async function deleteOrganizationEvent(input: unknown) {
       console.error("Event setup cleanup failed");
     }
 
+    updateTag(cacheTags.publishedEvents);
+    updateTag(cacheTags.orgEvents(access.organizationId));
+    updateTag(cacheTags.orgDashboard(access.organizationId));
+    updateTag(cacheTags.eventOverview(parsedEventId.data));
+    updateTag(cacheTags.publicEventLanding(event.slug));
+    updateTag(cacheTags.adminSummary);
     revalidatePath(routes.dashboard.home);
     revalidatePath(routes.dashboard.events.list);
     revalidatePath(routes.public.event(event.slug));

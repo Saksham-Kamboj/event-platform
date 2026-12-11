@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -12,12 +13,9 @@ import { getRoleHome, isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
 import { getPublishedEvents } from "@/server/queries/public-events";
 
-/** Renders the public home page. */
-export default async function Home() {
-  const [session, publishedEvents] = await Promise.all([
-    auth(),
-    getPublishedEvents(),
-  ]);
+/** Renders the session-aware header navigation inside a Suspense boundary. */
+async function HomeNav() {
+  const session = await auth();
   const user =
     session?.user?.orgId && isAppRole(session.user.role)
       ? {
@@ -27,29 +25,51 @@ export default async function Home() {
           dashboardHref: getRoleHome(session.user.role),
         }
       : null;
+
+  return (
+    <nav aria-label="Main navigation" className="flex items-center gap-2">
+      {user ? (
+        <>
+          <OrganizationIdentity
+            name={user.name}
+            email={user.email}
+            logoUrl={user.logoUrl}
+            className="max-w-56"
+          />
+          <Button asChild size="sm" variant="outline">
+            <Link href={user.dashboardHref}>
+              Dashboard <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </>
+      ) : (
+        <>
+          <Button asChild size="sm" variant="outline">
+            <Link href={routes.auth.login}>Log in</Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link href={routes.auth.register}>
+              Get started <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </>
+      )}
+    </nav>
+  );
+}
+
+/** Renders the public home page. */
+export default async function Home() {
+  const publishedEvents = await getPublishedEvents();
   return (
     <main className="min-h-svh bg-background">
       <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-4">
         <Link href={routes.home} className="text-2xl font-bold">
           Gatherly<span className="text-primary">.</span>
         </Link>
-        <nav aria-label="Main navigation" className="flex items-center gap-2">
-          {user ? (
-            <>
-              <OrganizationIdentity
-                name={user.name}
-                email={user.email}
-                logoUrl={user.logoUrl}
-                className="max-w-56"
-              />
-              <Button asChild size="sm" variant="outline">
-                <Link href={user.dashboardHref}>
-                  Dashboard <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            </>
-          ) : (
-            <>
+        <Suspense
+          fallback={
+            <div className="flex items-center gap-2">
               <Button asChild size="sm" variant="outline">
                 <Link href={routes.auth.login}>Log in</Link>
               </Button>
@@ -58,9 +78,11 @@ export default async function Home() {
                   Get started <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
-            </>
-          )}
-        </nav>
+            </div>
+          }
+        >
+          <HomeNav />
+        </Suspense>
       </header>
 
       <section className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-8 sm:px-4 sm:py-8 lg:grid-cols-2 lg:gap-4 lg:py-8">

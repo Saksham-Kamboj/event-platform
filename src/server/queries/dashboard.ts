@@ -1,8 +1,10 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { connectDB } from "@/lib/db";
 import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { getOrganizationAccess } from "@/server/authz";
+import { cacheTags } from "@/server/cache-tags";
 
 export type DashboardEventSummary = {
   id: string;
@@ -23,11 +25,11 @@ export type DashboardRegistrationSummary = {
   createdAt: string;
 };
 
-/** Builds the dashboard summary for the current organization. */
-export async function getOrganizationDashboardData() {
-  const access = await getOrganizationAccess();
-  if (!access) return null;
-  const organizationId = access.organizationId;
+/** Caches organization-scoped dashboard counts and event summaries without private registration PII. */
+async function getCachedOrganizationDashboardSummary(organizationId: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(cacheTags.orgDashboard(organizationId));
 
   await connectDB();
 
@@ -78,21 +80,53 @@ export async function getOrganizationDashboardData() {
         .limit(6)
         .lean(),
     ]);
-  const totalEvents = eventIds.length;
 
-  const [totalRegistrations, recentRegistrationRows] =
+  const totalRegistrations =
     eventIds.length === 0
-      ? [0, []]
-      : await Promise.all([
-          RegistrationModel.countDocuments({ eventId: { $in: eventIds } }),
-          RegistrationModel.find({ eventId: { $in: eventIds } })
-            .select(
-              "eventId ticketCategoryId name email registrationCode createdAt",
-            )
-            .sort({ createdAt: -1 })
-            .limit(5)
-            .lean(),
-        ]);
+      ? 0
+      : await RegistrationModel.countDocuments({ eventId: { $in: eventIds } });
+
+  return {
+    eventIds: eventIds.map((id) => String(id)),
+    totalEvents: eventIds.length,
+    publishedEvents,
+    totalRegistrations,
+    upcomingEvents: upcomingEvents.map((event) => ({
+      id: event._id.toString(),
+      name: event.name,
+      date: event.date.toISOString(),
+      category: event.category,
+      status: event.status,
+    })),
+    pastEvents: pastEvents.map((event) => ({
+      id: event._id.toString(),
+      name: event.name,
+      date: event.date.toISOString(),
+      category: event.category,
+      status: event.status,
+    })),
+  };
+}
+
+/** Builds the dashboard summary for the current organization. */
+export async function getOrganizationDashboardData() {
+  const access = await getOrganizationAccess();
+  if (!access) return null;
+  const organizationId = access.organizationId;
+
+  const summary = await getCachedOrganizationDashboardSummary(organizationId);
+  await connectDB();
+
+  const recentRegistrationRows =
+    summary.eventIds.length === 0
+      ? []
+      : await RegistrationModel.find({ eventId: { $in: summary.eventIds } })
+          .select(
+            "eventId ticketCategoryId name email registrationCode createdAt",
+          )
+          .sort({ createdAt: -1 })
+          .limit(5)
+          .lean();
 
   const recentEventIds = Array.from(
     new Set(recentRegistrationRows.map((row) => String(row.eventId))),
@@ -120,23 +154,11 @@ export async function getOrganizationDashboardData() {
 
   return {
     greetingName: access.name?.split(" ")[0] ?? "there",
-    totalEvents,
-    publishedEvents,
-    totalRegistrations,
-    upcomingEvents: upcomingEvents.map((event) => ({
-      id: event._id.toString(),
-      name: event.name,
-      date: event.date.toISOString(),
-      category: event.category,
-      status: event.status,
-    })),
-    pastEvents: pastEvents.map((event) => ({
-      id: event._id.toString(),
-      name: event.name,
-      date: event.date.toISOString(),
-      category: event.category,
-      status: event.status,
-    })),
+    totalEvents: summary.totalEvents,
+    publishedEvents: summary.publishedEvents,
+    totalRegistrations: summary.totalRegistrations,
+    upcomingEvents: summary.upcomingEvents,
+    pastEvents: summary.pastEvents,
     recentRegistrations: recentRegistrationRows.map((registration) => ({
       id: registration._id.toString(),
       eventId: String(registration.eventId),

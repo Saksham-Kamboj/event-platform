@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
 import { EventModel } from "@/models/event";
@@ -5,12 +6,15 @@ import { OrganizationModel } from "@/models/organization";
 import { RegistrationModel } from "@/models/registration";
 import { adminEventsQuerySchema } from "@/lib/validations/admin";
 import { getAdminAccess } from "@/server/authz";
+import { cacheTags } from "@/server/cache-tags";
 
 const pageSize = 50;
 
-/** Returns the admin platform summary value or record to its caller. */
-export async function getAdminPlatformSummary() {
-  if (!(await getAdminAccess())) return null;
+/** Caches aggregate platform-wide totals for authorized administrators. */
+async function getCachedAdminPlatformSummary() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(cacheTags.adminSummary);
 
   await connectDB();
   const [
@@ -34,6 +38,13 @@ export async function getAdminPlatformSummary() {
     publishedEvents,
     totalRegistrations,
   };
+}
+
+/** Returns the admin platform summary value or record to its caller. */
+export async function getAdminPlatformSummary() {
+  if (!(await getAdminAccess())) return null;
+
+  return getCachedAdminPlatformSummary();
 }
 
 /** Returns the organizations for admin value or record to its caller. */

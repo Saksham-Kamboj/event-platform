@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { cacheTags } from "@/server/cache-tags";
 import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
 import { routes } from "@/lib/routes";
@@ -89,6 +90,7 @@ export async function updateAccountProfile(formData: FormData) {
       return { ok: false as const, error: "Profile not found." };
     }
 
+    updateTag(cacheTags.publishedEvents);
     revalidatePath(routes.dashboard.profile);
     revalidatePath(routes.dashboard.home, "layout");
     return { ok: true as const };

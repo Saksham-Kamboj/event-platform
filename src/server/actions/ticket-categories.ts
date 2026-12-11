@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { cacheTags } from "@/server/cache-tags";
 import { connectDB } from "@/lib/db";
 import { routes } from "@/lib/routes";
 import { eventIdSchema } from "@/lib/validations/event";
@@ -54,6 +55,8 @@ function serializeTicketCategory(
 /** Refreshes the ticket category paths routes after its data changes. */
 function revalidateTicketCategoryPaths(eventId: string, slug: string) {
   revalidateEventSetupProgress(eventId);
+  updateTag(cacheTags.eventOverview(eventId));
+  updateTag(cacheTags.publicEventLanding(slug));
   revalidatePath(routes.dashboard.events.section(eventId, "overview"));
   revalidatePath(routes.dashboard.events.section(eventId, "participants"));
   revalidatePath(routes.public.event(slug));

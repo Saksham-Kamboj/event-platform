@@ -16,7 +16,8 @@ import {
   finishEventSetupChange,
 } from "@/server/services/event-review";
 import { revalidateEventSetupProgress } from "@/server/services/event-setup-progress-cache";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { cacheTags } from "@/server/cache-tags";
 
 /** Validates and saves the registration form data. */
 export async function saveRegistrationForm(eventId: unknown, input: unknown) {
@@ -107,6 +108,7 @@ export async function saveRegistrationForm(eventId: unknown, input: unknown) {
   }
 
   revalidateEventSetupProgress(parsedEventId.data);
+  updateTag(cacheTags.publicEventLanding(event.slug));
   revalidatePath(
     routes.dashboard.events.section(parsedEventId.data, "participants"),
   );
