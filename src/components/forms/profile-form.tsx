@@ -9,7 +9,6 @@ import { collectFieldErrors } from "@/lib/validations/errors";
 import { Button } from "@/components/ui/button";
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -176,9 +175,6 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
                   : "profile-logo-hint"
               }
             />
-            <FieldDescription id="profile-logo-hint">
-              Optional. JPG, PNG or WebP, up to 5 MB. Saved to Cloudinary.
-            </FieldDescription>
             {fieldErrors.logoFile && (
               <FieldError id="profile-logo-error">
                 {fieldErrors.logoFile}
