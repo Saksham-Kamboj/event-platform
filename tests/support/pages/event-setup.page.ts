@@ -170,7 +170,7 @@ export class EventSetupPage {
     await demoPauses.afterClick(this.page);
 
     const customLabelInput = this.page
-      .locator('input[value="Custom field"]')
+      .locator('input[value="New question"]')
       .last();
     await customLabelInput.fill(data.customFieldLabel);
     await demoPauses.afterFormFill(this.page);

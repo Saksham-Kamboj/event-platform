@@ -48,7 +48,7 @@ export function buildTestEventData(prefix = "E2E"): TestEventScenarioData {
     endTime: "05:00",
     endPeriod: "PM",
     maxRegistrations: "150",
-    regStartDate: getFutureIstDateString(1),
+    regStartDate: getFutureIstDateString(-1),
     regStartTime: "09:00",
     regStartPeriod: "AM",
     regEndDate: getFutureIstDateString(40),

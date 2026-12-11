@@ -43,7 +43,7 @@ export class PublicEventPage {
     await this.page.waitForURL(/\/event\/[^/]+\/success\/[^/]+$/u, {
       timeout: 30_000,
     });
-    await expect(this.page.getByText(/registration confirmed/i)).toBeVisible();
+    await expect(this.page.getByText(/you.?re registered/i)).toBeVisible();
     await demoPauses.afterSuccess(this.page);
 
     const codeMatch = /\/success\/([^/?#]+)$/u.exec(this.page.url());
