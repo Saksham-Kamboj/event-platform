@@ -49,6 +49,7 @@ type ReadinessInput = {
         organizerName?: string;
         email?: string;
         phone?: string;
+        linkUrl?: string;
       };
     }[];
   } | null;
