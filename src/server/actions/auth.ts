@@ -1,8 +1,10 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { updateTag } from "next/cache";
 import { connectDB } from "@/lib/db";
 import { headers } from "next/headers";
+import { cacheTags } from "@/server/cache-tags";
 import { OrganizationModel } from "@/models/organization";
 import { registerSchema } from "@/lib/validations/auth";
 import { collectFieldErrors } from "@/lib/validations/errors";
@@ -75,6 +77,7 @@ export async function registerOrganization(formData: FormData) {
       description: organizationData.description,
       logoUrl: uploadedLogo?.secureUrl,
     });
+    updateTag(cacheTags.adminSummary);
     return { ok: true as const, data: { id: org.id } };
   } catch (error) {
     if (uploadedLogo) {

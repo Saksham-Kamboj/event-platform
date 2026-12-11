@@ -10,7 +10,7 @@ This bonus workflow provides platform-level access controls beyond the organizat
 
 ## Features
 
-- Platform totals and organization/event lists with pagination.
+- Platform totals, 30-day registration trend chart with accessible non-chart summary, event status breakdown, organization activity/onboarding metrics, and organization/event lists with pagination.
 - Activate or deactivate an organization.
 - Take a published or closed event down by setting it to cancelled.
 - Delete a cancelled event only when it has no registration records or counter value.
@@ -22,7 +22,7 @@ Administrator credentials are provisioned by the seed script, not through organi
 
 | Entry                                                              | Responsibility                                                   |
 | ------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| `/dashboard/admin`, `src/app/(dashboard)/dashboard/admin/page.tsx` | Aggregate overview                                               |
+| `/dashboard/admin`, `src/app/(dashboard)/dashboard/admin/page.tsx` | Aggregate overview, 30-day trend chart, and status breakdowns    |
 | `/dashboard/admin/organizations`                                   | Organization list and status controls                            |
 | `/dashboard/admin/events`                                          | Cross-platform event list and takedown/delete controls           |
 | `src/app/(dashboard)/dashboard/admin/layout.tsx`, `src/proxy.ts`   | Admin role gate                                                  |

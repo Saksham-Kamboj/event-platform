@@ -17,21 +17,16 @@ import { getRegistrationFields } from "@/server/queries/registration-forms";
 import { resolveParticipantAnswerFields } from "@/server/services/registration-form-history";
 import { isRegistrationFileReference } from "@/server/uploads/registration-files";
 
+import {
+  buildThirtyDayRegistrationSeries,
+  getLastThirtyDaysStart,
+} from "@/server/queries/registration-trend";
+
 const pageSize = 50;
-const istOffsetMilliseconds = 330 * 60 * 1000;
 
 /** Escapes regular-expression metacharacters before using participant search text. */
 function escapeRegex(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
-}
-
-/** Calculates midnight IST at the beginning of the 30-day dashboard chart range. */
-function getLastThirtyDaysStart() {
-  const todayInIst = new Date(Date.now() + istOffsetMilliseconds)
-    .toISOString()
-    .slice(0, 10);
-  const todayStart = new Date(`${todayInIst}T00:00:00.000+05:30`);
-  return new Date(todayStart.getTime() - 29 * 24 * 60 * 60 * 1000);
 }
 
 /** Caches per-event overview totals, ticket breakdown, and 30-day chart data. */
@@ -79,18 +74,7 @@ async function getCachedEventOverviewMetrics(
   const countByCategory = new Map(
     categoryCounts.map(({ _id, count }) => [_id.toString(), count]),
   );
-  const dailyCountByDate = new Map(
-    dailyCounts.map(({ _id, count }) => [_id, count]),
-  );
-  const firstDate = new Date(
-    `${new Date(rangeStart.getTime() + istOffsetMilliseconds).toISOString().slice(0, 10)}T00:00:00.000Z`,
-  );
-  const chartData = Array.from({ length: 30 }, (_, index) => {
-    const date = new Date(firstDate);
-    date.setUTCDate(date.getUTCDate() + index);
-    const key = date.toISOString().slice(0, 10);
-    return { date: key, registrations: dailyCountByDate.get(key) ?? 0 };
-  });
+  const chartData = buildThirtyDayRegistrationSeries(rangeStart, dailyCounts);
 
   const tickets = categories.map((category, index) => {
     const registrations = countByCategory.get(String(category._id)) ?? 0;

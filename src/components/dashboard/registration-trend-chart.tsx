@@ -19,6 +19,8 @@ import { formatDate } from "@/lib/utils";
 
 type Props = {
   data: { date: string; registrations: number }[];
+  title?: string;
+  description?: string;
 };
 
 const chartConfig = {
@@ -34,51 +36,83 @@ function formatDay(value: string) {
 }
 
 /** Renders the registration trend chart component. */
-export function RegistrationTrendChart({ data }: Readonly<Props>) {
+export function RegistrationTrendChart({
+  data,
+  title = "Registration trend",
+  description = "Daily registrations over the last 30 days",
+}: Readonly<Props>) {
   /** Returns whether registrations meets the required condition. */
   const hasRegistrations = data.some((item) => item.registrations > 0);
+  const totalInWindow = data.reduce((sum, item) => sum + item.registrations, 0);
+  const peakEntry = data.reduce(
+    (best, item) => (item.registrations > best.registrations ? item : best),
+    data[0] ?? { date: "", registrations: 0 },
+  );
+  const dailyAverage = data.length > 0 ? totalInWindow / data.length : 0;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Registration trend</CardTitle>
-        <CardDescription>
-          Daily registrations over the last 30 days
-        </CardDescription>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
         {hasRegistrations ? (
-          <ChartContainer
-            config={chartConfig}
-            className="h-70 w-full"
-            aria-label="Daily registrations over the last 30 days"
-          >
-            <AreaChart data={data} accessibilityLayer>
-              <CartesianGrid vertical={false} />
-              <XAxis
-                dataKey="date"
-                tickLine={false}
-                axisLine={false}
-                minTickGap={24}
-                tickFormatter={formatDay}
-              />
-              <YAxis allowDecimals={false} width={32} />
-              <ChartTooltip
-                content={
-                  <ChartTooltipContent
-                    labelFormatter={(value) => formatDay(String(value))}
-                  />
-                }
-              />
-              <Area
-                dataKey="registrations"
-                type="monotone"
-                stroke="var(--color-registrations)"
-                fill="var(--color-registrations)"
-                fillOpacity={0.15}
-              />
-            </AreaChart>
-          </ChartContainer>
+          <>
+            <ChartContainer
+              config={chartConfig}
+              className="h-70 w-full"
+              aria-label={description}
+            >
+              <AreaChart data={data} accessibilityLayer>
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  tickLine={false}
+                  axisLine={false}
+                  minTickGap={24}
+                  tickFormatter={formatDay}
+                />
+                <YAxis allowDecimals={false} width={32} />
+                <ChartTooltip
+                  content={
+                    <ChartTooltipContent
+                      labelFormatter={(value) => formatDay(String(value))}
+                    />
+                  }
+                />
+                <Area
+                  dataKey="registrations"
+                  type="monotone"
+                  stroke="var(--color-registrations)"
+                  fill="var(--color-registrations)"
+                  fillOpacity={0.15}
+                />
+              </AreaChart>
+            </ChartContainer>
+            <dl
+              aria-label="30-day registration summary"
+              className="grid grid-cols-3 gap-3 border-t pt-3 text-sm"
+            >
+              <div>
+                <dt className="text-muted-foreground">30-day total</dt>
+                <dd className="font-semibold">
+                  {totalInWindow.toLocaleString("en-IN")}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Daily average</dt>
+                <dd className="font-semibold">{dailyAverage.toFixed(1)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Peak day</dt>
+                <dd className="font-semibold">
+                  {peakEntry.registrations.toLocaleString("en-IN")}
+                  {peakEntry.date ? ` (${formatDay(peakEntry.date)})` : ""}
+                </dd>
+              </div>
+            </dl>
+          </>
         ) : (
           <div className="flex h-70 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">
             No registrations in the last 30 days.

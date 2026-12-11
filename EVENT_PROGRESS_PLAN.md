@@ -97,7 +97,7 @@ Give both admin and organization accounts a password-change option in Profile, u
 
 ## Plan 3 — Expand the Admin Dashboard
 
-**Status:** Pending
+**Status:** Complete
 
 ### Goal
 
