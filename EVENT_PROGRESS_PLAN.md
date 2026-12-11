@@ -4,6 +4,7 @@ Status values: **Pending**, **In progress**, or **Complete**. Plans that have on
 
 ## Instructions for All Plans
 
+- After completing any task, return **only** the Git commit message in your final response—do not include any explanation, summary, or extra text.
 - Before coding any implementation plan, read `README.md`, the relevant `docs/` pages, and applicable local instructions; inspect the current code path the change will affect.
 - After implementing a plan, update the relevant documentation to reflect the actual resulting code structure and flow. Do not leave docs describing the old behavior.
 - After code changes, run `pnpm format` and `pnpm lint`. Resolve issues and rerun as needed until both commands finish successfully with no errors.
