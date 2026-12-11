@@ -46,9 +46,6 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "off",
-    launchOptions: {
-      slowMo: 0,
-    },
   },
   webServer:
     env.testEnv === "local" && env.startLocalServer
@@ -70,9 +67,6 @@ export default defineConfig({
         video: {
           mode: "on",
           size: { width: 1366, height: 768 },
-        },
-        launchOptions: {
-          slowMo: 0,
         },
       },
     },
