@@ -13,7 +13,7 @@ export default function PublicEventLoading() {
           <Skeleton className="h-8 w-32" />
         </div>
       </div>
-      <div className="bg-muted/60 px-4 py-8">
+      <div className="border-b border-border bg-background px-4 py-8">
         <div className="mx-auto max-w-6xl space-y-3">
           <div className="flex items-center justify-between">
             <Skeleton className="h-7 w-28" />
