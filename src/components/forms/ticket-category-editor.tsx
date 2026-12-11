@@ -77,6 +77,83 @@ function toDraft(category: TicketCategory): TicketCategoryDraft {
   return { ...category, quantity: String(category.quantity) };
 }
 
+function getPositiveQuantity(value: unknown) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+function validateCategoriesForSave(
+  categories: TicketCategoryDraft[],
+  maxRegistrations: number | null,
+) {
+  const nextErrors: Record<string, Record<string, string>> = {};
+  const parsedEntries: Array<{
+    id: string;
+    data: ReturnType<typeof ticketCategoryInputSchema.parse>;
+  }> = [];
+
+  const capacityCategories = categories.map((item) => ({
+    id: item.id,
+    quantity: Number.isFinite(Number(item.quantity))
+      ? Number(item.quantity)
+      : 0,
+    isActive: item.isActive,
+  }));
+
+  for (const category of categories) {
+    const parsed = ticketCategoryInputSchema.safeParse({
+      name: category.name,
+      description: category.description,
+      quantity: category.quantity,
+    });
+    if (!parsed.success) {
+      nextErrors[category.id] = collectFieldErrors(parsed.error.issues);
+      continue;
+    }
+    if (parsed.data.quantity < category.soldCount) {
+      nextErrors[category.id] = {
+        quantity: `Quantity cannot be lower than ${category.soldCount} tickets already sold`,
+      };
+      continue;
+    }
+    const capacityCheck = validateTicketCapacityLimit({
+      maxRegistrations,
+      categories: capacityCategories,
+      categoryId: category.id,
+      quantity: parsed.data.quantity,
+      isActive: category.isActive,
+    });
+    if (!capacityCheck.ok) {
+      nextErrors[category.id] = { quantity: capacityCheck.error };
+      continue;
+    }
+    parsedEntries.push({ id: category.id, data: parsed.data });
+  }
+
+  return { nextErrors, parsedEntries };
+}
+
+function formatCapacitySummary({
+  maxRegistrations,
+  registrationCount,
+  activeTicketCapacity,
+  activeCategoriesCount,
+  remainingUnallocatedCapacity,
+}: {
+  maxRegistrations: number | null;
+  registrationCount: number;
+  activeTicketCapacity: number;
+  activeCategoriesCount: number;
+  remainingUnallocatedCapacity: number | null;
+}) {
+  if (maxRegistrations === null) {
+    const categoryLabel =
+      activeCategoriesCount === 1 ? "category" : "categories";
+    return `${registrationCount} registered · ${activeTicketCapacity} allocated across ${activeCategoriesCount} active ticket ${categoryLabel} · no event-wide limit set`;
+  }
+  return `${registrationCount} of ${maxRegistrations} registered · ${activeTicketCapacity} of ${maxRegistrations} allocated across active categories · ${remainingUnallocatedCapacity} remaining to allocate`;
+}
+
 /** Renders and manages ticket categories, including edits and status confirmations. */
 export function TicketCategoryEditor({
   eventId,
@@ -224,47 +301,10 @@ export function TicketCategoryEditor({
   /** Validates and saves all existing ticket categories together. */
   async function saveAllCategories() {
     setError("");
-    const nextErrors: Record<string, Record<string, string>> = {};
-    const parsedEntries: Array<{
-      id: string;
-      data: ReturnType<typeof ticketCategoryInputSchema.parse>;
-    }> = [];
-
-    for (const category of categories) {
-      const parsed = ticketCategoryInputSchema.safeParse({
-        name: category.name,
-        description: category.description,
-        quantity: category.quantity,
-      });
-      if (!parsed.success) {
-        nextErrors[category.id] = collectFieldErrors(parsed.error.issues);
-        continue;
-      }
-      if (parsed.data.quantity < category.soldCount) {
-        nextErrors[category.id] = {
-          quantity: `Quantity cannot be lower than ${category.soldCount} tickets already sold`,
-        };
-        continue;
-      }
-      const capacityCheck = validateTicketCapacityLimit({
-        maxRegistrations,
-        categories: categories.map((item) => ({
-          id: item.id,
-          quantity: Number.isFinite(Number(item.quantity))
-            ? Number(item.quantity)
-            : 0,
-          isActive: item.isActive,
-        })),
-        categoryId: category.id,
-        quantity: parsed.data.quantity,
-        isActive: category.isActive,
-      });
-      if (!capacityCheck.ok) {
-        nextErrors[category.id] = { quantity: capacityCheck.error };
-        continue;
-      }
-      parsedEntries.push({ id: category.id, data: parsed.data });
-    }
+    const { nextErrors, parsedEntries } = validateCategoriesForSave(
+      categories,
+      maxRegistrations,
+    );
 
     if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors);
@@ -425,9 +465,13 @@ export function TicketCategoryEditor({
           <CardHeader>
             <CardTitle>Event-wide capacity</CardTitle>
             <CardDescription>
-              {maxRegistrations === null
-                ? `${registrationCount} registered · ${activeTicketCapacity} allocated across ${activeCategoriesCount} active ticket categor${activeCategoriesCount === 1 ? "y" : "ies"} · no event-wide limit set`
-                : `${registrationCount} of ${maxRegistrations} registered · ${activeTicketCapacity} of ${maxRegistrations} allocated across active categories · ${remainingUnallocatedCapacity} remaining to allocate`}
+              {formatCapacitySummary({
+                maxRegistrations,
+                registrationCount,
+                activeTicketCapacity,
+                activeCategoriesCount,
+                remainingUnallocatedCapacity,
+              })}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -594,11 +638,7 @@ export function TicketCategoryEditor({
             (sum, item) =>
               item.id === category.id
                 ? sum
-                : sum +
-                  (Number.isFinite(Number(item.quantity)) &&
-                  Number(item.quantity) > 0
-                    ? Number(item.quantity)
-                    : 0),
+                : sum + getPositiveQuantity(item.quantity),
             0,
           );
           const maxAllowedForCategory =

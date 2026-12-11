@@ -56,10 +56,7 @@ export function ProfilePasswordResetCard({
         </p>
 
         {statusMessage ? (
-          <div
-            role="status"
-            className="flex items-start gap-2.5 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
-          >
+          <output className="flex items-start gap-2.5 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200">
             <MailCheck
               aria-hidden="true"
               className="mt-0.5 size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
@@ -71,7 +68,7 @@ export function ProfilePasswordResetCard({
                 see it soon, check your spam folder.
               </p>
             </div>
-          </div>
+          </output>
         ) : null}
 
         {error ? (

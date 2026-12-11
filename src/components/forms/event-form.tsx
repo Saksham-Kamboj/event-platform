@@ -23,6 +23,26 @@ import { eventMediaSchema, eventSchema } from "@/lib/validations/event";
 import { collectFieldErrors } from "@/lib/validations/errors";
 import { routes } from "@/lib/routes";
 
+/** Extracts form values including multi-value gallery image entries. */
+function getFormValues(form: HTMLFormElement) {
+  const formData = new FormData(form);
+  return {
+    ...Object.fromEntries(formData.entries()),
+    galleryImages: formData.getAll("galleryImages"),
+  };
+}
+
+function getHiddenDetailError(
+  step: "details" | "media" | undefined,
+  nextErrors: Record<string, string>,
+  detailsFieldKeys: Set<string>,
+) {
+  if (step !== "media") return undefined;
+  return Object.entries(nextErrors).find(([key]) =>
+    detailsFieldKeys.has(key),
+  )?.[1];
+}
+
 type Props = {
   eventId?: string;
   initialValues?: EventFormValues;
@@ -39,6 +59,42 @@ const detailsFieldKeys = new Set([
   "mode",
   "meetingLink",
 ]);
+
+function validateEventSubmission(
+  step: "details" | "media" | undefined,
+  form: HTMLFormElement,
+  registrationCount: number,
+):
+  | { ok: true; data: ReturnType<typeof eventSchema.parse> }
+  | { ok: false; errors: EventFormErrors; bannerError?: string; toastMessage: string } {
+  const schema = step === "media" ? eventMediaSchema : eventSchema;
+  const parsed = schema.safeParse(getFormValues(form));
+  if (!parsed.success) {
+    const errors = collectFieldErrors(parsed.error.issues);
+    return {
+      ok: false,
+      errors,
+      bannerError: getHiddenDetailError(step, errors, detailsFieldKeys),
+      toastMessage: "Please check the highlighted fields.",
+    };
+  }
+
+  const exceedsExistingSignups =
+    step === "media" &&
+    parsed.data.maxRegistrations !== undefined &&
+    parsed.data.maxRegistrations < registrationCount;
+  if (exceedsExistingSignups) {
+    const message =
+      "Maximum registrations cannot be lower than registrations already received";
+    return {
+      ok: false,
+      errors: { maxRegistrations: message },
+      toastMessage: message,
+    };
+  }
+
+  return { ok: true, data: parsed.data };
+}
 
 /** Renders the event form component. */
 export function EventForm({
@@ -64,15 +120,6 @@ export function EventForm({
     setMediaPending(activeUploads.current.size > 0);
   }
 
-  /** Returns the form values value or record to its caller. */
-  function getFormValues(form: HTMLFormElement) {
-    const formData = new FormData(form);
-    return {
-      ...Object.fromEntries(formData.entries()),
-      galleryImages: formData.getAll("galleryImages"),
-    };
-  }
-
   /** Handles submit. */
   async function submit(form: SubmitEvent<HTMLFormElement>) {
     form.preventDefault();
@@ -82,33 +129,15 @@ export function EventForm({
       return;
     }
 
-    const schema = step === "media" ? eventMediaSchema : eventSchema;
-    const parsed = schema.safeParse(getFormValues(form.currentTarget));
-    if (!parsed.success) {
-      const nextErrors = collectFieldErrors(parsed.error.issues);
-      setErrors(nextErrors);
-      if (step === "media") {
-        const hiddenDetailError = Object.entries(nextErrors).find(([key]) =>
-          detailsFieldKeys.has(key),
-        )?.[1];
-        if (hiddenDetailError) {
-          setError(hiddenDetailError);
-        }
-      }
-      toast.error("Please check the highlighted fields.");
-      return;
-    }
-
-    const registrationCount = values.registrationCount ?? 0;
-    if (
-      step === "media" &&
-      parsed.data.maxRegistrations !== undefined &&
-      parsed.data.maxRegistrations < registrationCount
-    ) {
-      const message =
-        "Maximum registrations cannot be lower than registrations already received";
-      setErrors({ maxRegistrations: message });
-      toast.error(message);
+    const validation = validateEventSubmission(
+      step,
+      form.currentTarget,
+      values.registrationCount ?? 0,
+    );
+    if (!validation.ok) {
+      setErrors(validation.errors);
+      if (validation.bannerError) setError(validation.bannerError);
+      toast.error(validation.toastMessage);
       return;
     }
 
@@ -116,8 +145,8 @@ export function EventForm({
     setPending(true);
     try {
       const result = eventId
-        ? await updateEvent(eventId, parsed.data, editStep ?? "details")
-        : await createEvent(parsed.data);
+        ? await updateEvent(eventId, validation.data, editStep ?? "details")
+        : await createEvent(validation.data);
 
       if (!result.ok) {
         setError(result.error);
@@ -128,15 +157,16 @@ export function EventForm({
         return;
       }
 
-      if (eventId) {
-        setupProgress?.completeStep(editStep ?? "details");
-        toast.success(
-          editStep === "media" ? "Event media saved" : "Event details saved",
-        );
-      } else {
+      if (!eventId) {
         toast.success("Event created");
         router.push(routes.dashboard.events.section(result.data.id, "media"));
+        return;
       }
+
+      setupProgress?.completeStep(editStep ?? "details");
+      toast.success(
+        editStep === "media" ? "Event media saved" : "Event details saved",
+      );
     } catch (submitError) {
       const message =
         submitError instanceof Error

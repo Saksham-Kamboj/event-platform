@@ -93,11 +93,9 @@ export function EventSetupFlow({
               const complete =
                 progressContext?.progress[step.id] === "completed";
               const active = index === currentIndex;
-              const badgeVariant = active
-                ? "default"
-                : complete
-                  ? "success"
-                  : "outline";
+              let badgeVariant: "default" | "success" | "outline" = "outline";
+              if (active) badgeVariant = "default";
+              else if (complete) badgeVariant = "success";
               const stepContent = (
                 <>
                   <Badge

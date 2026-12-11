@@ -62,6 +62,12 @@ export function SetupFooterSkeleton({
   );
 }
 
+const gridClassByColumns = {
+  1: "grid gap-3",
+  2: "grid gap-3 sm:grid-cols-2",
+  3: "grid gap-3 md:grid-cols-3",
+} as const;
+
 /** Renders a generic form-shaped card placeholder. */
 export function FormCardSkeleton({
   fields = 4,
@@ -72,12 +78,7 @@ export function FormCardSkeleton({
   columns?: 1 | 2 | 3;
   hasTextarea?: boolean;
 }>) {
-  const gridClass =
-    columns === 3
-      ? "grid gap-3 md:grid-cols-3"
-      : columns === 2
-        ? "grid gap-3 sm:grid-cols-2"
-        : "grid gap-3";
+  const gridClass = gridClassByColumns[columns];
 
   return (
     <Card>
