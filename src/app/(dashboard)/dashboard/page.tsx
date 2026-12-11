@@ -56,7 +56,7 @@ export default async function DashboardPage() {
           <p className="text-xs font-semibold tracking-wide text-primary sm:text-sm">
             YOUR EVENT SPACE
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">
             Good to see you, {dashboard.greetingName}.
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -79,7 +79,7 @@ export default async function DashboardPage() {
             variant="interactive"
             className="gap-0 py-3"
           >
-            <CardHeader className="flex items-center justify-between gap-3">
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
               <CardDescription>{label}</CardDescription>
               <span className={`rounded-md p-2 ${tone}`}>
                 <Icon aria-hidden="true" className="size-4" />
@@ -95,7 +95,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="mt-3 grid items-start gap-3 lg:grid-cols-[1.5fr_1fr]">
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <DashboardEventList
             title="Upcoming events"
             description="Events that are still to come"

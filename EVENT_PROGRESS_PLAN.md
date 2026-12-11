@@ -7,8 +7,8 @@ Status values: **Pending**, **In progress**, or **Complete**. Plans that have on
 - After completing any task, return **only** the Git commit message in your final response—do not include any explanation, summary, or extra text.
 - Before coding any implementation plan, read `README.md`, the relevant `docs/` pages, and applicable local instructions; inspect the current code path the change will affect.
 - After implementing a plan, update the relevant documentation to reflect the actual resulting code structure and flow. Do not leave docs describing the old behavior.
-- After code changes, run `pnpm format` and `pnpm lint`. Resolve issues and rerun as needed until both commands finish successfully with no errors.
-- Prepare a concise Git commit message only after implementation, documentation updates, and both required commands are complete and clean. This instruction requires preparing the message; it does not by itself authorize creating a commit.
+- Do not run `pnpm format` or `pnpm lint` after code changes; the user runs those checks manually.
+- Prepare a concise Git commit message after implementation and documentation updates are complete. This instruction requires preparing the message; it does not by itself authorize creating a commit.
 
 The current code structure and important application flows must be documented in `README.md` and relevant pages under `docs/`. Record verified facts about route areas, server/client boundaries, data models, and key request/action flows; do not document assumptions as facts.
 

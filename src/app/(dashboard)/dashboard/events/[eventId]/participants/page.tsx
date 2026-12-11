@@ -15,7 +15,6 @@ import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 import { participantFiltersSchema } from "@/lib/validations/participants";
 import { getEventParticipants } from "@/server/queries/event-management";
 import { routes } from "@/lib/routes";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
 
 type Props = {
   params: Promise<{ eventId: string }>;
@@ -112,14 +111,10 @@ async function ParticipantsContent({ params, searchParams }: Readonly<Props>) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <BackIconLink
-            href={routes.dashboard.events.section(eventId, "overview")}
-            label={`Back to ${data.event.name}`}
-          />
-          <h1 className="text-3xl font-bold">Participants</h1>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+          Participants
+        </h1>
         <ExportParticipantsButton eventId={eventId} />
       </div>
 

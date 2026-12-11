@@ -61,7 +61,7 @@ async function DashboardShell({
           role={session.user.role}
           events={events}
         />
-        <div className="min-h-0 w-full min-w-0 flex-1 overflow-y-auto p-3">
+        <div className="min-h-0 w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3">
           {children}
         </div>
       </SidebarInset>

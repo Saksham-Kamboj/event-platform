@@ -46,9 +46,9 @@ export function EventSetupFooter({
   const { previousStep, nextStep } = getStepNavigation(currentStep);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+    <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
       {previousStep?.route ? (
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" className="w-full sm:w-auto">
           <Link
             href={routes.dashboard.events.section(eventId, previousStep.route)}
           >
@@ -56,9 +56,9 @@ export function EventSetupFooter({
           </Link>
         </Button>
       ) : (
-        <span />
+        <span className="hidden sm:inline" />
       )}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center *:w-full sm:*:w-auto">
         {actions}
         {nextStep?.route && (
           <Button asChild variant={actions ? "outline" : "default"}>

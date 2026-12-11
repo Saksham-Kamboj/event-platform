@@ -91,7 +91,7 @@ export default async function AdminDashboardPage() {
           <CardDescription className="text-xs font-semibold tracking-wide text-primary sm:text-sm">
             PLATFORM ADMINISTRATION
           </CardDescription>
-          <CardTitle className="text-2xl sm:text-3xl">
+          <CardTitle className="text-xl sm:text-2xl">
             Gatherly overview
           </CardTitle>
           <CardDescription>
@@ -123,7 +123,7 @@ export default async function AdminDashboardPage() {
             variant="interactive"
             className="gap-0 py-3"
           >
-            <CardHeader className="flex items-center justify-between gap-3">
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
               <CardDescription>{label}</CardDescription>
               <span className={`rounded-md p-2 ${tone}`}>
                 <Icon aria-hidden="true" className="size-4" />
@@ -146,7 +146,7 @@ export default async function AdminDashboardPage() {
           description="Daily registrations across all events over the last 30 days"
         />
 
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <Card size="sm">
             <CardHeader>
               <CardTitle>Event status breakdown</CardTitle>
@@ -202,7 +202,7 @@ export default async function AdminDashboardPage() {
             </CardHeader>
             <CardContent>
               {summary.totalOrganizations > 0 ? (
-                <div className="space-y-3">
+                <div className="min-w-0 space-y-3">
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">Active rate</span>

@@ -21,7 +21,6 @@ import { Button } from "@/components/ui/button";
 import { formatDate, formatTime } from "@/lib/utils";
 import { getEventManagementOverview } from "@/server/queries/event-management";
 import { routes, type EventSection } from "@/lib/routes";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
 import { eventWorkspaceSequence } from "@/lib/event-workflow";
 
 type OverviewTicket = NonNullable<
@@ -63,7 +62,7 @@ export default async function EventOverview({
   });
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <Badge
             variant={
@@ -72,16 +71,10 @@ export default async function EventOverview({
           >
             {data.event.status}
           </Badge>
-          <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2">
-            <BackIconLink
-              href={routes.dashboard.events.list}
-              label="Back to all events"
-            />
-            <h1 className="min-w-0 wrap-break-word text-3xl font-bold">
-              {data.event.name}
-            </h1>
-          </div>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <h1 className="mt-1.5 min-w-0 wrap-break-word text-xl font-bold tracking-tight sm:text-2xl">
+            {data.event.name}
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
             {formatDate(data.event.date)} · {formatTime(data.event.startTime)}
           </p>
         </div>
@@ -110,7 +103,7 @@ export default async function EventOverview({
             key={tab.section}
             href={routes.dashboard.events.section(eventId, tab.section)}
             aria-current={tab.section === "overview" ? "page" : undefined}
-            className={`border-b-2 px-1 pb-3 ${tab.section === "overview" ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            className={`shrink-0 whitespace-nowrap border-b-2 px-1 pb-3 ${tab.section === "overview" ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
           >
             {tab.title}
           </Link>

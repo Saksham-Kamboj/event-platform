@@ -12,8 +12,6 @@ import {
 } from "@/components/ui/card";
 import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 import { getEventParticipantDetails } from "@/server/queries/event-management";
-import { routes } from "@/lib/routes";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
 
 /** Renders the participant details page component. */
 export default async function ParticipantDetailsPage({
@@ -27,15 +25,11 @@ export default async function ParticipantDetailsPage({
 
   return (
     <>
-      <div className="flex items-start gap-2">
-        <BackIconLink
-          href={routes.dashboard.events.participants(eventId)}
-          label="Back to participants"
-        />
-        <div>
-          <h1 className="text-3xl font-bold">Participant details</h1>
-          <p className="mt-1 text-muted-foreground">{data.event.name}</p>
-        </div>
+      <div>
+        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+          Participant details
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">{data.event.name}</p>
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.5fr_1fr]">

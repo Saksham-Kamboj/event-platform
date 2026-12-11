@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
 
 type Props = {
-  backHref: string;
-  backLabel: string;
+  backHref?: string;
+  backLabel?: string;
   title: string;
   description: string;
   actions?: ReactNode;
@@ -11,8 +10,6 @@ type Props = {
 
 /** Renders the shared header for event setup and management step pages. */
 export function EventStepHeader({
-  backHref,
-  backLabel,
   title,
   description,
   actions,
@@ -20,12 +17,9 @@ export function EventStepHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0 space-y-1">
-        <div className="flex min-w-0 items-center gap-2">
-          <BackIconLink href={backHref} label={backLabel} />
-          <h1 className="min-w-0 wrap-break-word text-2xl font-bold">
-            {title}
-          </h1>
-        </div>
+        <h1 className="min-w-0 wrap-break-word text-xl font-bold tracking-tight sm:text-2xl">
+          {title}
+        </h1>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       {actions && (

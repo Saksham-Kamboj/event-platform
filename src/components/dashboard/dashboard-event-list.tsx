@@ -67,43 +67,38 @@ export function DashboardEventList({
         ) : (
           <div className="divide-y divide-border/70">
             {events.map((event) => (
-              <Button
+              <Link
                 key={event.id}
-                asChild
-                variant="ghost"
-                className="h-auto w-full justify-between gap-2 px-2 py-2.5 text-left"
+                href={routes.dashboard.events.section(event.id, "overview")}
+                aria-label={`Open ${event.name}`}
+                className="flex w-full min-w-0 items-center justify-between gap-2 rounded-md px-2 py-2.5 text-left transition-colors hover:bg-accent hover:text-accent-foreground"
               >
-                <Link
-                  href={routes.dashboard.events.section(event.id, "overview")}
-                  aria-label={`Open ${event.name}`}
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">{event.name}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <CalendarDays
-                        aria-hidden="true"
-                        className="size-3.5 shrink-0"
-                      />
-                      <span className="truncate">
-                        {formatDate(event.date)} · {event.category}
-                      </span>
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <Badge
-                      variant={
-                        event.status === "PUBLISHED" ? "success" : "secondary"
-                      }
-                    >
-                      {event.status}
-                    </Badge>
-                    <ArrowUpRight
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{event.name}</p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <CalendarDays
                       aria-hidden="true"
-                      className="size-4 text-muted-foreground"
+                      className="size-3.5 shrink-0"
                     />
-                  </div>
-                </Link>
-              </Button>
+                    <span className="truncate">
+                      {formatDate(event.date)} · {event.category}
+                    </span>
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Badge
+                    variant={
+                      event.status === "PUBLISHED" ? "success" : "secondary"
+                    }
+                  >
+                    {event.status}
+                  </Badge>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="size-4 text-muted-foreground"
+                  />
+                </div>
+              </Link>
             ))}
           </div>
         )}
