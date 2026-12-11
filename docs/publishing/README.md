@@ -108,8 +108,4 @@ Closing, unpublishing, and cancellation preserve registrations. Cancellation not
 
 ![Event published](../../tests/artifacts/screenshots/complete-demo/11-event-published.png)
 
-![Event cancelled](../../tests/artifacts/screenshots/event-management/08-event-cancelled.png)
-
-![Event deleted](../../tests/artifacts/screenshots/event-management/09-event-deleted.png)
-
-![Admin event takedown](../../tests/artifacts/screenshots/complete-demo/22-event-taken-down.png)
+![Event taken down](../../tests/artifacts/screenshots/complete-demo/22-event-taken-down.png)

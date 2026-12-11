@@ -7,6 +7,12 @@ out
 *.tsbuildinfo
 # SonarQube Lint Scanner generated reports
 .problems/
-# Playwright generated artifacts inside tests/
+# Playwright ephemeral run output (traces, raw videos, attachments)
 tests/test-results/
-tests/artifacts/
+
+# Playwright HTML/JSON reports (regenerated each run)
+tests/artifacts/reports/
+
+# Keep curated screenshots + demo video for README/docs on GitHub:
+# tests/artifacts/screenshots/**
+# tests/artifacts/videos/**
