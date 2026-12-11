@@ -63,7 +63,9 @@ export class EventSetupPage {
     await this.fillIstTime("event-end", data.endTime, data.endPeriod);
     await demoPauses.afterFormFill(this.page);
 
-    await this.page.getByRole("button", { name: /create event/i }).click();
+    await this.page
+      .getByRole("button", { name: /continue to media/i })
+      .click();
     await this.page.waitForURL(/\/dashboard\/events\/[^/]+\/media$/u, {
       timeout: 30_000,
     });
