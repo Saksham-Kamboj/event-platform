@@ -1,6 +1,9 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { Types, type QueryFilter } from "mongoose";
 import QRCode from "qrcode";
 import { z } from "zod";
+import { connectDB } from "@/lib/db";
+import { getCacheLifeConfig } from "@/lib/env";
 import { eventIdSchema } from "@/lib/validations/event";
 import {
   participantFiltersSchema,
@@ -9,49 +12,50 @@ import {
 import { routes } from "@/lib/routes";
 import { RegistrationModel, type Registration } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
+import { cacheTags } from "@/server/cache-tags";
 import { getOwnedEvent } from "@/server/queries/events";
 import { getRegistrationFields } from "@/server/queries/registration-forms";
 import { resolveParticipantAnswerFields } from "@/server/services/registration-form-history";
 import { isRegistrationFileReference } from "@/server/uploads/registration-files";
 
+import {
+  buildThirtyDayRegistrationSeries,
+  getLastThirtyDaysStart,
+} from "@/server/queries/registration-trend";
+
 const pageSize = 50;
-const istOffsetMilliseconds = 330 * 60 * 1000;
 
 /** Escapes regular-expression metacharacters before using participant search text. */
 function escapeRegex(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
 
-/** Calculates midnight IST at the beginning of the 30-day dashboard chart range. */
-function getLastThirtyDaysStart() {
-  const todayInIst = new Date(Date.now() + istOffsetMilliseconds)
-    .toISOString()
-    .slice(0, 10);
-  const todayStart = new Date(`${todayInIst}T00:00:00.000+05:30`);
-  return new Date(todayStart.getTime() - 29 * 24 * 60 * 60 * 1000);
-}
+/** Caches per-event overview totals, ticket breakdown, and 30-day chart data. */
+async function getCachedEventOverviewMetrics(
+  eventId: string,
+  eventRegistrationCount: number,
+  maxRegistrations: number | null,
+) {
+  "use cache";
+  cacheLife(getCacheLifeConfig());
+  cacheTag(cacheTags.eventOverview(eventId));
 
-/** Loads event totals, ticket availability, and daily registration chart data. */
-export async function getEventManagementOverview(eventId: string) {
-  const event = await getOwnedEvent(eventId);
-  if (!event) return null;
-
+  await connectDB();
+  const objectId = new Types.ObjectId(eventId);
   const rangeStart = getLastThirtyDaysStart();
   const [registrationCount, categories, categoryCounts, dailyCounts] =
     await Promise.all([
-      RegistrationModel.countDocuments({ eventId: event._id }),
-      TicketCategoryModel.find({ eventId: event._id })
-        .sort({ order: 1 })
-        .lean(),
+      RegistrationModel.countDocuments({ eventId: objectId }),
+      TicketCategoryModel.find({ eventId: objectId }).sort({ order: 1 }).lean(),
       RegistrationModel.aggregate<{
         _id: Types.ObjectId;
         count: number;
       }>([
-        { $match: { eventId: event._id } },
+        { $match: { eventId: objectId } },
         { $group: { _id: "$ticketCategoryId", count: { $sum: 1 } } },
       ]),
       RegistrationModel.aggregate<{ _id: string; count: number }>([
-        { $match: { eventId: event._id, createdAt: { $gte: rangeStart } } },
+        { $match: { eventId: objectId, createdAt: { $gte: rangeStart } } },
         {
           $group: {
             _id: {
@@ -71,18 +75,7 @@ export async function getEventManagementOverview(eventId: string) {
   const countByCategory = new Map(
     categoryCounts.map(({ _id, count }) => [_id.toString(), count]),
   );
-  const dailyCountByDate = new Map(
-    dailyCounts.map(({ _id, count }) => [_id, count]),
-  );
-  const firstDate = new Date(
-    `${new Date(rangeStart.getTime() + istOffsetMilliseconds).toISOString().slice(0, 10)}T00:00:00.000Z`,
-  );
-  const chartData = Array.from({ length: 30 }, (_, index) => {
-    const date = new Date(firstDate);
-    date.setUTCDate(date.getUTCDate() + index);
-    const key = date.toISOString().slice(0, 10);
-    return { date: key, registrations: dailyCountByDate.get(key) ?? 0 };
-  });
+  const chartData = buildThirtyDayRegistrationSeries(rangeStart, dailyCounts);
 
   const tickets = categories.map((category, index) => {
     const registrations = countByCategory.get(String(category._id)) ?? 0;
@@ -98,8 +91,30 @@ export async function getEventManagementOverview(eventId: string) {
     };
   });
   const effectiveRegistrationCount = Math.max(
-    event.registrationCount ?? 0,
+    eventRegistrationCount,
     registrationCount,
+  );
+
+  return {
+    registrationCount: effectiveRegistrationCount,
+    remaining:
+      maxRegistrations === null
+        ? null
+        : Math.max(0, maxRegistrations - effectiveRegistrationCount),
+    tickets,
+    chartData,
+  };
+}
+
+/** Loads event totals, ticket availability, and daily registration chart data. */
+export async function getEventManagementOverview(eventId: string) {
+  const event = await getOwnedEvent(eventId);
+  if (!event) return null;
+
+  const metrics = await getCachedEventOverviewMetrics(
+    String(event._id),
+    event.registrationCount ?? 0,
+    event.maxRegistrations ?? null,
   );
 
   return {
@@ -111,14 +126,11 @@ export async function getEventManagementOverview(eventId: string) {
       date: event.date.toISOString(),
       startTime: event.startTime,
       maxRegistrations: event.maxRegistrations ?? null,
-      registrationCount: effectiveRegistrationCount,
-      remaining:
-        event.maxRegistrations === undefined || event.maxRegistrations === null
-          ? null
-          : Math.max(0, event.maxRegistrations - effectiveRegistrationCount),
+      registrationCount: metrics.registrationCount,
+      remaining: metrics.remaining,
     },
-    tickets,
-    chartData,
+    tickets: metrics.tickets,
+    chartData: metrics.chartData,
   };
 }
 

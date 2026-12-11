@@ -1,21 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { toast } from "sonner";
+import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
+import { EventStepHeader } from "@/components/dashboard/event-step-header";
+import { EventSetupFooter } from "@/components/forms/event-setup-flow";
 import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
 import { LandingPageAppearance } from "@/components/landing/landing-page-appearance";
-import { LandingPagePreview } from "@/components/landing/landing-page-preview";
 import { LandingPageSectionEditor } from "@/components/landing/landing-page-section-editor";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { saveLandingPage } from "@/server/actions/landing-pages";
 import { routes } from "@/lib/routes";
+import { createDefaultLandingSection } from "@/lib/landing-page-defaults";
 import {
-  landingPageSchema,
+  createLandingPageSaveSchema,
+  landingSectionLabels,
+  landingSectionTypes,
   type LandingEventData,
   type LandingPageData,
 } from "@/lib/validations/landing-page";
+import { collectFieldErrors } from "@/lib/validations/errors";
 
 type Props = {
   eventId: string;
@@ -29,11 +34,42 @@ export function LandingPageBuilder({
   event,
   initialPage,
 }: Readonly<Props>) {
-  const [page, setPage] = useState(initialPage);
+  const setupProgress = useEventSetupProgress();
+  const [page, setPage] = useState<LandingPageData>(() => {
+    const filtered = initialPage.sections
+      .filter((section) => section.type !== "schedule")
+      .map((section) =>
+        section.type === "contact" &&
+        (!section.data.title || section.data.title === "Contact information")
+          ? {
+              ...section,
+              data: { ...section.data, title: landingSectionLabels.contact },
+            }
+          : section,
+      );
+    const baseSections = filtered.length ? filtered : initialPage.sections;
+    const hasContact = baseSections.some(
+      (section) => section.type === "contact",
+    );
+    return {
+      ...initialPage,
+      sections: hasContact
+        ? baseSections
+        : [createDefaultLandingSection("contact"), ...baseSections],
+    };
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
   const [pendingUploads, setPendingUploads] = useState(0);
+  const [addSectionOpen, setAddSectionOpen] = useState(false);
+
+  const availableSectionTypes = landingSectionTypes.filter(
+    (type) =>
+      type !== "schedule" &&
+      type !== "contact" &&
+      !page.sections.some((section) => section.type === type),
+  );
 
   /** Updates the page record using the supplied values. */
   function updatePage(updatedPage: LandingPageData) {
@@ -55,14 +91,19 @@ export function LandingPageBuilder({
   /** Validates and saves the save data. */
   async function save() {
     setSaveError("");
-    const parsed = landingPageSchema.safeParse(page);
+    if (pendingUploads > 0) {
+      toast.error("Wait for image uploads to finish before saving.");
+      return;
+    }
+
+    const parsed = createLandingPageSaveSchema(event.mode).safeParse(page);
     if (!parsed.success) {
-      const fieldErrors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        const path = issue.path.join(".");
-        if (path && !fieldErrors[path]) fieldErrors[path] = issue.message;
-      }
-      setErrors(fieldErrors);
+      setErrors(
+        collectFieldErrors(parsed.error.issues, {
+          fullPath: true,
+          fallbackKey: "sections",
+        }),
+      );
       toast.error("Please fix the highlighted landing page fields.");
       return;
     }
@@ -72,10 +113,14 @@ export function LandingPageBuilder({
       const result = await saveLandingPage(eventId, parsed.data);
       if (!result.ok) {
         setSaveError(result.error);
+        if ("fieldErrors" in result && result.fieldErrors) {
+          setErrors(result.fieldErrors);
+        }
         toast.error(result.error);
         return;
       }
 
+      setupProgress?.completeStep("landing");
       toast.success("Landing page saved");
     } catch (error) {
       const message =
@@ -90,31 +135,46 @@ export function LandingPageBuilder({
   }
 
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-      <div className="space-y-4">
-        <LandingPageAppearance
-          page={page}
-          errors={errors}
-          onChange={updatePage}
-          onUploadPending={onUploadPending}
-        />
-        <LandingPageSectionEditor
-          sections={page.sections}
-          errors={errors}
-          onChange={updateSections}
-          onUploadPending={onUploadPending}
-        />
-        {saveError && (
-          <Alert variant="destructive">
-            <AlertDescription>{saveError}</AlertDescription>
-          </Alert>
-        )}
-        <div className="flex flex-wrap justify-end gap-3">
-          <Button asChild variant="outline">
-            <Link href={routes.dashboard.events.section(eventId, "overview")}>
-              Cancel
-            </Link>
+    <div className="space-y-4">
+      <EventStepHeader
+        backHref={routes.dashboard.events.section(eventId, "overview")}
+        backLabel={`Back to ${event.name}`}
+        title="Landing page builder"
+        description="Customize the public event page sections and appearance."
+        actions={
+          <Button
+            type="button"
+            disabled={availableSectionTypes.length === 0}
+            onClick={() => setAddSectionOpen(true)}
+          >
+            Add section
           </Button>
+        }
+      />
+      <LandingPageAppearance
+        page={page}
+        errors={errors}
+        onChange={updatePage}
+      />
+      <LandingPageSectionEditor
+        eventMode={event.mode}
+        sections={page.sections}
+        availableTypes={availableSectionTypes}
+        addDialogOpen={addSectionOpen}
+        onAddDialogOpenChange={setAddSectionOpen}
+        errors={errors}
+        onChange={updateSections}
+        onUploadPending={onUploadPending}
+      />
+      {saveError && (
+        <Alert variant="destructive">
+          <AlertDescription>{saveError}</AlertDescription>
+        </Alert>
+      )}
+      <EventSetupFooter
+        eventId={eventId}
+        currentStep="landing"
+        actions={
           <Button
             type="button"
             loading={saving}
@@ -123,11 +183,8 @@ export function LandingPageBuilder({
           >
             Save landing page
           </Button>
-        </div>
-      </div>
-      <div className="xl:sticky xl:top-4">
-        <LandingPagePreview event={event} landingPage={page} />
-      </div>
+        }
+      />
     </div>
   );
 }

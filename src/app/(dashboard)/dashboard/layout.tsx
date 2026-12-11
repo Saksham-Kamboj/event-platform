@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import DashboardLoading from "@/app/(dashboard)/dashboard/loading";
 import { AppSidebar } from "@/components/dashboard/app-sidebar";
 import { SiteHeader } from "@/components/dashboard/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -8,8 +10,8 @@ import { routes } from "@/lib/routes";
 import { redirect } from "next/navigation";
 import { getOrganizationEventOptions } from "@/server/queries/events";
 
-/** Renders the dashboard layout component. */
-export default async function DashboardLayout({
+/** Renders the authenticated dashboard shell inside a Suspense boundary. */
+async function DashboardShell({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -59,10 +61,23 @@ export default async function DashboardLayout({
           role={session.user.role}
           events={events}
         />
-        <div className="min-h-0 w-full min-w-0 flex-1 overflow-y-auto p-3">
+        <div className="min-h-0 w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3">
           {children}
         </div>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+/** Renders the dashboard layout component. */
+export default function DashboardLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <Suspense fallback={<DashboardLoading />}>
+      <DashboardShell>{children}</DashboardShell>
+    </Suspense>
   );
 }

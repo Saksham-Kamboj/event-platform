@@ -19,7 +19,7 @@ export const landingSectionLabels: Record<LandingSectionType, string> = {
   sponsors: "Sponsors",
   venue: "Venue details",
   faq: "FAQs",
-  contact: "Contact information",
+  contact: "Organizer & contact",
 };
 
 const landingFontSchema = z.enum(["Geist", "Inter", "Serif", "Monospace"]);
@@ -49,17 +49,20 @@ const landingSectionSchema = z.object({
   id: z.string().regex(/^[\da-z-]{1,80}$/i, "Invalid section identifier"),
   type: z.enum(landingSectionTypes),
   visible: z.boolean().default(true),
-  data: z
-    .object({
-      title: z.string().trim().max(120).default(""),
-      content: z.string().trim().max(5000).default(""),
-      imageUrl: optionalWebUrl,
-      linkUrl: optionalWebUrl,
-      email: optionalEmail,
-      phone: z.string().trim().max(40).default(""),
-      items: z.array(landingItemSchema).max(20).default([]),
-    })
-    .default({ title: "", content: "", phone: "", items: [] }),
+  data: z.object({
+    title: z
+      .string()
+      .trim()
+      .min(1, "Enter a section heading")
+      .max(120, "Section heading must be 120 characters or fewer"),
+    content: z.string().trim().max(5000).default(""),
+    imageUrl: optionalWebUrl,
+    linkUrl: optionalWebUrl,
+    email: optionalEmail,
+    phone: z.string().trim().max(40).default(""),
+    organizerName: z.string().trim().max(120).optional().default(""),
+    items: z.array(landingItemSchema).max(20).default([]),
+  }),
 });
 
 export const landingPageSchema = z
@@ -71,8 +74,8 @@ export const landingPageSchema = z
         .regex(/^#[\da-f]{6}$/i, "Choose a valid six-digit color"),
       font: landingFontSchema,
     }),
-    headline: z.string().trim().min(1, "Enter a page headline").max(120),
-    subheading: z.string().trim().max(600),
+    headline: z.string().trim().max(120).optional().default(""),
+    subheading: z.string().trim().max(600).optional().default(""),
     heroImageUrl: optionalWebUrl,
     sections: z.array(landingSectionSchema).min(1).max(7),
   })
@@ -112,6 +115,62 @@ export type LandingPageData = z.infer<typeof landingPageSchema>;
 export type LandingSection = LandingPageData["sections"][number];
 export type LandingSectionItem = LandingSection["data"]["items"][number];
 export type LandingFont = LandingPageData["theme"]["font"];
+
+/** Builds the landing-page validation schema used when saving from the builder. */
+export function createLandingPageSaveSchema(eventMode: "ONLINE" | "OFFLINE") {
+  return landingPageSchema.superRefine((page, context) => {
+    const contactIndex = page.sections.findIndex(
+      (section) => section.type === "contact",
+    );
+    if (contactIndex === -1) {
+      context.addIssue({
+        code: "custom",
+        message: "Organizer & contact section is required",
+        path: ["sections"],
+      });
+    } else {
+      const contactData = page.sections[contactIndex].data;
+      if (!contactData.organizerName.trim()) {
+        context.addIssue({
+          code: "custom",
+          message: "Enter an organizer name",
+          path: ["sections", contactIndex, "data", "organizerName"],
+        });
+      }
+      if (!contactData.email?.trim() && !contactData.phone.trim()) {
+        context.addIssue({
+          code: "custom",
+          message: "Enter a contact email or phone number",
+          path: ["sections", contactIndex, "data", "email"],
+        });
+        context.addIssue({
+          code: "custom",
+          message: "Enter a contact email or phone number",
+          path: ["sections", contactIndex, "data", "phone"],
+        });
+      }
+    }
+
+    if (eventMode === "OFFLINE") {
+      const venueIndex = page.sections.findIndex(
+        (section) => section.type === "venue",
+      );
+      if (venueIndex === -1) {
+        context.addIssue({
+          code: "custom",
+          message: "Add a Venue details section for this in-person event",
+          path: ["sections"],
+        });
+      } else if (!page.sections[venueIndex].data.content.trim()) {
+        context.addIssue({
+          code: "custom",
+          message: "Enter venue details for this in-person event",
+          path: ["sections", venueIndex, "data", "content"],
+        });
+      }
+    }
+  });
+}
 
 export type LandingEventData = {
   id?: string;

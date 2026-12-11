@@ -1,7 +1,11 @@
 import type { EventSection } from "@/lib/routes";
 
 export type EventSetupStep =
-  "details" | "media" | "tickets" | "form" | "landing" | "publish";
+  "details" | "media" | "tickets" | "form" | "landing" | "review" | "publish";
+
+export type EventSetupStepStatus = "pending" | "completed";
+
+export type EventSetupProgress = Record<EventSetupStep, EventSetupStepStatus>;
 
 type WorkspaceItem = {
   section: EventSection;
@@ -38,6 +42,11 @@ export const eventWorkspaceSequence = [
     section: "builder",
     title: "Landing page",
     creationStep: { id: "landing", label: "Landing page" },
+  },
+  {
+    section: "review",
+    title: "Final review",
+    creationStep: { id: "review", label: "Review" },
   },
   { section: "participants", title: "Participants" },
   {

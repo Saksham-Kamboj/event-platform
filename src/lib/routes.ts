@@ -5,6 +5,7 @@ export type EventSection =
   | "tickets"
   | "form"
   | "builder"
+  | "review"
   | "participants"
   | "settings";
 

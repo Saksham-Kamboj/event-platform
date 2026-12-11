@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { TableCardSkeleton } from "@/components/dashboard/section-loading";
 import { OrganizationStatusMenuItem } from "@/components/dashboard/organization-status-menu-item";
 import { OrganizationIdentity } from "@/components/dashboard/organization-identity";
 import { Badge } from "@/components/ui/badge";
@@ -74,8 +76,8 @@ function renderOrganizationActions(organization: Organization) {
   );
 }
 
-/** Renders the organizations page component. */
-export default async function OrganizationsPage({
+/** Loads and renders the organizations table inside a Suspense boundary. */
+async function OrganizationsContent({
   searchParams,
 }: Readonly<OrganizationsPageProps>) {
   const data = await getOrganizationsForAdmin(await searchParams);
@@ -144,5 +146,16 @@ export default async function OrganizationsPage({
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+/** Renders the organizations page component. */
+export default function OrganizationsPage({
+  searchParams,
+}: Readonly<OrganizationsPageProps>) {
+  return (
+    <Suspense fallback={<TableCardSkeleton rows={6} hasFilters={false} />}>
+      <OrganizationsContent searchParams={searchParams} />
+    </Suspense>
   );
 }

@@ -1,6 +1,7 @@
 import {
   Building2,
   CalendarDays,
+  ClipboardCheck,
   FileText,
   Globe2,
   Image,
@@ -79,6 +80,7 @@ const eventWorkspaceIcons: Record<EventSection, LucideIcon> = {
   tickets: Ticket,
   form: FileText,
   builder: Globe2,
+  review: ClipboardCheck,
   participants: Users,
   settings: Settings,
 };

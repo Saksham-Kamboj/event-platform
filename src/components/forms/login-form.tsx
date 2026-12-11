@@ -5,6 +5,8 @@ import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { routes } from "@/lib/routes";
+import { loginSchema } from "@/lib/validations/auth";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +30,7 @@ export function LoginForm({
 }: Readonly<LoginFormProps>) {
   const router = useRouter();
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [credentials, setCredentials] = useState({ email: "", password: "" });
   const [pending, startTransition] = useTransition();
 
@@ -35,13 +38,24 @@ export function LoginForm({
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const raw = {
+      email: typeof form.get("email") === "string" ? form.get("email") : "",
+      password:
+        typeof form.get("password") === "string" ? form.get("password") : "",
+    };
     setError("");
+    const parsed = loginSchema.safeParse(raw);
+    if (!parsed.success) {
+      setFieldErrors(collectFieldErrors(parsed.error.issues));
+      return;
+    }
+    setFieldErrors({});
 
     startTransition(async () => {
       try {
         const result = await signIn("credentials", {
-          email: form.get("email"),
-          password: form.get("password"),
+          email: parsed.data.email,
+          password: parsed.data.password,
           redirect: false,
         });
         if (result?.error) {
@@ -57,7 +71,7 @@ export function LoginForm({
   }
 
   return (
-    <form onSubmit={submit} className="w-full">
+    <form onSubmit={submit} noValidate className="w-full">
       <FieldGroup className="gap-2">
         <div className="flex flex-col items-center gap-2 text-center">
           <h1 className="text-2xl font-bold">Welcome back</h1>
@@ -73,7 +87,9 @@ export function LoginForm({
           </Alert>
         )}
         <Field>
-          <FieldLabel htmlFor="login-email">Work email</FieldLabel>
+          <FieldLabel htmlFor="login-email" required>
+            Work email
+          </FieldLabel>
           <Input
             id="login-email"
             name="email"
@@ -81,8 +97,18 @@ export function LoginForm({
             autoComplete="email"
             placeholder="you@company.com"
             value={credentials.email}
+            aria-invalid={Boolean(fieldErrors.email)}
+            aria-describedby={
+              fieldErrors.email ? "login-email-error" : undefined
+            }
             onChange={(event) => {
               const email = event.currentTarget.value;
+              setError("");
+              setFieldErrors((current) => {
+                const next = { ...current };
+                delete next.email;
+                return next;
+              });
               setCredentials((current) => ({
                 ...current,
                 email,
@@ -90,9 +116,14 @@ export function LoginForm({
             }}
             required
           />
+          {fieldErrors.email && (
+            <FieldError id="login-email-error">{fieldErrors.email}</FieldError>
+          )}
         </Field>
         <Field>
-          <FieldLabel htmlFor="login-password">Password</FieldLabel>
+          <FieldLabel htmlFor="login-password" required>
+            Password
+          </FieldLabel>
           <Input
             id="login-password"
             name="password"
@@ -100,8 +131,18 @@ export function LoginForm({
             autoComplete="current-password"
             placeholder="Enter your password"
             value={credentials.password}
+            aria-invalid={Boolean(fieldErrors.password)}
+            aria-describedby={
+              fieldErrors.password ? "login-password-error" : undefined
+            }
             onChange={(event) => {
               const password = event.currentTarget.value;
+              setError("");
+              setFieldErrors((current) => {
+                const next = { ...current };
+                delete next.password;
+                return next;
+              });
               setCredentials((current) => ({
                 ...current,
                 password,
@@ -109,6 +150,11 @@ export function LoginForm({
             }}
             required
           />
+          {fieldErrors.password && (
+            <FieldError id="login-password-error">
+              {fieldErrors.password}
+            </FieldError>
+          )}
         </Field>
         <FieldDescription className="text-right">
           <Link
@@ -139,6 +185,7 @@ export function LoginForm({
                   disabled={pending}
                   onClick={() => {
                     setError("");
+                    setFieldErrors({});
                     setCredentials({
                       email: account.email,
                       password: account.password,

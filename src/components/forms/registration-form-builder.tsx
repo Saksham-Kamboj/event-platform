@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
 import { RegistrationFieldCard } from "@/components/forms/registration-field-card";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
+import { EventStepHeader } from "@/components/dashboard/event-step-header";
+import { EventSetupFooter } from "@/components/forms/event-setup-flow";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,6 +32,7 @@ import {
   type RegistrationField,
   type RegistrationFieldType,
 } from "@/lib/validations/registration-form";
+import { collectFieldErrors } from "@/lib/validations/errors";
 
 type Props = {
   eventId: string;
@@ -58,6 +61,7 @@ export function RegistrationFormBuilder({
   backHref,
   backLabel,
 }: Readonly<Props>) {
+  const setupProgress = useEventSetupProgress();
   const [fields, setFields] = useState(initialFields);
   const [selectedType, setSelectedType] =
     useState<RegistrationFieldType>("text");
@@ -125,12 +129,12 @@ export function RegistrationFormBuilder({
       fields.map((field, order) => ({ ...field, order })),
     );
     if (!parsed.success) {
-      const fieldErrors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        const path = issue.path.join(".") || "form";
-        if (!fieldErrors[path]) fieldErrors[path] = issue.message;
-      }
-      setErrors(fieldErrors);
+      setErrors(
+        collectFieldErrors(parsed.error.issues, {
+          fullPath: true,
+          fallbackKey: "form",
+        }),
+      );
       toast.error("Please fix the highlighted form fields.");
       return;
     }
@@ -140,9 +144,13 @@ export function RegistrationFormBuilder({
       const result = await saveRegistrationForm(eventId, parsed.data);
       if (!result.ok) {
         setSaveError(result.error);
+        if ("fieldErrors" in result && result.fieldErrors) {
+          setErrors(result.fieldErrors);
+        }
         toast.error(result.error);
         return;
       }
+      setupProgress?.completeStep("form");
       toast.success("Registration form saved");
     } catch (error) {
       const message =
@@ -157,20 +165,19 @@ export function RegistrationFormBuilder({
   return (
     <div className="space-y-4">
       <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <BackIconLink href={backHref} label={backLabel} />
-            <h1 className="text-3xl font-bold">Registration form</h1>
-          </div>
-          <DialogTrigger asChild>
-            <Button type="button" disabled={fields.length >= 30}>
-              Add attendee field
-            </Button>
-          </DialogTrigger>
-        </div>
-        <p className="text-muted-foreground">
-          Define the information you want to collect from attendees.
-        </p>
+        <EventStepHeader
+          backHref={backHref}
+          backLabel={backLabel}
+          title="Registration form"
+          description="Define the information you want to collect from attendees."
+          actions={
+            <DialogTrigger asChild>
+              <Button type="button" disabled={fields.length >= 30}>
+                Add attendee field
+              </Button>
+            </DialogTrigger>
+          }
+        />
         <Card>
           <CardHeader>
             <CardTitle>Attendee fields</CardTitle>
@@ -265,11 +272,15 @@ export function RegistrationFormBuilder({
           <AlertDescription>{saveError}</AlertDescription>
         </Alert>
       )}
-      <div className="flex justify-end">
-        <Button type="button" loading={saving} onClick={save}>
-          Save registration form
-        </Button>
-      </div>
+      <EventSetupFooter
+        eventId={eventId}
+        currentStep="form"
+        actions={
+          <Button type="button" loading={saving} onClick={save}>
+            Save registration form
+          </Button>
+        }
+      />
     </div>
   );
 }

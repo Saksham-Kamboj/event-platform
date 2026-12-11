@@ -1,19 +1,23 @@
 import { cache } from "react";
+import { cacheLife, cacheTag } from "next/cache";
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
+import { getCacheLifeConfig } from "@/lib/env";
 import { eventIdSchema } from "@/lib/validations/event";
 import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
 import { getOrganizationAccess } from "@/server/authz";
+import { cacheTags } from "@/server/cache-tags";
 
-/** Returns event options visible to the current organization. */
-export const getOrganizationEventOptions = cache(async () => {
-  const access = await getOrganizationAccess();
-  if (!access) return null;
+/** Caches event sidebar options for one organization. */
+async function getCachedOrganizationEventOptions(organizationId: string) {
+  "use cache";
+  cacheLife(getCacheLifeConfig());
+  cacheTag(cacheTags.orgEvents(organizationId));
 
   await connectDB();
   const events = await EventModel.find({
-    organizationId: access.organizationId,
+    organizationId,
   })
     .select("name")
     .sort({ createdAt: -1 })
@@ -23,6 +27,37 @@ export const getOrganizationEventOptions = cache(async () => {
     id: event._id.toString(),
     name: event.name,
   }));
+}
+
+/** Caches organization event metadata separately from live registration counts. */
+async function getCachedOrganizationEventsList(organizationId: string) {
+  "use cache";
+  cacheLife(getCacheLifeConfig());
+  cacheTag(cacheTags.orgEvents(organizationId));
+
+  await connectDB();
+  const events = await EventModel.find({
+    organizationId,
+  })
+    .select("name date category status")
+    .sort({ createdAt: -1 })
+    .lean();
+
+  return events.map((event) => ({
+    id: event._id.toString(),
+    name: event.name,
+    date: event.date.toISOString(),
+    category: event.category,
+    status: event.status,
+  }));
+}
+
+/** Returns event options visible to the current organization. */
+export const getOrganizationEventOptions = cache(async () => {
+  const access = await getOrganizationAccess();
+  if (!access) return null;
+
+  return getCachedOrganizationEventOptions(access.organizationId);
 });
 
 /** Returns the organization events value or record to its caller. */
@@ -30,15 +65,11 @@ export async function getOrganizationEvents() {
   const access = await getOrganizationAccess();
   if (!access) return null;
 
-  await connectDB();
-  const events = await EventModel.find({
-    organizationId: access.organizationId,
-  })
-    .select("name date category status")
-    .sort({ createdAt: -1 })
-    .lean();
+  const events = await getCachedOrganizationEventsList(access.organizationId);
+  if (!events.length) return [];
 
-  const eventIds = events.map((event) => event._id);
+  await connectDB();
+  const eventIds = events.map((event) => new Types.ObjectId(event.id));
   const registrationCounts = await RegistrationModel.aggregate<{
     _id: Types.ObjectId;
     count: number;
@@ -51,12 +82,8 @@ export async function getOrganizationEvents() {
   );
 
   return events.map((event) => ({
-    id: event._id.toString(),
-    name: event.name,
-    date: event.date.toISOString(),
-    category: event.category,
-    status: event.status,
-    registrationCount: registrationCountByEvent.get(event._id.toString()) ?? 0,
+    ...event,
+    registrationCount: registrationCountByEvent.get(event.id) ?? 0,
   }));
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState, type SubmitEvent } from "react";
+import { useState, useTransition, type SubmitEvent } from "react";
+import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -18,6 +19,7 @@ import {
   getRegistrationFormValues,
   type RegistrationField,
 } from "@/lib/validations/registration-form";
+import { collectFieldErrors } from "@/lib/validations/errors";
 
 type Ticket = {
   id: string;
@@ -29,55 +31,89 @@ type Props = {
   slug: string;
   tickets: Ticket[];
   fields: RegistrationField[];
+  preview?: boolean;
 };
 
 /** Renders the registration form component. */
-export function RegistrationForm({ slug, tickets, fields }: Readonly<Props>) {
-  const action = registerParticipant.bind(null, slug);
-  const [state, formAction, pending] = useActionState(action, { error: "" });
+export function RegistrationForm({
+  slug,
+  tickets,
+  fields,
+  preview = false,
+}: Readonly<Props>) {
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  /** Validates the before submit input against its declared constraints. */
-  function validateBeforeSubmit(event: SubmitEvent<HTMLFormElement>) {
+  /** Clears the error for a single registration field once its value changes. */
+  function clearFieldError(key: string) {
+    setError("");
+    setFieldErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }
+
+  /** Validates the registration submission and submits without resetting form inputs on error. */
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
     const formData = new FormData(event.currentTarget);
     const parsed = createRegistrationSchema(fields).safeParse(
       getRegistrationFormValues(formData, fields),
     );
-    if (parsed.success) {
-      setFieldErrors({});
+    if (!parsed.success) {
+      setFieldErrors(collectFieldErrors(parsed.error.issues));
       return;
     }
 
-    event.preventDefault();
-    const nextErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
-      const key = String(issue.path[0] ?? "");
-      if (key && !nextErrors[key]) nextErrors[key] = issue.message;
+    setFieldErrors({});
+    setError("");
+    if (preview) {
+      toast.info("Preview mode: form validated without submitting.");
+      return;
     }
-    setFieldErrors(nextErrors);
+    startTransition(async () => {
+      const result = await registerParticipant(slug, { error: "" }, formData);
+      if (result?.error) {
+        setError(result.error);
+        if (result.fieldErrors) {
+          setFieldErrors(result.fieldErrors);
+        }
+      }
+    });
   }
 
   return (
-    <form
-      action={formAction}
-      onSubmit={validateBeforeSubmit}
-      className="space-y-2"
-    >
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {fields.map((field) => (
         <RegistrationFieldInput
           key={field.key}
           field={field}
           error={fieldErrors[field.key]}
+          onClearError={() => clearFieldError(field.key)}
         />
       ))}
-      <div className="space-y-2">
-        <Label htmlFor="ticket-category">Ticket category</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="ticket-category" required>
+          Ticket category
+        </Label>
         <DropdownMenuPicker
           name="ticketCategoryId"
           required
           defaultValue={tickets[0]?.id}
+          onValueChange={() => clearFieldError("ticketCategoryId")}
         >
-          <DropdownMenuPickerTrigger id="ticket-category" className="w-full">
+          <DropdownMenuPickerTrigger
+            id="ticket-category"
+            className="h-9 w-full"
+            aria-invalid={Boolean(fieldErrors.ticketCategoryId)}
+            aria-describedby={
+              fieldErrors.ticketCategoryId ? "ticket-category-error" : undefined
+            }
+          >
             <DropdownMenuPickerValue placeholder="Choose a ticket" />
           </DropdownMenuPickerTrigger>
           <DropdownMenuPickerContent>
@@ -95,28 +131,41 @@ export function RegistrationForm({ slug, tickets, fields }: Readonly<Props>) {
                     </span>
                   )}
                 </span>
-                <span className="ml-auto">{ticket.remaining} left</span>
+                <span className="ml-auto shrink-0 pl-3 text-xs whitespace-nowrap text-muted-foreground">
+                  {ticket.remaining} left
+                </span>
               </DropdownMenuPickerItem>
             ))}
           </DropdownMenuPickerContent>
         </DropdownMenuPicker>
+        {fieldErrors.ticketCategoryId && (
+          <p
+            id="ticket-category-error"
+            role="alert"
+            className="text-sm text-destructive"
+          >
+            {fieldErrors.ticketCategoryId}
+          </p>
+        )}
       </div>
-      {state.error && (
+      {error && (
         <Alert variant="destructive">
-          <AlertDescription>{state.error}</AlertDescription>
+          <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-      <Button
-        type="submit"
-        className="w-full"
-        disabled={tickets.length === 0}
-        loading={pending}
-      >
-        {pending ? "Registering…" : "Complete registration"}
-      </Button>
-      <p className="text-center text-xs text-muted-foreground">
-        Free registration · No payment required
-      </p>
+      <div className="space-y-2 pt-2">
+        <Button
+          type="submit"
+          className="h-10 w-full"
+          disabled={tickets.length === 0}
+          loading={pending}
+        >
+          {pending ? "Registering…" : "Complete registration"}
+        </Button>
+        <p className="text-center text-xs text-muted-foreground">
+          Free registration · No payment required
+        </p>
+      </div>
     </form>
   );
 }

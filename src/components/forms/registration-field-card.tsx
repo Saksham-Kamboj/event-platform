@@ -112,7 +112,7 @@ export function RegistrationFieldCard({
 
   return (
     <Card>
-      <CardHeader className="flex-row items-center justify-between gap-3">
+      <CardHeader className="flex flex-row items-center justify-between gap-3">
         <div className="min-w-0">
           <CardTitle className="truncate">
             {field.label || `Field ${index + 1}`}
@@ -158,10 +158,13 @@ export function RegistrationFieldCard({
       <CardContent className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor={labelId}>Field label</Label>
+            <Label htmlFor={labelId} required>
+              Field label
+            </Label>
             <Input
               id={labelId}
               value={field.label}
+              required
               maxLength={100}
               aria-invalid={Boolean(fieldErrors.label)}
               aria-describedby={fieldErrors.label ? labelErrorId : undefined}
@@ -171,7 +174,7 @@ export function RegistrationFieldCard({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor={`registration-field-${field.key}-type`}>
+            <Label htmlFor={`registration-field-${field.key}-type`} required>
               Field type
             </Label>
             <DropdownMenuPicker
@@ -240,12 +243,13 @@ export function RegistrationFieldCard({
         </div>
         {isChoiceType(field.type) && (
           <div className="space-y-2">
-            <Label htmlFor={`registration-field-${field.key}-options`}>
+            <Label htmlFor={`registration-field-${field.key}-options`} required>
               Options (one per line)
             </Label>
             <Textarea
               id={`registration-field-${field.key}-options`}
               rows={4}
+              required
               value={field.options.join("\n")}
               aria-invalid={Boolean(fieldErrors.options)}
               aria-describedby={

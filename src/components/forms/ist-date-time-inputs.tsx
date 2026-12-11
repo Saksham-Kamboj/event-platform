@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
+import { CalendarDatePicker } from "@/components/forms/calendar-date-picker";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenuPicker,
@@ -19,7 +20,10 @@ type Meridiem = "AM" | "PM";
 function toInitialDateText(value?: string) {
   if (!value) return "";
   const trimmed = value.trim();
-  if (/^\d{2}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  if (/^\d{2}-\d{2}-\d{4}$/.test(trimmed)) return trimmed;
+  if (/^\d{2}-\d{2}-\d{2}$/.test(trimmed)) {
+    return `${trimmed.slice(0, 6)}20${trimmed.slice(6)}`;
+  }
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
     return formatDate(`${trimmed}T00:00:00+05:30`);
   }
@@ -58,37 +62,16 @@ function toInitialDateTimeParts(value?: string): {
   }
 
   const displayMatch =
-    /^(\d{2}-\d{2}-\d{2})\s+(\d{2}:\d{2}\s+(?:AM|PM))$/i.exec(trimmed);
+    /^(\d{2}-\d{2}-(?:\d{4}|\d{2}))\s+(\d{2}:\d{2}\s+(?:AM|PM))$/i.exec(
+      trimmed,
+    );
   if (displayMatch) {
     return {
-      date: displayMatch[1],
+      date: toInitialDateText(displayMatch[1]),
       ...toInitialTimeParts(displayMatch[2]),
     };
   }
   return { date: "", time: "", period: "AM" };
-}
-
-/** Converts or formats date typing for its consumer. */
-function formatDateTyping(nextValue: string, previousValue: string) {
-  const isoPaste = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nextValue.trim());
-  if (isoPaste) {
-    return `${isoPaste[3]}-${isoPaste[2]}-${isoPaste[1].slice(2)}`;
-  }
-
-  const slashPaste = /^(\d{2})\/(\d{2})\/(\d{2}|\d{4})$/.exec(nextValue.trim());
-  if (slashPaste) {
-    return `${slashPaste[1]}-${slashPaste[2]}-${slashPaste[3].slice(-2)}`;
-  }
-
-  const digits = nextValue.replace(/\D/g, "").slice(0, 6);
-  const isDeleting = nextValue.length < previousValue.length;
-  if (isDeleting) {
-    return nextValue.replace(/[^\d-]/g, "").slice(0, 8);
-  }
-
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 4) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
-  return `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
 }
 
 /** Converts or formats time typing for its consumer. */
@@ -156,19 +139,14 @@ export function IstDateInput({
 
   return (
     <>
-      <Input
+      <CalendarDatePicker
         id={id}
-        type="text"
-        inputMode="numeric"
-        placeholder="dd-mm-yy"
-        maxLength={8}
+        placeholder="dd-mm-yyyy"
         required={required}
         value={dateText}
-        className="tabular-nums"
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
-        onChange={(event) => {
-          const next = formatDateTyping(event.currentTarget.value, dateText);
+        onValueChange={(next) => {
           setDateText(next);
           onValueChange?.(next.trim());
         }}
@@ -231,12 +209,14 @@ export function IstDateTimeInput({
   id,
   name,
   defaultValue,
+  required,
   ariaInvalid,
   ariaDescribedBy,
 }: Readonly<{
   id: string;
   name: string;
   defaultValue?: string;
+  required?: boolean;
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
 }>) {
@@ -255,25 +235,21 @@ export function IstDateTimeInput({
 
   return (
     <div className="flex items-center gap-2">
-      <Input
+      <CalendarDatePicker
         id={id}
-        type="text"
-        inputMode="numeric"
-        placeholder="dd-mm-yy"
-        maxLength={8}
+        placeholder="dd-mm-yyyy"
+        required={required}
         value={dateText}
-        className="min-w-0 flex-1 tabular-nums"
-        aria-invalid={ariaInvalid}
-        aria-describedby={ariaDescribedBy}
-        onChange={(event) =>
-          setDateText(formatDateTyping(event.currentTarget.value, dateText))
-        }
+        ariaInvalid={ariaInvalid}
+        ariaDescribedBy={ariaDescribedBy}
+        onValueChange={setDateText}
       />
       <Input
         type="text"
         inputMode="numeric"
         placeholder="hh:mm"
         maxLength={5}
+        required={required}
         value={timeText}
         aria-label="Time (hh:mm)"
         className="w-20 shrink-0 text-center tabular-nums"

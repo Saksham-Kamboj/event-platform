@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
 import {
   cancelEvent,
   closeEventRegistrations,
@@ -33,10 +34,13 @@ const actionMessages: Record<PublishingAction, string> = {
 export function EventPublishingControls({
   eventId,
   status,
+  canPublish = true,
 }: Readonly<{
   eventId: string;
   status: EventStatus;
+  canPublish?: boolean;
 }>) {
+  const setupProgress = useEventSetupProgress();
   const [error, setError] = useState("");
   const [pendingAction, setPendingAction] = useState<PublishingAction | null>(
     null,
@@ -68,6 +72,7 @@ export function EventPublishingControls({
         toast.error(result.error);
         return;
       }
+      if (action === "publish") setupProgress?.completeStep("publish");
       if (action === "cancel") setConfirmCancelOpen(false);
       toast.success(
         action === "publish" && status === "CLOSED"
@@ -85,7 +90,7 @@ export function EventPublishingControls({
         {status === "DRAFT" && (
           <Button
             onClick={() => runAction("publish")}
-            disabled={pendingAction !== null}
+            disabled={pendingAction !== null || !canPublish}
             loading={pendingAction === "publish"}
           >
             {pendingAction === "publish" ? "Publishing…" : "Publish event"}
@@ -118,7 +123,7 @@ export function EventPublishingControls({
           <>
             <Button
               onClick={() => runAction("publish")}
-              disabled={pendingAction !== null}
+              disabled={pendingAction !== null || !canPublish}
               loading={pendingAction === "publish"}
             >
               {pendingAction === "publish"

@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { registerSchema } from "@/lib/validations/auth";
+import { collectFieldErrors } from "@/lib/validations/errors";
 
 /** Renders the register form component. */
 export function RegisterForm() {
@@ -34,12 +35,7 @@ export function RegisterForm() {
 
     const parsed = registerSchema.safeParse(Object.fromEntries(form.entries()));
     if (!parsed.success) {
-      const nextErrors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        const key = String(issue.path[0] ?? "");
-        if (key && !nextErrors[key]) nextErrors[key] = issue.message;
-      }
-      setFieldErrors(nextErrors);
+      setFieldErrors(collectFieldErrors(parsed.error.issues));
       toast.error("Please review the highlighted fields.");
       return;
     }
@@ -49,6 +45,9 @@ export function RegisterForm() {
         const result = await registerOrganization(form);
         if (!result.ok) {
           setError(result.error);
+          if ("fieldErrors" in result && result.fieldErrors) {
+            setFieldErrors(result.fieldErrors);
+          }
           toast.error(result.error);
           return;
         }
@@ -65,6 +64,7 @@ export function RegisterForm() {
   return (
     <form
       onSubmit={submit}
+      noValidate
       onChange={() => {
         setError("");
         setFieldErrors({});
@@ -79,7 +79,9 @@ export function RegisterForm() {
           </p>
         </div>
         <Field>
-          <FieldLabel htmlFor="organization-name">Organization name</FieldLabel>
+          <FieldLabel htmlFor="organization-name" required>
+            Organization name
+          </FieldLabel>
           <Input
             id="organization-name"
             name="organizationName"
@@ -101,7 +103,9 @@ export function RegisterForm() {
           )}
         </Field>
         <Field>
-          <FieldLabel htmlFor="organization-email">Work email</FieldLabel>
+          <FieldLabel htmlFor="organization-email" required>
+            Work email
+          </FieldLabel>
           <Input
             id="organization-email"
             name="email"
@@ -121,7 +125,9 @@ export function RegisterForm() {
           )}
         </Field>
         <Field>
-          <FieldLabel htmlFor="organization-phone">Phone</FieldLabel>
+          <FieldLabel htmlFor="organization-phone" required>
+            Phone
+          </FieldLabel>
           <Input
             id="organization-phone"
             name="phone"
@@ -171,7 +177,9 @@ export function RegisterForm() {
           )}
         </Field>
         <Field>
-          <FieldLabel htmlFor="organization-password">Password</FieldLabel>
+          <FieldLabel htmlFor="organization-password" required>
+            Password
+          </FieldLabel>
           <Input
             id="organization-password"
             name="password"

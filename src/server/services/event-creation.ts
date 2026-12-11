@@ -57,6 +57,14 @@ function makeAdapter(
             slug: input.slug,
             organizationId: input.organizationId,
             status: "DRAFT",
+            setupProgress: {
+              details: "completed",
+              media: "pending",
+              tickets: "pending",
+              form: "pending",
+              landing: "pending",
+              publish: "pending",
+            },
           },
         ],
         activeSession ? { session: activeSession } : {},
@@ -96,20 +104,14 @@ function makeAdapter(
     },
     /** Creates the landing page record or value required by this feature. */
     async createLandingPage(
-      event: {
-        _id: unknown;
-        name: string;
-        description: string;
-        venue?: string;
-        bannerUrl?: string;
-      },
+      event: { _id: unknown },
       activeSession: ClientSession | null,
     ) {
       await LandingPageModel.create(
         [
           {
             eventId: event._id,
-            ...createDefaultLandingPage(event),
+            ...createDefaultLandingPage(),
           },
         ],
         activeSession ? { session: activeSession } : {},

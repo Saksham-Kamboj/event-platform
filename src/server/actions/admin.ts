@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { cacheTags } from "@/server/cache-tags";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { routes } from "@/lib/routes";
@@ -39,6 +40,8 @@ export async function setOrganizationStatus(input: unknown) {
     if (!organization)
       return { ok: false as const, error: "Organization not found" };
 
+    updateTag(cacheTags.adminSummary);
+    updateTag(cacheTags.publishedEvents);
     revalidatePath(routes.dashboard.admin.organizations);
     return { ok: true as const, data: { isActive: organization.isActive } };
   } catch (error) {
@@ -85,6 +88,10 @@ export async function takeDownEvent(input: unknown) {
       };
 
     await notifyEventCancellation(event);
+    updateTag(cacheTags.adminSummary);
+    updateTag(cacheTags.publishedEvents);
+    updateTag(cacheTags.publicEventLanding(event.slug));
+    updateTag(cacheTags.eventOverview(parsed.data.eventId));
     revalidatePath(routes.dashboard.admin.home);
     revalidatePath(routes.dashboard.admin.events);
     revalidatePath(routes.public.event(event.slug));
@@ -158,6 +165,10 @@ export async function deleteCancelledEvent(input: unknown) {
       console.error("Event setup cleanup failed");
     }
 
+    updateTag(cacheTags.adminSummary);
+    updateTag(cacheTags.publishedEvents);
+    updateTag(cacheTags.publicEventLanding(event.slug));
+    updateTag(cacheTags.eventOverview(parsed.data.eventId));
     revalidatePath(routes.dashboard.admin.home);
     revalidatePath(routes.dashboard.admin.events);
     revalidatePath(routes.dashboard.events.list);

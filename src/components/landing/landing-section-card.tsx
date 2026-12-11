@@ -15,6 +15,7 @@ import {
 } from "@/lib/validations/landing-page";
 
 type Props = {
+  eventMode: "ONLINE" | "OFFLINE";
   section: LandingSection;
   index: number;
   total: number;
@@ -28,6 +29,7 @@ type Props = {
 
 /** Renders the landing section card component. */
 export function LandingSectionCard({
+  eventMode,
   section,
   index,
   total,
@@ -57,7 +59,7 @@ export function LandingSectionCard({
       }}
       className={isDragging ? "relative z-10 opacity-80" : undefined}
     >
-      <CardHeader className="flex-row items-center justify-between gap-3">
+      <CardHeader className="flex flex-row items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <Button
             ref={setActivatorNodeRef}
@@ -96,32 +98,37 @@ export function LandingSectionCard({
           >
             <ArrowDown aria-hidden="true" />
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Remove ${landingSectionLabels[section.type]}`}
-            onClick={() => onRemove(section.id)}
-          >
-            <Trash2 aria-hidden="true" />
-          </Button>
+          {section.type !== "contact" && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Remove ${landingSectionLabels[section.type]}`}
+              onClick={() => onRemove(section.id)}
+            >
+              <Trash2 aria-hidden="true" />
+            </Button>
+          )}
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex items-center gap-2">
-          <Checkbox
-            id={`section-${section.id}-visible`}
-            checked={section.visible}
-            disabled={section.visible && visibleCount === 1}
-            onCheckedChange={(checked) =>
-              onChange({ ...section, visible: checked === true })
-            }
-          />
-          <Label htmlFor={`section-${section.id}-visible`}>
-            Show this section on the public page
-          </Label>
-        </div>
+        {section.type !== "contact" && (
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id={`section-${section.id}-visible`}
+              checked={section.visible}
+              disabled={section.visible && visibleCount === 1}
+              onCheckedChange={(checked) =>
+                onChange({ ...section, visible: checked === true })
+              }
+            />
+            <Label htmlFor={`section-${section.id}-visible`}>
+              Show this section on the public page
+            </Label>
+          </div>
+        )}
         <LandingSectionFields
+          eventMode={eventMode}
           section={section}
           index={index}
           errors={errors}

@@ -9,6 +9,10 @@ export const eventIdSchema = z
   .string()
   .regex(/^[\da-f]{24}$/i, "Invalid event");
 
+function getCurrentIstIsoDate(now = new Date()) {
+  return now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
 const dateSchema = z.string().transform((value, context) => {
   const normalized = parseDisplayDateToIso(value);
   if (!normalized) {
@@ -38,16 +42,27 @@ const localDateTimeSchema = z.string().transform((value, context) => {
   if (!normalized) {
     context.addIssue({
       code: "custom",
-      message: "Enter a valid date and time (dd-mm-yy hh:mm AM/PM)",
+      message: "Enter a valid date and time (dd-mm-yyyy hh:mm AM/PM)",
     });
     return z.NEVER;
   }
   return normalized;
 });
 
-const optionalLocalDateTime = z.preprocess(
-  (value) => (value === "" || value === undefined ? undefined : value),
-  localDateTimeSchema.optional(),
+const optionalLocalDateTime = z.preprocess((value) => {
+  if (value === "" || value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === "string" && value.trim() === "") {
+    return undefined;
+  }
+  return value;
+}, localDateTimeSchema.optional());
+
+const optionalEmail = z.preprocess(
+  (value) =>
+    typeof value === "string" && value.trim() === "" ? undefined : value,
+  z.email().optional(),
 );
 
 const optionalText = z.preprocess(
@@ -70,18 +85,25 @@ const galleryImageUrl = z
 
 export const eventSchema = z
   .object({
-    name: z.string().trim().min(3).max(120),
-    description: z.string().trim().min(10),
-    category: z.string().trim().min(2),
+    name: z
+      .string()
+      .trim()
+      .min(3, "Enter an event name (at least 3 characters)")
+      .max(120, "Event name must be 120 characters or fewer"),
+    description: z
+      .string()
+      .trim()
+      .min(10, "Enter a description (at least 10 characters)"),
+    category: z.string().trim().min(2, "Choose an event category"),
     date: dateSchema,
     startTime: timeSchema,
     endTime: timeSchema,
     mode: z.enum(["ONLINE", "OFFLINE"]),
     venue: optionalText,
     meetingLink: optionalWebUrl,
-    organizerName: z.string().trim().min(2),
-    contactEmail: z.email(),
-    contactPhone: z.string().trim().min(7),
+    organizerName: optionalText,
+    contactEmail: optionalEmail,
+    contactPhone: optionalText,
     bannerUrl: optionalWebUrl,
     logoUrl: optionalWebUrl,
     galleryImages: z.array(galleryImageUrl).max(8).default([]),
@@ -89,25 +111,50 @@ export const eventSchema = z
     registrationStart: optionalLocalDateTime,
     registrationEnd: optionalLocalDateTime,
     maxRegistrations: z.preprocess(
-      (value) =>
-        value === "" || value === undefined ? undefined : Number(value),
-      z.number().int().positive().optional(),
+      (value) => {
+        if (value === "" || value === undefined || value === null) {
+          return undefined;
+        }
+        if (typeof value === "string") {
+          const trimmed = value.trim();
+          return trimmed === "" ? undefined : Number(trimmed);
+        }
+        return value;
+      },
+      z
+        .number({ error: "Enter a valid number of registrations" })
+        .refine(Number.isFinite, "Enter a valid number of registrations")
+        .int("Maximum registrations must be a whole number")
+        .min(1, "Maximum registrations must be at least 1")
+        .max(1_000_000, "Maximum registrations must be 1,000,000 or fewer")
+        .optional(),
     ),
   })
   .superRefine((event, context) => {
+    const todayIst = getCurrentIstIsoDate();
+    if (event.date < todayIst) {
+      context.addIssue({
+        code: "custom",
+        message: "Event date must be in the future",
+        path: ["date"],
+      });
+    } else if (
+      event.date === todayIst &&
+      new Date(`${event.date}T${event.startTime}:00+05:30`).getTime() <=
+        Date.now()
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Event start time must be in the future",
+        path: ["startTime"],
+      });
+    }
+
     if (event.endTime <= event.startTime) {
       context.addIssue({
         code: "custom",
         message: "End time must be after start time",
         path: ["endTime"],
-      });
-    }
-
-    if (event.mode === "OFFLINE" && !event.venue) {
-      context.addIssue({
-        code: "custom",
-        message: "Enter the event venue",
-        path: ["venue"],
       });
     }
 
@@ -148,3 +195,28 @@ export const eventSchema = z
       });
     }
   });
+
+/** Validation schema for the Event Media step requiring capacity and registration window. */
+export const eventMediaSchema = eventSchema.superRefine((event, context) => {
+  if (event.maxRegistrations === undefined) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter maximum registrations",
+      path: ["maxRegistrations"],
+    });
+  }
+  if (!event.registrationStart) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter registration opening date and time",
+      path: ["registrationStart"],
+    });
+  }
+  if (!event.registrationEnd) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter registration closing date and time",
+      path: ["registrationEnd"],
+    });
+  }
+});

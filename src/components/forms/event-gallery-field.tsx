@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { CloudinaryImageField } from "@/components/forms/cloudinary-image-field";
 import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
+import { PreviewableImage } from "@/components/shared/image-lightbox";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
@@ -32,7 +32,8 @@ export function EventGalleryField({
     <div className="space-y-3">
       <Label>Additional event images</Label>
       <p className="text-xs text-muted-foreground">
-        Upload up to {maxGalleryImages} JPG, PNG or WebP images, 5 MB each.
+        Upload up to {maxGalleryImages} JPG, PNG or WebP images, 5 MB each (
+        {images.length}/{maxGalleryImages} uploaded).
       </p>
       {images.length > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -42,12 +43,10 @@ export function EventGalleryField({
               className="space-y-2 rounded-md border border-border p-2"
             >
               <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
-                <Image
+                <PreviewableImage
                   src={url}
                   alt={`Event gallery image ${index + 1}`}
-                  fill
-                  unoptimized
-                  className="object-cover"
+                  caption={`Event gallery image ${index + 1}`}
                 />
               </div>
               <input type="hidden" name="galleryImages" value={url} />
@@ -66,11 +65,17 @@ export function EventGalleryField({
       )}
       <CloudinaryImageField
         kind="gallery"
-        label="Upload gallery image"
+        label="Upload gallery images"
         initialUrl=""
         showPreview={false}
+        multiple
+        maxFiles={Math.max(0, maxGalleryImages - images.length)}
         disabled={images.length >= maxGalleryImages}
-        onUploaded={(url) => setImages((current) => [...current, url])}
+        onUploaded={(url) =>
+          setImages((current) =>
+            current.length < maxGalleryImages ? [...current, url] : current,
+          )
+        }
         onPendingChange={onPendingChange}
       />
     </div>

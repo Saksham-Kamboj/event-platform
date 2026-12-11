@@ -32,6 +32,7 @@ const sectionLabels: Record<EventSection, string> = {
   tickets: "Tickets",
   form: "Registration form",
   builder: "Landing page",
+  review: "Final review",
   participants: "Participants",
   settings: "Settings",
 };

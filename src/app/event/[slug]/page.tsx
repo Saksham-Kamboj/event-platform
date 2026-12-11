@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { CircleX } from "lucide-react";
+import PublicEventLoading from "@/app/event/[slug]/loading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,26 +14,20 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { LandingPageRenderer } from "@/components/landing/landing-page-renderer";
-import { RegistrationForm } from "@/components/forms/registration-form";
 import { routes } from "@/lib/routes";
-import { formatDate, formatTime } from "@/lib/utils";
+import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 import { getPublicLandingPage } from "@/server/queries/landing-pages";
 
-/** Renders the public event page component. */
-export default async function PublicEventPage({
+/** Loads and renders the public event page inside a Suspense boundary. */
+async function PublicEventContent({
   params,
 }: Readonly<{
   params: Promise<{ slug: string }>;
 }>) {
+  await connection();
   const { slug } = await params;
   const data = await getPublicLandingPage(slug);
   if (!data) notFound();
-  let registrationMessage: string | undefined;
-  if (data.event.status === "CLOSED") {
-    registrationMessage = "This event is no longer accepting registrations.";
-  } else if (data.event.remainingSeats === 0 || data?.tickets?.length === 0) {
-    registrationMessage = "Registration is not available for this event.";
-  }
 
   if (data.cancelled) {
     return (
@@ -76,43 +73,42 @@ export default async function PublicEventPage({
     );
   }
 
+  let registrationMessage: string | undefined;
+  if (data.event.status === "CLOSED") {
+    registrationMessage = "This event is no longer accepting registrations.";
+  } else if (
+    data.event.registrationWindowState === "not_open" &&
+    data.event.registrationStart
+  ) {
+    registrationMessage = `Registration opens on ${formatDateTime(data.event.registrationStart)} IST.`;
+  } else if (data.event.registrationWindowState === "closed") {
+    registrationMessage = "Registration has closed for this event.";
+  } else if (data.event.remainingSeats === 0 || data.tickets.length === 0) {
+    registrationMessage = "Registration is not available for this event.";
+  }
+
   return (
     <LandingPageRenderer
       event={data.event}
       landingPage={data.landingPage}
+      tickets={data.tickets}
+      fields={data.fields}
+      registrationMessage={registrationMessage}
       backHref={routes.home}
       backLabel="Back to events"
-      registrationPanel={
-        <aside id="register" className="h-fit">
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                {data.event.status === "CLOSED"
-                  ? "Registration closed"
-                  : "Register for free"}
-              </CardTitle>
-              <CardDescription>
-                {data.event.status === "CLOSED"
-                  ? `Registrations for ${data.event.name} are closed.`
-                  : `Save your spot at ${data.event.name}.`}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {registrationMessage ? (
-                <p className="rounded-md bg-muted p-4 text-sm text-muted-foreground">
-                  {registrationMessage}
-                </p>
-              ) : (
-                <RegistrationForm
-                  slug={slug}
-                  tickets={data.tickets}
-                  fields={data.fields}
-                />
-              )}
-            </CardContent>
-          </Card>
-        </aside>
-      }
     />
+  );
+}
+
+/** Renders the public event page component. */
+export default function PublicEventPage({
+  params,
+}: Readonly<{
+  params: Promise<{ slug: string }>;
+}>) {
+  return (
+    <Suspense fallback={<PublicEventLoading />}>
+      <PublicEventContent params={params} />
+    </Suspense>
   );
 }

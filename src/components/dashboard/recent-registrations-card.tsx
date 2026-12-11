@@ -20,22 +20,23 @@ export function RecentRegistrationsCard({
   registrations: DashboardRegistrationSummary[];
 }>) {
   return (
-    <Card>
+    <Card size="sm">
       <CardHeader>
         <CardTitle>Recent registrations</CardTitle>
         <CardDescription>Latest attendee activity</CardDescription>
       </CardHeader>
-      <CardContent className="pt-2">
+      <CardContent className="pt-0">
         {registrations.length === 0 ? (
           <Card
+            size="sm"
             variant="muted"
-            className="min-h-44 items-center justify-center gap-0 px-4 py-6 text-center text-muted-foreground"
+            className="min-h-32 items-center justify-center gap-0 px-3 py-4 text-center text-muted-foreground"
           >
-            <span className="mb-3 rounded-md bg-accent p-3 text-accent-foreground">
+            <span className="mb-2 rounded-md bg-accent p-2.5 text-accent-foreground">
               <Users aria-hidden="true" className="size-5" />
             </span>
             Registrations will appear here after you publish an event.
-            <Button asChild size="sm" className="mt-4">
+            <Button asChild size="sm" className="mt-3">
               <Link href={routes.dashboard.events.create}>
                 <Plus aria-hidden="true" className="size-4" />
                 Create event
@@ -43,7 +44,7 @@ export function RecentRegistrationsCard({
             </Button>
           </Card>
         ) : (
-          <div className="mt-3 divide-y divide-border/70">
+          <div className="divide-y divide-border/70">
             {registrations.map((registration) => (
               <Link
                 key={registration.id}
@@ -51,14 +52,16 @@ export function RecentRegistrationsCard({
                   registration.eventId,
                   registration.id,
                 )}
-                className="flex items-start gap-3 py-3 transition-colors hover:bg-muted/40"
+                className="flex items-start gap-2.5 rounded-md px-1 py-2.5 transition-colors hover:bg-muted/40"
               >
-                <div className="rounded-md bg-accent p-2.5 text-accent-foreground">
+                <div className="rounded-md bg-accent p-2 text-accent-foreground">
                   <Users aria-hidden="true" className="size-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm font-semibold">{registration.name}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <p className="truncate text-sm font-semibold">
+                      {registration.name}
+                    </p>
                     <Badge variant="secondary">
                       {registration.ticketCategory}
                     </Badge>
@@ -69,7 +72,7 @@ export function RecentRegistrationsCard({
                       {registration.registrationCode}
                     </span>
                   </p>
-                  <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                  <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock3 aria-hidden="true" className="size-3" />
                     {formatDateTime(registration.createdAt)}
                   </p>

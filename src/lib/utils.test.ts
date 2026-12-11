@@ -10,9 +10,9 @@ import {
 } from "@/lib/utils";
 import { eventSchema } from "@/lib/validations/event";
 
-test("formatDate formats dates as dd-mm-yy in Asia/Kolkata", () => {
-  assert.equal(formatDate("2027-02-06T00:00:00.000Z"), "06-02-27");
-  assert.equal(formatDate(new Date("2026-12-09T18:45:00.000Z")), "10-12-26");
+test("formatDate formats dates as dd-mm-yyyy in Asia/Kolkata", () => {
+  assert.equal(formatDate("2027-02-06T00:00:00.000Z"), "06-02-2027");
+  assert.equal(formatDate(new Date("2026-12-09T18:45:00.000Z")), "10-12-2026");
   assert.equal(formatDate("invalid-date"), "");
 });
 
@@ -24,7 +24,10 @@ test("formatTime converts 24-hour HH:mm strings and timestamps to 12-hour AM/PM"
   assert.equal(formatTime("14:30"), "02:30 PM");
   assert.equal(formatTime("23:59"), "11:59 PM");
   assert.equal(formatTime("2026-12-09T18:30:00.000Z"), "12:00 AM");
-  assert.equal(formatDateTime("2026-12-09T03:30:00.000Z"), "09-12-26 09:00 AM");
+  assert.equal(
+    formatDateTime("2026-12-09T03:30:00.000Z"),
+    "09-12-2026 09:00 AM",
+  );
 });
 
 test("parseDisplay helpers validate and normalize dd-mm-yy and 12-hour AM/PM", () => {
@@ -73,5 +76,30 @@ test("eventSchema validates dd-mm-yy and 12-hour AM/PM and normalizes for storag
     assert.equal(parsed.data.endTime, "17:30");
     assert.equal(parsed.data.registrationStart, "2026-12-09T09:00");
     assert.equal(parsed.data.registrationEnd, "2026-12-31T23:59");
+  }
+});
+
+test("eventSchema rejects past event dates", () => {
+  const parsed = eventSchema.safeParse({
+    name: "Past Event",
+    description: "An event scheduled in the past",
+    category: "Technology",
+    date: "10-10-2026",
+    startTime: "10:10 AM",
+    endTime: "10:10 PM",
+    mode: "OFFLINE",
+    venue: "Bengaluru",
+  });
+
+  assert.equal(parsed.success, false);
+  if (!parsed.success) {
+    assert.equal(
+      parsed.error.issues.some(
+        (issue) =>
+          issue.path[0] === "date" &&
+          issue.message === "Event date must be in the future",
+      ),
+      true,
+    );
   }
 });

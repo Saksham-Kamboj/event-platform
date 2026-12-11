@@ -14,6 +14,7 @@ export type EventFormValues = {
   contactEmail: string;
   contactPhone: string;
   maxRegistrations: string;
+  registrationCount?: number;
   registrationStart: string;
   registrationEnd: string;
   bannerUrl: string;
@@ -39,6 +40,7 @@ export function toEventFormValues(event: {
   contactEmail: string;
   contactPhone: string;
   maxRegistrations?: number | null;
+  registrationCount?: number | null;
   registrationStart?: Date | null;
   registrationEnd?: Date | null;
   bannerUrl?: string | null;
@@ -60,6 +62,7 @@ export function toEventFormValues(event: {
     contactEmail: event.contactEmail,
     contactPhone: event.contactPhone,
     maxRegistrations: event.maxRegistrations?.toString() ?? "",
+    registrationCount: event.registrationCount ?? 0,
     registrationStart: event.registrationStart
       ? formatDateTime(event.registrationStart)
       : "",
@@ -87,6 +90,7 @@ export const emptyEventFormValues: EventFormValues = {
   contactEmail: "",
   contactPhone: "",
   maxRegistrations: "",
+  registrationCount: 0,
   registrationStart: "",
   registrationEnd: "",
   bannerUrl: "",

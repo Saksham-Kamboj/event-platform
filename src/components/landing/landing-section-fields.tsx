@@ -12,6 +12,7 @@ import type {
 } from "@/lib/validations/landing-page";
 
 type Props = {
+  eventMode: "ONLINE" | "OFFLINE";
   section: LandingSection;
   index: number;
   errors: Record<string, string>;
@@ -40,6 +41,7 @@ function getItemLabels(type: LandingSection["type"]) {
 
 /** Renders the landing section fields component. */
 export function LandingSectionFields({
+  eventMode,
   section,
   index,
   errors,
@@ -50,7 +52,9 @@ export function LandingSectionFields({
   const titleErrorId = getErrorId(`${dataPath}.title`);
   const contentErrorId = getErrorId(`${dataPath}.content`);
   const linkErrorId = getErrorId(`${dataPath}.linkUrl`);
+  const organizerErrorId = getErrorId(`${dataPath}.organizerName`);
   const emailErrorId = getErrorId(`${dataPath}.email`);
+  const phoneErrorId = getErrorId(`${dataPath}.phone`);
   const itemLabels = getItemLabels(section.type);
   const hasItems = ["schedule", "speakers", "sponsors", "faq"].includes(
     section.type,
@@ -95,10 +99,13 @@ export function LandingSectionFields({
   return (
     <div className="space-y-3">
       <div className="space-y-2">
-        <Label htmlFor={`section-${section.id}-title`}>Section heading</Label>
+        <Label htmlFor={`section-${section.id}-title`} required>
+          Section heading
+        </Label>
         <Input
           id={`section-${section.id}-title`}
           value={section.data.title}
+          required
           maxLength={120}
           aria-invalid={Boolean(errors[`${dataPath}.title`])}
           aria-describedby={
@@ -119,10 +126,21 @@ export function LandingSectionFields({
 
       {(section.type === "about" || section.type === "venue") && (
         <div className="space-y-2">
-          <Label htmlFor={`section-${section.id}-content`}>Description</Label>
+          <Label
+            htmlFor={`section-${section.id}-content`}
+            required={section.type === "venue" && eventMode === "OFFLINE"}
+          >
+            Description
+            {section.type === "venue" && (
+              <span className="ml-1 text-xs font-normal text-muted-foreground">
+                (required for in-person events)
+              </span>
+            )}
+          </Label>
           <Textarea
             id={`section-${section.id}-content`}
             value={section.data.content}
+            required={section.type === "venue" && eventMode === "OFFLINE"}
             maxLength={5000}
             rows={4}
             aria-invalid={Boolean(errors[`${dataPath}.content`])}
@@ -191,6 +209,36 @@ export function LandingSectionFields({
       {section.type === "contact" && (
         <>
           <div className="space-y-2">
+            <Label htmlFor={`section-${section.id}-organizer`} required>
+              Organizer name
+            </Label>
+            <Input
+              id={`section-${section.id}-organizer`}
+              value={section.data.organizerName ?? ""}
+              required
+              maxLength={120}
+              placeholder="Your name or team"
+              aria-invalid={Boolean(errors[`${dataPath}.organizerName`])}
+              aria-describedby={
+                errors[`${dataPath}.organizerName`]
+                  ? organizerErrorId
+                  : undefined
+              }
+              onChange={(event) =>
+                updateData({ organizerName: event.currentTarget.value })
+              }
+            />
+            {errors[`${dataPath}.organizerName`] && (
+              <p
+                id={organizerErrorId}
+                role="alert"
+                className="text-sm text-destructive"
+              >
+                {errors[`${dataPath}.organizerName`]}
+              </p>
+            )}
+          </div>
+          <div className="space-y-2">
             <Label htmlFor={`section-${section.id}-content`}>Message</Label>
             <Textarea
               id={`section-${section.id}-content`}
@@ -217,8 +265,11 @@ export function LandingSectionFields({
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={`section-${section.id}-email`}>
-                Contact email
+              <Label htmlFor={`section-${section.id}-email`} required>
+                Contact email{" "}
+                <span className="ml-1 text-xs font-normal text-muted-foreground">
+                  (or phone required)
+                </span>
               </Label>
               <Input
                 id={`section-${section.id}-email`}
@@ -243,19 +294,36 @@ export function LandingSectionFields({
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`section-${section.id}-phone`}>
+              <Label htmlFor={`section-${section.id}-phone`} required>
                 Contact phone
               </Label>
               <Input
                 id={`section-${section.id}-phone`}
                 type="tel"
                 value={section.data.phone}
+                aria-invalid={Boolean(errors[`${dataPath}.phone`])}
+                aria-describedby={
+                  errors[`${dataPath}.phone`] ? phoneErrorId : undefined
+                }
                 onChange={(event) =>
                   updateData({ phone: event.currentTarget.value })
                 }
               />
+              {errors[`${dataPath}.phone`] && (
+                <p
+                  id={phoneErrorId}
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
+                  {errors[`${dataPath}.phone`]}
+                </p>
+              )}
             </div>
           </div>
+          <p className="text-xs text-muted-foreground">
+            At least one of contact email or contact phone is required before
+            publishing.
+          </p>
         </>
       )}
 
@@ -283,12 +351,13 @@ export function LandingSectionFields({
                   </Button>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor={`${section.id}-${itemIndex}-title`}>
+                  <Label htmlFor={`${section.id}-${itemIndex}-title`} required>
                     {itemLabels.title}
                   </Label>
                   <Input
                     id={`${section.id}-${itemIndex}-title`}
                     value={item.title}
+                    required
                     maxLength={120}
                     aria-invalid={Boolean(errors[`${itemPath}.title`])}
                     aria-describedby={

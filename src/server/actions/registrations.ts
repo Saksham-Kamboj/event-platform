@@ -1,7 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { updateTag } from "next/cache";
 import { headers } from "next/headers";
+import { cacheTags } from "@/server/cache-tags";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { getServerEnv } from "@/lib/env";
@@ -13,6 +15,7 @@ import {
   isRegistrationFile,
   maxRegistrationUploadSize,
 } from "@/lib/validations/registration-form";
+import { collectFieldErrors } from "@/lib/validations/errors";
 import { EventModel } from "@/models/event";
 import { OrganizationModel } from "@/models/organization";
 import { RegistrationModel } from "@/models/registration";
@@ -40,6 +43,7 @@ import { checkRateLimit, getClientIp } from "@/server/rate-limit";
 
 export type RegistrationActionState = {
   error: string;
+  fieldErrors?: Record<string, string>;
 };
 
 const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -257,11 +261,13 @@ async function validateRegistrationSubmission(
     return {
       success: false as const,
       error: getIssueMessage(parsed.error, fields),
+      fieldErrors: collectFieldErrors(parsed.error.issues),
     };
   }
 
   let totalUploadSize = 0;
   let fileValidationError: string | undefined;
+  let fileValidationFieldKey: string | undefined;
   let fileValidationSequence = Promise.resolve();
   for (const field of fields) {
     fileValidationSequence = fileValidationSequence.then(async () => {
@@ -272,16 +278,24 @@ async function validateRegistrationSubmission(
       totalUploadSize += value.size;
       if (totalUploadSize > maxRegistrationUploadSize) {
         fileValidationError = "Uploaded files must total 5 MB or less";
+        fileValidationFieldKey = field.key;
         return;
       }
       if (!(await hasValidRegistrationFileSignature(value))) {
         fileValidationError = `${field.label}: The file contents do not match its type`;
+        fileValidationFieldKey = field.key;
       }
     });
   }
   await fileValidationSequence;
   if (fileValidationError) {
-    return { success: false as const, error: fileValidationError };
+    return {
+      success: false as const,
+      error: fileValidationError,
+      fieldErrors: fileValidationFieldKey
+        ? { [fileValidationFieldKey]: fileValidationError }
+        : undefined,
+    };
   }
 
   const name = parsed.data.name;
@@ -334,7 +348,14 @@ export async function registerParticipant(
   formData: FormData,
 ): Promise<RegistrationActionState> {
   const validation = await validateRegistrationSubmission(slug, formData);
-  if (!validation.success) return { error: validation.error };
+  if (!validation.success) {
+    return {
+      error: validation.error,
+      ...(validation.fieldErrors
+        ? { fieldErrors: validation.fieldErrors }
+        : {}),
+    };
+  }
   const {
     slug: validatedSlug,
     event,
@@ -411,6 +432,10 @@ export async function registerParticipant(
       error,
     );
   }
+
+  updateTag(cacheTags.orgDashboard(String(reservedEvent.organizationId)));
+  updateTag(cacheTags.eventOverview(String(reservedEvent.id)));
+  updateTag(cacheTags.adminSummary);
 
   redirect(routes.public.registrationSuccess(validatedSlug, registrationCode));
 }

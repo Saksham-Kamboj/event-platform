@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Users } from "lucide-react";
+import ParticipantsLoading from "@/app/(dashboard)/dashboard/events/[eventId]/participants/loading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +15,6 @@ import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 import { participantFiltersSchema } from "@/lib/validations/participants";
 import { getEventParticipants } from "@/server/queries/event-management";
 import { routes } from "@/lib/routes";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
 
 type Props = {
   params: Promise<{ eventId: string }>;
@@ -88,11 +89,8 @@ function getPageHref(
   return routes.dashboard.events.participants(eventId, query);
 }
 
-/** Renders the participants page component. */
-export default async function ParticipantsPage({
-  params,
-  searchParams,
-}: Readonly<Props>) {
+/** Loads and renders the participants table inside a Suspense boundary. */
+async function ParticipantsContent({ params, searchParams }: Readonly<Props>) {
   const [{ eventId }, rawSearchParams] = await Promise.all([
     params,
     searchParams,
@@ -113,14 +111,10 @@ export default async function ParticipantsPage({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <BackIconLink
-            href={routes.dashboard.events.section(eventId, "overview")}
-            label={`Back to ${data.event.name}`}
-          />
-          <h1 className="text-3xl font-bold">Participants</h1>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+          Participants
+        </h1>
         <ExportParticipantsButton eventId={eventId} />
       </div>
 
@@ -270,5 +264,17 @@ export default async function ParticipantsPage({
         )}
       </div>
     </>
+  );
+}
+
+/** Renders the participants page component. */
+export default function ParticipantsPage({
+  params,
+  searchParams,
+}: Readonly<Props>) {
+  return (
+    <Suspense fallback={<ParticipantsLoading />}>
+      <ParticipantsContent params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }

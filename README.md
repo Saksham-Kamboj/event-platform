@@ -1,154 +1,257 @@
-# Gatherly — Event Management & Registration Platform 
+# Gatherly Event Management Platform
 
-A full-stack event platform built for the Addon Shareware hiring assignment. Organizations can create events, publish public event pages, collect free registrations and manage participants.
+Gatherly is a full-stack event management and free-registration application built for the Addon Shareware hiring assignment. Organizations create and publish event pages, define registration forms and ticket categories, and manage attendees. Platform administrators manage organization access and event takedowns.
 
-## Stack
+**Live deployment:** https://gatherly-event-platform.vercel.app/
 
-- Next.js 16 App Router + TypeScript
-- MongoDB Atlas + Mongoose
-- Auth.js v5 Credentials + bcryptjs
-- Zod validation
-- Tailwind CSS v4 + Lucide React
-- shadcn/ui with Radix UI
-- Recharts for registration trends, QRCode for tickets, and Nodemailer for SMTP emails
-- Server Actions for mutations and Route Handlers for CSV exports, uploads, and private file downloads
+## Table of contents
 
-MongoDB fits this product because event registration answers can vary by event and landing-page sections are naturally an ordered document array. Related entities (events, ticket categories, form fields and registrations) are kept in separate collections so they can be queried and exported independently. The event name, email and phone are stored as dedicated fields; custom answers are stored in a flexible `answers` object.
+- [Project overview](#project-overview)
+- [Objectives and assignment](#objectives-and-assignment)
+- [Key features](#key-features)
+- [Technology stack](#technology-stack)
+- [System architecture](#system-architecture)
+- [High-level application flow](#high-level-application-flow)
+- [Project structure](#project-structure)
+- [Installation and setup](#installation-and-setup)
+- [Environment variables](#environment-variables)
+- [Run the application](#run-the-application)
+- [Workflow documentation](#workflow-documentation)
+- [Assignment coverage](#assignment-coverage)
+- [Additional implementations](#additional-implementations)
+- [Implementation notes and limitations](#implementation-notes-and-limitations)
+- [Future scope](#future-scope)
+- [Screenshots](#screenshots)
+- [Conclusion](#conclusion)
 
-## Requirements
+## Project overview
 
-- Node.js 20.9 or newer
-- MongoDB Atlas database (or local MongoDB)
-- pnpm
+The application supports an organization’s event lifecycle, from account registration through event setup, publication, visitor registration, and participant management. Events and related data are stored in MongoDB using Mongoose models. Auth.js credentials authentication and server-side access checks separate organization and administrator capabilities.
 
-## Setup
+All registrations are free. There is no payment provider or checkout workflow. Public event pages use `/event/<slug>` and successful registrations continue to `/event/<slug>/success/<code>`.
+
+## Objectives and assignment
+
+The supplied [Event Management Hiring Assignment](Event_Management_Hiring_Assignment.docx) describes an event platform with organization authentication, an event dashboard, event authoring, landing-page and form builders, free ticket categories, public registration, participant management, and an optional platform-admin panel. This repository implements those end-to-end flows, with the differences and additions summarized below.
+
+## Key features
+
+- Organization signup, credential login, logout, profile editing, and password reset.
+- Organization-scoped dashboard and event workspace.
+- Multi-step event authoring, event media, free ticket categories, configurable forms, and a landing-page builder.
+- Explicit pre-publish review tied to the current saved setup revision; later setup saves require another review before publishing.
+- Event setup progress reflects saved completion per step; navigation alone does not mark steps complete, and the sidebar remains unchanged.
+- Event setup progress is loaded by the event-specific workspace layout and shared across that event's pages; successful actions update the shared display immediately.
+- Client-side and server-side required-field validation across authentication, profile, event authoring, and public registration forms blocks saving missing or invalid required inputs and returns field-level errors without updating stored records or setup progress.
+- Public event pages, registration windows and capacity checks, attendee confirmation, QR pass, and optional email.
+- Selective Next.js Cache Components (`use cache`, `cacheLife`, `cacheTag`) with `updateTag` invalidation for published events, organization summaries/options, event overviews, public landing content (keeping seat counts, registration windows, and participant/registration flows live), and admin totals.
+- Participant search/filtering, detail view, private attachment downloads, and CSV export.
+- Platform administrator dashboard, organization activation controls, event takedown, and restricted deletion.
+
+## Technology stack
+
+| Area              | Implementation                                                 |
+| ----------------- | -------------------------------------------------------------- |
+| Web framework     | Next.js 16 App Router, React 19, TypeScript                    |
+| Server operations | Next.js Server Actions and Route Handlers                      |
+| Database          | MongoDB with Mongoose                                          |
+| Authentication    | Auth.js v5 Credentials, JWT sessions, bcryptjs password hashes |
+| Validation        | Zod schemas on server-side action and route boundaries         |
+| UI                | Tailwind CSS v4, shadcn/ui, Radix UI, Lucide React             |
+| Integrations      | Cloudinary uploads, SMTP via Nodemailer, QRCode, Recharts      |
+| Tests             | Node test runner and TypeScript via `tsx`                      |
+
+MongoDB stores the event’s related records in separate collections; flexible participant answers and landing-section content use mixed document fields. The code does not use a separate REST backend: pages, server actions, route handlers, services, and models are within the Next.js application.
+
+### Persisted relationships
+
+```mermaid
+erDiagram
+    ORGANIZATION ||--o{ EVENT : owns
+    EVENT ||--|| LANDING_PAGE : configures
+    EVENT ||--o{ FORM_FIELD : defines
+    EVENT ||--o{ TICKET_CATEGORY : offers
+    EVENT ||--o{ REGISTRATION : receives
+    TICKET_CATEGORY ||--o{ REGISTRATION : selected_for
+```
+
+| Collection         | Model                  | Main relationship or purpose                                                                                                    |
+| ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `organizations`    | `OrganizationModel`    | Organization/admin accounts, role, active state and password-reset metadata                                                     |
+| `events`           | `EventModel`           | Organization-owned event details, status/capacity counters, per-step setup progress, setup revision, and reviewer/time metadata |
+| `landingpages`     | `LandingPageModel`     | One page per event, template/theme and ordered section documents                                                                |
+| `formfields`       | `FormFieldModel`       | Ordered registration field definitions per event                                                                                |
+| `ticketcategories` | `TicketCategoryModel`  | Free ticket choices and quantity/sold counters per event                                                                        |
+| `registrations`    | `RegistrationModel`    | Participant identity, ticket reference, answers and form snapshots                                                              |
+| `ratelimitbuckets` | `RateLimitBucketModel` | Hashed fixed-window rate-limit keys with TTL expiry                                                                             |
+
+## System architecture
+
+```mermaid
+flowchart LR
+    Browser[Browser: App Router pages and client components] --> Pages[Next.js pages and layouts]
+    Pages --> Actions[Server Actions]
+    Pages --> Queries[Server queries]
+    Actions --> Services[Domain services and validation]
+    Queries --> Services
+    Actions --> Models[Mongoose models]
+    Queries --> Models
+    Models --> Mongo[(MongoDB collections)]
+    Actions --> Cloudinary[Cloudinary uploads]
+    Actions --> SMTP[SMTP email via Nodemailer]
+    Browser --> Handlers[Route Handlers: upload, export, private download]
+    Handlers --> Models
+    Handlers --> Cloudinary
+    Auth[Auth.js and authorization scope] -. protects .-> Actions
+    Auth -. protects .-> Pages
+    Auth -. protects .-> Handlers
+```
+
+## High-level application flow
+
+```mermaid
+flowchart TD
+    A[Organization registers or signs in] --> B[Organization dashboard]
+    B --> C[Create event and initialize defaults]
+    C --> D[Edit details and media]
+    D --> E[Configure tickets and registration form]
+    E --> F[Build and preview landing page]
+    F --> G{Publish readiness passes?}
+    G -->|No| F
+    G -->|Yes| H[Organizer marks the current setup review complete]
+    H --> I{Setup revision still current?}
+    I -->|No| F
+    I -->|Yes| J[Publish public event URL]
+    J --> K[Visitor selects ticket and submits form]
+    K --> L{Validation, availability and capacity pass?}
+    L -->|No| K
+    L -->|Yes| M[Save registration and reserve capacity]
+    M --> N[Success pass, QR code and optional email]
+    M --> O[Organizer views participant and exports CSV]
+    P[Administrator] --> Q[Manage organization access and events]
+    Q -->|Takedown| J
+```
+
+## Project structure
+
+```text
+src/
+  app/                 App Router pages, layouts, public pages and route handlers
+  components/          Auth, dashboard, form, landing-page and shared UI components
+  hooks/               Reusable client hooks
+  lib/                 Routes, environment, database, RBAC, status and Zod schemas
+  models/              Mongoose collection schemas
+  server/actions/      Authenticated and public server mutations
+  server/queries/      Read-side data access for pages and dashboards
+  server/services/     Registration, setup, lifecycle and password-reset logic
+  server/uploads/      Cloudinary integration and private registration files
+docs/                  Workflow-specific developer documentation
+scripts/seed.ts        Admin and development organization seeding
+```
+
+## Installation and setup
+
+Requirements: Node.js 20.9 or later, pnpm, and a MongoDB database reachable by the application.
 
 ```bash
 cp .env.example .env.local
 pnpm install
-pnpm dev
 ```
 
-Set `MONGODB_URI` and `AUTH_SECRET` in `.env.local`. Set
-`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to
-enable event, landing-page section image and registration file uploads. Configure
-`SMTP_HOST`, `SMTP_PORT`, optional `SMTP_USER`/`SMTP_PASSWORD`, `SMTP_SECURE` and
-`EMAIL_FROM` to send confirmation and password reset emails through Nodemailer.
-Optional integrations can be left blank. Server environment variables are validated with Zod in
-`src/lib/env.ts` when the server configuration is accessed. Generate an auth
-secret with:
+Configure the required database URI and authentication secret in `.env.local`. Configure optional Cloudinary and SMTP settings only when those integrations are needed. The server environment is parsed by `src/lib/env.ts`. Never commit `.env.local` or real credentials.
 
-```bash
-pnpm dlx auth secret
-```
+Generate an Auth.js secret for a fresh local setup with `pnpm dlx auth secret`.
 
-Run the seed command to create or refresh the platform admin account. In
-development it also seeds a demo organization account:
+The seed script creates/updates the configured administrator and, outside production, the configured demo organization. Set the `ADMIN_*` and `DEMO_ORG_*` values before running it:
 
 ```bash
 pnpm seed
 ```
 
-New registration attachments use Cloudinary authenticated delivery and can
-only be downloaded through the signed-in event workspace.
-
-### Test credentials
-
-Both local development and the deployed environment use the following configured test accounts (`.env.example` holds placeholder template values for fresh setups):
-
-| Role           | Email                         | Password      |
-| -------------- | ----------------------------- | ------------- |
-| Platform admin | `sakshamkamboj1999@gmail.com` | `Saksham@123` |
-| Organization   | `sakshamkamboj2072@gmail.com` | `Saksham@123` |
-
-Login buttons on `/login` prefill the configured `ADMIN_EMAIL` / `ADMIN_PASSWORD`
-and `DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` values from the server environment
-whenever both fields for an account are set (including in production), so use
-only dedicated demo accounts and never expose a private administrator account.
-`pnpm seed` seeds the admin account in all environments and creates/updates the
-demo organization outside production (`NODE_ENV !== "production"`). Ensure the
-MongoDB Atlas Network Access list allows your current IP before running `pnpm seed`.
-
-Organization accounts and platform administrators sign in at `/login`; the
-account role determines the dashboard they can access (if `/admin/login` is
-requested, `src/proxy.ts` redirects it to `/login`). Platform administrators
-manage organization access at `/dashboard/admin/organizations`.
-
-Forgot-password requests use the configured SMTP sender and `AUTH_URL` to build
-reset links. Tokens are stored as hashes, expire after 30 minutes, and can
-only be used once. The response is the same whether or not the email belongs to
-an account.
-
-Open http://localhost:3000 and create an organization account. The registration
-form accepts an optional logo image, which is uploaded to Cloudinary. Then create an event, set its details,
-and publish it from Event Settings. The generated public URL is
-`/event/<event-slug>`.
-
-## Code quality checks
-
-`pnpm lint` runs ESLint followed by the strict TypeScript check, so TypeScript errors such as implicit `any` parameters fail the lint command too. Run `pnpm typecheck` to run the TypeScript check by itself.
-Run `pnpm test` to run the automated unit test suite (67 tests) covering dashboard role and session-scope rules, direct server action/API authorization boundaries, event-status matrix rules, event-setup and cancellation notifications, ticket category lifecycle, registration concurrency/rollback and form schema snapshots, password reset, email delivery, IST `dd-mm-yy` / 12-hour `AM/PM` parsing, rate limiting, private file routes, and end-to-end organizer-to-attendee journey checks. The direct API/action tests use Node's experimental test module mocking, so run them with Node 20.9+ supporting `--experimental-test-module-mocks`.
-
 ## Environment variables
 
-See `.env.example`. Never commit `.env.local` or real API keys.
+Names below are read from `.env.example` and `src/lib/env.ts`; values are intentionally omitted.
 
-## Data model
+| Variable names                                                                      | Purpose                                                                |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `MONGODB_URI`                                                                       | MongoDB connection; required                                           |
+| `AUTH_SECRET`, `AUTH_URL`, `NODE_ENV`                                               | Auth.js and environment configuration                                  |
+| `CACHE_TTL_SECONDS`                                                                 | Cache lifetime in seconds for `"use cache"` queries (default: `300`)   |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`              | Optional image and registration-file storage                           |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | Optional email delivery                                                |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD`                        | Administrator seed and optional login-prefill configuration            |
+| `DEMO_ORG_NAME`, `DEMO_ORG_EMAIL`, `DEMO_ORG_PHONE`, `DEMO_ORG_PASSWORD`            | Development organization seed and optional login-prefill configuration |
 
-```mermaid
-erDiagram
-  ORGANIZATION ||--o{ EVENT : owns
-  EVENT ||--|| LANDING_PAGE : configures
-  EVENT ||--o{ FORM_FIELD : defines
-  EVENT ||--o{ TICKET_CATEGORY : offers
-  EVENT ||--o{ REGISTRATION : receives
-  TICKET_CATEGORY ||--o{ REGISTRATION : selected_for
+## Run the application
+
+```bash
+pnpm dev
 ```
 
-Collections: `organizations`, `events`, `landingpages`, `formfields`, `ticketcategories`, `registrations`, `ratelimitbuckets`.
+Open https://gatherly-event-platform.vercel.app/ (or `http://localhost:3000` when running locally). When `ADMIN_EMAIL` / `ADMIN_PASSWORD` or `DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` are configured in your environment, `/login` displays **Use Platform admin** and **Use Organization** demo quick-fill buttons so you can sign in without hardcoding credentials in documentation. Other available scripts are `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, and `pnpm test`. The test suite uses Node’s test runner with module mocking support.
 
-## End-to-end platform flow
+## Workflow documentation
 
-```mermaid
-flowchart TD
-  A["1. Auth & Onboarding (/register, /login, /forgot-password)"] --> B["2. Org Dashboard (/dashboard)"]
-  A --> G["Admin Panel (/dashboard/admin)"]
-  B --> C["3. Create Event (/dashboard/events/new): Details -> Media -> Tickets -> Registration form -> Landing page -> Publish"]
-  C --> D["4. Public Event Page (/event/slug)"]
-  D --> E["5. Registration & Capacity Reservation (+ formFieldSnapshots)"]
-  E --> F["6. Success Pass (/event/slug/success/code) + QR & Email"]
-  E --> H["7. Event Workspace: Overview, Participants, QR Dialog & CSV Export"]
-  G --> I["Org Access Controls & Event Takedown/Delete"]
-```
+Each document covers one connected user workflow and traces the actual UI, server entry points, persistence, validations, and edge cases.
 
-1. **Auth & Onboarding:** Organizations register at `/register` (with optional Cloudinary logo) and sign in at `/login` alongside platform admins; forgot/reset password uses single-use hashed email tokens.
-2. **Event Setup (6-Step Flow):** From `/dashboard/events/new`, creating an event atomically initializes the event, default ticket category, default registration fields, and landing page, then steps through **Details** (`dd-mm-yy` & `12-hour AM/PM` IST, capacity, registration window) -> **Media** (banner, logo, gallery, promo video) -> **Tickets** (categories, quantities, archive/restore/delete lifecycle) -> **Registration form** (dynamic fields, rules, file uploads) -> **Landing page** (`classic`/`editorial` templates, theme, 7 draggable sections, live preview) -> **Publish** (`Settings`: publish/unpublish/close/cancel/delete and copy/share link).
-3. **Public Registration & Confirmation:** Visitors open `/event/<slug>`, pick an active ticket, submit custom answers (and optional private Cloudinary files), atomically reserve ticket & event capacity while saving `formFieldSnapshots`, and land on `/event/<slug>/success/<code>` with a printable/downloadable QR pass and confirmation email.
-4. **Workspace & Admin Management:** Organizers track stats and 30-day trends in **Event overview**, filter/paginate attendees and preview QR tickets in **Participants**, download private files or export formula-escaped CSVs; platform admins monitor totals, toggle organization access, and takedown or delete cancelled empty events in `/dashboard/admin`. Cancelling or taking down an event stops registrations, notifies registered attendees by email when SMTP is configured, and replaces `/event/<slug>` with a cancelled notice while preserving records.
+| Workflow                                                                          | Documentation                                               |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Signup, login, password reset, authorization and profile                          | [Authentication and account](docs/authentication/README.md) |
+| Organization-scoped dashboard and event summaries                                 | [Organization dashboard](docs/dashboard/README.md)          |
+| Dashboard, event creation, details, media, tickets, form and landing-page builder | [Event authoring](docs/event-authoring/README.md)           |
+| Readiness, publishing, closing, cancellation and deletion                         | [Publishing and event lifecycle](docs/publishing/README.md) |
+| Public event, dynamic registration, capacity reservation and confirmation         | [Public registration](docs/registration/README.md)          |
+| Event statistics, participant search, details, files and CSV export               | [Participant management](docs/participants/README.md)       |
+| Admin totals, organization status, takedown and restricted deletion               | [Platform administration](docs/administration/README.md)    |
 
-## Security notes
+## Assignment coverage
 
-- Passwords are hashed with bcrypt.
-- Dashboard pages, queries and CSV export use the organization ID from the authenticated session.
-- Organization event routes, actions, queries, uploads and exports require an `ORG` session; event ownership is checked against the organization ID from Auth.js.
-- Organization event deletion verifies session ownership, `DRAFT` or `CANCELLED` status and zero registrations on the server.
-- Admin pages, queries and mutations verify the `ADMIN` role from the Auth.js session; admin event takedown marks an event cancelled and preserves registrations. Admins can delete only cancelled events with zero registrations.
-- Profile reads and updates use the signed-in account ID and role from the Auth.js session; users cannot submit another account ID. Profile fields and optional logo files are validated on the server.
-- Dashboard role access is enforced by the proxy and role-specific layouts; application links, redirects, revalidation and API URLs use the route registry in `src/lib/routes.ts`.
-- Event, registration-form, participant-filter and export inputs are validated with Zod on the server.
-- Registration uploads accept PDF, JPG, PNG and WebP files; content signatures are checked and uploads are limited to 5 MB total per registration.
-- New registration files use Cloudinary authenticated delivery; downloads require an active admin or the event-owning organization session and stream through a `no-store` endpoint.
-- Login attempts, organization signups, password resets, public event registrations, and authenticated image uploads use shared MongoDB fixed-window rate limits: 8 credential attempts and 30 attempts per IP per 15 minutes; 5 organization signups per IP per hour; 5 password reset requests per IP and 3 per email per hour, plus 20 reset completions per IP per 15 minutes; 12 event registrations per IP/event and 5 per IP/email/event per hour; and 30 image uploads per organization/IP per 15 minutes with a 100 per organization hourly cap. Buckets contain HMAC identifiers and expire automatically; storage failures fail closed for these operations.
-- Public pages serve full event content only for `PUBLISHED` and `CLOSED` events; `CANCELLED` events display a cancelled notice without landing-page content or registration forms, and `DRAFT` events remain unavailable (404). Cancelling or taking down an event triggers attendee cancellation emails when SMTP is configured while preserving registration records.
-- CSV values beginning with `=`, `+`, `-` or `@` are escaped.
-- Add email verification and stronger operational monitoring before production use.
+| Assignment area                              | Verified implementation                                                                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organization registration and authentication | Implemented: registration, login/logout, hashed passwords, role checks and organization-scoped server access.                                                 |
+| Organization dashboard                       | Implemented: totals, active/upcoming/past event views and recent registrations; event overview includes registration trend chart.                             |
+| Event creation                               | Implemented: details, IST date/time input, location/mode, organizer contacts, banner/logo, gallery and promo video URL.                                       |
+| Landing-page builder                         | Implemented: classic/editorial templates, theme, preview, seven section types, visibility and drag-and-drop ordering.                                         |
+| Dynamic registration forms                   | Implemented: ten field types including file, options, required state, length/number rules, server validation and public rendering.                            |
+| Ticket categories and capacity               | Implemented: free categories, quantities, active/archive lifecycle, event maximum, registration window, remaining capacity and automatic availability checks. |
+| Publishing and public link                   | Implemented: generated unique slug, publish/unpublish, close, public event route and readiness validation.                                                    |
+| Participant registration                     | Implemented: identity/custom answers, chosen category, unique registration code, success page, QR pass, optional email.                                       |
+| Event management workspace                   | Implemented: stats, category breakdown, trend chart, participant filters/details, CSV and authorized file downloads.                                          |
+| Admin panel (bonus)                          | Implemented: aggregate dashboard, organization activation, event takedown and deletion restricted to cancelled events without registrations.                  |
+| UI/UX                                        | Responsive Next.js UI, loading/error/empty states and client/server validation are present in the inspected routes and components.                            |
 
-## Assumptions
+## Additional implementations
 
-- One organization owns an event.
-- Event dates and times are entered and displayed in `Asia/Kolkata` (IST) using `dd-mm-yy` and `12-hour AM/PM` format.
-- Full name, email and phone remain required on every registration; organizations can add, remove and configure custom fields.
-- Registrations are free.
-- Duplicate email is blocked per event.
-- Event unpublishing and cancellation preserve existing registrations. A cancelled event with no registrations can be hard-deleted.
-- Hard deletion is limited to draft/cancelled events without registrations; admins can delete only cancelled events.
+- Password reset with single-use hashed tokens and expiry (from login and from Profile for `ORG` and `ADMIN` accounts).
+- Organization profile editing and optional logo upload.
+- Private authenticated registration-file delivery, MIME signature checks, total upload limit, and image upload endpoint.
+- Ticket category archive/restore and protections for categories with registrations or the last usable category.
+- Registration form field snapshots preserve the historical labels/types for participant detail and export after form edits.
+- Registration reservation uses MongoDB transactions when available, with a guarded manual reservation/rollback fallback when transaction support is unavailable.
+- Shared MongoDB fixed-window rate limiting for sensitive auth, registration, reset, and upload operations.
+- CSV formula-prefix escaping and route registry for application links.
+
+## Implementation notes and limitations
+
+- Public registrations are free; payment processing is not implemented.
+- Email is conditional on SMTP configuration. Confirmation email status is stored on each registration.
+- Cloudinary is optional for setup, but upload features require its credentials.
+- `/admin/login` redirects to `/login`; both roles authenticate through the same credentials page.
+- Event date and time inputs are interpreted in Asia/Kolkata (IST); displayed date format is `dd-mm-yy` and time format is 12-hour AM/PM.
+- A cancelled event retains registrations. Hard deletion is guarded by status and registration count; organization deletion permits only draft/cancelled events with no registrations, while administrator deletion is for cancelled events with no registrations.
+- Demo login credentials are not hardcoded in this README; instead, configure `ADMIN_*` and `DEMO_ORG_*` in `.env` and use the **Use Platform admin** / **Use Organization** quick-fill buttons on `/login` for local or reviewer testing.
+- The code’s rate limiter fails closed when its MongoDB storage cannot be used, so database availability affects the guarded operations.
+
+## Future scope
+
+The assignment mentions payment as unnecessary for this free-registration product. If the product later requires paid events, a payment workflow would need to be designed and added; it is not part of the current implementation. Email verification and operational monitoring are also identified in the source README as possible production improvements, not implemented features.
+
+## Screenshots
+
+Screenshots are intentionally left for the project maintainer to add.
+
+<!-- Add screenshot here: screenshots/dashboard.png -->
+
+## Conclusion
+
+Gatherly implements the assignment’s event lifecycle from organization onboarding through public registration and participant administration, with role-scoped data access and optional email/file integrations. The workflow documents above provide code-level navigation into each feature.

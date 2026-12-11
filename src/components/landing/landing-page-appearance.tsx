@@ -1,11 +1,8 @@
 "use client";
 
-import { CloudinaryImageField } from "@/components/forms/cloudinary-image-field";
-import type { CloudinaryMediaKind } from "@/components/forms/cloudinary-image-field";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   DropdownMenuPicker,
   DropdownMenuPickerContent,
@@ -32,7 +29,6 @@ type Props = {
   page: LandingPageData;
   errors: Record<string, string>;
   onChange: (page: LandingPageData) => void;
-  onUploadPending: (kind: CloudinaryMediaKind, pending: boolean) => void;
 };
 
 /** Renders the landing page appearance component. */
@@ -40,7 +36,6 @@ export function LandingPageAppearance({
   page,
   errors,
   onChange,
-  onUploadPending,
 }: Readonly<Props>) {
   /** Returns whether preset meets the required condition. */
   const isPreset = colors.some((color) => color.value === page.theme.primary);
@@ -58,7 +53,9 @@ export function LandingPageAppearance({
       <CardContent className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="landing-template">Template</Label>
+            <Label htmlFor="landing-template" required>
+              Template
+            </Label>
             <DropdownMenuPicker
               value={page.template}
               onValueChange={(value) => {
@@ -87,7 +84,9 @@ export function LandingPageAppearance({
             </DropdownMenuPicker>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="landing-font">Font</Label>
+            <Label htmlFor="landing-font" required>
+              Font
+            </Label>
             <DropdownMenuPicker
               value={page.theme.font}
               onValueChange={(value) => {
@@ -108,7 +107,9 @@ export function LandingPageAppearance({
             </DropdownMenuPicker>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="landing-color-preset">Accent color</Label>
+            <Label htmlFor="landing-color-preset" required>
+              Accent color
+            </Label>
             <DropdownMenuPicker
               value={isPreset ? page.theme.primary : "custom"}
               onValueChange={(value) => {
@@ -162,64 +163,6 @@ export function LandingPageAppearance({
             )}
           </div>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="landing-headline">Page headline</Label>
-          <Input
-            id="landing-headline"
-            value={page.headline}
-            maxLength={120}
-            aria-invalid={Boolean(errors.headline)}
-            aria-describedby={
-              errors.headline ? "landing-headline-error" : undefined
-            }
-            onChange={(event) =>
-              onChange({ ...page, headline: event.currentTarget.value })
-            }
-          />
-          {errors.headline && (
-            <p
-              id="landing-headline-error"
-              role="alert"
-              className="text-sm text-destructive"
-            >
-              {errors.headline}
-            </p>
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="landing-subheading">Page description</Label>
-          <Textarea
-            id="landing-subheading"
-            value={page.subheading}
-            maxLength={600}
-            rows={3}
-            aria-invalid={Boolean(errors.subheading)}
-            aria-describedby={
-              errors.subheading ? "landing-subheading-error" : undefined
-            }
-            onChange={(event) =>
-              onChange({ ...page, subheading: event.currentTarget.value })
-            }
-          />
-          {errors.subheading && (
-            <p
-              id="landing-subheading-error"
-              role="alert"
-              className="text-sm text-destructive"
-            >
-              {errors.subheading}
-            </p>
-          )}
-        </div>
-        <CloudinaryImageField
-          kind="banner"
-          label="Banner image"
-          initialUrl={page.heroImageUrl ?? ""}
-          fieldName={null}
-          fieldError={errors.heroImageUrl}
-          onUploaded={(url) => onChange({ ...page, heroImageUrl: url })}
-          onPendingChange={onUploadPending}
-        />
       </CardContent>
     </Card>
   );

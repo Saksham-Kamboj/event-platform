@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import Image from "next/image";
 import { CheckCircle2, CircleX, Download } from "lucide-react";
 import QRCode from "qrcode";
@@ -22,12 +24,13 @@ import {
 import { routes } from "@/lib/routes";
 import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 
-/** Renders the success page component. */
-export default async function SuccessPage({
+/** Loads and renders the registration success ticket inside a Suspense boundary. */
+async function SuccessContent({
   params,
 }: Readonly<{
   params: Promise<{ slug: string; code: string }>;
 }>) {
+  await connection();
   const { slug, code } = await params;
   await connectDB();
   const event = await EventModel.findOne({ slug }).lean();
@@ -220,5 +223,24 @@ export default async function SuccessPage({
         </CardContent>
       </Card>
     </main>
+  );
+}
+
+/** Renders the success page component. */
+export default function SuccessPage({
+  params,
+}: Readonly<{
+  params: Promise<{ slug: string; code: string }>;
+}>) {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-3">
+          <div className="h-96 w-full max-w-3xl animate-pulse rounded-md bg-muted" />
+        </main>
+      }
+    >
+      <SuccessContent params={params} />
+    </Suspense>
   );
 }

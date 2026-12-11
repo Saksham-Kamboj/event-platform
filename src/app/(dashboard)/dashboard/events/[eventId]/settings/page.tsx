@@ -1,15 +1,21 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { BackIconLink } from "@/components/dashboard/back-icon-link";
+import { AlertCircle } from "lucide-react";
+import { EventStepHeader } from "@/components/dashboard/event-step-header";
 import { ShareEventLinkCard } from "@/components/dashboard/share-event-link-card";
 import { DeleteEventButton } from "@/components/forms/delete-event-button";
 import { EventPublishingControls } from "@/components/forms/event-publishing-controls";
 import { EventSetupFlow } from "@/components/forms/event-setup-flow";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getServerEnv } from "@/lib/env";
 import { routes } from "@/lib/routes";
 import { getOwnedEvent } from "@/server/queries/events";
+import { getOwnedEventPublishReadiness } from "@/server/services/event-publish-readiness";
+import { isEventReviewCurrent } from "@/server/services/event-review";
 
 /** Returns the status variant value or record to its caller. */
 function getStatusVariant(status: string) {
@@ -68,26 +74,30 @@ export default async function SettingsPage({
     : publicPath;
   const isPublic = event.status === "PUBLISHED" || event.status === "CLOSED";
   const statusMessages = publicationStatusMessages[event.status];
+  const readiness =
+    event.status === "DRAFT" || event.status === "CLOSED"
+      ? await getOwnedEventPublishReadiness(
+          eventId,
+          event.organizationId.toString(),
+        )
+      : null;
+  const reviewIsCurrent = isEventReviewCurrent(readiness?.event ?? event);
+  const canPublish = (readiness?.ready ?? true) && reviewIsCurrent;
 
   return (
     <EventSetupFlow eventId={eventId} currentStep="publish">
       <div className="mt-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <BackIconLink
-              href={routes.dashboard.events.section(eventId, "overview")}
-              label={`Back to ${event.name}`}
-            />
-            <div>
-              <h1 className="text-3xl font-bold">Event settings</h1>
-              <p className="text-sm text-muted-foreground">
-                Control event availability and share the public registration
-                link.
-              </p>
-            </div>
-          </div>
-          <Badge variant={getStatusVariant(event.status)}>{event.status}</Badge>
-        </div>
+        <EventStepHeader
+          backHref={routes.dashboard.events.section(eventId, "overview")}
+          backLabel={`Back to ${event.name}`}
+          title="Event settings"
+          description="Control event availability and share the public registration link."
+          actions={
+            <Badge variant={getStatusVariant(event.status)}>
+              {event.status}
+            </Badge>
+          }
+        />
 
         <div className="grid gap-4">
           <Card>
@@ -107,10 +117,68 @@ export default async function SettingsPage({
                 <EventPublishingControls
                   eventId={eventId}
                   status={event.status}
+                  canPublish={canPublish}
                 />
               </div>
             </CardContent>
           </Card>
+
+          {readiness && !readiness.ready && (
+            <Alert variant="destructive">
+              <AlertCircle aria-hidden="true" />
+              <AlertTitle>
+                Complete required fields before publishing
+              </AlertTitle>
+              <AlertDescription className="mt-2 space-y-2">
+                <ul className="space-y-2">
+                  {readiness.missing.map((item) => (
+                    <li
+                      key={`${item.step}-${item.message}`}
+                      className="flex flex-wrap items-center justify-between gap-2"
+                    >
+                      <span>
+                        <strong className="font-medium">
+                          {item.stepLabel}:
+                        </strong>{" "}
+                        {item.message}
+                      </span>
+                      <Button asChild size="sm" variant="outline">
+                        <Link
+                          href={routes.dashboard.events.section(
+                            eventId,
+                            item.step,
+                          )}
+                        >
+                          Edit {item.stepLabel}
+                        </Link>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {readiness?.ready && !reviewIsCurrent && (
+            <Alert>
+              <AlertCircle aria-hidden="true" />
+              <AlertTitle>
+                Review the current setup before publishing
+              </AlertTitle>
+              <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+                <span>
+                  Publishing is available after the review is complete.
+                </span>
+                <Button asChild size="sm" variant="outline">
+                  <Link
+                    href={routes.dashboard.events.section(eventId, "review")}
+                  >
+                    Go to review
+                  </Link>
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
 
           <ShareEventLinkCard
             eventName={event.name}
