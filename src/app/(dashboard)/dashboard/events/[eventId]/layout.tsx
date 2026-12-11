@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { EventSetupProgressProvider } from "@/components/dashboard/event-setup-progress-provider";
+import { EventWorkspaceLoading } from "@/components/dashboard/event-workspace-loading";
 import { EventWorkspaceStepBar } from "@/components/dashboard/event-workspace-step-bar";
 import { getOwnedEventSetupProgress } from "@/server/queries/event-setup-progress";
 
@@ -35,7 +36,7 @@ export default function EventWorkspaceLayout({
   params: Promise<{ eventId: string }>;
 }>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<EventWorkspaceLoading />}>
       <EventWorkspaceShell params={params}>{children}</EventWorkspaceShell>
     </Suspense>
   );
