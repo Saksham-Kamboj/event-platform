@@ -23,7 +23,27 @@ export class EventSetupPage {
     const timeInput = this.page.locator(`#${inputId}`);
     await timeInput.fill(timeValue);
     const group = timeInput.locator("..");
-    const meridiemTrigger = group.getByRole("button");
+    const meridiemTrigger = group.getByRole("button", { name: "AM or PM" });
+    const current = (await meridiemTrigger.innerText()).trim();
+    if (current !== period) {
+      await meridiemTrigger.click();
+      await this.page
+        .getByRole("menuitem", { name: period, exact: true })
+        .click();
+    }
+  }
+
+  private async fillIstDateTime(
+    dateInputId: string,
+    dateValue: string,
+    timeValue: string,
+    period: "AM" | "PM",
+  ) {
+    const dateInput = this.page.locator(`#${dateInputId}`);
+    await dateInput.fill(dateValue);
+    const group = dateInput.locator("..");
+    await group.getByLabel("Time (hh:mm)").fill(timeValue);
+    const meridiemTrigger = group.getByRole("button", { name: "AM or PM" });
     const current = (await meridiemTrigger.innerText()).trim();
     if (current !== period) {
       await meridiemTrigger.click();
@@ -39,12 +59,8 @@ export class EventSetupPage {
     await this.pickDropdownOption("event-category", data.category);
     await this.page.locator("#event-description").fill(data.description);
     await this.page.locator("#event-date").fill(data.eventDate);
-    await this.fillIstTime(
-      "event-start-time",
-      data.startTime,
-      data.startPeriod,
-    );
-    await this.fillIstTime("event-end-time", data.endTime, data.endPeriod);
+    await this.fillIstTime("event-start", data.startTime, data.startPeriod);
+    await this.fillIstTime("event-end", data.endTime, data.endPeriod);
     await demoPauses.afterFormFill(this.page);
 
     await this.page.getByRole("button", { name: /create event/i }).click();
@@ -66,15 +82,15 @@ export class EventSetupPage {
       this.page.getByRole("heading", { name: /event media/i }),
     ).toBeVisible();
     await this.page.locator("#event-max").fill(data.maxRegistrations);
-    await this.page.locator("#registration-start").fill(data.regStartDate);
-    await this.fillIstTime(
-      "registration-start-time",
+    await this.fillIstDateTime(
+      "registration-start",
+      data.regStartDate,
       data.regStartTime,
       data.regStartPeriod,
     );
-    await this.page.locator("#registration-end").fill(data.regEndDate);
-    await this.fillIstTime(
-      "registration-end-time",
+    await this.fillIstDateTime(
+      "registration-end",
+      data.regEndDate,
       data.regEndTime,
       data.regEndPeriod,
     );
@@ -173,23 +189,19 @@ export class EventSetupPage {
     await demoPauses.afterNavigation(this.page);
   }
 
-  /** Step 5: Configure headline, subheading, venue details, and save on /builder. */
+  /** Step 5: Configure appearance and venue details, and save on /builder. */
   async configureLandingPageStep(eventId: string, data: TestEventScenarioData) {
     await expect(
       this.page.getByRole("heading", { name: /landing page builder/i }),
     ).toBeVisible();
 
-    await this.page.locator("#landing-headline").fill(data.landingHeadline);
-    await this.page.locator("#landing-subheading").fill(data.landingSubheading);
+    await this.pickDropdownOption("landing-template", "Editorial");
 
-    const venueTextarea = this.page.getByPlaceholder(/venue address/i);
-    if (await venueTextarea.count()) {
-      await venueTextarea.fill(data.venueDetails);
-    } else {
-      await this.page
-        .locator('textarea[id^="section-"]')
-        .last()
-        .fill(data.venueDetails);
+    const sectionTextarea = this.page
+      .locator('textarea[id^="section-"][id$="-content"]')
+      .last();
+    if (await sectionTextarea.count()) {
+      await sectionTextarea.fill(data.venueDetails);
     }
     await demoPauses.afterFormFill(this.page);
 
