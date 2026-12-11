@@ -44,7 +44,7 @@ The supplied [Event Management Hiring Assignment](Event_Management_Hiring_Assign
 - Event setup progress is loaded by the event-specific workspace layout and shared across that event's pages; successful actions update the shared display immediately.
 - Client-side and server-side required-field validation across authentication, profile, event authoring, and public registration forms blocks saving missing or invalid required inputs and returns field-level errors without updating stored records or setup progress.
 - Public event pages, registration windows and capacity checks, attendee confirmation, QR pass, and optional email.
-- Selective Next.js Cache Components (`use cache`, `cacheLife`, `cacheTag`) with `updateTag` invalidation for published events, organization summaries/options, event overviews, public landing content (keeping seat counts, registration windows, and participant/registration flows live), and admin totals.
+- Selective Next.js Cache Components (`use cache`, `cacheLife`, `cacheTag`) with `updateTag` invalidation for published events, organization summaries/options, event overviews, public landing content (keeping seat counts, registration windows, and participant/registration flows live), and admin totals. Public published-event listings use a longer `hours` cache profile; other cached queries follow `CACHE_TTL_SECONDS`.
 - Participant search/filtering, detail view, private attachment downloads, and CSV export.
 - Platform administrator dashboard, organization activation controls, event takedown, and restricted deletion.
 
@@ -176,7 +176,7 @@ Names below are read from `.env.example` and `src/lib/env.ts`; values are intent
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `MONGODB_URI`                                                                       | MongoDB connection; required                                           |
 | `AUTH_SECRET`, `AUTH_URL`, `NODE_ENV`                                               | Auth.js and environment configuration                                  |
-| `CACHE_TTL_SECONDS`                                                                 | Cache lifetime in seconds for `"use cache"` queries (default: `300`)   |
+| `CACHE_TTL_SECONDS`                                                                 | Cache lifetime in seconds for `"use cache"` queries (default: `1800`)  |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`              | Optional image and registration-file storage                           |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | Optional email delivery                                                |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD`                        | Administrator seed and optional login-prefill configuration            |
@@ -218,7 +218,7 @@ Each document covers one connected user workflow and traces the actual UI, serve
 | Participant registration                     | Implemented: identity/custom answers, chosen category, unique registration code, success page, QR pass, optional email.                                       |
 | Event management workspace                   | Implemented: stats, category breakdown, trend chart, participant filters/details, CSV and authorized file downloads.                                          |
 | Admin panel (bonus)                          | Implemented: aggregate dashboard, organization activation, event takedown and deletion restricted to cancelled events without registrations.                  |
-| UI/UX                                        | Responsive Next.js UI, loading/error/empty states and client/server validation are present in the inspected routes and components.                            |
+| UI/UX                                        | Responsive Next.js UI with dashboard chrome and event-workspace skeletons, plus loading/error/empty states and client/server validation on inspected routes.  |
 
 ## Additional implementations
 
@@ -230,6 +230,9 @@ Each document covers one connected user workflow and traces the actual UI, serve
 - Registration reservation uses MongoDB transactions when available, with a guarded manual reservation/rollback fallback when transaction support is unavailable.
 - Shared MongoDB fixed-window rate limiting for sensitive auth, registration, reset, and upload operations.
 - CSV formula-prefix escaping and route registry for application links.
+- JWT session claims are reused across requests, with organization revalidation on a timed window instead of a MongoDB round-trip on every `auth()` call; MongoDB connections are pooled and reused per warm serverless isolate.
+- Cloudinary delivery URLs apply resize/format transforms for public banners; Vercel deploy targets the `bom1` region with a `/api/health` keep-alive route used by an in-app warmup ping (and optional external cron).
+- Dashboard and event-workspace Suspense fallbacks show chrome/step skeletons instead of a blank content area while session or setup progress streams in.
 
 ## Implementation notes and limitations
 
@@ -241,6 +244,7 @@ Each document covers one connected user workflow and traces the actual UI, serve
 - A cancelled event retains registrations. Hard deletion is guarded by status and registration count; organization deletion permits only draft/cancelled events with no registrations, while administrator deletion is for cancelled events with no registrations.
 - Demo login credentials are not hardcoded in this README; instead, configure `ADMIN_*` and `DEMO_ORG_*` in `.env` and use the **Use Platform admin** / **Use Organization** quick-fill buttons on `/login` for local or reviewer testing.
 - The code’s rate limiter fails closed when its MongoDB storage cannot be used, so database availability affects the guarded operations.
+- Serverless cold starts (Vercel Hobby idle + MongoDB Atlas handshake) can still make the first request after idle slower than a long-running local `pnpm start`; keep Atlas in the same region as the Vercel deployment when possible.
 
 ## Future scope
 
