@@ -2,7 +2,9 @@ import { z } from "zod";
 
 const logoFileSchema = z.preprocess(
   (value) =>
-    typeof File !== "undefined" && value instanceof File && value.size === 0
+    value === null ||
+    value === "" ||
+    (typeof File !== "undefined" && value instanceof File && value.size === 0)
       ? undefined
       : value,
   z
