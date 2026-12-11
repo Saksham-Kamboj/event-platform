@@ -2,6 +2,8 @@
 
 Gatherly is a full-stack event management and free-registration application built for the Addon Shareware hiring assignment. Organizations create and publish event pages, define registration forms and ticket categories, and manage attendees. Platform administrators manage organization access and event takedowns.
 
+**Live deployment:** https://gatherly-event-platform.vercel.app/
+
 ## Table of contents
 
 - [Project overview](#project-overview)
@@ -174,6 +176,7 @@ Names below are read from `.env.example` and `src/lib/env.ts`; values are intent
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `MONGODB_URI`                                                                       | MongoDB connection; required                                           |
 | `AUTH_SECRET`, `AUTH_URL`, `NODE_ENV`                                               | Auth.js and environment configuration                                  |
+| `CACHE_TTL_SECONDS`                                                                 | Cache lifetime in seconds for `"use cache"` queries (default: `300`)   |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`              | Optional image and registration-file storage                           |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | Optional email delivery                                                |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD`                        | Administrator seed and optional login-prefill configuration            |
@@ -185,7 +188,7 @@ Names below are read from `.env.example` and `src/lib/env.ts`; values are intent
 pnpm dev
 ```
 
-Open `http://localhost:3000`. Other available scripts are `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, and `pnpm test`. The test suite uses Node’s test runner with module mocking support. No checks were run as part of this documentation update.
+Open https://gatherly-event-platform.vercel.app/ (or `http://localhost:3000` when running locally). When `ADMIN_EMAIL` / `ADMIN_PASSWORD` or `DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` are configured in your environment, `/login` displays **Use Platform admin** and **Use Organization** demo quick-fill buttons so you can sign in without hardcoding credentials in documentation. Other available scripts are `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, and `pnpm test`. The test suite uses Node’s test runner with module mocking support.
 
 ## Workflow documentation
 
@@ -236,7 +239,7 @@ Each document covers one connected user workflow and traces the actual UI, serve
 - `/admin/login` redirects to `/login`; both roles authenticate through the same credentials page.
 - Event date and time inputs are interpreted in Asia/Kolkata (IST); displayed date format is `dd-mm-yy` and time format is 12-hour AM/PM.
 - A cancelled event retains registrations. Hard deletion is guarded by status and registration count; organization deletion permits only draft/cancelled events with no registrations, while administrator deletion is for cancelled events with no registrations.
-- Assignment submission requests a live deployment link, demo video, and test credentials. No verifiable deployment URL or demo video is present in the checked repository files, and this README intentionally does not repeat account passwords. Configure dedicated non-production demo accounts for a reviewer.
+- Demo login credentials are not hardcoded in this README; instead, configure `ADMIN_*` and `DEMO_ORG_*` in `.env` and use the **Use Platform admin** / **Use Organization** quick-fill buttons on `/login` for local or reviewer testing.
 - The code’s rate limiter fails closed when its MongoDB storage cannot be used, so database availability affects the guarded operations.
 
 ## Future scope
