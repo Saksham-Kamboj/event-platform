@@ -53,8 +53,7 @@ export function loadTestEnv(): TestEnvConfig {
       email: process.env.ADMIN_EMAIL || "",
       password: process.env.ADMIN_PASSWORD || "",
     },
-    cleanupMongoUri:
-      testEnv === "local" ? process.env.MONGODB_URI || "" : "",
+    cleanupMongoUri: testEnv === "local" ? process.env.MONGODB_URI || "" : "",
   };
 }
 

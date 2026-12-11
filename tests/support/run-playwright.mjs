@@ -89,7 +89,9 @@ if (isLocal && !skipBuild) {
   }
 }
 
-console.info("Step 2/2: Starting pnpm start via Playwright and running tests...");
+console.info(
+  "Step 2/2: Starting pnpm start via Playwright and running tests...",
+);
 const testResult = spawnSync(pnpmCmd, playwrightArgs, {
   cwd,
   env,

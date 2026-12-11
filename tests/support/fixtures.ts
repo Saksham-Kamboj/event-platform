@@ -1,6 +1,5 @@
 import path from "node:path";
 import {
-  
   type Browser,
   type BrowserContext,
   type Page,
@@ -46,6 +45,5 @@ export async function withRecordedModuleSession(
     );
   }
 }
-
 
 export { expect, test } from "@playwright/test";

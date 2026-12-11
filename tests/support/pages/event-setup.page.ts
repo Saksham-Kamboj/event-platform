@@ -10,7 +10,7 @@ export class EventSetupPage {
     await this.page.locator(`#${triggerId}`).click();
     await demoPauses.afterClick(this.page);
     await this.page
-      .getByRole("menuitemradio", { name: optionName, exact: true })
+      .getByRole("menuitem", { name: optionName, exact: true })
       .click();
     await demoPauses.afterClick(this.page);
   }
@@ -28,7 +28,7 @@ export class EventSetupPage {
     if (current !== period) {
       await meridiemTrigger.click();
       await this.page
-        .getByRole("menuitemradio", { name: period, exact: true })
+        .getByRole("menuitem", { name: period, exact: true })
         .click();
     }
   }
@@ -39,7 +39,11 @@ export class EventSetupPage {
     await this.pickDropdownOption("event-category", data.category);
     await this.page.locator("#event-description").fill(data.description);
     await this.page.locator("#event-date").fill(data.eventDate);
-    await this.fillIstTime("event-start-time", data.startTime, data.startPeriod);
+    await this.fillIstTime(
+      "event-start-time",
+      data.startTime,
+      data.startPeriod,
+    );
     await this.fillIstTime("event-end-time", data.endTime, data.endPeriod);
     await demoPauses.afterFormFill(this.page);
 
@@ -83,9 +87,7 @@ export class EventSetupPage {
     });
     await demoPauses.afterSuccess(this.page);
 
-    await this.page
-      .getByRole("link", { name: /continue to tickets/i })
-      .click();
+    await this.page.getByRole("link", { name: /continue to tickets/i }).click();
     await this.page.waitForURL(
       new RegExp(`/dashboard/events/${eventId}/tickets$`, "u"),
     );
@@ -172,10 +174,7 @@ export class EventSetupPage {
   }
 
   /** Step 5: Configure headline, subheading, venue details, and save on /builder. */
-  async configureLandingPageStep(
-    eventId: string,
-    data: TestEventScenarioData,
-  ) {
+  async configureLandingPageStep(eventId: string, data: TestEventScenarioData) {
     await expect(
       this.page.getByRole("heading", { name: /landing page builder/i }),
     ).toBeVisible();
@@ -194,17 +193,13 @@ export class EventSetupPage {
     }
     await demoPauses.afterFormFill(this.page);
 
-    await this.page
-      .getByRole("button", { name: /save landing page/i })
-      .click();
+    await this.page.getByRole("button", { name: /save landing page/i }).click();
     await expect(this.page.getByText(/landing page saved/i)).toBeVisible({
       timeout: 20_000,
     });
     await demoPauses.afterSuccess(this.page);
 
-    await this.page
-      .getByRole("link", { name: /continue to review/i })
-      .click();
+    await this.page.getByRole("link", { name: /continue to review/i }).click();
     await this.page.waitForURL(
       new RegExp(`/dashboard/events/${eventId}/review$`, "u"),
     );
@@ -226,9 +221,7 @@ export class EventSetupPage {
     ).toBeVisible({ timeout: 20_000 });
     await demoPauses.afterSuccess(this.page);
 
-    await this.page
-      .getByRole("link", { name: /continue to publish/i })
-      .click();
+    await this.page.getByRole("link", { name: /continue to publish/i }).click();
     await this.page.waitForURL(
       new RegExp(`/dashboard/events/${eventId}/settings$`, "u"),
     );

@@ -1,10 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import type {
-  FullConfig,
   FullResult,
   Reporter,
-  Suite,
   TestCase,
   TestResult,
 } from "@playwright/test/reporter";
@@ -34,7 +32,7 @@ class SummaryReporter implements Reporter {
       path.join(process.cwd(), "tests", "artifacts", "reports", "summary.json");
   }
 
-  onBegin(_config: FullConfig, _suite: Suite) {
+  onBegin() {
     this.startTime = Date.now();
   }
 

@@ -27,9 +27,7 @@ test.describe("Public Website Module", () => {
           "01-homepage-loaded",
         );
 
-        const firstEventLink = page
-          .locator('a[href^="/event/"]')
-          .first();
+        const firstEventLink = page.locator('a[href^="/event/"]').first();
         if (await firstEventLink.count()) {
           await firstEventLink.click();
           await page.waitForURL(/\/event\/[^/]+$/u, { timeout: 20_000 });

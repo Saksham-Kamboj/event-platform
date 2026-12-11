@@ -12,9 +12,7 @@ export class AdminPage {
     await expect(
       this.page.getByText(/platform registration trend/i),
     ).toBeVisible();
-    await expect(
-      this.page.getByText(/event status breakdown/i),
-    ).toBeVisible();
+    await expect(this.page.getByText(/event status breakdown/i)).toBeVisible();
     await demoPauses.afterNavigation(this.page);
   }
 
@@ -25,9 +23,7 @@ export class AdminPage {
     await this.page.waitForURL(/\/dashboard\/admin\/organizations/u, {
       timeout: 20_000,
     });
-    await expect(
-      this.page.getByText(/organization accounts/i),
-    ).toBeVisible();
+    await expect(this.page.getByText(/organization accounts/i)).toBeVisible();
     await demoPauses.afterNavigation(this.page);
   }
 

@@ -69,10 +69,18 @@ export async function cleanupLocalTestRecords(options: {
       const eventIds = events.map((e) => e._id);
       if (eventIds.length) {
         await Promise.all([
-          db.collection("registrations").deleteMany({ eventId: { $in: eventIds } }),
-          db.collection("ticketcategories").deleteMany({ eventId: { $in: eventIds } }),
-          db.collection("formfields").deleteMany({ eventId: { $in: eventIds } }),
-          db.collection("landingpages").deleteMany({ eventId: { $in: eventIds } }),
+          db
+            .collection("registrations")
+            .deleteMany({ eventId: { $in: eventIds } }),
+          db
+            .collection("ticketcategories")
+            .deleteMany({ eventId: { $in: eventIds } }),
+          db
+            .collection("formfields")
+            .deleteMany({ eventId: { $in: eventIds } }),
+          db
+            .collection("landingpages")
+            .deleteMany({ eventId: { $in: eventIds } }),
           db.collection("events").deleteMany({ _id: { $in: eventIds } }),
         ]);
       }

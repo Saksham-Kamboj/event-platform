@@ -1,8 +1,4 @@
-import {
-  test,
-  expect,
-  withRecordedModuleSession,
-} from "../support/fixtures";
+import { test, expect, withRecordedModuleSession } from "../support/fixtures";
 import { loadTestEnv, validateTestCredentials } from "../support/env";
 import { cleanupLocalTestRecords, demoPauses } from "../support/helpers";
 import { captureStepScreenshot } from "../support/screenshots";

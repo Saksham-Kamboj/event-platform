@@ -35,10 +35,7 @@ export default defineConfig({
     ["list"],
     ["html", { outputFolder: htmlReportDir, open: "never" }],
     ["json", { outputFile: jsonReportFile }],
-    [
-      "./tests/support/summary-reporter.ts",
-      { outputFile: summaryReportFile },
-    ],
+    ["./tests/support/summary-reporter.ts", { outputFile: summaryReportFile }],
   ],
   use: {
     baseURL: env.baseUrl,
