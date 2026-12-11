@@ -308,37 +308,37 @@ export function ImageCropDialog({
                 }}
                 width={frame.width}
                 height={frame.height}
-              className="max-w-full cursor-grab touch-none rounded-sm border border-border bg-background active:cursor-grabbing"
-              onPointerDown={(event) => {
-                event.currentTarget.setPointerCapture(event.pointerId);
-                dragStateRef.current = {
-                  active: true,
-                  startX: event.clientX,
-                  startY: event.clientY,
-                  originX: offset.x,
-                  originY: offset.y,
-                };
-              }}
-              onPointerMove={(event) => {
-                if (!dragStateRef.current.active) return;
-                setOffset({
-                  x:
-                    dragStateRef.current.originX +
-                    (event.clientX - dragStateRef.current.startX),
-                  y:
-                    dragStateRef.current.originY +
-                    (event.clientY - dragStateRef.current.startY),
-                });
-              }}
-              onPointerUp={(event) => {
-                dragStateRef.current.active = false;
-                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                  event.currentTarget.releasePointerCapture(event.pointerId);
-                }
-              }}
-              onPointerCancel={() => {
-                dragStateRef.current.active = false;
-              }}
+                className="max-w-full cursor-grab touch-none rounded-sm border border-border bg-background active:cursor-grabbing"
+                onPointerDown={(event) => {
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  dragStateRef.current = {
+                    active: true,
+                    startX: event.clientX,
+                    startY: event.clientY,
+                    originX: offset.x,
+                    originY: offset.y,
+                  };
+                }}
+                onPointerMove={(event) => {
+                  if (!dragStateRef.current.active) return;
+                  setOffset({
+                    x:
+                      dragStateRef.current.originX +
+                      (event.clientX - dragStateRef.current.startX),
+                    y:
+                      dragStateRef.current.originY +
+                      (event.clientY - dragStateRef.current.startY),
+                  });
+                }}
+                onPointerUp={(event) => {
+                  dragStateRef.current.active = false;
+                  if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                    event.currentTarget.releasePointerCapture(event.pointerId);
+                  }
+                }}
+                onPointerCancel={() => {
+                  dragStateRef.current.active = false;
+                }}
               />
             )}
           </div>

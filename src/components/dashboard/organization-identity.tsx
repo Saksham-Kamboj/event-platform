@@ -42,11 +42,7 @@ export function OrganizationIdentity({
             density === "compact" ? "size-8" : "size-9",
           )}
         >
-          <PreviewableImage
-            src={logoUrl}
-            alt={`${name} logo`}
-            caption={name}
-          />
+          <PreviewableImage src={logoUrl} alt={`${name} logo`} caption={name} />
         </div>
       ) : (
         <Avatar

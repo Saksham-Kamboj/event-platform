@@ -1,10 +1,14 @@
 import { randomUUID } from "node:crypto";
 import type { ClientSession } from "mongoose";
-import { createDefaultLandingPage } from "@/lib/landing-page-defaults";
+import {
+  createDefaultLandingPage,
+  type LandingContactDefaults,
+} from "@/lib/landing-page-defaults";
 import { defaultRegistrationFields } from "@/lib/validations/registration-form";
 import { EventModel } from "@/models/event";
 import { FormFieldModel } from "@/models/form-field";
 import { LandingPageModel } from "@/models/landing-page";
+import { OrganizationModel } from "@/models/organization";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { createEventSetup } from "@/server/services/event-setup";
 
@@ -13,6 +17,7 @@ type CreateEventRecordsInput = {
   organizationId: string;
   slug: string;
   ticketQuantity: number;
+  contactDefaults?: LandingContactDefaults;
 };
 
 /** Identifies the MongoDB error that indicates transactions are unavailable. */
@@ -54,6 +59,15 @@ function makeAdapter(
         [
           {
             ...input.eventData,
+            ...(input.contactDefaults?.organizerName
+              ? { organizerName: input.contactDefaults.organizerName }
+              : {}),
+            ...(input.contactDefaults?.email
+              ? { contactEmail: input.contactDefaults.email }
+              : {}),
+            ...(input.contactDefaults?.phone
+              ? { contactPhone: input.contactDefaults.phone }
+              : {}),
             slug: input.slug,
             organizationId: input.organizationId,
             status: "DRAFT",
@@ -111,7 +125,7 @@ function makeAdapter(
         [
           {
             eventId: event._id,
-            ...createDefaultLandingPage(),
+            ...createDefaultLandingPage(input.contactDefaults),
           },
         ],
         activeSession ? { session: activeSession } : {},
@@ -142,12 +156,30 @@ async function cleanupIncompleteEvent(
 
 /** Creates the event with defaults record or value required by this feature. */
 export async function createEventWithDefaults(input: CreateEventRecordsInput) {
+  let contactDefaults = input.contactDefaults;
+  if (!contactDefaults) {
+    const organization = await OrganizationModel.findById(input.organizationId)
+      .select("name email phone")
+      .lean();
+    if (organization) {
+      contactDefaults = {
+        organizerName: organization.name,
+        email: organization.email,
+        phone: organization.phone,
+      };
+    }
+  }
+  const enrichedInput: CreateEventRecordsInput = {
+    ...input,
+    contactDefaults,
+  };
+
   const session = await EventModel.db.startSession();
   let event: Awaited<ReturnType<typeof EventModel.create>>[number] | undefined;
   try {
     try {
       return await createEventSetup(
-        makeAdapter(input, session, (created) => {
+        makeAdapter(enrichedInput, session, (created) => {
           event = created;
         }),
       );
@@ -161,7 +193,7 @@ export async function createEventWithDefaults(input: CreateEventRecordsInput) {
   event = undefined;
   try {
     return await createEventSetup(
-      makeAdapter(input, null, (created) => {
+      makeAdapter(enrichedInput, null, (created) => {
         event = created;
       }),
     );
