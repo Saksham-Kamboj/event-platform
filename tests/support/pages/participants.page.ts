@@ -14,10 +14,13 @@ export class ParticipantsPage {
   }
 
   async searchByText(query: string) {
-    const searchInput = this.page.getByPlaceholder(/name, email or phone/i);
+    const searchInput = this.page.getByPlaceholder(/search participants/i);
     await searchInput.fill(query);
     await demoPauses.afterFormFill(this.page);
-    await this.page.getByRole("button", { name: /apply/i }).click();
+    await this.page.waitForURL(
+      (url) => url.searchParams.get("q") === query,
+      { timeout: 15_000 },
+    );
     await demoPauses.afterFormSubmit(this.page);
   }
 
