@@ -40,6 +40,7 @@ export default async function ProfilePage() {
                 name={profile.name}
                 email={profile.email}
                 logoUrl={profile.logoUrl}
+                previewable
               />
               <div className="flex flex-wrap gap-2 border-t pt-4">
                 <Badge variant="secondary">

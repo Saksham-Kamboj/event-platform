@@ -1,7 +1,10 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { connectDB } from "@/lib/db";
 import { getCacheLifeConfig } from "@/lib/env";
-import { createDefaultLandingPage } from "@/lib/landing-page-defaults";
+import {
+  createDefaultLandingPage,
+  type LandingContactDefaults,
+} from "@/lib/landing-page-defaults";
 import {
   landingPageSchema,
   landingSectionLabels,
@@ -9,6 +12,7 @@ import {
 } from "@/lib/validations/landing-page";
 import { EventModel } from "@/models/event";
 import { LandingPageModel } from "@/models/landing-page";
+import { OrganizationModel } from "@/models/organization";
 import { TicketCategoryModel } from "@/models/ticket-category";
 import { cacheTags } from "@/server/cache-tags";
 import { getOwnedEvent } from "@/server/queries/events";
@@ -16,13 +20,16 @@ import { getRegistrationFields } from "@/server/queries/registration-forms";
 import { publicEventStatuses } from "@/lib/event-status";
 
 /** Returns the landing page data value or record to its caller. */
-function getLandingPageData(landing: Record<string, unknown> | null) {
+function getLandingPageData(
+  landing: Record<string, unknown> | null,
+  contactDefaults?: LandingContactDefaults,
+) {
   if (
     !landing ||
     !Array.isArray(landing.sections) ||
     !landing.sections.length
   ) {
-    return createDefaultLandingPage();
+    return createDefaultLandingPage(contactDefaults);
   }
 
   const normalizedSections = landing.sections.map((section) => {
@@ -36,13 +43,26 @@ function getLandingPageData(landing: Record<string, unknown> | null) {
     );
     const currentTitle =
       typeof raw.data?.title === "string" ? raw.data.title.trim() : "";
-    if (currentTitle || !type) return section;
+    const nextData: Record<string, unknown> = { ...raw.data };
+    if (!currentTitle && type) {
+      nextData.title = landingSectionLabels[type];
+    }
+    if (type === "contact" && contactDefaults) {
+      const hasValue = (key: string) =>
+        typeof nextData[key] === "string" && nextData[key].trim().length > 0;
+      if (!hasValue("organizerName") && contactDefaults.organizerName) {
+        nextData.organizerName = contactDefaults.organizerName;
+      }
+      if (!hasValue("email") && contactDefaults.email) {
+        nextData.email = contactDefaults.email;
+      }
+      if (!hasValue("phone") && contactDefaults.phone) {
+        nextData.phone = contactDefaults.phone;
+      }
+    }
     return {
       ...raw,
-      data: {
-        ...raw.data,
-        title: landingSectionLabels[type],
-      },
+      data: nextData,
     };
   });
 
@@ -69,6 +89,9 @@ export async function getOwnedLandingPage(eventId: string) {
       .sort({ order: 1 })
       .lean(),
     getRegistrationFields(String(event._id)),
+    OrganizationModel.findById(event.organizationId)
+      .select("name email phone")
+      .lean(),
   ]);
   const registrationCount = event.registrationCount ?? 0;
   const remainingSeats =

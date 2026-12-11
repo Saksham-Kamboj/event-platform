@@ -156,7 +156,7 @@ export function EventForm({
       if (!result.ok) {
         setError(result.error);
         if ("fieldErrors" in result && result.fieldErrors) {
-          setErrors(result.fieldErrors);
+          setErrors(result.fieldErrors as EventFormErrors);
         }
         toast.error(result.error);
         return;

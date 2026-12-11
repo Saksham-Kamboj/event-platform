@@ -1,22 +1,23 @@
 "use client";
 
-import { useState, useTransition, type SubmitEvent } from "react";
+import { useEffect, useState, useTransition, type SubmitEvent } from "react";
 import { toast } from "sonner";
-import { Camera, Save } from "lucide-react";
+import { Camera, Save, X } from "lucide-react";
 import { updateAccountProfile } from "@/server/actions/profile";
 import { profileSchema } from "@/lib/validations/profile";
 import { collectFieldErrors } from "@/lib/validations/errors";
+import { ImageCropDialog } from "@/components/shared/image-crop-dialog";
+import { PreviewableImage } from "@/components/shared/image-lightbox";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 
 type ProfileFormProps = {
   profile: {
@@ -32,16 +33,44 @@ type ProfileFormProps = {
 export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [removeLogo, setRemoveLogo] = useState(false);
+  const [selectedLogo, setSelectedLogo] = useState<{
+    file: File;
+    previewUrl: string;
+  } | null>(null);
+  const [cropCandidate, setCropCandidate] = useState<{
+    id: number;
+    file: File;
+  } | null>(null);
+  const [cropSeq, setCropSeq] = useState(0);
   const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    const previewUrl = selectedLogo?.previewUrl;
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [selectedLogo]);
 
   /** Handles submit. */
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    if (selectedLogo) {
+      form.set("logoFile", selectedLogo.file);
+    } else {
+      form.delete("logoFile");
+    }
+    if (removeLogo) {
+      form.set("removeLogo", "on");
+    } else {
+      form.delete("removeLogo");
+    }
+
     const raw = Object.fromEntries(form.entries());
     const parsed = profileSchema.safeParse({
       ...raw,
-      removeLogo: raw.removeLogo === "on",
+      removeLogo,
     });
     setError("");
     setFieldErrors({});
@@ -62,6 +91,8 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
           toast.error(result.error);
           return;
         }
+        setRemoveLogo(false);
+        setSelectedLogo(null);
         toast.success("Profile updated");
       } catch {
         const message = "Could not save your profile. Please try again.";
@@ -69,6 +100,15 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
         toast.error(message);
       }
     });
+  }
+
+  function handleLogoPicked(file: File) {
+    setSelectedLogo({
+      file,
+      previewUrl: URL.createObjectURL(file),
+    });
+    setRemoveLogo(false);
+    setCropCandidate(null);
   }
 
   return (
@@ -156,9 +196,17 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
             <FieldLabel htmlFor="profile-logo">Logo</FieldLabel>
             <Input
               id="profile-logo"
-              name="logoFile"
               type="file"
               accept="image/jpeg,image/png,image/webp"
+              className="cursor-pointer"
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (!file) return;
+                const nextSeq = cropSeq + 1;
+                setCropSeq(nextSeq);
+                setCropCandidate({ id: nextSeq, file });
+              }}
               aria-invalid={Boolean(fieldErrors.logoFile)}
               aria-describedby={
                 fieldErrors.logoFile
@@ -166,13 +214,35 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
                   : "profile-logo-hint"
               }
             />
-            <FieldDescription id="profile-logo-hint">
-              Optional. JPG, PNG or WebP, up to 5 MB. Saved to Cloudinary.
-            </FieldDescription>
             {fieldErrors.logoFile && (
               <FieldError id="profile-logo-error">
                 {fieldErrors.logoFile}
               </FieldError>
+            )}
+            {selectedLogo && (
+              <div className="flex items-center justify-between gap-2 rounded-md border border-border p-1.5">
+                <div className="flex min-w-0 items-center gap-2">
+                  <div className="relative size-10 shrink-0 overflow-hidden rounded-md bg-muted">
+                    <PreviewableImage
+                      src={selectedLogo.previewUrl}
+                      alt="Selected logo preview"
+                      caption={selectedLogo.file.name}
+                    />
+                  </div>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {selectedLogo.file.name}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant="ghost"
+                  aria-label="Clear selected logo"
+                  onClick={() => setSelectedLogo(null)}
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </div>
             )}
           </Field>
         </div>
@@ -198,7 +268,16 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
         </Field>
         {profile.logoUrl && (
           <Field orientation="horizontal" className="items-center">
-            <Checkbox id="profile-remove-logo" name="removeLogo" />
+            <Checkbox
+              id="profile-remove-logo"
+              name="removeLogo"
+              checked={removeLogo}
+              onCheckedChange={(checked) => {
+                const next = checked === true;
+                setRemoveLogo(next);
+                if (next) setSelectedLogo(null);
+              }}
+            />
             <FieldLabel htmlFor="profile-remove-logo">
               Remove current logo
             </FieldLabel>
@@ -216,6 +295,18 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
           </Button>
         </div>
       </FieldGroup>
+
+      <ImageCropDialog
+        key={cropCandidate ? `profile-logo-${cropCandidate.id}` : "closed"}
+        open={Boolean(cropCandidate)}
+        file={cropCandidate?.file ?? null}
+        queueIndex={0}
+        queueTotal={1}
+        defaultAspect="1:1"
+        onConfirm={handleLogoPicked}
+        onUseOriginal={handleLogoPicked}
+        onCancel={() => setCropCandidate(null)}
+      />
     </form>
   );
 }

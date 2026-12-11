@@ -73,32 +73,42 @@ export function ImageCropDialog({
   }>({ active: false, startX: 0, startY: 0, originX: 0, originY: 0 });
 
   const [naturalSize, setNaturalSize] = useState<ImageDimensions | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const [preset, setPreset] = useState<ImageCropPreset>(defaultAspect);
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [processing, setProcessing] = useState(false);
 
-  const objectUrl = useMemo(() => {
-    if (!file) return "";
-    return URL.createObjectURL(file);
-  }, [file]);
-
   useEffect(() => {
+    if (!file) return;
+    let cancelled = false;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (cancelled || typeof reader.result !== "string") return;
+      const img = new Image();
+      img.onload = () => {
+        if (cancelled) return;
+        loadedImageRef.current = img;
+        setLoadError(false);
+        setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
+      };
+      img.onerror = () => {
+        if (!cancelled) setLoadError(true);
+      };
+      img.src = reader.result;
+    };
+    reader.onerror = () => {
+      if (!cancelled) setLoadError(true);
+    };
+    reader.readAsDataURL(file);
     return () => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      cancelled = true;
+      if (reader.readyState === FileReader.LOADING) {
+        reader.abort();
+      }
     };
-  }, [objectUrl]);
-
-  useEffect(() => {
-    if (!objectUrl) return;
-    const img = new Image();
-    img.onload = () => {
-      loadedImageRef.current = img;
-      setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
-    };
-    img.src = objectUrl;
-  }, [objectUrl]);
+  }, [file]);
 
   const rotatedNatural = useMemo(() => {
     if (!naturalSize) return { width: 16, height: 9 };
@@ -275,42 +285,62 @@ export function ImageCropDialog({
           </div>
 
           <div className="flex items-center justify-center rounded-md border bg-muted/50 p-3">
-            <canvas
-              ref={canvasRef}
-              width={frame.width}
-              height={frame.height}
-              className="max-w-full cursor-grab touch-none rounded-sm border border-border bg-background active:cursor-grabbing"
-              onPointerDown={(event) => {
-                event.currentTarget.setPointerCapture(event.pointerId);
-                dragStateRef.current = {
-                  active: true,
-                  startX: event.clientX,
-                  startY: event.clientY,
-                  originX: offset.x,
-                  originY: offset.y,
-                };
-              }}
-              onPointerMove={(event) => {
-                if (!dragStateRef.current.active) return;
-                setOffset({
-                  x:
-                    dragStateRef.current.originX +
-                    (event.clientX - dragStateRef.current.startX),
-                  y:
-                    dragStateRef.current.originY +
-                    (event.clientY - dragStateRef.current.startY),
-                });
-              }}
-              onPointerUp={(event) => {
-                dragStateRef.current.active = false;
-                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                  event.currentTarget.releasePointerCapture(event.pointerId);
-                }
-              }}
-              onPointerCancel={() => {
-                dragStateRef.current.active = false;
-              }}
-            />
+            {loadError ? (
+              <p className="py-12 text-sm text-destructive">
+                Could not preview this image. You can still use the original
+                file.
+              </p>
+            ) : (
+              <canvas
+                ref={(node) => {
+                  canvasRef.current = node;
+                  if (node && loadedImageRef.current && naturalSize) {
+                    const context = node.getContext("2d");
+                    if (context) {
+                      drawTransformedImage(
+                        context,
+                        frame.width,
+                        frame.height,
+                        1,
+                      );
+                    }
+                  }
+                }}
+                width={frame.width}
+                height={frame.height}
+                className="max-w-full cursor-grab touch-none rounded-sm border border-border bg-background active:cursor-grabbing"
+                onPointerDown={(event) => {
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  dragStateRef.current = {
+                    active: true,
+                    startX: event.clientX,
+                    startY: event.clientY,
+                    originX: offset.x,
+                    originY: offset.y,
+                  };
+                }}
+                onPointerMove={(event) => {
+                  if (!dragStateRef.current.active) return;
+                  setOffset({
+                    x:
+                      dragStateRef.current.originX +
+                      (event.clientX - dragStateRef.current.startX),
+                    y:
+                      dragStateRef.current.originY +
+                      (event.clientY - dragStateRef.current.startY),
+                  });
+                }}
+                onPointerUp={(event) => {
+                  dragStateRef.current.active = false;
+                  if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                    event.currentTarget.releasePointerCapture(event.pointerId);
+                  }
+                }}
+                onPointerCancel={() => {
+                  dragStateRef.current.active = false;
+                }}
+              />
+            )}
           </div>
 
           <div className="flex items-center gap-3">
