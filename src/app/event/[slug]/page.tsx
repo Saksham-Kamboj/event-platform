@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { CircleX } from "lucide-react";
+import PublicEventLoading from "@/app/event/[slug]/loading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,12 +18,13 @@ import { routes } from "@/lib/routes";
 import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 import { getPublicLandingPage } from "@/server/queries/landing-pages";
 
-/** Renders the public event page component. */
-export default async function PublicEventPage({
+/** Loads and renders the public event page inside a Suspense boundary. */
+async function PublicEventContent({
   params,
 }: Readonly<{
   params: Promise<{ slug: string }>;
 }>) {
+  await connection();
   const { slug } = await params;
   const data = await getPublicLandingPage(slug);
   if (!data) notFound();
@@ -93,5 +97,18 @@ export default async function PublicEventPage({
       backHref={routes.home}
       backLabel="Back to events"
     />
+  );
+}
+
+/** Renders the public event page component. */
+export default function PublicEventPage({
+  params,
+}: Readonly<{
+  params: Promise<{ slug: string }>;
+}>) {
+  return (
+    <Suspense fallback={<PublicEventLoading />}>
+      <PublicEventContent params={params} />
+    </Suspense>
   );
 }
