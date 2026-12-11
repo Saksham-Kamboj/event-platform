@@ -41,7 +41,8 @@ export class EventSetupPage {
   ) {
     const dateInput = this.page.locator(`#${dateInputId}`);
     await dateInput.fill(dateValue);
-    const group = dateInput.locator("..");
+    await dateInput.press("Escape");
+    const group = dateInput.locator("../..");
     await group.getByLabel("Time (hh:mm)").fill(timeValue);
     const meridiemTrigger = group.getByRole("button", { name: "AM or PM" });
     const current = (await meridiemTrigger.innerText()).trim();
