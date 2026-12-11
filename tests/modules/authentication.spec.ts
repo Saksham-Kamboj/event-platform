@@ -4,6 +4,7 @@ import { cleanupLocalTestRecords } from "../support/helpers";
 import { captureStepScreenshot } from "../support/screenshots";
 import { AuthPage } from "../support/pages/auth.page";
 import { DashboardPage } from "../support/pages/dashboard.page";
+import { ProfilePage } from "../support/pages/profile.page";
 
 const env = loadTestEnv();
 const testOrgPrefix = "e2e-auth-org-";
@@ -13,7 +14,7 @@ test.describe("Authentication Module", () => {
     await cleanupLocalTestRecords({ orgEmailPrefixes: [testOrgPrefix] });
   });
 
-  test("registers an organization, signs in, requests password reset, and logs out", async ({
+  test("registers an organization, signs in, updates profile, requests password reset, and logs out", async ({
     browser,
   }, testInfo) => {
     const uniqueEmail = `${testOrgPrefix}${Date.now()}@example.com`;
@@ -27,6 +28,7 @@ test.describe("Authentication Module", () => {
       async ({ page }) => {
         const auth = new AuthPage(page);
         const dashboard = new DashboardPage(page);
+        const profile = new ProfilePage(page);
 
         await auth.gotoRegister();
         await captureStepScreenshot(
@@ -62,12 +64,44 @@ test.describe("Authentication Module", () => {
           "03-authenticated-dashboard",
         );
 
-        await dashboard.openProfile();
+        await profile.openFromAccountMenu();
+        await profile.expectAccountSummary({
+          name: "E2E Auth Organization",
+          email: uniqueEmail,
+          phone: "+91 98111 22334",
+        });
         await captureStepScreenshot(
           page,
           testInfo,
           "authentication",
-          "04-profile-password-reset-card",
+          "04-profile-view",
+        );
+
+        await profile.updateProfile({
+          name: "E2E Auth Organization Updated",
+          phone: "+91 98111 22999",
+          description: "Updated profile details from Playwright authentication.",
+        });
+        await profile.expectAccountSummary({
+          name: "E2E Auth Organization Updated",
+          email: uniqueEmail,
+          phone: "+91 98111 22999",
+        });
+        await captureStepScreenshot(
+          page,
+          testInfo,
+          "authentication",
+          "05-profile-updated",
+        );
+
+        await expect(
+          page.getByRole("button", { name: /send password reset link/i }),
+        ).toBeVisible();
+        await captureStepScreenshot(
+          page,
+          testInfo,
+          "authentication",
+          "06-profile-password-reset-card",
         );
 
         await auth.logoutFromSidebar();
@@ -75,7 +109,7 @@ test.describe("Authentication Module", () => {
           page,
           testInfo,
           "authentication",
-          "05-logged-out-home",
+          "07-logged-out-home",
         );
 
         await auth.gotoForgotPassword();
@@ -84,7 +118,7 @@ test.describe("Authentication Module", () => {
           page,
           testInfo,
           "authentication",
-          "06-forgot-password-submitted",
+          "08-forgot-password-submitted",
         );
       },
     );

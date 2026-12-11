@@ -4,15 +4,20 @@ Everything for Playwright E2E testing lives inside `tests/` (configured by `play
 
 ## Structure
 
-- `tests/e2e/complete-demo.spec.ts` — Single continuous 1x-speed E2E journey (`tests/artifacts/videos/complete-demo.webm`) from `/` -> Login as ORG -> Org Dashboard -> Events List -> Create Event -> Media & Window -> Tickets -> Registration Form -> Landing Page Builder -> Final Review -> Publish -> Public Event Page -> Participant Registration -> Participant Verification -> Logout -> Login as ADMIN -> Admin Overview -> Admin Events.
+- `tests/e2e/complete-demo.spec.ts` — Single continuous 1x-speed E2E journey (`tests/artifacts/videos/complete-demo.webm`) from `/` -> Login as ORG -> Org Dashboard -> Events List -> Create Event -> Media & Window -> Tickets -> Registration Form -> Landing Page Builder -> Final Review -> Publish -> Public Event Page -> Participant Registration -> Participant Verification -> Org Profile view/update -> Logout -> Login as ADMIN -> Admin Overview -> Organizations (deactivate/reactivate) -> Admin Events -> Event takedown.
+- `tests/modules/admin.spec.ts` — Full admin module: publish an org event, then cover overview, admin profile view/update, organizations access toggle, event takedown, cancelled-event delete, and sidebar navigation (`01-org-event-published.png` … `13-admin-events-sidebar.png`).
+- `tests/modules/organization.spec.ts` / `authentication.spec.ts` — Cover profile view and profile update (with restore for the seeded demo org).
 - `tests/modules/` — Optional module-level specs (video recording disabled so only one final `complete-demo.webm` video is produced).
 - `tests/support/` — `@next/env` loader (`env.ts`), Page Object Models (`pages/`), single-context video/screenshot fixture (`fixtures.ts`), screenshot helper (`screenshots.ts`), video saver (`video.ts`), test data builder (`test-data.ts`), local MongoDB cleanup (`helpers.ts`), build+start orchestrator (`run-playwright.mjs`), and summary reporter (`summary-reporter.ts`).
 - `tests/artifacts/` — Generated outputs:
   - `tests/artifacts/videos/complete-demo.webm`
-  - `tests/artifacts/screenshots/complete-demo/01-homepage.png` … `16-admin-events.png`
+  - `tests/artifacts/screenshots/complete-demo/01-homepage.png` … `22-event-taken-down.png`
+  - `tests/artifacts/screenshots/admin-dashboard/01-org-event-published.png` … `13-admin-events-sidebar.png`
   - `tests/artifacts/reports/html/index.html`
   - `tests/artifacts/reports/results.json`
   - `tests/artifacts/reports/summary.json`
+
+Screenshot and video attachments in the Playwright HTML report use the same relative paths as the files under `tests/artifacts/`.
 
 ## Commands
 

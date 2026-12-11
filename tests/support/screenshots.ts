@@ -19,6 +19,7 @@ export async function captureStepScreenshot(
 ) {
   const safeModule = sanitizeSegment(moduleName) || "general";
   const safeStep = sanitizeSegment(stepName) || "step";
+  const fileName = `${safeStep}.png`;
   const targetDir = path.join(
     process.cwd(),
     "tests",
@@ -28,14 +29,20 @@ export async function captureStepScreenshot(
   );
   fs.mkdirSync(targetDir, { recursive: true });
 
-  const filePath = path.join(targetDir, `${safeStep}.png`);
-  const buffer = await page.screenshot({
+  const filePath = path.join(targetDir, fileName);
+  await page.screenshot({
     path: filePath,
     fullPage: options?.fullPage ?? true,
   });
 
-  await testInfo.attach(`${safeModule}/${safeStep}`, {
-    body: buffer,
+  // Attachment name matches the on-disk relative path so report labels and files stay aligned.
+  const attachName = path.posix.join(
+    "tests/artifacts/screenshots",
+    safeModule,
+    fileName,
+  );
+  await testInfo.attach(attachName, {
+    path: filePath,
     contentType: "image/png",
   });
 

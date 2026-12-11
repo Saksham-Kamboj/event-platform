@@ -24,7 +24,9 @@ export async function finalizeAndSaveVideo(
   );
 
   fs.copyFileSync(sourcePath, targetPath);
-  await testInfo.attach(`video-${fileName}`, {
+  const savedName = fileName.endsWith(".webm") ? fileName : `${fileName}.webm`;
+  // Attachment name matches the on-disk relative path so report labels and files stay aligned.
+  await testInfo.attach(`tests/artifacts/videos/${savedName}`, {
     path: targetPath,
     contentType: "video/webm",
   });

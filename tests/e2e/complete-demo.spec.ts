@@ -8,6 +8,7 @@ import { AuthPage } from "../support/pages/auth.page";
 import { DashboardPage } from "../support/pages/dashboard.page";
 import { EventSetupPage } from "../support/pages/event-setup.page";
 import { ParticipantsPage } from "../support/pages/participants.page";
+import { ProfilePage } from "../support/pages/profile.page";
 import { PublicEventPage } from "../support/pages/public-event.page";
 
 const env = loadTestEnv();
@@ -37,6 +38,7 @@ test.describe("Complete Continuous E2E Demo", () => {
         const setup = new EventSetupPage(page);
         const publicEvent = new PublicEventPage(page);
         const participants = new ParticipantsPage(page);
+        const profile = new ProfilePage(page);
         const admin = new AdminPage(page);
 
         // 1. Open public homepage
@@ -176,28 +178,95 @@ test.describe("Complete Continuous E2E Demo", () => {
           "14-participant-verified",
         );
 
-        // 16 & 17. Logout and login as ADMIN
+        // 16. Organization profile view + update (restore afterward)
+        await profile.openFromAccountMenu();
+        const originalProfile = await profile.readFormValues();
+        await profile.expectAccountSummary({
+          name: originalProfile.name,
+          email: originalProfile.email,
+          phone: originalProfile.phone,
+        });
+        await captureStepScreenshot(
+          page,
+          testInfo,
+          "complete-demo",
+          "15-org-profile",
+        );
+        const updatedPhone = "+91 90000 33344";
+        const updatedDescription = `E2E complete-demo profile ${data.runId}`;
+        await profile.updateProfile({
+          phone: updatedPhone,
+          description: updatedDescription,
+        });
+        await profile.expectAccountSummary({
+          name: originalProfile.name,
+          email: originalProfile.email,
+          phone: updatedPhone,
+        });
+        await captureStepScreenshot(
+          page,
+          testInfo,
+          "complete-demo",
+          "16-org-profile-updated",
+        );
+        await profile.updateProfile({
+          phone: originalProfile.phone,
+          description: originalProfile.description,
+        });
+
+        // 17 & 18. Logout and login as ADMIN
         await auth.logoutFromSidebar();
         await auth.gotoLogin();
         await auth.login(env.adminAccount.email, env.adminAccount.password);
 
-        // 18. Verify admin dashboard
+        // 19. Verify admin overview
         await admin.expectOverviewLoaded();
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "15-admin-dashboard",
+          "17-admin-overview",
         );
 
-        // 19 & 20. Verify admin events list and finish
-        await admin.openEvents();
-        await expect(page.getByText(data.eventName)).toBeVisible();
+        // 20. Organizations list + access toggle
+        await admin.openOrganizations();
+        await admin.expectOrganizationListed(env.orgAccount.email);
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "16-admin-events",
+          "18-admin-organizations",
+        );
+        await admin.setOrganizationAccess(env.orgAccount.email, false);
+        await captureStepScreenshot(
+          page,
+          testInfo,
+          "complete-demo",
+          "19-organization-deactivated",
+        );
+        await admin.setOrganizationAccess(env.orgAccount.email, true);
+        await captureStepScreenshot(
+          page,
+          testInfo,
+          "complete-demo",
+          "20-organization-reactivated",
+        );
+
+        // 21. Events list via sidebar, then take down the published event
+        await admin.openEventsFromSidebar();
+        await admin.expectEventListed(data.eventName);
+        await captureStepScreenshot(
+          page,
+          testInfo,
+          "complete-demo",
+          "21-admin-events",
+        );
+        await admin.takeDownEvent(data.eventName);
+        await captureStepScreenshot(
+          page,
+          testInfo,
+          "complete-demo",
+          "22-event-taken-down",
         );
       },
     );
