@@ -48,7 +48,7 @@ export function getVideoEmbedUrl(videoUrl: string) {
     const host = parsed.hostname.toLowerCase().replace(/^www\./u, "");
 
     if (host === "youtu.be") {
-      const id = parsed.pathname.split("/").filter(Boolean)[0];
+      const id = parsed.pathname.split("/").find(Boolean);
       if (id) return `https://www.youtube.com/embed/${encodeURIComponent(id)}`;
     }
 
@@ -60,14 +60,13 @@ export function getVideoEmbedUrl(videoUrl: string) {
       if (parsed.pathname.startsWith("/embed/")) {
         return `https://www.youtube.com${parsed.pathname}`;
       }
-      const id =
-        parsed.searchParams.get("v") ??
-        parsed.pathname.match(/\/(?:shorts|live)\/([^/?#]+)/u)?.[1];
+      const pathId = /\/(?:shorts|live)\/([^/?#]+)/u.exec(parsed.pathname)?.[1];
+      const id = parsed.searchParams.get("v") ?? pathId;
       if (id) return `https://www.youtube.com/embed/${encodeURIComponent(id)}`;
     }
 
     if (host === "vimeo.com" || host === "player.vimeo.com") {
-      const id = parsed.pathname.split("/").filter(Boolean).at(-1);
+      const id = parsed.pathname.split("/").findLast(Boolean);
       if (id && /^\d+$/u.test(id)) {
         return `https://player.vimeo.com/video/${id}`;
       }
