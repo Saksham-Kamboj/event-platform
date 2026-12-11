@@ -3,6 +3,7 @@ import { Types, type QueryFilter } from "mongoose";
 import QRCode from "qrcode";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
+import { getCacheLifeConfig } from "@/lib/env";
 import { eventIdSchema } from "@/lib/validations/event";
 import {
   participantFiltersSchema,
@@ -36,7 +37,7 @@ async function getCachedEventOverviewMetrics(
   maxRegistrations: number | null,
 ) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife(getCacheLifeConfig());
   cacheTag(cacheTags.eventOverview(eventId));
 
   await connectDB();

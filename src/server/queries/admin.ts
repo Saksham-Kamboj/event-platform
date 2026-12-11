@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
+import { getCacheLifeConfig } from "@/lib/env";
 import { EventModel } from "@/models/event";
 import { OrganizationModel } from "@/models/organization";
 import { RegistrationModel } from "@/models/registration";
@@ -17,7 +18,7 @@ const pageSize = 50;
 /** Caches aggregate platform-wide totals and 30-day trends for administrators. */
 async function getCachedAdminPlatformSummary() {
   "use cache";
-  cacheLife("minutes");
+  cacheLife(getCacheLifeConfig());
   cacheTag(cacheTags.adminSummary);
 
   await connectDB();

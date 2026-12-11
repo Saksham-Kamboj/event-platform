@@ -2,6 +2,7 @@ import { cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
+import { getCacheLifeConfig } from "@/lib/env";
 import { eventIdSchema } from "@/lib/validations/event";
 import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
@@ -11,7 +12,7 @@ import { cacheTags } from "@/server/cache-tags";
 /** Caches event sidebar options for one organization. */
 async function getCachedOrganizationEventOptions(organizationId: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife(getCacheLifeConfig());
   cacheTag(cacheTags.orgEvents(organizationId));
 
   await connectDB();
@@ -31,7 +32,7 @@ async function getCachedOrganizationEventOptions(organizationId: string) {
 /** Caches organization event metadata separately from live registration counts. */
 async function getCachedOrganizationEventsList(organizationId: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife(getCacheLifeConfig());
   cacheTag(cacheTags.orgEvents(organizationId));
 
   await connectDB();

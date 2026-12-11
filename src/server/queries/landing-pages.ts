@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { connectDB } from "@/lib/db";
+import { getCacheLifeConfig } from "@/lib/env";
 import { createDefaultLandingPage } from "@/lib/landing-page-defaults";
 import {
   landingPageSchema,
@@ -115,7 +116,7 @@ export async function getOwnedLandingPage(eventId: string) {
 /** Caches stable public event, landing page, and registration form metadata by slug. */
 async function getCachedPublicLandingContent(slug: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife(getCacheLifeConfig());
   cacheTag(cacheTags.publicEventLanding(slug));
 
   await connectDB();

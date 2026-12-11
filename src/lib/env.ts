@@ -29,6 +29,10 @@ const optionalBoolean = z.preprocess((value) => {
   if (value === "false") return false;
   return value;
 }, z.boolean().optional());
+const cacheTtlSeconds = z.preprocess(
+  (value) => (value === "" || value === undefined ? 300 : Number(value)),
+  z.number().int().min(1).max(86_400).default(300),
+);
 
 export const serverEnvSchema = z
   .object({
@@ -44,6 +48,7 @@ export const serverEnvSchema = z
       }),
     AUTH_SECRET: optionalSecret,
     AUTH_URL: optionalUrl,
+    CACHE_TTL_SECONDS: cacheTtlSeconds,
     CLOUDINARY_CLOUD_NAME: optionalString,
     CLOUDINARY_API_KEY: optionalString,
     CLOUDINARY_API_SECRET: optionalString,
@@ -131,6 +136,16 @@ export function getDemoLoginAccounts() {
     });
   }
   return accounts;
+}
+
+/** Returns the env-configured cacheLife profile (defaults to 5 minutes). */
+export function getCacheLifeConfig() {
+  const { CACHE_TTL_SECONDS: ttl } = getServerEnv();
+  return {
+    stale: ttl,
+    revalidate: ttl,
+    expire: Math.max(ttl * 2, ttl + 60),
+  };
 }
 
 /** Returns the server env value or record to its caller. */

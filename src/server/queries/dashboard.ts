@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { connectDB } from "@/lib/db";
+import { getCacheLifeConfig } from "@/lib/env";
 import { EventModel } from "@/models/event";
 import { RegistrationModel } from "@/models/registration";
 import { TicketCategoryModel } from "@/models/ticket-category";
@@ -28,7 +29,7 @@ export type DashboardRegistrationSummary = {
 /** Caches organization-scoped dashboard counts and event summaries without private registration PII. */
 async function getCachedOrganizationDashboardSummary(organizationId: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife(getCacheLifeConfig());
   cacheTag(cacheTags.orgDashboard(organizationId));
 
   await connectDB();
