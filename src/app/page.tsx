@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -58,33 +59,12 @@ async function HomeNav() {
   );
 }
 
-/** Renders the public home page. */
-export default async function Home() {
+/** Renders the published events showcase and grid inside a Suspense boundary. */
+async function HomePublishedContent() {
+  await connection();
   const publishedEvents = await getPublishedEvents();
   return (
-    <main className="min-h-svh bg-background">
-      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-4">
-        <Link href={routes.home} className="text-2xl font-bold">
-          Gatherly<span className="text-primary">.</span>
-        </Link>
-        <Suspense
-          fallback={
-            <div className="flex items-center gap-2">
-              <Button asChild size="sm" variant="outline">
-                <Link href={routes.auth.login}>Log in</Link>
-              </Button>
-              <Button asChild size="sm">
-                <Link href={routes.auth.register}>
-                  Get started <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-          }
-        >
-          <HomeNav />
-        </Suspense>
-      </header>
-
+    <>
       <section className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-8 sm:px-4 sm:py-8 lg:grid-cols-2 lg:gap-4 lg:py-8">
         <div>
           <Badge variant="secondary" className="gap-2 px-3 py-1.5">
@@ -131,6 +111,46 @@ export default async function Home() {
       </section>
 
       <PublishedEventsSection events={publishedEvents} />
+    </>
+  );
+}
+
+/** Renders the public home page. */
+export default function Home() {
+  return (
+    <main className="min-h-svh bg-background">
+      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-4">
+        <Link href={routes.home} className="text-2xl font-bold">
+          Gatherly<span className="text-primary">.</span>
+        </Link>
+        <Suspense
+          fallback={
+            <div className="flex items-center gap-2">
+              <Button asChild size="sm" variant="outline">
+                <Link href={routes.auth.login}>Log in</Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link href={routes.auth.register}>
+                  Get started <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          }
+        >
+          <HomeNav />
+        </Suspense>
+      </header>
+
+      <Suspense
+        fallback={
+          <section className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-8 sm:px-4 sm:py-8 lg:grid-cols-2 lg:gap-4 lg:py-8">
+            <div className="h-72 animate-pulse rounded-md bg-muted/50" />
+            <div className="h-72 animate-pulse rounded-md bg-muted/50" />
+          </section>
+        }
+      >
+        <HomePublishedContent />
+      </Suspense>
 
       <section className="border-t border-border bg-muted/50 py-6 sm:py-8">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-4">
