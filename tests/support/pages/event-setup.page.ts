@@ -130,7 +130,7 @@ export class EventSetupPage {
     await dialog.getByLabel(/description/i).fill(data.ticketDescription);
     await demoPauses.afterFormFill(this.page);
 
-    await dialog.getByRole("button", { name: /create category/i }).click();
+    await dialog.getByRole("button", { name: /add category/i }).click();
     await expect(dialog).toBeHidden({ timeout: 20_000 });
     await expect(this.page.getByText(data.ticketName)).toBeVisible();
     await demoPauses.afterSuccess(this.page);
