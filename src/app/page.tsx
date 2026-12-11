@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   PublishedEventShowcase,
   PublishedEventsSection,
@@ -59,12 +60,44 @@ async function HomeNav() {
   );
 }
 
-/** Renders the published events showcase and grid inside a Suspense boundary. */
-async function HomePublishedContent() {
+async function HomeShowcaseSlot() {
   await connection();
   const publishedEvents = await getPublishedEvents();
+  return <PublishedEventShowcase events={publishedEvents} />;
+}
+
+async function HomePublishedEventsSlot() {
+  await connection();
+  const publishedEvents = await getPublishedEvents();
+  return <PublishedEventsSection events={publishedEvents} />;
+}
+
+/** Renders the public home page. */
+export default function Home() {
   return (
-    <>
+    <main className="min-h-svh bg-background">
+      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-4">
+        <Link href={routes.home} className="text-2xl font-bold">
+          Gatherly<span className="text-primary">.</span>
+        </Link>
+        <Suspense
+          fallback={
+            <div className="flex items-center gap-2">
+              <Button asChild size="sm" variant="outline">
+                <Link href={routes.auth.login}>Log in</Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link href={routes.auth.register}>
+                  Get started <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          }
+        >
+          <HomeNav />
+        </Suspense>
+      </header>
+
       <section className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-8 sm:px-4 sm:py-8 lg:grid-cols-2 lg:gap-4 lg:py-8">
         <div>
           <Badge variant="secondary" className="gap-2 px-3 py-1.5">
@@ -107,49 +140,26 @@ async function HomePublishedContent() {
           </div>
         </div>
 
-        <PublishedEventShowcase events={publishedEvents} />
-      </section>
-
-      <PublishedEventsSection events={publishedEvents} />
-    </>
-  );
-}
-
-/** Renders the public home page. */
-export default function Home() {
-  return (
-    <main className="min-h-svh bg-background">
-      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-4">
-        <Link href={routes.home} className="text-2xl font-bold">
-          Gatherly<span className="text-primary">.</span>
-        </Link>
         <Suspense
-          fallback={
-            <div className="flex items-center gap-2">
-              <Button asChild size="sm" variant="outline">
-                <Link href={routes.auth.login}>Log in</Link>
-              </Button>
-              <Button asChild size="sm">
-                <Link href={routes.auth.register}>
-                  Get started <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-          }
+          fallback={<Skeleton className="h-80 w-full rounded-md" />}
         >
-          <HomeNav />
+          <HomeShowcaseSlot />
         </Suspense>
-      </header>
+      </section>
 
       <Suspense
         fallback={
-          <section className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-8 sm:px-4 sm:py-8 lg:grid-cols-2 lg:gap-4 lg:py-8">
-            <div className="h-72 animate-pulse rounded-md bg-muted/50" />
-            <div className="h-72 animate-pulse rounded-md bg-muted/50" />
+          <section className="mx-auto max-w-7xl space-y-4 px-4 py-8">
+            <Skeleton className="h-7 w-48" />
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <Skeleton className="h-72 w-full" />
+              <Skeleton className="h-72 w-full" />
+              <Skeleton className="h-72 w-full" />
+            </div>
           </section>
         }
       >
-        <HomePublishedContent />
+        <HomePublishedEventsSlot />
       </Suspense>
 
       <section className="border-t border-border bg-muted/50 py-6 sm:py-8">

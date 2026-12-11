@@ -14,6 +14,7 @@ import { PrintTicketButton } from "@/components/public-event/print-ticket-button
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Card,
   CardContent,
@@ -236,7 +237,7 @@ export default function SuccessPage({
     <Suspense
       fallback={
         <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-3">
-          <div className="h-96 w-full max-w-3xl animate-pulse rounded-md bg-muted" />
+          <Skeleton className="h-96 w-full max-w-3xl" />
         </main>
       }
     >
