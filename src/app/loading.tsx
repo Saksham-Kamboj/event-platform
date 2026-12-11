@@ -5,7 +5,7 @@ export default function Loading() {
   return (
     <output
       aria-label="Loading page"
-      className="mx-auto max-w-7xl space-y-4 p-4 sm:p-4"
+      className="mx-auto block w-full max-w-7xl space-y-4 p-4 sm:p-4"
     >
       <Skeleton className="h-8 w-56" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

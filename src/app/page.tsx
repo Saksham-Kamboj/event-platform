@@ -140,9 +140,7 @@ export default function Home() {
           </div>
         </div>
 
-        <Suspense
-          fallback={<Skeleton className="h-80 w-full rounded-md" />}
-        >
+        <Suspense fallback={<Skeleton className="h-80 w-full rounded-md" />}>
           <HomeShowcaseSlot />
         </Suspense>
       </section>
