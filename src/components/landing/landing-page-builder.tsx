@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { toast } from "sonner";
 import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
 import { EventStepHeader } from "@/components/dashboard/event-step-header";
@@ -176,21 +175,14 @@ export function LandingPageBuilder({
         eventId={eventId}
         currentStep="landing"
         actions={
-          <>
-            <Button asChild variant="outline">
-              <Link href={routes.dashboard.events.section(eventId, "overview")}>
-                Cancel
-              </Link>
-            </Button>
-            <Button
-              type="button"
-              loading={saving}
-              disabled={saving || pendingUploads > 0}
-              onClick={save}
-            >
-              Save landing page
-            </Button>
-          </>
+          <Button
+            type="button"
+            loading={saving}
+            disabled={saving || pendingUploads > 0}
+            onClick={save}
+          >
+            Save landing page
+          </Button>
         }
       />
     </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type SubmitEvent } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useEventSetupProgress } from "@/components/dashboard/event-setup-progress-provider";
@@ -196,25 +195,13 @@ export function EventForm({
           eventId={eventId}
           currentStep={editStep}
           actions={
-            <>
-              <Button variant="outline" asChild>
-                <Link
-                  href={routes.dashboard.events.section(eventId, "overview")}
-                >
-                  Cancel
-                </Link>
-              </Button>
-              <Button type="submit" loading={pending} disabled={mediaPending}>
-                {submitLabel}
-              </Button>
-            </>
+            <Button type="submit" loading={pending} disabled={mediaPending}>
+              {submitLabel}
+            </Button>
           }
         />
       ) : (
         <div className="flex flex-wrap justify-end gap-3">
-          <Button variant="outline" asChild>
-            <Link href={routes.dashboard.home}>Cancel</Link>
-          </Button>
           <Button type="submit" loading={pending}>
             {submitLabel}
           </Button>
