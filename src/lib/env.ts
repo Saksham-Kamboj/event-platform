@@ -30,8 +30,8 @@ const optionalBoolean = z.preprocess((value) => {
   return value;
 }, z.boolean().optional());
 const cacheTtlSeconds = z.preprocess(
-  (value) => (value === "" || value === undefined ? 300 : Number(value)),
-  z.number().int().min(1).max(86_400).default(300),
+  (value) => (value === "" || value === undefined ? 1_800 : Number(value)),
+  z.number().int().min(1).max(86_400).default(1_800),
 );
 
 export const serverEnvSchema = z

@@ -33,9 +33,11 @@ export async function connectDB() {
       .connect(uri, {
         bufferCommands: false,
         maxPoolSize: 5,
-        minPoolSize: 0,
+        minPoolSize: 1,
         maxIdleTimeMS: 60_000,
         serverSelectionTimeoutMS: 5_000,
+        // Prefer IPv4 — avoids slow Happy Eyeballs stalls on some Vercel/Atlas paths.
+        family: 4,
       })
       .then((connection) => {
         cache.conn = connection;
