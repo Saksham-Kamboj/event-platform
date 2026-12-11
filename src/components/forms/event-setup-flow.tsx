@@ -86,69 +86,58 @@ export function EventSetupFlow({
 
   return (
     <div className="space-y-4">
-      <nav aria-label="Event creation steps" className="overflow-x-auto">
-        <ol className="flex min-w-max items-center gap-2">
-          {steps.map((step, index) => {
-            const complete = progressContext?.progress[step.id] === "completed";
-            const active = index === currentIndex;
-            const badgeVariant = active
-              ? "default"
-              : complete
-                ? "success"
-                : "outline";
-            const stepContent = (
-              <>
-                <Badge
-                  variant={badgeVariant}
-                  className="size-6 justify-center p-0"
-                >
-                  {complete ? <Check aria-hidden="true" /> : index + 1}
-                </Badge>
-                <span
-                  className={
-                    active
-                      ? "text-sm font-semibold text-foreground"
-                      : "text-sm text-muted-foreground"
-                  }
-                >
-                  {step.label}
-                </span>
-              </>
-            );
-            const href =
-              eventId && step.route
-                ? routes.dashboard.events.section(eventId, step.route)
-                : undefined;
-
-            return (
-              <li key={step.id} className="flex items-center gap-2">
-                {href ? (
-                  <Link
-                    href={href}
-                    aria-current={active ? "step" : undefined}
-                    className="flex items-center gap-2 rounded-md p-1 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      {!eventId && (
+        <nav aria-label="Event creation steps" className="overflow-x-auto">
+          <ol className="flex min-w-max items-center gap-2">
+            {steps.map((step, index) => {
+              const complete =
+                progressContext?.progress[step.id] === "completed";
+              const active = index === currentIndex;
+              const badgeVariant = active
+                ? "default"
+                : complete
+                  ? "success"
+                  : "outline";
+              const stepContent = (
+                <>
+                  <Badge
+                    variant={badgeVariant}
+                    className="size-6 justify-center p-0"
                   >
-                    {stepContent}
-                  </Link>
-                ) : (
+                    {complete ? <Check aria-hidden="true" /> : index + 1}
+                  </Badge>
+                  <span
+                    className={
+                      active
+                        ? "text-sm font-semibold text-foreground"
+                        : "text-sm text-muted-foreground"
+                    }
+                  >
+                    {step.label}
+                  </span>
+                </>
+              );
+
+              return (
+                <li key={step.id} className="flex items-center gap-2">
                   <div
                     aria-current={active ? "step" : undefined}
                     className="flex items-center gap-2 p-1"
                   >
                     {stepContent}
                   </div>
-                )}
-                {index < steps.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="h-px w-4 bg-border sm:w-8"
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+                  {index < steps.length - 1 && (
+                    <span
+                      aria-hidden="true"
+                      className="h-px w-4 bg-border sm:w-8"
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      )}
       {children}
       {eventId && !hideFooter && (
         <EventSetupFooter eventId={eventId} currentStep={currentStep} />

@@ -363,7 +363,7 @@ Remove page-level Cancel buttons whose only behavior is navigating back or away 
 
 ## Plan 10 — Preview and Review Gate Before Publishing
 
-**Status:** Pending
+**Status:** Completed
 
 ### Goal
 
@@ -439,7 +439,7 @@ Make the platform admin dashboard more informative, with useful platform-wide me
 
 ## Plan 13 — Use Page-Specific Loading States
 
-**Status:** Pending
+**Status:** Complete
 
 ### Goal
 
