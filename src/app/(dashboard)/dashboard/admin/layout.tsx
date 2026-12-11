@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import AdminLoading from "@/app/(dashboard)/dashboard/admin/loading";
 import { getSession } from "@/server/authz";
 import { getRoleHome, isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
@@ -22,7 +23,7 @@ export default function AdminLayout({
   children: ReactNode;
 }>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<AdminLoading />}>
       <AdminGate>{children}</AdminGate>
     </Suspense>
   );

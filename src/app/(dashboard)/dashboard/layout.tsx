@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import DashboardLoading from "@/app/(dashboard)/dashboard/loading";
 import { AppSidebar } from "@/components/dashboard/app-sidebar";
+import { DashboardChromeSkeleton } from "@/components/dashboard/dashboard-chrome-skeleton";
 import { SiteHeader } from "@/components/dashboard/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { signOut } from "@/auth";
@@ -78,7 +78,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardChromeSkeleton />}>
       <DashboardShell>{children}</DashboardShell>
     </Suspense>
   );

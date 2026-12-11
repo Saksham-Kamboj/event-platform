@@ -1,0 +1,8 @@
+# Normalize text files to LF in the repo so format-on-save
+# does not keep flipping Windows CRLF ↔ LF and dirtying git.
+* text=auto eol=lf
+
+*.{cmd,bat,ps1} text eol=crlf
+
+*.{png,jpg,jpeg,webp,gif,ico,svg,woff,woff2,webm,mp4,pdf} binary
+*.lock binary
