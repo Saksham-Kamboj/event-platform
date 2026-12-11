@@ -51,17 +51,17 @@ export function RegistrationTrendChart({
   const dailyAverage = data.length > 0 ? totalInWindow / data.length : 0;
 
   return (
-    <Card>
+    <Card size="sm">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3">
         {hasRegistrations ? (
           <>
             <ChartContainer
               config={chartConfig}
-              className="h-70 w-full"
+              className="h-56 w-full sm:h-64"
               aria-label={description}
             >
               <AreaChart data={data} accessibilityLayer>
@@ -92,7 +92,7 @@ export function RegistrationTrendChart({
             </ChartContainer>
             <dl
               aria-label="30-day registration summary"
-              className="grid grid-cols-3 gap-3 border-t pt-3 text-sm"
+              className="grid grid-cols-1 gap-2 border-t pt-2.5 text-sm sm:grid-cols-3"
             >
               <div>
                 <dt className="text-muted-foreground">30-day total</dt>
@@ -114,7 +114,7 @@ export function RegistrationTrendChart({
             </dl>
           </>
         ) : (
-          <div className="flex h-70 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">
+          <div className="flex h-48 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground sm:h-56">
             No registrations in the last 30 days.
           </div>
         )}

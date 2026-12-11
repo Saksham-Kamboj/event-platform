@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { TableCardSkeleton } from "@/components/dashboard/section-loading";
 import { EventTakedownMenuItem } from "@/components/dashboard/event-takedown-menu-item";
 import { OrganizationIdentity } from "@/components/dashboard/organization-identity";
 import { DeleteEventMenuItem } from "@/components/forms/delete-event-button";
@@ -111,8 +113,8 @@ function renderAdminEventActions(event: AdminEvent) {
   return null;
 }
 
-/** Renders the admin events page component. */
-export default async function AdminEventsPage({
+/** Loads and renders the platform events table inside a Suspense boundary. */
+async function AdminEventsContent({
   searchParams,
 }: Readonly<AdminEventsPageProps>) {
   const data = await getAdminEvents(await searchParams);
@@ -182,5 +184,16 @@ export default async function AdminEventsPage({
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+/** Renders the admin events page component. */
+export default function AdminEventsPage({
+  searchParams,
+}: Readonly<AdminEventsPageProps>) {
+  return (
+    <Suspense fallback={<TableCardSkeleton rows={6} hasFilters={false} />}>
+      <AdminEventsContent searchParams={searchParams} />
+    </Suspense>
   );
 }

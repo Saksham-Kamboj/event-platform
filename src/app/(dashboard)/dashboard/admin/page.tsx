@@ -86,25 +86,27 @@ export default async function AdminDashboardPage() {
 
   return (
     <>
-      <Card variant="featured" className="gap-4 p-4">
+      <Card variant="featured" className="gap-3 p-3">
         <CardHeader className="p-0">
-          <CardDescription className="font-semibold tracking-wide text-primary">
+          <CardDescription className="text-xs font-semibold tracking-wide text-primary sm:text-sm">
             PLATFORM ADMINISTRATION
           </CardDescription>
-          <CardTitle className="text-3xl">Gatherly overview</CardTitle>
+          <CardTitle className="text-2xl sm:text-3xl">
+            Gatherly overview
+          </CardTitle>
           <CardDescription>
             Monitor organization growth, event publishing activity, and
             platform-wide registration trends.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-3 p-0">
-          <Button asChild>
+        <CardContent className="flex flex-wrap gap-2 p-0">
+          <Button asChild className="w-full sm:w-auto">
             <Link href={routes.dashboard.admin.organizations}>
               <Building2 aria-hidden="true" />
               Manage organizations
             </Link>
           </Button>
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" className="w-full sm:w-auto">
             <Link href={routes.dashboard.admin.events}>
               <CalendarDays aria-hidden="true" />
               Review events
@@ -113,17 +115,22 @@ export default async function AdminDashboardPage() {
         </CardContent>
       </Card>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(({ label, value, detail, icon: Icon, tone }) => (
-          <Card key={label} variant="interactive" className="gap-0 py-4">
-            <CardHeader className="flex items-center justify-between gap-4">
+          <Card
+            key={label}
+            size="sm"
+            variant="interactive"
+            className="gap-0 py-3"
+          >
+            <CardHeader className="flex items-center justify-between gap-3">
               <CardDescription>{label}</CardDescription>
-              <span className={`rounded-md p-2.5 ${tone}`}>
-                <Icon aria-hidden="true" className="size-5" />
+              <span className={`rounded-md p-2 ${tone}`}>
+                <Icon aria-hidden="true" className="size-4" />
               </span>
             </CardHeader>
-            <CardContent className="space-y-1 pt-4">
-              <p className="text-3xl font-semibold tracking-tight">
+            <CardContent className="space-y-0.5 pt-2">
+              <p className="text-2xl font-semibold tracking-tight sm:text-3xl">
                 {value.toLocaleString("en-IN")}
               </p>
               <p className="text-xs text-muted-foreground">{detail}</p>
@@ -132,15 +139,15 @@ export default async function AdminDashboardPage() {
         ))}
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <RegistrationTrendChart
           data={summary.registrationTrend}
           title="Platform registration trend"
           description="Daily registrations across all events over the last 30 days"
         />
 
-        <div className="space-y-4">
-          <Card>
+        <div className="space-y-3">
+          <Card size="sm">
             <CardHeader>
               <CardTitle>Event status breakdown</CardTitle>
               <CardDescription>
@@ -186,7 +193,7 @@ export default async function AdminDashboardPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card size="sm">
             <CardHeader>
               <CardTitle>Organization activity</CardTitle>
               <CardDescription>

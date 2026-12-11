@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Users } from "lucide-react";
+import ParticipantsLoading from "@/app/(dashboard)/dashboard/events/[eventId]/participants/loading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -88,11 +90,8 @@ function getPageHref(
   return routes.dashboard.events.participants(eventId, query);
 }
 
-/** Renders the participants page component. */
-export default async function ParticipantsPage({
-  params,
-  searchParams,
-}: Readonly<Props>) {
+/** Loads and renders the participants table inside a Suspense boundary. */
+async function ParticipantsContent({ params, searchParams }: Readonly<Props>) {
   const [{ eventId }, rawSearchParams] = await Promise.all([
     params,
     searchParams,
@@ -270,5 +269,17 @@ export default async function ParticipantsPage({
         )}
       </div>
     </>
+  );
+}
+
+/** Renders the participants page component. */
+export default function ParticipantsPage({
+  params,
+  searchParams,
+}: Readonly<Props>) {
+  return (
+    <Suspense fallback={<ParticipantsLoading />}>
+      <ParticipantsContent params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }

@@ -50,20 +50,20 @@ export default async function DashboardPage() {
     <>
       <Card
         variant="featured"
-        className="flex-row flex-wrap items-end justify-between gap-4 p-4"
+        className="flex-col items-start justify-between gap-3 p-3 sm:flex-row sm:items-end"
       >
         <div>
-          <p className="text-sm font-semibold tracking-wide text-primary">
+          <p className="text-xs font-semibold tracking-wide text-primary sm:text-sm">
             YOUR EVENT SPACE
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
             Good to see you, {dashboard.greetingName}.
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Here’s what’s happening across your workspace.
           </p>
         </div>
-        <Button asChild size="lg">
+        <Button asChild className="w-full sm:w-auto">
           <Link href={routes.dashboard.events.create}>
             <Plus aria-hidden="true" size={17} />
             Create event
@@ -71,17 +71,22 @@ export default async function DashboardPage() {
         </Button>
       </Card>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {stats.map(({ label, value, icon: Icon, tone }) => (
-          <Card key={label} variant="interactive" className="gap-0 py-4">
-            <CardHeader className="flex items-center justify-between gap-4">
+          <Card
+            key={label}
+            size="sm"
+            variant="interactive"
+            className="gap-0 py-3"
+          >
+            <CardHeader className="flex items-center justify-between gap-3">
               <CardDescription>{label}</CardDescription>
-              <span className={`rounded-md p-2.5 ${tone}`}>
-                <Icon aria-hidden="true" className="size-5" />
+              <span className={`rounded-md p-2 ${tone}`}>
+                <Icon aria-hidden="true" className="size-4" />
               </span>
             </CardHeader>
-            <CardContent className="pt-4">
-              <p className="text-3xl font-semibold tracking-tight">
+            <CardContent className="pt-2">
+              <p className="text-2xl font-semibold tracking-tight sm:text-3xl">
                 {value.toLocaleString("en-IN")}
               </p>
             </CardContent>
@@ -89,8 +94,8 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
-        <div className="space-y-4">
+      <div className="mt-3 grid items-start gap-3 lg:grid-cols-[1.5fr_1fr]">
+        <div className="space-y-3">
           <DashboardEventList
             title="Upcoming events"
             description="Events that are still to come"
