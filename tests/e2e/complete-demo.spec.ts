@@ -1,5 +1,9 @@
-import { test, expect, withRecordedModuleSession } from "../support/fixtures";
-import { loadTestEnv } from "../support/env";
+import {
+  test,
+  expect,
+  withRecordedModuleSession,
+} from "../support/fixtures";
+import { loadTestEnv, validateTestCredentials } from "../support/env";
 import { cleanupLocalTestRecords, demoPauses } from "../support/helpers";
 import { captureStepScreenshot } from "../support/screenshots";
 import { buildTestEventData } from "../support/test-data";
@@ -18,13 +22,10 @@ test.describe("Complete Continuous E2E Demo", () => {
     await cleanupLocalTestRecords({ eventNamePrefixes: createdEventPrefixes });
   });
 
-  test("records the entire Gatherly user journey in one continuous video", async ({
+  test("records the complete Gatherly E2E journey in one continuous 1x video", async ({
     browser,
   }, testInfo) => {
-    test.skip(
-      !env.orgAccount.password || !env.adminAccount.password,
-      "DEMO_ORG_PASSWORD and ADMIN_PASSWORD are required for the complete E2E demo",
-    );
+    validateTestCredentials(env);
 
     const data = buildTestEventData("E2E-Demo");
     createdEventPrefixes.push(data.eventName);
@@ -42,7 +43,7 @@ test.describe("Complete Continuous E2E Demo", () => {
         const participants = new ParticipantsPage(page);
         const admin = new AdminPage(page);
 
-        // 1. Public Homepage
+        // 1. Open public homepage
         await page.goto("/");
         await expect(
           page.getByRole("heading", { name: /bring your next big event/i }),
@@ -52,56 +53,57 @@ test.describe("Complete Continuous E2E Demo", () => {
           page,
           testInfo,
           "complete-demo",
-          "01-homepage-loaded",
+          "01-homepage",
         );
 
-        // 2. Organization Login
+        // 2. Open login page
         await auth.gotoLogin();
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "02-login-page-opened",
+          "02-login-page",
         );
+
+        // 3 & 4. Login as ORG and verify organization dashboard
         await auth.login(env.orgAccount.email, env.orgAccount.password);
         await dashboard.expectOrgOverviewLoaded();
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "03-org-dashboard-loaded",
+          "03-org-dashboard",
         );
-        await demoPauses.beforeNextModule(page);
 
-        // 3. Events List -> Create Event
+        // 5. Open events list
         await dashboard.openEventsList();
-        await dashboard.openCreateEventFromDashboard();
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "04-event-creation-opened",
+          "04-events-list",
         );
 
-        // 4. Event Details Submission
+        // 6. Open create event & create a new event
+        await dashboard.openCreateEventFromDashboard();
         const eventId = await setup.createEvent(data);
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "05-event-details-submitted",
+          "05-event-created",
         );
 
-        // 5. Event Media & Registration Window
+        // 7. Configure event media and registration window
         await setup.saveMediaStep(eventId, data);
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "06-event-media-saved",
+          "06-event-media",
         );
 
-        // 6. Ticket Configuration
+        // 8. Configure ticket categories
         await setup.configureTicketsStep(eventId, data);
         await captureStepScreenshot(
           page,
@@ -110,33 +112,34 @@ test.describe("Complete Continuous E2E Demo", () => {
           "07-tickets-configured",
         );
 
-        // 7. Dynamic Registration Form Builder
+        // 9. Configure registration form
         await setup.configureRegistrationFormStep(eventId, data);
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "08-registration-form-configured",
+          "08-registration-form",
         );
 
-        // 8. Landing Page Builder
+        // 10. Configure landing-page builder
         await setup.configureLandingPageStep(eventId, data);
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "09-landing-page-configured",
+          "09-landing-page",
         );
 
-        // 9. Final Review & Publish
+        // 11. Complete event review
         await setup.completeFinalReviewStep(eventId);
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "10-final-review-completed",
+          "10-review-completed",
         );
 
+        // 12. Publish event
         const slug = await setup.publishEventStep();
         await captureStepScreenshot(
           page,
@@ -144,17 +147,17 @@ test.describe("Complete Continuous E2E Demo", () => {
           "complete-demo",
           "11-event-published",
         );
-        await demoPauses.beforeNextModule(page);
 
-        // 10. Public Event Page & Participant Registration
+        // 13. Open the public event page
         await publicEvent.goto(slug);
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "12-public-event-opened",
+          "12-public-event",
         );
 
+        // 14. Register a participant
         await publicEvent.openRegistrationDialog();
         const registrationCode = await publicEvent.submitRegistration(data);
         expect(registrationCode).toBeTruthy();
@@ -164,9 +167,8 @@ test.describe("Complete Continuous E2E Demo", () => {
           "complete-demo",
           "13-participant-registered",
         );
-        await demoPauses.beforeNextModule(page);
 
-        // 11. Participant Verification in Organization Workspace
+        // 15. Verify the participant in the organization dashboard
         await participants.goto(eventId);
         await participants.searchByText(data.participant.email);
         await participants.openParticipantDetails(data.participant.name);
@@ -178,24 +180,28 @@ test.describe("Complete Continuous E2E Demo", () => {
           "14-participant-verified",
         );
 
-        // 12. Logout & Platform Admin Verification
+        // 16 & 17. Logout and login as ADMIN
         await auth.logoutFromSidebar();
         await auth.gotoLogin();
         await auth.login(env.adminAccount.email, env.adminAccount.password);
+
+        // 18. Verify admin dashboard
         await admin.expectOverviewLoaded();
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "15-admin-overview-verified",
+          "15-admin-dashboard",
         );
+
+        // 19 & 20. Verify admin events list and finish
         await admin.openEvents();
         await expect(page.getByText(data.eventName)).toBeVisible();
         await captureStepScreenshot(
           page,
           testInfo,
           "complete-demo",
-          "16-final-admin-event-verification",
+          "16-admin-events",
         );
       },
     );

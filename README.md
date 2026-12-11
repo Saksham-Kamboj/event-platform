@@ -188,7 +188,7 @@ Names below are read from `.env.example` and `src/lib/env.ts`; values are intent
 pnpm dev
 ```
 
-Open https://gatherly-event-platform.vercel.app/ (or `http://localhost:3000` when running locally). When `ADMIN_EMAIL` / `ADMIN_PASSWORD` or `DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` are configured in your environment, `/login` displays **Use Platform admin** and **Use Organization** demo quick-fill buttons so you can sign in without hardcoding credentials in documentation. Other available scripts are `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, and `pnpm test`. The test suite uses Node’s test runner with module mocking support.
+Open https://gatherly-event-platform.vercel.app/ (or `http://localhost:3000` when running locally). When `ADMIN_EMAIL` / `ADMIN_PASSWORD` or `DEMO_ORG_EMAIL` / `DEMO_ORG_PASSWORD` are configured in your environment, `/login` displays **Use Platform admin** and **Use Organization** demo quick-fill buttons so you can sign in without hardcoding credentials in documentation. Other available scripts are `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm test`, `pnpm test:e2e:demo`, `pnpm test:e2e:headed`, and `pnpm test:e2e:report` (see [tests/README.md](tests/README.md) for `.env.local` setup, `tests/artifacts/` outputs, and troubleshooting). The unit test suite uses Node’s test runner with module mocking support.
 
 ## Workflow documentation
 

@@ -4,21 +4,21 @@ import { loadTestEnv } from "./env";
 
 const env = loadTestEnv();
 
-/** Pauses only when DEMO_MODE is active (or uses minimal settle time in fast mode). */
+/** Short visual pause so recordings remain natural and easy to follow at 1x speed. */
 export async function visualPause(page: Page, ms: number) {
-  if (!env.demoMode || ms <= 0) return;
+  if (ms <= 0) return;
   await page.waitForTimeout(ms);
 }
 
-/** Provides semantic visual checkpoints for slow-paced demo recordings. */
+/** Provides semantic normal-speed visual checkpoints for the E2E demo recording. */
 export const demoPauses = {
   afterNavigation: (page: Page) => visualPause(page, env.demoPageDelay),
   afterClick: (page: Page) => visualPause(page, env.demoActionDelay),
   afterFormFill: (page: Page) =>
-    visualPause(page, Math.min(1000, env.demoActionDelay)),
+    visualPause(page, Math.min(350, env.demoActionDelay)),
   afterFormSubmit: (page: Page) => visualPause(page, env.demoPageDelay),
   afterSuccess: (page: Page) => visualPause(page, env.demoSuccessDelay),
-  beforeNextModule: (page: Page) => visualPause(page, 2000),
+  beforeNextModule: (page: Page) => visualPause(page, env.demoPageDelay),
 };
 
 /** Returns a future date formatted as dd-mm-yyyy in Asia/Kolkata. */

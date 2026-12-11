@@ -3,7 +3,6 @@ import { defineConfig, devices } from "@playwright/test";
 import { loadTestEnv } from "./tests/support/env";
 
 const env = loadTestEnv();
-const isDemoProject = process.env.PW_DEMO === "1" || env.demoMode;
 const isHeaded = process.env.PW_HEADED === "1";
 
 const testsRoot = path.resolve(__dirname, "tests");
@@ -27,8 +26,8 @@ export default defineConfig({
   outputDir: resultsDir,
   fullyParallel: false,
   workers: 1,
-  retries: process.env.CI ? 1 : 0,
-  timeout: isDemoProject ? 300_000 : 120_000,
+  retries: 0,
+  timeout: 300_000,
   expect: {
     timeout: 15_000,
   },
@@ -49,41 +48,44 @@ export default defineConfig({
     navigationTimeout: 30_000,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    video: {
-      mode: "on",
-      size: { width: 1366, height: 768 },
-    },
+    video: "off",
     launchOptions: {
-      slowMo: env.demoMode ? env.demoSlowMo : 0,
+      slowMo: 0,
     },
   },
   webServer:
     env.testEnv === "local" && env.startLocalServer
       ? {
-          command: "pnpm dev",
+          command: "pnpm start",
           url: env.baseUrl,
-          reuseExistingServer: true,
+          reuseExistingServer: false,
           timeout: 120_000,
         }
       : undefined,
   projects: [
+    {
+      name: "complete-demo",
+      testDir: path.join(testsRoot, "e2e"),
+      testMatch: /complete-demo\.spec\.ts/u,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1366, height: 768 },
+        video: {
+          mode: "on",
+          size: { width: 1366, height: 768 },
+        },
+        launchOptions: {
+          slowMo: 0,
+        },
+      },
+    },
     {
       name: "modules",
       testDir: path.join(testsRoot, "modules"),
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1366, height: 768 },
-      },
-    },
-    {
-      name: "demo",
-      testDir: path.join(testsRoot, "e2e"),
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1366, height: 768 },
-        launchOptions: {
-          slowMo: env.demoSlowMo,
-        },
+        video: "off",
       },
     },
   ],
