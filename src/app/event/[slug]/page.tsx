@@ -24,19 +24,6 @@ export default async function PublicEventPage({
   const { slug } = await params;
   const data = await getPublicLandingPage(slug);
   if (!data) notFound();
-  let registrationMessage: string | undefined;
-  if (data.event.status === "CLOSED") {
-    registrationMessage = "This event is no longer accepting registrations.";
-  } else if (
-    data.event.registrationWindowState === "not_open" &&
-    data.event.registrationStart
-  ) {
-    registrationMessage = `Registration opens on ${formatDateTime(data.event.registrationStart)} IST.`;
-  } else if (data.event.registrationWindowState === "closed") {
-    registrationMessage = "Registration has closed for this event.";
-  } else if (data.event.remainingSeats === 0 || data?.tickets?.length === 0) {
-    registrationMessage = "Registration is not available for this event.";
-  }
 
   if (data.cancelled) {
     return (
@@ -80,6 +67,20 @@ export default async function PublicEventPage({
         </Card>
       </main>
     );
+  }
+
+  let registrationMessage: string | undefined;
+  if (data.event.status === "CLOSED") {
+    registrationMessage = "This event is no longer accepting registrations.";
+  } else if (
+    data.event.registrationWindowState === "not_open" &&
+    data.event.registrationStart
+  ) {
+    registrationMessage = `Registration opens on ${formatDateTime(data.event.registrationStart)} IST.`;
+  } else if (data.event.registrationWindowState === "closed") {
+    registrationMessage = "Registration has closed for this event.";
+  } else if (data.event.remainingSeats === 0 || data.tickets.length === 0) {
+    registrationMessage = "Registration is not available for this event.";
   }
 
   return (

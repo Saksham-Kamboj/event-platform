@@ -50,9 +50,7 @@ async function getCachedEventOverviewMetrics(
   const [registrationCount, categories, categoryCounts, dailyCounts] =
     await Promise.all([
       RegistrationModel.countDocuments({ eventId: objectId }),
-      TicketCategoryModel.find({ eventId: objectId })
-        .sort({ order: 1 })
-        .lean(),
+      TicketCategoryModel.find({ eventId: objectId }).sort({ order: 1 }).lean(),
       RegistrationModel.aggregate<{
         _id: Types.ObjectId;
         count: number;

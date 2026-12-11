@@ -277,11 +277,7 @@ export function TicketCategoryEditor({
     try {
       const updatedMap = new Map<string, TicketCategoryDraft>();
       for (const entry of parsedEntries) {
-        const result = await saveTicketCategory(
-          eventId,
-          entry.id,
-          entry.data,
-        );
+        const result = await saveTicketCategory(eventId, entry.id, entry.data);
         if (!result.ok) {
           setError(result.error);
           if ("fieldErrors" in result && result.fieldErrors) {

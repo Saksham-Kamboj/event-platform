@@ -5,8 +5,6 @@ import { auth } from "@/auth";
 import { cloudinaryEnvSchema, getServerEnv } from "@/lib/env";
 import { checkRateLimit, getClientIp } from "@/server/rate-limit";
 
-export const runtime = "nodejs";
-
 const maxImageSize = 5 * 1024 * 1024;
 const maxRequestSize = maxImageSize + 128 * 1024;
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);

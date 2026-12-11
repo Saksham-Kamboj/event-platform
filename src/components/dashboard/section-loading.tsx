@@ -105,7 +105,9 @@ export function FormCardSkeleton({
 }
 
 /** Renders a metric-card row placeholder for overview and admin pages. */
-export function MetricGridSkeleton({ count = 4 }: Readonly<{ count?: number }>) {
+export function MetricGridSkeleton({
+  count = 4,
+}: Readonly<{ count?: number }>) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {Array.from({ length: count }, (_, index) => (
