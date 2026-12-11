@@ -7,3 +7,6 @@ out
 *.tsbuildinfo
 # SonarQube Lint Scanner generated reports
 .problems/
+# Playwright generated artifacts inside tests/
+tests/test-results/
+tests/artifacts/
