@@ -200,7 +200,10 @@ function preserveDetailsMediaFields(
   $unset: Record<string, 1>,
 ) {
   if (step !== "details") return;
-  if (data.maxRegistrations === undefined && existing.maxRegistrations != null) {
+  if (
+    data.maxRegistrations === undefined &&
+    existing.maxRegistrations != null
+  ) {
     delete $unset.maxRegistrations;
   }
   if (!data.registrationStart && existing.registrationStart) {
@@ -309,7 +312,12 @@ export async function updateEvent(
       }
 
       // Never let a Details-step save clear previously saved registration limits or windows.
-      preserveDetailsMediaFields(parsedStep.data, parsed.data, existing, $unset);
+      preserveDetailsMediaFields(
+        parsedStep.data,
+        parsed.data,
+        existing,
+        $unset,
+      );
 
       const capacityCheck = await validateEventMaxRegistrations(
         parsedEventId.data,

@@ -186,7 +186,11 @@ async function validateTicketCategorySave({
   );
   if (hasDuplicate) {
     const message = "A ticket category with this name already exists";
-    return { ok: false as const, error: message, fieldErrors: { name: message } };
+    return {
+      ok: false as const,
+      error: message,
+      fieldErrors: { name: message },
+    };
   }
 
   const registeredCount = existing

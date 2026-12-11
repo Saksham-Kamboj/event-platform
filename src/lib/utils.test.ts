@@ -24,7 +24,10 @@ test("formatTime converts 24-hour HH:mm strings and timestamps to 12-hour AM/PM"
   assert.equal(formatTime("14:30"), "02:30 PM");
   assert.equal(formatTime("23:59"), "11:59 PM");
   assert.equal(formatTime("2026-12-09T18:30:00.000Z"), "12:00 AM");
-  assert.equal(formatDateTime("2026-12-09T03:30:00.000Z"), "09-12-2026 09:00 AM");
+  assert.equal(
+    formatDateTime("2026-12-09T03:30:00.000Z"),
+    "09-12-2026 09:00 AM",
+  );
 });
 
 test("parseDisplay helpers validate and normalize dd-mm-yy and 12-hour AM/PM", () => {

@@ -76,9 +76,7 @@ type IssueAdder = (
 ) => void;
 
 function parseValidDate(value: Date | null | undefined) {
-  return value instanceof Date && !Number.isNaN(value.getTime())
-    ? value
-    : null;
+  return value instanceof Date && !Number.isNaN(value.getTime()) ? value : null;
 }
 
 function checkDetailsReadiness(
@@ -245,10 +243,7 @@ function checkTicketsAndCapacityReadiness(
   }
 }
 
-function checkFormReadiness(
-  fields: ReadinessInput["fields"],
-  add: IssueAdder,
-) {
+function checkFormReadiness(fields: ReadinessInput["fields"], add: IssueAdder) {
   const fieldMap = new Map(fields.map((field) => [field.key, field]));
   const hasMandatoryBaseFields = (["name", "email", "phone"] as const).every(
     (key) => fieldMap.get(key)?.required === true,

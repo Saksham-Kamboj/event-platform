@@ -66,7 +66,12 @@ function validateEventSubmission(
   registrationCount: number,
 ):
   | { ok: true; data: ReturnType<typeof eventSchema.parse> }
-  | { ok: false; errors: EventFormErrors; bannerError?: string; toastMessage: string } {
+  | {
+      ok: false;
+      errors: EventFormErrors;
+      bannerError?: string;
+      toastMessage: string;
+    } {
   const schema = step === "media" ? eventMediaSchema : eventSchema;
   const parsed = schema.safeParse(getFormValues(form));
   if (!parsed.success) {

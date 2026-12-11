@@ -19,7 +19,9 @@ import { revalidateEventSetupProgress } from "@/server/services/event-setup-prog
 import { revalidatePath, updateTag } from "next/cache";
 import { cacheTags } from "@/server/cache-tags";
 
-type LandingSection = ReturnType<typeof landingPageSchema.parse>["sections"][number];
+type LandingSection = ReturnType<
+  typeof landingPageSchema.parse
+>["sections"][number];
 
 function buildEventLandingSyncUpdate(sections: LandingSection[]) {
   const venueContent = sections
