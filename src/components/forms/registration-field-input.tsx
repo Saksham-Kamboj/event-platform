@@ -180,6 +180,7 @@ function StandardFieldControl({
         minLength={field.validation.minLength}
         maxLength={field.validation.maxLength}
         rows={4}
+        placeholder={`Enter ${field.label.trim().toLowerCase() || "details"}`}
         onChange={() => onClearError?.()}
       />
     );
@@ -214,6 +215,13 @@ function StandardFieldControl({
   if (field.type === "phone") inputType = "tel";
   else if (field.type === "number") inputType = "number";
   else if (field.type === "date") inputType = "date";
+
+  const labelHint = field.label.trim().toLowerCase() || "value";
+  let placeholder = `Enter ${labelHint}`;
+  if (field.type === "email") placeholder = "you@example.com";
+  else if (field.type === "phone") placeholder = "+91 98765 43210";
+  else if (field.type === "number") placeholder = "e.g. 0";
+
   return (
     <Input
       {...commonProps}
@@ -227,6 +235,7 @@ function StandardFieldControl({
       pattern={
         field.type === "phone" ? String.raw`\+?\d[\d\s()\-]{6,23}` : undefined
       }
+      placeholder={placeholder}
       onChange={() => onClearError?.()}
     />
   );
@@ -307,11 +316,9 @@ export function RegistrationFieldInput({
           type="file"
           className="h-9"
           accept={registrationFileMimeTypes.join(",")}
+          title="PDF, JPG, PNG or WebP · 5 MB total across all uploads"
           onChange={() => onClearError?.()}
         />
-        <p className="text-xs text-muted-foreground">
-          PDF, JPG, PNG or WebP · 5 MB total across all uploads
-        </p>
         {error && (
           <p id={errorId} role="alert" className="text-sm text-destructive">
             {error}

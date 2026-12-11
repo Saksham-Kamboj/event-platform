@@ -166,6 +166,7 @@ export function RegistrationFieldCard({
               value={field.label}
               required
               maxLength={100}
+              placeholder="e.g. Company name"
               aria-invalid={Boolean(fieldErrors.label)}
               aria-describedby={fieldErrors.label ? labelErrorId : undefined}
               onChange={(event) =>
@@ -251,11 +252,10 @@ export function RegistrationFieldCard({
               rows={4}
               required
               value={field.options.join("\n")}
+              placeholder={"Option 1\nOption 2\nOption 3 (up to 20)"}
               aria-invalid={Boolean(fieldErrors.options)}
               aria-describedby={
-                fieldErrors.options
-                  ? `${labelId}-options-hint ${optionsErrorId}`
-                  : `${labelId}-options-hint`
+                fieldErrors.options ? optionsErrorId : undefined
               }
               onChange={(event) =>
                 onChange({
@@ -267,12 +267,6 @@ export function RegistrationFieldCard({
                 })
               }
             />
-            <p
-              id={`${labelId}-options-hint`}
-              className="text-xs text-muted-foreground"
-            >
-              Add up to 20 unique options.
-            </p>
             {fieldErrors.options && (
               <p
                 id={optionsErrorId}
@@ -294,6 +288,7 @@ export function RegistrationFieldCard({
                 id={`registration-field-${field.key}-min`}
                 type="number"
                 value={field.validation.min ?? ""}
+                placeholder="e.g. 1"
                 aria-invalid={Boolean(fieldErrors["validation.min"])}
                 aria-describedby={
                   (fieldErrors["validation.min"] && minErrorId) ||
@@ -322,6 +317,7 @@ export function RegistrationFieldCard({
                 id={`registration-field-${field.key}-max`}
                 type="number"
                 value={field.validation.max ?? ""}
+                placeholder="e.g. 100"
                 aria-invalid={Boolean(fieldErrors["validation.max"])}
                 aria-describedby={
                   (fieldErrors["validation.max"] && maxErrorId) ||
@@ -344,11 +340,6 @@ export function RegistrationFieldCard({
             </div>
           </div>
         )}
-        {field.type === "file" && (
-          <p className="text-sm text-muted-foreground">
-            PDF, JPG, PNG or WebP. Maximum 5 MB total per registration.
-          </p>
-        )}
         {["text", "textarea", "email", "phone"].includes(field.type) && (
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
@@ -362,6 +353,7 @@ export function RegistrationFieldCard({
                 max={5000}
                 step={1}
                 value={field.validation.minLength ?? ""}
+                placeholder="e.g. 2"
                 aria-invalid={Boolean(fieldErrors["validation.minLength"])}
                 aria-describedby={
                   (fieldErrors["validation.minLength"] && minLengthErrorId) ||
@@ -393,6 +385,7 @@ export function RegistrationFieldCard({
                 max={5000}
                 step={1}
                 value={field.validation.maxLength ?? ""}
+                placeholder="e.g. 120"
                 aria-invalid={Boolean(fieldErrors["validation.maxLength"])}
                 aria-describedby={
                   (fieldErrors["validation.maxLength"] && maxLengthErrorId) ||

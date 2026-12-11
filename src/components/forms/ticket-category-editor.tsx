@@ -543,6 +543,7 @@ export function TicketCategoryEditor({
                   step={1}
                   value={newCategory.quantity}
                   disabled={pending !== null}
+                  placeholder="e.g. 100"
                   aria-invalid={Boolean(fieldErrors.new?.quantity)}
                   aria-describedby={
                     fieldErrors.new?.quantity
@@ -688,6 +689,7 @@ export function TicketCategoryEditor({
                       required
                       maxLength={80}
                       disabled={pending !== null}
+                      placeholder="Student pass"
                       aria-invalid={Boolean(fieldErrors[category.id]?.name)}
                       aria-describedby={
                         fieldErrors[category.id]?.name
@@ -725,6 +727,7 @@ export function TicketCategoryEditor({
                       step={1}
                       value={category.quantity}
                       disabled={pending !== null}
+                      placeholder="e.g. 100"
                       aria-invalid={Boolean(fieldErrors[category.id]?.quantity)}
                       aria-describedby={
                         fieldErrors[category.id]?.quantity

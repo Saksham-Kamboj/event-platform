@@ -87,8 +87,12 @@ Admin pages read via `src/server/queries/admin.ts`. Mutations are Server Actions
 
 ## Screenshots
 
-<!-- Add screenshot here: screenshots/admin-dashboard.png -->
+![Admin overview](../../tests/artifacts/screenshots/complete-demo/17-admin-overview.png)
 
-<!-- Add screenshot here: screenshots/admin-organizations.png -->
+![Admin organizations](../../tests/artifacts/screenshots/complete-demo/18-admin-organizations.png)
 
-<!-- Add screenshot here: screenshots/admin-events.png -->
+![Organization deactivated](../../tests/artifacts/screenshots/complete-demo/19-organization-deactivated.png)
+
+![Admin events](../../tests/artifacts/screenshots/complete-demo/21-admin-events.png)
+
+![Event taken down](../../tests/artifacts/screenshots/complete-demo/22-event-taken-down.png)

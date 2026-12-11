@@ -91,10 +91,4 @@ The detail query resolves answers using historical form snapshots first, then co
 
 ## Screenshots
 
-<!-- Add screenshot here: screenshots/event-overview.png -->
-
-<!-- Add screenshot here: screenshots/participant-list.png -->
-
-<!-- Add screenshot here: screenshots/participant-details.png -->
-
-<!-- Add screenshot here: screenshots/participant-export.png -->
+![Participant verified](../../tests/artifacts/screenshots/complete-demo/14-participant-verified.png)

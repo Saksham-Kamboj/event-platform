@@ -116,58 +116,91 @@ export type LandingSection = LandingPageData["sections"][number];
 export type LandingSectionItem = LandingSection["data"]["items"][number];
 export type LandingFont = LandingPageData["theme"]["font"];
 
+type LandingPageRefineContext = {
+  addIssue: (issue: {
+    code: "custom";
+    message: string;
+    path: (string | number)[];
+  }) => void;
+};
+
+function refineContactSection(
+  page: LandingPageData,
+  context: LandingPageRefineContext,
+) {
+  const contactIndex = page.sections.findIndex(
+    (section) => section.type === "contact",
+  );
+  if (contactIndex === -1) {
+    context.addIssue({
+      code: "custom",
+      message: "Organizer & contact section is required",
+      path: ["sections"],
+    });
+    return;
+  }
+
+  const contactData = page.sections[contactIndex].data;
+  if (!contactData.organizerName.trim()) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter an organizer name",
+      path: ["sections", contactIndex, "data", "organizerName"],
+    });
+  }
+  if (!contactData.email?.trim() && !contactData.phone.trim()) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter a contact email or phone number",
+      path: ["sections", contactIndex, "data", "email"],
+    });
+    context.addIssue({
+      code: "custom",
+      message: "Enter a contact email or phone number",
+      path: ["sections", contactIndex, "data", "phone"],
+    });
+  }
+}
+
+function refineOfflineVenueSection(
+  page: LandingPageData,
+  context: LandingPageRefineContext,
+) {
+  const venueIndex = page.sections.findIndex(
+    (section) => section.type === "venue",
+  );
+  if (venueIndex === -1) {
+    context.addIssue({
+      code: "custom",
+      message: "Add a Venue details section for this in-person event",
+      path: ["sections"],
+    });
+    return;
+  }
+
+  const venueData = page.sections[venueIndex].data;
+  if (!venueData.content.trim()) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter venue details for this in-person event",
+      path: ["sections", venueIndex, "data", "content"],
+    });
+  }
+  if (!venueData.linkUrl?.trim()) {
+    context.addIssue({
+      code: "custom",
+      message: "Enter a map or directions URL for this in-person event",
+      path: ["sections", venueIndex, "data", "linkUrl"],
+    });
+  }
+}
+
 /** Builds the landing-page validation schema used when saving from the builder. */
 export function createLandingPageSaveSchema(eventMode: "ONLINE" | "OFFLINE") {
   return landingPageSchema.superRefine((page, context) => {
-    const contactIndex = page.sections.findIndex(
-      (section) => section.type === "contact",
-    );
-    if (contactIndex === -1) {
-      context.addIssue({
-        code: "custom",
-        message: "Organizer & contact section is required",
-        path: ["sections"],
-      });
-    } else {
-      const contactData = page.sections[contactIndex].data;
-      if (!contactData.organizerName.trim()) {
-        context.addIssue({
-          code: "custom",
-          message: "Enter an organizer name",
-          path: ["sections", contactIndex, "data", "organizerName"],
-        });
-      }
-      if (!contactData.email?.trim() && !contactData.phone.trim()) {
-        context.addIssue({
-          code: "custom",
-          message: "Enter a contact email or phone number",
-          path: ["sections", contactIndex, "data", "email"],
-        });
-        context.addIssue({
-          code: "custom",
-          message: "Enter a contact email or phone number",
-          path: ["sections", contactIndex, "data", "phone"],
-        });
-      }
-    }
-
+    refineContactSection(page, context);
     if (eventMode === "OFFLINE") {
-      const venueIndex = page.sections.findIndex(
-        (section) => section.type === "venue",
-      );
-      if (venueIndex === -1) {
-        context.addIssue({
-          code: "custom",
-          message: "Add a Venue details section for this in-person event",
-          path: ["sections"],
-        });
-      } else if (!page.sections[venueIndex].data.content.trim()) {
-        context.addIssue({
-          code: "custom",
-          message: "Enter venue details for this in-person event",
-          path: ["sections", venueIndex, "data", "content"],
-        });
-      }
+      refineOfflineVenueSection(page, context);
     }
   });
 }

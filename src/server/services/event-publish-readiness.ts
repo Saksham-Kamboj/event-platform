@@ -320,6 +320,13 @@ function checkLandingPageReadiness(
         "Add venue details in the Venue details section for this in-person event.",
       );
     }
+    if (!venueSection?.data?.linkUrl?.trim()) {
+      add(
+        "builder",
+        "Landing page",
+        "Add a map or directions URL in the Venue details section for this in-person event.",
+      );
+    }
   }
 }
 

@@ -98,8 +98,10 @@ The Auth.js Credentials provider in `src/auth.ts` validates the login payload, a
 
 <!-- Add screenshot here: screenshots/signup.png -->
 
-<!-- Add screenshot here: screenshots/login.png -->
+![Login](../../tests/artifacts/screenshots/complete-demo/02-login-page.png)
 
 <!-- Add screenshot here: screenshots/password-reset.png -->
 
-<!-- Add screenshot here: screenshots/profile.png -->
+![Profile](../../tests/artifacts/screenshots/complete-demo/15-org-profile.png)
+
+![Profile updated](../../tests/artifacts/screenshots/complete-demo/16-org-profile-updated.png)

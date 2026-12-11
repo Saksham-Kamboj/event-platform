@@ -135,6 +135,7 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
               required
               minLength={2}
               maxLength={100}
+              placeholder="Acme Events"
               aria-invalid={Boolean(fieldErrors.name)}
               aria-describedby={
                 fieldErrors.name ? "profile-name-error" : undefined
@@ -157,6 +158,7 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
               autoComplete="email"
               defaultValue={profile.email}
               required
+              placeholder="you@company.com"
               aria-invalid={Boolean(fieldErrors.email)}
               aria-describedby={
                 fieldErrors.email ? "profile-email-error" : undefined
@@ -181,6 +183,7 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
               required
               minLength={7}
               maxLength={20}
+              placeholder="+91 98765 43210"
               aria-invalid={Boolean(fieldErrors.phone)}
               aria-describedby={
                 fieldErrors.phone ? "profile-phone-error" : undefined

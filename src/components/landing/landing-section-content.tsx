@@ -1,57 +1,17 @@
 import Link from "next/link";
 import { PreviewableImage } from "@/components/shared/image-lightbox";
 import { Card, CardContent } from "@/components/ui/card";
+import { getMapEmbedUrl } from "@/lib/media-embeds";
 import {
   landingSectionLabels,
   type LandingSection,
 } from "@/lib/validations/landing-page";
 
+export { getMapEmbedUrl, getVideoEmbedUrl } from "@/lib/media-embeds";
+
 type Props = {
   section: LandingSection;
 };
-
-/** Converts a venue map link into an embeddable iframe URL when possible. */
-export function getMapEmbedUrl(linkUrl: string, fallbackQuery?: string) {
-  try {
-    const parsed = new URL(linkUrl);
-    const host = parsed.hostname.toLowerCase();
-    const isGoogleMaps =
-      host === "maps.google.com" ||
-      (host.endsWith("google.com") && parsed.pathname.startsWith("/maps"));
-
-    if (isGoogleMaps) {
-      if (
-        parsed.pathname.startsWith("/maps/embed") ||
-        parsed.searchParams.get("output") === "embed"
-      ) {
-        return linkUrl;
-      }
-
-      const placeMatch = /\/maps\/place\/([^/]+)/.exec(parsed.pathname);
-      const query =
-        parsed.searchParams.get("q") ??
-        parsed.searchParams.get("query") ??
-        (placeMatch?.[1]
-          ? decodeURIComponent(placeMatch[1].replaceAll("+", " "))
-          : undefined) ??
-        fallbackQuery;
-
-      if (query) {
-        return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
-      }
-    }
-
-    if ((host === "maps.app.goo.gl" || host === "goo.gl") && fallbackQuery) {
-      return `https://maps.google.com/maps?q=${encodeURIComponent(fallbackQuery)}&output=embed`;
-    }
-  } catch {
-    if (fallbackQuery) {
-      return `https://maps.google.com/maps?q=${encodeURIComponent(fallbackQuery)}&output=embed`;
-    }
-  }
-
-  return linkUrl;
-}
 
 /** Renders the section image component. */
 function SectionImage({
@@ -221,15 +181,25 @@ export function LandingSectionContent({ section }: Readonly<Props>) {
                     />
                   )}
                   {data.linkUrl && (
-                    <div className="aspect-video overflow-hidden rounded-md border border-border bg-muted">
-                      <iframe
-                        title={data.title ? `${data.title} map` : "Venue map"}
-                        src={getMapEmbedUrl(data.linkUrl, data.content)}
-                        className="h-full w-full border-0"
-                        loading="lazy"
-                        referrerPolicy="no-referrer-when-downgrade"
-                        allowFullScreen
-                      />
+                    <div className="space-y-2">
+                      <div className="aspect-video overflow-hidden rounded-md border border-border bg-muted">
+                        <iframe
+                          title={data.title ? `${data.title} map` : "Venue map"}
+                          src={getMapEmbedUrl(data.linkUrl, data.content)}
+                          className="h-full w-full border-0"
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                          allowFullScreen
+                        />
+                      </div>
+                      <Link
+                        href={data.linkUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex text-sm font-semibold text-(--landing-primary) hover:underline"
+                      >
+                        Open in Maps
+                      </Link>
                     </div>
                   )}
                 </div>

@@ -95,8 +95,6 @@ The action attempts confirmation mail and records one of `PENDING`, `SENT`, `FAI
 
 ## Screenshots
 
-<!-- Add screenshot here: screenshots/public-event.png -->
+![Public event](../../tests/artifacts/screenshots/complete-demo/12-public-event.png)
 
-<!-- Add screenshot here: screenshots/registration-form.png -->
-
-<!-- Add screenshot here: screenshots/registration-success-qr.png -->
+![Registration confirmed](../../tests/artifacts/screenshots/complete-demo/13-participant-registered.png)

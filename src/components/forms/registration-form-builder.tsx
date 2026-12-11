@@ -234,11 +234,6 @@ export function RegistrationFormBuilder({
                 </Button>
               </DialogFooter>
             </DialogContent>
-            <p className="text-xs text-muted-foreground">
-              Custom fields can be optional, reordered and removed. Up to 30
-              fields are supported. File uploads accept PDF, JPG, PNG or WebP
-              with a 5 MB total limit per registration.
-            </p>
           </CardContent>
         </Card>
       </Dialog>

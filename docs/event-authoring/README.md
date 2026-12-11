@@ -11,7 +11,7 @@ It turns event setup into editable dashboard sections and initializes related re
 ## Features and roles
 
 - Event name, description, category, date/time, mode, venue or meeting link, contact fields, capacity, and registration window.
-- Banner, event logo, gallery images (up to eight), and promotional video URL.
+- Banner, event logo, gallery images (up to eight), and promotional video URL (embedded on the public page when YouTube/Vimeo links can be converted, with an external watch link).
 - Multiple free ticket categories; categories may be edited, archived/restored, or deleted subject to lifecycle rules.
 - Dynamic registration fields: text, textarea, email, phone, number, select, radio, checkbox, date, and file.
 - Classic/editorial landing templates, primary color, font, headline, subheading, hero image, seven section types, required section headings, and section visibility/order.
@@ -61,7 +61,7 @@ Section pages load through the corresponding server queries and pass data to cli
 
 The step progress shown above event setup pages uses `Event.setupProgress` for Details, Media, Tickets, Registration form, Landing page, and Publish. A step is marked complete only after its corresponding save succeeds (or publish succeeds); opening a page and navigating do not complete it. The Review step is derived from publish readiness and whether the reviewed setup revision is current. The event-specific `[eventId]/layout.tsx` calls the organization-scoped `getOwnedEventSetupProgress` query once when the workspace opens; the query lazily initializes legacy events from their current readiness when they have no progress record. Its initial value is held by `EventSetupProgressProvider`, which stays mounted across navigation among that event's nested pages. Successful save, review, and publish actions update this client state directly, without a progress read during page navigation. Changing event IDs remounts the provider with that event's progress, and a full refresh reloads persisted status. Progress updates also revalidate event setup page paths. This status UI is confined to the page progress; sidebar navigation is unchanged and all pages remain accessible.
 
-Ticket updates use `saveTicketCategory`. Quantity is a positive integer not below the category's sold count, and total active ticket capacity cannot exceed the event-wide `maxRegistrations` limit. Existing registrations prevent deletion; categories with sold seats should be archived. No event can delete or archive its final active ticket category, and restoring an archived category is blocked if it would exceed `maxRegistrations`. Ticket category mutations and `maxRegistrations` updates acquire `withEventCapacityLock` so concurrent saves cannot oversubscribe remaining event capacity. Registration fields are saved by `saveRegistrationForm`; the schema requires at least the three default identity fields, limits forms to 30 fields, requires unique keys, and validates field options and numeric/length rules. Landing settings and ordered sections are saved by `saveLandingPage`, which validates base structure with `landingPageSchema` and enforces organizer name, contact email/phone, and offline venue details via `createLandingPageSaveSchema(event.mode)`; public page caches are revalidated.
+Ticket updates use `saveTicketCategory`. Quantity is a positive integer not below the category's sold count, and total active ticket capacity cannot exceed the event-wide `maxRegistrations` limit. Existing registrations prevent deletion; categories with sold seats should be archived. No event can delete or archive its final active ticket category, and restoring an archived category is blocked if it would exceed `maxRegistrations`. Ticket category mutations and `maxRegistrations` updates acquire `withEventCapacityLock` so concurrent saves cannot oversubscribe remaining event capacity. Registration fields are saved by `saveRegistrationForm`; the schema requires at least the three default identity fields, limits forms to 30 fields, requires unique keys, and validates field options and numeric/length rules. Landing settings and ordered sections are saved by `saveLandingPage`, which validates base structure with `landingPageSchema` and enforces organizer name, contact email/phone, and offline venue location plus map/directions URL via `createLandingPageSaveSchema(event.mode)`; public page caches are revalidated. Public venue sections embed the map iframe and link out to Maps; promotional videos embed when possible and still open externally.
 
 ## Data flow
 
@@ -105,10 +105,12 @@ Ticket updates use `saveTicketCategory`. Quantity is a positive integer not belo
 
 ## Screenshots
 
-<!-- Add screenshot here: screenshots/event-setup.png -->
+![Event created / media](../../tests/artifacts/screenshots/complete-demo/05-event-created.png)
 
-<!-- Add screenshot here: screenshots/ticket-categories.png -->
+![Event media](../../tests/artifacts/screenshots/complete-demo/06-event-media.png)
 
-<!-- Add screenshot here: screenshots/registration-form-builder.png -->
+![Ticket categories](../../tests/artifacts/screenshots/complete-demo/07-tickets-configured.png)
 
-<!-- Add screenshot here: screenshots/landing-page-builder.png -->
+![Registration form builder](../../tests/artifacts/screenshots/complete-demo/08-registration-form.png)
+
+![Landing page builder](../../tests/artifacts/screenshots/complete-demo/09-landing-page.png)

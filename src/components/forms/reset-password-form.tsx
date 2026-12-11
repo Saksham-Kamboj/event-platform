@@ -106,6 +106,7 @@ export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
             autoComplete="new-password"
             minLength={8}
             maxLength={72}
+            placeholder="8 to 72 characters"
             aria-invalid={Boolean(fieldErrors.password)}
             aria-describedby={
               fieldErrors.password ? "new-password-error" : undefined
@@ -129,6 +130,7 @@ export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
             autoComplete="new-password"
             minLength={8}
             maxLength={72}
+            placeholder="Re-enter your password"
             aria-invalid={Boolean(fieldErrors.confirmPassword)}
             aria-describedby={
               fieldErrors.confirmPassword ? "confirm-password-error" : undefined

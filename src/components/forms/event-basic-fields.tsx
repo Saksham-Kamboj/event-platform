@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -121,7 +120,7 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
           <div className="grid gap-3 md:grid-cols-3 sm:col-span-2">
             <div className="space-y-2">
               <Label htmlFor="event-date" required>
-                Date
+                Date (IST)
               </Label>
               <IstDateInput
                 id="event-date"
@@ -135,7 +134,7 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="event-start" required>
-                Start time
+                Start time (IST)
               </Label>
               <IstTimeInput
                 id="event-start"
@@ -152,7 +151,7 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="event-end" required>
-                End time
+                End time (IST)
               </Label>
               <IstTimeInput
                 id="event-end"
@@ -164,10 +163,6 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
               />
               <EventFieldError id="event-end-error" message={errors.endTime} />
             </div>
-          </div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground sm:col-span-2">
-            <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
-            Event date and time are interpreted in IST.
           </div>
         </CardContent>
       </Card>
@@ -226,9 +221,6 @@ export function EventBasicFields({ values, errors }: Readonly<Props>) {
               id="event-meeting-link-error"
               message={errors.meetingLink}
             />
-            <p className="text-xs text-muted-foreground">
-              Required for online events.
-            </p>
           </div>
         </CardContent>
       </Card>

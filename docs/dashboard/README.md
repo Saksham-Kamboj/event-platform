@@ -70,6 +70,6 @@ The create shortcut links into the event-authoring flow. Existing event links op
 
 ## Screenshots
 
-<!-- Add screenshot here: screenshots/organization-dashboard.png -->
+![Organization dashboard](../../tests/artifacts/screenshots/complete-demo/03-org-dashboard.png)
 
-<!-- Add screenshot here: screenshots/dashboard-empty-state.png -->
+![Events list](../../tests/artifacts/screenshots/complete-demo/04-events-list.png)

@@ -160,16 +160,12 @@ export function RegisterForm() {
             name="logoFile"
             type="file"
             accept="image/jpeg,image/png,image/webp"
+            title="JPG, PNG or WebP; up to 5 MB"
             aria-invalid={Boolean(fieldErrors.logoFile)}
             aria-describedby={
-              fieldErrors.logoFile
-                ? "organization-logo-error"
-                : "organization-logo-hint"
+              fieldErrors.logoFile ? "organization-logo-error" : undefined
             }
           />
-          <FieldDescription id="organization-logo-hint">
-            JPG, PNG or WebP; up to 5 MB. Uploaded to Cloudinary.
-          </FieldDescription>
           {fieldErrors.logoFile && (
             <FieldError id="organization-logo-error">
               {fieldErrors.logoFile}

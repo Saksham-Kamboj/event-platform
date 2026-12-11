@@ -17,6 +17,7 @@ import { getPublishedEvents } from "@/server/queries/public-events";
 
 /** Renders the session-aware header navigation inside a Suspense boundary. */
 async function HomeNav() {
+  await connection();
   const session = await auth();
   const user =
     session?.user?.orgId && isAppRole(session.user.role)

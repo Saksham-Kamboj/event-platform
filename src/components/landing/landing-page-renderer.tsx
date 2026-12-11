@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { RegistrationForm } from "@/components/forms/registration-form";
 import { LandingSectionContent } from "@/components/landing/landing-section-content";
+import { getVideoEmbedUrl } from "@/lib/media-embeds";
 import { PreviewableImage } from "@/components/shared/image-lightbox";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -93,6 +94,9 @@ export function LandingPageRenderer({
     landingPage.sections
       .find((section) => section.type === "venue")
       ?.data.content.trim() || event.venue;
+  const videoEmbedUrl = event.promotionalVideoUrl
+    ? getVideoEmbedUrl(event.promotionalVideoUrl)
+    : null;
 
   return (
     <main className="min-h-screen bg-background text-foreground" style={style}>
@@ -246,6 +250,48 @@ export function LandingPageRenderer({
             </div>
           </section>
         )}
+        {event.promotionalVideoUrl && (
+          <section
+            aria-labelledby="landing-promo-video-title"
+            className="space-y-3"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2
+                id="landing-promo-video-title"
+                className="text-2xl font-bold tracking-tight"
+              >
+                Promotional video
+              </h2>
+              <Link
+                href={event.promotionalVideoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-(--landing-primary) hover:underline"
+              >
+                Watch on YouTube
+                <ExternalLink aria-hidden="true" size={15} />
+              </Link>
+            </div>
+            {videoEmbedUrl ? (
+              <div className="aspect-video overflow-hidden rounded-md border border-border bg-muted">
+                <iframe
+                  title={`${event.name} promotional video`}
+                  src={videoEmbedUrl}
+                  className="h-full w-full border-0"
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                This video link cannot be embedded. Use Watch on YouTube to open
+                it in a new tab.
+              </p>
+            )}
+          </section>
+        )}
       </div>
       <footer className="border-t border-border px-4 py-4 text-center text-xs text-muted-foreground">
         Powered by Gatherly
@@ -393,7 +439,7 @@ function HeroDetails({
             rel="noreferrer"
             className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold ${editorial ? "border border-border bg-card" : "bg-white/15 text-white hover:bg-white/25"}`}
           >
-            Watch promotional video
+            Watch on YouTube
             <ExternalLink aria-hidden="true" size={15} />
           </Link>
         )}

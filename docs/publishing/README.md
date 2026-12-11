@@ -104,8 +104,12 @@ Closing, unpublishing, and cancellation preserve registrations. Cancellation not
 
 ## Screenshots
 
-<!-- Add screenshot here: screenshots/publish-review.png -->
+![Final review](../../tests/artifacts/screenshots/complete-demo/10-review-completed.png)
 
-<!-- Add screenshot here: screenshots/event-settings.png -->
+![Event published](../../tests/artifacts/screenshots/complete-demo/11-event-published.png)
 
-<!-- Add screenshot here: screenshots/cancelled-event.png -->
+![Event cancelled](../../tests/artifacts/screenshots/event-management/08-event-cancelled.png)
+
+![Event deleted](../../tests/artifacts/screenshots/event-management/09-event-deleted.png)
+
+![Admin event takedown](../../tests/artifacts/screenshots/complete-demo/22-event-taken-down.png)
