@@ -10,9 +10,9 @@ import {
 } from "@/lib/utils";
 import { eventSchema } from "@/lib/validations/event";
 
-test("formatDate formats dates as dd-mm-yy in Asia/Kolkata", () => {
-  assert.equal(formatDate("2027-02-06T00:00:00.000Z"), "06-02-27");
-  assert.equal(formatDate(new Date("2026-12-09T18:45:00.000Z")), "10-12-26");
+test("formatDate formats dates as dd-mm-yyyy in Asia/Kolkata", () => {
+  assert.equal(formatDate("2027-02-06T00:00:00.000Z"), "06-02-2027");
+  assert.equal(formatDate(new Date("2026-12-09T18:45:00.000Z")), "10-12-2026");
   assert.equal(formatDate("invalid-date"), "");
 });
 
@@ -24,7 +24,7 @@ test("formatTime converts 24-hour HH:mm strings and timestamps to 12-hour AM/PM"
   assert.equal(formatTime("14:30"), "02:30 PM");
   assert.equal(formatTime("23:59"), "11:59 PM");
   assert.equal(formatTime("2026-12-09T18:30:00.000Z"), "12:00 AM");
-  assert.equal(formatDateTime("2026-12-09T03:30:00.000Z"), "09-12-26 09:00 AM");
+  assert.equal(formatDateTime("2026-12-09T03:30:00.000Z"), "09-12-2026 09:00 AM");
 });
 
 test("parseDisplay helpers validate and normalize dd-mm-yy and 12-hour AM/PM", () => {

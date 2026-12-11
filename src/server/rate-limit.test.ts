@@ -21,8 +21,9 @@ mock.module("@/lib/env", {
 mock.module("@/models/rate-limit-bucket", {
   exports: {
     RateLimitBucketModel: {
-      collection: {
-        createIndex: async (...args: unknown[]) => indexes.push(args),
+      createIndexes: async () => {
+        indexes.push(["key"], ["expiresAt"]);
+        return [];
       },
       findOneAndUpdate(
         filter: { key: string },

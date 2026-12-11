@@ -32,12 +32,60 @@ function toIstDate(value: string) {
   return new Date(`${value}:00+05:30`);
 }
 
+async function tryCreateEventWithSlug(
+  orgId: string,
+  data: ReturnType<typeof eventSchema.parse>,
+  slug: string,
+) {
+  const event = await createEventWithDefaults({
+    eventData: {
+      ...data,
+      registrationStart: data.registrationStart
+        ? toIstDate(data.registrationStart)
+        : undefined,
+      registrationEnd: data.registrationEnd
+        ? toIstDate(data.registrationEnd)
+        : undefined,
+    },
+    organizationId: orgId,
+    slug,
+    ticketQuantity: data.maxRegistrations ?? 100,
+  });
+  updateTag(cacheTags.orgEvents(orgId));
+  updateTag(cacheTags.orgDashboard(orgId));
+  updateTag(cacheTags.adminSummary);
+  revalidatePath(routes.dashboard.home, "layout");
+  revalidatePath(routes.dashboard.events.list);
+  return { ok: true as const, data: { id: event.id, slug: event.slug } };
+}
+
+async function createEventWithCandidateSlugs(
+  orgId: string,
+  data: ReturnType<typeof eventSchema.parse>,
+  [slug, ...remainingSlugs]: string[],
+): Promise<
+  | { ok: true; data: { id: string; slug: string } }
+  | { ok: false; error: string }
+> {
+  if (!slug) {
+    return {
+      ok: false as const,
+      error: "Could not create a unique event link. Please try again.",
+    };
+  }
+  try {
+    return await tryCreateEventWithSlug(orgId, data, slug);
+  } catch (error) {
+    if (!isDuplicateKeyError(error)) throw error;
+    return createEventWithCandidateSlugs(orgId, data, remainingSlugs);
+  }
+}
+
 /** Validates and creates an event, retrying when a generated public slug collides. */
 export async function createEvent(input: unknown) {
   const access = await getOrganizationAccess();
   if (!access)
     return { ok: false as const, error: "Organization access is required" };
-  const orgId = access.organizationId;
   const parsed = eventSchema.safeParse(input);
   if (!parsed.success)
     return {
@@ -45,45 +93,23 @@ export async function createEvent(input: unknown) {
       error: parsed.error.issues[0]?.message ?? "Invalid event details",
       fieldErrors: collectFieldErrors(parsed.error.issues),
     };
+
   try {
     await connectDB();
     const base = slugify(parsed.data.name) || "event";
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      const slug = attempt === 0 ? base : `${base}-${attempt}`;
-      if (await EventModel.exists({ slug })) continue;
-
-      try {
-        const event = await createEventWithDefaults({
-          eventData: {
-            ...parsed.data,
-            registrationStart: parsed.data.registrationStart
-              ? toIstDate(parsed.data.registrationStart)
-              : undefined,
-            registrationEnd: parsed.data.registrationEnd
-              ? toIstDate(parsed.data.registrationEnd)
-              : undefined,
-          },
-          organizationId: orgId,
-          slug,
-          ticketQuantity: parsed.data.maxRegistrations ?? 100,
-        });
-        updateTag(cacheTags.orgEvents(orgId));
-        updateTag(cacheTags.orgDashboard(orgId));
-        updateTag(cacheTags.adminSummary);
-        revalidatePath(routes.dashboard.home, "layout");
-        revalidatePath(routes.dashboard.events.list);
-        return {
-          ok: true as const,
-          data: { id: event.id, slug: event.slug },
-        };
-      } catch (error) {
-        if (!isDuplicateKeyError(error)) throw error;
-      }
-    }
-    return {
-      ok: false as const,
-      error: "Could not create a unique event link. Please try again.",
-    };
+    const candidates = Array.from({ length: 5 }, (_, index) =>
+      index === 0 ? base : `${base}-${index}`,
+    );
+    const existing = await EventModel.find({ slug: { $in: candidates } })
+      .select("slug")
+      .lean();
+    const takenSlugs = new Set(existing.map((item) => item.slug));
+    const availableSlugs = candidates.filter((slug) => !takenSlugs.has(slug));
+    return await createEventWithCandidateSlugs(
+      access.organizationId,
+      parsed.data,
+      availableSlugs,
+    );
   } catch {
     return {
       ok: false as const,
@@ -102,6 +128,20 @@ function isDuplicateKeyError(error: unknown) {
   );
 }
 
+const optionalUnsettableStringKeys = [
+  "venue",
+  "meetingLink",
+  "bannerUrl",
+  "logoUrl",
+  "promotionalVideoUrl",
+] as const;
+
+const optionalContactStringKeys = [
+  "organizerName",
+  "contactEmail",
+  "contactPhone",
+] as const;
+
 /** Builds the Mongo update operators while preserving optional-field unset behavior. */
 function buildEventUpdatePatch(input: ReturnType<typeof eventSchema.parse>) {
   const {
@@ -119,34 +159,101 @@ function buildEventUpdatePatch(input: ReturnType<typeof eventSchema.parse>) {
     ...eventDetails
   } = input;
 
-  const $set = {
-    ...eventDetails,
-    ...(venue ? { venue } : {}),
-    ...(meetingLink ? { meetingLink } : {}),
-    ...(organizerName ? { organizerName } : {}),
-    ...(contactEmail ? { contactEmail } : {}),
-    ...(contactPhone ? { contactPhone } : {}),
-    ...(bannerUrl ? { bannerUrl } : {}),
-    ...(logoUrl ? { logoUrl } : {}),
-    ...(promotionalVideoUrl ? { promotionalVideoUrl } : {}),
-    ...(registrationStart
-      ? { registrationStart: toIstDate(registrationStart) }
-      : {}),
-    ...(registrationEnd ? { registrationEnd: toIstDate(registrationEnd) } : {}),
-    ...(maxRegistrations !== undefined ? { maxRegistrations } : {}),
+  const optionalValues: Record<string, string | undefined> = {
+    venue,
+    meetingLink,
+    organizerName,
+    contactEmail,
+    contactPhone,
+    bannerUrl,
+    logoUrl,
+    promotionalVideoUrl,
   };
-  const $unset = {
-    ...(!venue ? { venue: 1 } : {}),
-    ...(!meetingLink ? { meetingLink: 1 } : {}),
-    ...(!bannerUrl ? { bannerUrl: 1 } : {}),
-    ...(!logoUrl ? { logoUrl: 1 } : {}),
-    ...(!promotionalVideoUrl ? { promotionalVideoUrl: 1 } : {}),
-    ...(!registrationStart ? { registrationStart: 1 } : {}),
-    ...(!registrationEnd ? { registrationEnd: 1 } : {}),
-    ...(maxRegistrations === undefined ? { maxRegistrations: 1 } : {}),
-  };
+  const $set: Record<string, unknown> = { ...eventDetails };
+  const $unset: Record<string, 1> = {};
+
+  for (const key of optionalUnsettableStringKeys) {
+    if (optionalValues[key]) $set[key] = optionalValues[key];
+    else $unset[key] = 1;
+  }
+  for (const key of optionalContactStringKeys) {
+    if (optionalValues[key]) $set[key] = optionalValues[key];
+  }
+  if (registrationStart) $set.registrationStart = toIstDate(registrationStart);
+  else $unset.registrationStart = 1;
+  if (registrationEnd) $set.registrationEnd = toIstDate(registrationEnd);
+  else $unset.registrationEnd = 1;
+  if (maxRegistrations !== undefined) $set.maxRegistrations = maxRegistrations;
+  else $unset.maxRegistrations = 1;
 
   return { $set, $unset, maxRegistrations };
+}
+
+function preserveDetailsMediaFields(
+  step: "details" | "media",
+  data: ReturnType<typeof eventSchema.parse>,
+  existing: {
+    maxRegistrations?: number | null;
+    registrationStart?: Date | null;
+    registrationEnd?: Date | null;
+  },
+  $unset: Record<string, 1>,
+) {
+  if (step !== "details") return;
+  if (data.maxRegistrations === undefined && existing.maxRegistrations != null) {
+    delete $unset.maxRegistrations;
+  }
+  if (!data.registrationStart && existing.registrationStart) {
+    delete $unset.registrationStart;
+  }
+  if (!data.registrationEnd && existing.registrationEnd) {
+    delete $unset.registrationEnd;
+  }
+}
+
+async function validateEventMaxRegistrations(
+  eventId: string,
+  existingRegistrationCount: number,
+  maxRegistrations: number | undefined,
+) {
+  if (maxRegistrations === undefined) {
+    return { ok: true as const, registrationCount: existingRegistrationCount };
+  }
+
+  const registrationCount = Math.max(
+    existingRegistrationCount,
+    await RegistrationModel.countDocuments({ eventId }),
+  );
+  if (registrationCount > maxRegistrations) {
+    const message =
+      "Maximum registrations cannot be lower than registrations already received";
+    return {
+      ok: false as const,
+      error: message,
+      fieldErrors: { maxRegistrations: message } as Record<string, string>,
+    };
+  }
+
+  const activeCategories = await TicketCategoryModel.find({
+    eventId,
+    isActive: { $ne: false },
+  })
+    .select("quantity")
+    .lean();
+  const activeTicketCapacity = activeCategories.reduce(
+    (sum, category) => sum + category.quantity,
+    0,
+  );
+  if (maxRegistrations < activeTicketCapacity) {
+    const message = `Maximum registrations (${maxRegistrations}) cannot be lower than active ticket capacity (${activeTicketCapacity}). Reduce ticket quantities first.`;
+    return {
+      ok: false as const,
+      error: message,
+      fieldErrors: { maxRegistrations: message } as Record<string, string>,
+    };
+  }
+
+  return { ok: true as const, registrationCount };
 }
 
 /** Updates an owned event and keeps its registration limit consistent with existing signups. */
@@ -202,66 +309,17 @@ export async function updateEvent(
       }
 
       // Never let a Details-step save clear previously saved registration limits or windows.
-      if (parsedStep.data === "details") {
-        if (
-          maxRegistrations === undefined &&
-          existing.maxRegistrations != null
-        ) {
-          delete $unset.maxRegistrations;
-        }
-        if (!parsed.data.registrationStart && existing.registrationStart) {
-          delete $unset.registrationStart;
-        }
-        if (!parsed.data.registrationEnd && existing.registrationEnd) {
-          delete $unset.registrationEnd;
-        }
-      }
+      preserveDetailsMediaFields(parsedStep.data, parsed.data, existing, $unset);
 
-      const registrationCount =
-        maxRegistrations === undefined
-          ? (existing.registrationCount ?? 0)
-          : Math.max(
-              existing.registrationCount ?? 0,
-              await RegistrationModel.countDocuments({
-                eventId: parsedEventId.data,
-              }),
-            );
-      if (
-        maxRegistrations !== undefined &&
-        registrationCount > maxRegistrations
-      ) {
-        const message =
-          "Maximum registrations cannot be lower than registrations already received";
-        return {
-          ok: false as const,
-          error: message,
-          fieldErrors: { maxRegistrations: message } as Record<string, string>,
-        };
+      const capacityCheck = await validateEventMaxRegistrations(
+        parsedEventId.data,
+        existing.registrationCount ?? 0,
+        maxRegistrations,
+      );
+      if (!capacityCheck.ok) {
+        return capacityCheck;
       }
-
-      if (maxRegistrations !== undefined) {
-        const activeCategories = await TicketCategoryModel.find({
-          eventId: parsedEventId.data,
-          isActive: { $ne: false },
-        })
-          .select("quantity")
-          .lean();
-        const activeTicketCapacity = activeCategories.reduce(
-          (sum, category) => sum + category.quantity,
-          0,
-        );
-        if (maxRegistrations < activeTicketCapacity) {
-          const message = `Maximum registrations (${maxRegistrations}) cannot be lower than active ticket capacity (${activeTicketCapacity}). Reduce ticket quantities first.`;
-          return {
-            ok: false as const,
-            error: message,
-            fieldErrors: { maxRegistrations: message } as Record<
-              string,
-              string
-            >,
-          };
-        }
-      }
+      const { registrationCount } = capacityCheck;
 
       const event = await EventModel.findOneAndUpdate(
         {

@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
@@ -35,8 +36,13 @@ export function EventSetupProgressProvider({
     }));
   }, []);
 
+  const value = useMemo(
+    () => ({ progress, completeStep }),
+    [progress, completeStep],
+  );
+
   return (
-    <EventSetupProgressContext.Provider value={{ progress, completeStep }}>
+    <EventSetupProgressContext.Provider value={value}>
       {children}
     </EventSetupProgressContext.Provider>
   );

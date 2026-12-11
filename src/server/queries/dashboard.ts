@@ -88,7 +88,7 @@ async function getCachedOrganizationDashboardSummary(organizationId: string) {
       : await RegistrationModel.countDocuments({ eventId: { $in: eventIds } });
 
   return {
-    eventIds: eventIds.map((id) => String(id)),
+    eventIds: eventIds.map(String),
     totalEvents: eventIds.length,
     publishedEvents,
     totalRegistrations,

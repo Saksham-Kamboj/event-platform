@@ -30,11 +30,9 @@ export function EventWorkspaceStepBar({
         {eventCreationSequence.map((step, index) => {
           const complete = progressContext?.progress[step.id] === "completed";
           const active = step.id === currentStep.id;
-          const badgeVariant = active
-            ? "default"
-            : complete
-              ? "success"
-              : "outline";
+          let badgeVariant: "default" | "success" | "outline" = "outline";
+          if (active) badgeVariant = "default";
+          else if (complete) badgeVariant = "success";
           const stepContent = (
             <>
               <Badge

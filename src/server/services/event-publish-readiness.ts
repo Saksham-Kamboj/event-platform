@@ -18,7 +18,7 @@ type ReadinessInput = {
     date?: Date | null;
     startTime?: string | null;
     endTime?: string | null;
-    mode?: "ONLINE" | "OFFLINE" | string | null;
+    mode?: "ONLINE" | "OFFLINE" | (string & {}) | null;
     venue?: string | null;
     meetingLink?: string | null;
     organizerName?: string | null;
@@ -69,21 +69,23 @@ function isValidHttpUrl(value: string | null | undefined) {
   }
 }
 
-export function evaluateEventPublishReadiness({
-  event,
-  tickets,
-  fields,
-  landingPage,
-  now = new Date(),
-}: ReadinessInput): {
-  ready: boolean;
-  missing: PublishChecklistIssue[];
-} {
-  const missing: PublishChecklistIssue[] = [];
-  const add = (step: EventSection, stepLabel: string, message: string) => {
-    missing.push({ step, stepLabel, message });
-  };
+type IssueAdder = (
+  step: EventSection,
+  stepLabel: string,
+  message: string,
+) => void;
 
+function parseValidDate(value: Date | null | undefined) {
+  return value instanceof Date && !Number.isNaN(value.getTime())
+    ? value
+    : null;
+}
+
+function checkDetailsReadiness(
+  event: ReadinessInput["event"],
+  now: Date,
+  add: IssueAdder,
+) {
   if ((event.name?.trim().length ?? 0) < 3) {
     add("details", "Details", "Enter an event name (at least 3 characters).");
   }
@@ -97,39 +99,6 @@ export function evaluateEventPublishReadiness({
       "Add an event description (at least 10 characters).",
     );
   }
-
-  const eventDate =
-    event.date instanceof Date && !Number.isNaN(event.date.getTime())
-      ? event.date
-      : null;
-  const startTime = event.startTime?.trim() ?? "";
-  const endTime = event.endTime?.trim() ?? "";
-  let eventStartInstant: Date | null = null;
-  if (!eventDate || !startTime || !endTime || endTime <= startTime) {
-    add(
-      "details",
-      "Details",
-      "Set a valid event date, start time, and end time.",
-    );
-  } else {
-    const eventIsoDate = getIstIsoDate(eventDate);
-    const parsedStartInstant = new Date(
-      `${eventIsoDate}T${startTime}:00+05:30`,
-    );
-    if (
-      Number.isNaN(parsedStartInstant.getTime()) ||
-      parsedStartInstant.getTime() <= now.getTime()
-    ) {
-      add(
-        "details",
-        "Details",
-        "Event date and start time must be in the future.",
-      );
-    } else {
-      eventStartInstant = parsedStartInstant;
-    }
-  }
-
   if (event.mode === "ONLINE" && !isValidHttpUrl(event.meetingLink)) {
     add(
       "details",
@@ -138,16 +107,43 @@ export function evaluateEventPublishReadiness({
     );
   }
 
-  const registrationStart =
-    event.registrationStart instanceof Date &&
-    !Number.isNaN(event.registrationStart.getTime())
-      ? event.registrationStart
-      : null;
-  const registrationEnd =
-    event.registrationEnd instanceof Date &&
-    !Number.isNaN(event.registrationEnd.getTime())
-      ? event.registrationEnd
-      : null;
+  const eventDate = parseValidDate(event.date);
+  const startTime = event.startTime?.trim() ?? "";
+  const endTime = event.endTime?.trim() ?? "";
+  if (!eventDate || !startTime || !endTime || endTime <= startTime) {
+    add(
+      "details",
+      "Details",
+      "Set a valid event date, start time, and end time.",
+    );
+    return null;
+  }
+
+  const parsedStartInstant = new Date(
+    `${getIstIsoDate(eventDate)}T${startTime}:00+05:30`,
+  );
+  if (
+    Number.isNaN(parsedStartInstant.getTime()) ||
+    parsedStartInstant.getTime() <= now.getTime()
+  ) {
+    add(
+      "details",
+      "Details",
+      "Event date and start time must be in the future.",
+    );
+    return null;
+  }
+  return parsedStartInstant;
+}
+
+function checkRegistrationWindowReadiness(
+  event: ReadinessInput["event"],
+  eventStartInstant: Date | null,
+  now: Date,
+  add: IssueAdder,
+) {
+  const registrationStart = parseValidDate(event.registrationStart);
+  const registrationEnd = parseValidDate(event.registrationEnd);
 
   if (!registrationStart) {
     add("media", "Media", "Set the registration opening date and time.");
@@ -184,7 +180,13 @@ export function evaluateEventPublishReadiness({
       "Registration close time must be after registration open time.",
     );
   }
+}
 
+function checkTicketsAndCapacityReadiness(
+  event: ReadinessInput["event"],
+  tickets: ReadinessInput["tickets"],
+  add: IssueAdder,
+) {
   const activeTickets = tickets.filter(
     (ticket) => ticket.isActive !== false && ticket.quantity >= 1,
   );
@@ -216,31 +218,37 @@ export function evaluateEventPublishReadiness({
     (sum, ticket) => sum + ticket.quantity,
     0,
   );
-
+  const maxRegistrations = event.maxRegistrations;
   if (
-    event.maxRegistrations === undefined ||
-    event.maxRegistrations === null ||
-    !Number.isInteger(event.maxRegistrations) ||
-    event.maxRegistrations < 1
+    maxRegistrations === undefined ||
+    maxRegistrations === null ||
+    !Number.isInteger(maxRegistrations) ||
+    maxRegistrations < 1
   ) {
     add("media", "Media", "Set a positive maximum registrations limit.");
-  } else {
-    if ((event.registrationCount ?? 0) >= event.maxRegistrations) {
-      add(
-        "media",
-        "Media",
-        "Increase maximum registrations above current registrations.",
-      );
-    }
-    if (activeTicketCapacity > event.maxRegistrations) {
-      add(
-        "tickets",
-        "Tickets",
-        "Total active ticket capacity cannot exceed maximum registrations.",
-      );
-    }
+    return;
   }
 
+  if ((event.registrationCount ?? 0) >= maxRegistrations) {
+    add(
+      "media",
+      "Media",
+      "Increase maximum registrations above current registrations.",
+    );
+  }
+  if (activeTicketCapacity > maxRegistrations) {
+    add(
+      "tickets",
+      "Tickets",
+      "Total active ticket capacity cannot exceed maximum registrations.",
+    );
+  }
+}
+
+function checkFormReadiness(
+  fields: ReadinessInput["fields"],
+  add: IssueAdder,
+) {
   const fieldMap = new Map(fields.map((field) => [field.key, field]));
   const hasMandatoryBaseFields = (["name", "email", "phone"] as const).every(
     (key) => fieldMap.get(key)?.required === true,
@@ -264,7 +272,13 @@ export function evaluateEventPublishReadiness({
       "Add at least one option to every choice field.",
     );
   }
+}
 
+function checkLandingPageReadiness(
+  event: ReadinessInput["event"],
+  landingPage: ReadinessInput["landingPage"],
+  add: IssueAdder,
+) {
   const sections = landingPage?.sections ?? [];
   if (!sections.some((section) => section.visible !== false)) {
     add(
@@ -312,6 +326,28 @@ export function evaluateEventPublishReadiness({
       );
     }
   }
+}
+
+export function evaluateEventPublishReadiness({
+  event,
+  tickets,
+  fields,
+  landingPage,
+  now = new Date(),
+}: ReadinessInput): {
+  ready: boolean;
+  missing: PublishChecklistIssue[];
+} {
+  const missing: PublishChecklistIssue[] = [];
+  const add: IssueAdder = (step, stepLabel, message) => {
+    missing.push({ step, stepLabel, message });
+  };
+
+  const eventStartInstant = checkDetailsReadiness(event, now, add);
+  checkRegistrationWindowReadiness(event, eventStartInstant, now, add);
+  checkTicketsAndCapacityReadiness(event, tickets, add);
+  checkFormReadiness(fields, add);
+  checkLandingPageReadiness(event, landingPage, add);
 
   return { ready: missing.length === 0, missing };
 }

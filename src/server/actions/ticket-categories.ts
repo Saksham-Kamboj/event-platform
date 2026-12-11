@@ -147,6 +147,88 @@ function isDuplicateKeyError(error: unknown) {
   );
 }
 
+type CategorySnapshot = {
+  _id: unknown;
+  name: string;
+  order: number;
+  soldCount?: number | null;
+  quantity: number;
+  isActive?: boolean | null;
+};
+
+async function validateTicketCategorySave({
+  eventId,
+  parsedCategoryId,
+  name,
+  quantity,
+  maxRegistrations,
+  categories,
+}: {
+  eventId: string;
+  parsedCategoryId?: string;
+  name: string;
+  quantity: number;
+  maxRegistrations: number | null;
+  categories: CategorySnapshot[];
+}) {
+  const existing = parsedCategoryId
+    ? categories.find((category) => String(category._id) === parsedCategoryId)
+    : undefined;
+  if (parsedCategoryId && !existing) {
+    return { ok: false as const, error: "Ticket category not found" };
+  }
+
+  const normalizedName = name.toLowerCase();
+  const hasDuplicate = categories.some(
+    (category) =>
+      String(category._id) !== parsedCategoryId &&
+      category.name.toLowerCase() === normalizedName,
+  );
+  if (hasDuplicate) {
+    const message = "A ticket category with this name already exists";
+    return { ok: false as const, error: message, fieldErrors: { name: message } };
+  }
+
+  const registeredCount = existing
+    ? await RegistrationModel.countDocuments({
+        eventId,
+        ticketCategoryId: parsedCategoryId,
+      })
+    : 0;
+  const effectiveSoldCount = existing
+    ? Math.max(existing.soldCount ?? 0, registeredCount)
+    : 0;
+  if (existing && quantity < effectiveSoldCount) {
+    const message = `Quantity cannot be lower than ${effectiveSoldCount} tickets already sold`;
+    return {
+      ok: false as const,
+      error: message,
+      fieldErrors: { quantity: message },
+    };
+  }
+
+  const capacityCheck = validateTicketCapacityLimit({
+    maxRegistrations,
+    categories: categories.map((category) => ({
+      id: String(category._id),
+      quantity: category.quantity,
+      isActive: category.isActive !== false,
+    })),
+    categoryId: parsedCategoryId,
+    quantity,
+    isActive: existing ? existing.isActive !== false : true,
+  });
+  if (!capacityCheck.ok) {
+    return {
+      ok: false as const,
+      error: capacityCheck.error,
+      fieldErrors: { quantity: capacityCheck.error },
+    };
+  }
+
+  return { ok: true as const, existing };
+}
+
 /** Validates and saves the ticket category data. */
 export async function saveTicketCategory(
   eventId: unknown,
@@ -199,68 +281,16 @@ export async function saveTicketCategory(
       })
         .select("_id name order soldCount quantity isActive")
         .lean();
-      const existing = parsedCategoryId
-        ? categories.find(
-            (category) => String(category._id) === parsedCategoryId,
-          )
-        : undefined;
-      if (parsedCategoryId && !existing) {
-        return { ok: false as const, error: "Ticket category not found" };
-      }
-
-      const normalizedName = parsedInput.data.name.toLowerCase();
-      if (
-        categories.some(
-          (category) =>
-            String(category._id) !== parsedCategoryId &&
-            category.name.toLowerCase() === normalizedName,
-        )
-      ) {
-        const message = "A ticket category with this name already exists";
-        return {
-          ok: false as const,
-          error: message,
-          fieldErrors: { name: message },
-        };
-      }
-
-      const registeredCount = existing
-        ? await RegistrationModel.countDocuments({
-            eventId: parsedEventId.data,
-            ticketCategoryId: parsedCategoryId,
-          })
-        : 0;
-      const effectiveSoldCount = existing
-        ? Math.max(existing.soldCount ?? 0, registeredCount)
-        : 0;
-      if (existing && parsedInput.data.quantity < effectiveSoldCount) {
-        const message = `Quantity cannot be lower than ${effectiveSoldCount} tickets already sold`;
-        return {
-          ok: false as const,
-          error: message,
-          fieldErrors: { quantity: message },
-        };
-      }
-
-      const isTargetActive = existing ? existing.isActive !== false : true;
-      const capacityCheck = validateTicketCapacityLimit({
-        maxRegistrations: event.maxRegistrations ?? null,
-        categories: categories.map((category) => ({
-          id: String(category._id),
-          quantity: category.quantity,
-          isActive: category.isActive !== false,
-        })),
-        categoryId: parsedCategoryId,
+      const validation = await validateTicketCategorySave({
+        eventId: parsedEventId.data,
+        parsedCategoryId,
+        name: parsedInput.data.name,
         quantity: parsedInput.data.quantity,
-        isActive: isTargetActive,
+        maxRegistrations: event.maxRegistrations ?? null,
+        categories,
       });
-      if (!capacityCheck.ok) {
-        return {
-          ok: false as const,
-          error: capacityCheck.error,
-          fieldErrors: { quantity: capacityCheck.error },
-        };
-      }
+      if (!validation.ok) return validation;
+      const { existing } = validation;
 
       if (!(await beginEventSetupChange(parsedEventId.data, organizationId))) {
         return { ok: false as const, error: "Event not found" };

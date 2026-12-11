@@ -1,3 +1,16 @@
+function resolveIssueKey(
+  path: readonly PropertyKey[],
+  options?: { fullPath?: boolean; fallbackKey?: string },
+) {
+  if (options?.fullPath) {
+    return path.map(String).join(".") || options.fallbackKey || "";
+  }
+  if (path[0] !== undefined) {
+    return String(path[0]);
+  }
+  return options?.fallbackKey ?? "";
+}
+
 /** Collects the first validation error message for each field path. */
 export function collectFieldErrors(
   issues: readonly { path: readonly PropertyKey[]; message: string }[],
@@ -5,11 +18,7 @@ export function collectFieldErrors(
 ): Record<string, string> {
   const errors: Record<string, string> = {};
   for (const issue of issues) {
-    const key = options?.fullPath
-      ? issue.path.map(String).join(".") || options?.fallbackKey || ""
-      : issue.path[0] !== undefined
-        ? String(issue.path[0])
-        : (options?.fallbackKey ?? "");
+    const key = resolveIssueKey(issue.path, options);
     if (key && !errors[key]) {
       errors[key] = issue.message;
     }

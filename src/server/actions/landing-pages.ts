@@ -19,6 +19,39 @@ import { revalidateEventSetupProgress } from "@/server/services/event-setup-prog
 import { revalidatePath, updateTag } from "next/cache";
 import { cacheTags } from "@/server/cache-tags";
 
+type LandingSection = ReturnType<typeof landingPageSchema.parse>["sections"][number];
+
+function buildEventLandingSyncUpdate(sections: LandingSection[]) {
+  const venueContent = sections
+    .find((section) => section.type === "venue")
+    ?.data.content.trim();
+  const contactSection = sections.find((section) => section.type === "contact");
+
+  const eventSet: Record<string, string> = {};
+  const eventUnset: Record<string, 1> = {};
+
+  if (venueContent) eventSet.venue = venueContent;
+  else eventUnset.venue = 1;
+
+  if (contactSection) {
+    const contactFields: [string, string | undefined][] = [
+      ["organizerName", contactSection.data.organizerName],
+      ["contactEmail", contactSection.data.email],
+      ["contactPhone", contactSection.data.phone],
+    ];
+    for (const [key, value] of contactFields) {
+      const trimmed = value?.trim();
+      if (trimmed) eventSet[key] = trimmed;
+      else eventUnset[key] = 1;
+    }
+  }
+
+  return {
+    ...(Object.keys(eventSet).length ? { $set: eventSet } : {}),
+    ...(Object.keys(eventUnset).length ? { $unset: eventUnset } : {}),
+  };
+}
+
 /** Validates and saves the landing page data. */
 export async function saveLandingPage(eventId: unknown, input: unknown) {
   const access = await getOrganizationAccess();
@@ -67,26 +100,7 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
   }
 
   const { heroImageUrl, ...pageData } = validatedPage.data;
-  const venueContent = validatedPage.data.sections
-    .find((section) => section.type === "venue")
-    ?.data.content.trim();
-  const contactSection = validatedPage.data.sections.find(
-    (section) => section.type === "contact",
-  );
-  const contactOrganizer = contactSection?.data.organizerName?.trim();
-  const contactEmail = contactSection?.data.email?.trim();
-  const contactPhone = contactSection?.data.phone?.trim();
-
-  const eventSet: Record<string, string> = {};
-  const eventUnset: Record<string, 1> = {};
-  if (venueContent) eventSet.venue = venueContent;
-  else eventUnset.venue = 1;
-  if (contactOrganizer) eventSet.organizerName = contactOrganizer;
-  else if (contactSection) eventUnset.organizerName = 1;
-  if (contactEmail) eventSet.contactEmail = contactEmail;
-  else if (contactSection) eventUnset.contactEmail = 1;
-  if (contactPhone) eventSet.contactPhone = contactPhone;
-  else if (contactSection) eventUnset.contactPhone = 1;
+  const eventUpdate = buildEventLandingSyncUpdate(validatedPage.data.sections);
 
   if (!(await beginEventSetupChange(parsedEventId.data, organizationId))) {
     return { ok: false as const, error: "Event not found" };
@@ -108,10 +122,7 @@ export async function saveLandingPage(eventId: unknown, input: unknown) {
       ),
       EventModel.updateOne(
         { _id: parsedEventId.data, organizationId },
-        {
-          ...(Object.keys(eventSet).length ? { $set: eventSet } : {}),
-          ...(Object.keys(eventUnset).length ? { $unset: eventUnset } : {}),
-        },
+        eventUpdate,
       ),
     ]);
     saved = true;

@@ -16,6 +16,37 @@ import {
   uploadOrganizationLogo,
 } from "@/server/uploads/organization-logo";
 
+type UploadedLogo = Awaited<ReturnType<typeof uploadOrganizationLogo>>;
+
+async function cleanupProfileLogo(uploadedLogo: UploadedLogo | null) {
+  if (!uploadedLogo) return;
+  try {
+    await deleteOrganizationLogo(uploadedLogo.publicId);
+  } catch {
+    console.error("Profile logo cleanup failed");
+  }
+}
+
+function mapProfileUpdateError(error: unknown) {
+  if (error instanceof OrganizationLogoUploadError) {
+    return {
+      ok: false as const,
+      error: "Logo upload is unavailable. Check the Cloudinary configuration.",
+    };
+  }
+  if (error instanceof Error && "code" in error && error.code === 11000) {
+    return { ok: false as const, error: "This email is already in use." };
+  }
+  console.error(
+    "Account profile update failed:",
+    error instanceof Error ? error.name : "Unknown error",
+  );
+  return {
+    ok: false as const,
+    error: "Could not save your profile. Please try again.",
+  };
+}
+
 /** Updates the account profile record using the supplied values. */
 export async function updateAccountProfile(formData: FormData) {
   const session = await auth();
@@ -50,8 +81,7 @@ export async function updateAccountProfile(formData: FormData) {
     };
   }
 
-  let uploadedLogo: Awaited<ReturnType<typeof uploadOrganizationLogo>> | null =
-    null;
+  let uploadedLogo: UploadedLogo | null = null;
   try {
     await connectDB();
     const duplicate = await OrganizationModel.exists({
@@ -80,13 +110,7 @@ export async function updateAccountProfile(formData: FormData) {
       .select("_id")
       .lean();
     if (!profile) {
-      if (uploadedLogo) {
-        try {
-          await deleteOrganizationLogo(uploadedLogo.publicId);
-        } catch {
-          console.error("Profile logo cleanup failed");
-        }
-      }
+      await cleanupProfileLogo(uploadedLogo);
       return { ok: false as const, error: "Profile not found." };
     }
 
@@ -95,30 +119,7 @@ export async function updateAccountProfile(formData: FormData) {
     revalidatePath(routes.dashboard.home, "layout");
     return { ok: true as const };
   } catch (error) {
-    if (uploadedLogo) {
-      try {
-        await deleteOrganizationLogo(uploadedLogo.publicId);
-      } catch {
-        console.error("Profile logo cleanup failed");
-      }
-    }
-    if (error instanceof OrganizationLogoUploadError) {
-      return {
-        ok: false as const,
-        error:
-          "Logo upload is unavailable. Check the Cloudinary configuration.",
-      };
-    }
-    if (error instanceof Error && "code" in error && error.code === 11000) {
-      return { ok: false as const, error: "This email is already in use." };
-    }
-    console.error(
-      "Account profile update failed:",
-      error instanceof Error ? error.name : "Unknown error",
-    );
-    return {
-      ok: false as const,
-      error: "Could not save your profile. Please try again.",
-    };
+    await cleanupProfileLogo(uploadedLogo);
+    return mapProfileUpdateError(error);
   }
 }

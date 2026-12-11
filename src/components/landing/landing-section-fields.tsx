@@ -266,7 +266,7 @@ export function LandingSectionFields({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={`section-${section.id}-email`} required>
-                Contact email
+                Contact email{" "}
                 <span className="ml-1 text-xs font-normal text-muted-foreground">
                   (or phone required)
                 </span>
