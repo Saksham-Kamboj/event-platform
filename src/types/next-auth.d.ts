@@ -5,6 +5,7 @@ declare module "next-auth" {
   interface User {
     role?: "ORG" | "ADMIN";
     sessionVersion?: number;
+    logoUrl?: string | null;
   }
   interface Session {
     user: {
@@ -20,5 +21,8 @@ declare module "next-auth/jwt" {
     orgId?: string;
     role?: "ORG" | "ADMIN";
     sessionVersion?: number;
+    logoUrl?: string | null;
+    /** Epoch ms of the last DB revalidation for this token. */
+    revalidatedAt?: number;
   }
 }

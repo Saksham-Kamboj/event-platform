@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarDays, Plus, Ticket, Users } from "lucide-react";
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { getSession } from "@/server/authz";
 import { isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
 import { DashboardEventList } from "@/components/dashboard/dashboard-event-list";
@@ -17,7 +17,7 @@ import { getOrganizationDashboardData } from "@/server/queries/dashboard";
 
 /** Renders the dashboard page component. */
 export default async function DashboardPage() {
-  const session = await auth();
+  const session = await getSession();
   if (!session?.user?.orgId || !isAppRole(session.user.role))
     redirect(routes.auth.login);
   if (session.user.role === "ADMIN") redirect(routes.dashboard.admin.home);

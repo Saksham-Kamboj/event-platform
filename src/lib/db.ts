@@ -12,13 +12,15 @@ const globalCache = globalThis as typeof globalThis & {
 
 const cache = (globalCache.mongooseCache ??= { conn: null, promise: null });
 
-/** Connects to MongoDB, reusing the existing connection when possible. */
+/**
+ * Connects to MongoDB once per serverless isolate and reuses that connection.
+ * Concurrent callers share the same in-flight promise so we never open
+ * duplicate connections for a single warm instance.
+ */
 export async function connectDB() {
   if (cache.conn?.connection.readyState === 1) {
     return cache.conn;
   }
-
-  cache.conn = null;
 
   if (mongoose.connection.readyState === 1) {
     cache.conn = mongoose;
@@ -27,24 +29,30 @@ export async function connectDB() {
 
   if (!cache.promise) {
     const { MONGODB_URI: uri } = getServerEnv();
-    cache.promise = mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000 });
+    cache.promise = mongoose
+      .connect(uri, {
+        bufferCommands: false,
+        maxPoolSize: 5,
+        minPoolSize: 0,
+        maxIdleTimeMS: 60_000,
+        serverSelectionTimeoutMS: 5_000,
+      })
+      .then((connection) => {
+        cache.conn = connection;
+        return connection;
+      })
+      .catch((error) => {
+        cache.promise = null;
+        cache.conn = null;
+        console.error(
+          "MongoDB connection failed:",
+          error instanceof Error ? error.message : "Unknown connection error",
+        );
+        throw new Error(
+          "MongoDB connection failed. Check MONGODB_URI and your Atlas Network Access IP allowlist.",
+        );
+      });
   }
 
-  const connectionPromise = cache.promise;
-  try {
-    cache.conn = await connectionPromise;
-    return cache.conn;
-  } catch (error) {
-    if (cache.promise === connectionPromise) {
-      cache.promise = null;
-      cache.conn = null;
-      console.error(
-        "MongoDB connection failed:",
-        error instanceof Error ? error.message : "Unknown connection error",
-      );
-    }
-    throw new Error(
-      "MongoDB connection failed. Check MONGODB_URI and your Atlas Network Access IP allowlist.",
-    );
-  }
+  return cache.promise;
 }

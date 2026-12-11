@@ -82,7 +82,8 @@ export function PublishedEventShowcase({
                 src={event.bannerUrl}
                 alt=""
                 fill
-                unoptimized
+                priority
+                sizes="(max-width: 1024px) 100vw, 36rem"
                 className="-z-10 object-cover transition-transform group-hover:scale-105"
               />
             )}
@@ -157,7 +158,7 @@ export function PublishedEventsSection({
                     src={event.bannerUrl}
                     alt={`${event.name} banner`}
                     fill
-                    unoptimized
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition-transform group-hover:scale-105"
                   />
                 ) : (

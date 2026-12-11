@@ -6,12 +6,12 @@ Everything for Playwright E2E testing lives inside `tests/` (configured by `play
 
 These are **not** duplicates for the same purpose:
 
-| Folder | Purpose | Git |
-| --- | --- | --- |
-| `tests/artifacts/screenshots/` | Named step screenshots used by README/docs (`01-homepage.png`, …) | **Committed** |
-| `tests/artifacts/videos/` | Curated demo video (`complete-demo.webm`) for README | **Committed** |
-| `tests/artifacts/reports/` | HTML/JSON Playwright reports | Ignored (regenerated) |
-| `tests/test-results/` | Playwright temporary run output (raw videos, traces, hashed attachments) | Ignored |
+| Folder                         | Purpose                                                                  | Git                   |
+| ------------------------------ | ------------------------------------------------------------------------ | --------------------- |
+| `tests/artifacts/screenshots/` | Named step screenshots used by README/docs (`01-homepage.png`, …)        | **Committed**         |
+| `tests/artifacts/videos/`      | Curated demo video (`complete-demo.webm`) for README                     | **Committed**         |
+| `tests/artifacts/reports/`     | HTML/JSON Playwright reports                                             | Ignored (regenerated) |
+| `tests/test-results/`          | Playwright temporary run output (raw videos, traces, hashed attachments) | Ignored               |
 
 Playwright first writes ephemeral media under `tests/test-results/`. The suite then copies the curated video into `tests/artifacts/videos/` and saves named screenshots into `tests/artifacts/screenshots/` for documentation.
 
