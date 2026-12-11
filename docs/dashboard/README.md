@@ -23,6 +23,7 @@ The organization dashboard requires an active `ORG` session. An `ADMIN` is route
 | ------------------------------------------------------------------------------------ | ---------------------------------------- |
 | `/dashboard`, `src/app/(dashboard)/dashboard/page.tsx`                               | Organization dashboard page              |
 | `src/app/(dashboard)/dashboard/layout.tsx`                                           | Authenticated dashboard layout           |
+| `src/components/dashboard/dashboard-chrome-skeleton.tsx`                             | Sidebar/header chrome while shell loads  |
 | `src/components/dashboard/dashboard-event-list.tsx`, `recent-registrations-card.tsx` | Event and registration summaries         |
 | `src/server/queries/dashboard.ts`                                                    | Organization-scoped dashboard read model |
 | `src/server/authz.ts`, `src/server/authorization-scope.ts`, `src/lib/rbac.ts`        | Session identity and role checks         |
@@ -55,6 +56,8 @@ The create shortcut links into the event-authoring flow. Existing event links op
 - A missing, inactive, or invalid session cannot read the organization dashboard.
 - Dashboard event and registration data is scoped to the session organization.
 - Loading, error and empty-state handling are implemented in dashboard route components; exact figures reflect persisted records and aggregation logic.
+- Navigating from the public site into `/dashboard` shows a full dashboard chrome skeleton (sidebar + header + content placeholders) while the authenticated shell resolves, instead of a content-only or blank flash.
+- Event workspace routes under `/dashboard/events/[eventId]` show a step-bar + section skeleton while setup progress loads, then page-level skeletons for overview and other sections.
 - No separate dashboard API endpoint exists; this is a server-rendered page backed by server queries.
 
 ## Important files
@@ -64,6 +67,8 @@ The create shortcut links into the event-authoring flow. Existing event links op
 | `src/app/(dashboard)/dashboard/page.tsx`                 | Dashboard route              |
 | `src/server/queries/dashboard.ts`                        | Dashboard data access        |
 | `src/app/(dashboard)/dashboard/layout.tsx`               | Role-aware workspace layout  |
+| `src/components/dashboard/dashboard-chrome-skeleton.tsx` | Dashboard shell loading UI   |
+| `src/components/dashboard/event-workspace-loading.tsx`   | Event workspace loading UI   |
 | `src/components/dashboard/dashboard-event-list.tsx`      | Event list presentation      |
 | `src/components/dashboard/recent-registrations-card.tsx` | Recent activity presentation |
 | `src/lib/routes.ts`, `src/lib/rbac.ts`                   | Navigation and role routing  |
