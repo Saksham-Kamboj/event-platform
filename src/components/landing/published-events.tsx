@@ -5,6 +5,10 @@ import { OrganizationIdentity } from "@/components/dashboard/organization-identi
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import {
+  isCloudinaryUrl,
+  withCloudinaryTransforms,
+} from "@/lib/cloudinary-url";
 import { formatDate, formatTime } from "@/lib/utils";
 import { routes } from "@/lib/routes";
 import type { getPublishedEvents } from "@/server/queries/public-events";
@@ -79,10 +83,14 @@ export function PublishedEventShowcase({
           >
             {event.bannerUrl && (
               <Image
-                src={event.bannerUrl}
+                src={withCloudinaryTransforms(event.bannerUrl, {
+                  width: 960,
+                  crop: "limit",
+                })}
                 alt=""
                 fill
                 priority
+                unoptimized={isCloudinaryUrl(event.bannerUrl)}
                 sizes="(max-width: 1024px) 100vw, 36rem"
                 className="-z-10 object-cover transition-transform group-hover:scale-105"
               />
@@ -155,9 +163,13 @@ export function PublishedEventsSection({
               >
                 {event.bannerUrl ? (
                   <Image
-                    src={event.bannerUrl}
+                    src={withCloudinaryTransforms(event.bannerUrl, {
+                      width: 720,
+                      crop: "limit",
+                    })}
                     alt={`${event.name} banner`}
                     fill
+                    unoptimized={isCloudinaryUrl(event.bannerUrl)}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition-transform group-hover:scale-105"
                   />

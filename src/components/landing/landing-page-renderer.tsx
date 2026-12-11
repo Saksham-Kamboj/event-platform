@@ -14,6 +14,10 @@ import {
 } from "lucide-react";
 import { RegistrationForm } from "@/components/forms/registration-form";
 import { LandingSectionContent } from "@/components/landing/landing-section-content";
+import {
+  isCloudinaryUrl,
+  withCloudinaryTransforms,
+} from "@/lib/cloudinary-url";
 import { getVideoEmbedUrl } from "@/lib/media-embeds";
 import { PreviewableImage } from "@/components/shared/image-lightbox";
 import { Button } from "@/components/ui/button";
@@ -89,7 +93,10 @@ export function LandingPageRenderer({
     "--landing-primary-foreground": getContrastColor(theme.primary),
     fontFamily: fontFamilies[theme.font],
   };
-  const heroImage = event.bannerUrl || landingPage.heroImageUrl;
+  const rawHeroImage = event.bannerUrl || landingPage.heroImageUrl;
+  const heroImage = rawHeroImage
+    ? withCloudinaryTransforms(rawHeroImage, { width: 1600, crop: "limit" })
+    : "";
   const venueLocation =
     landingPage.sections
       .find((section) => section.type === "venue")
@@ -123,7 +130,8 @@ export function LandingPageRenderer({
                 sizes="100vw"
                 preload
                 loading="eager"
-                unoptimized
+                priority
+                unoptimized={isCloudinaryUrl(heroImage)}
                 className="object-cover"
               />
               <div

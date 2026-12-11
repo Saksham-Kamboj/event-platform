@@ -104,5 +104,6 @@ const eventSchema = new Schema(
   { timestamps: true },
 );
 eventSchema.index({ organizationId: 1, date: 1 });
+eventSchema.index({ status: 1, date: 1, createdAt: -1 });
 export type Event = InferSchemaType<typeof eventSchema>;
 export const EventModel = models.Event || model("Event", eventSchema);

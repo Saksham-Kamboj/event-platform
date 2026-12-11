@@ -116,6 +116,8 @@ export async function getOrganizationDashboardData() {
   const organizationId = access.organizationId;
 
   const summary = await getCachedOrganizationDashboardSummary(organizationId);
+
+  // Connection is already warm from the cached summary path; reuse it for PII rows.
   await connectDB();
 
   const recentRegistrationRows =

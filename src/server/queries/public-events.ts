@@ -1,6 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { connectDB } from "@/lib/db";
-import { getCacheLifeConfig } from "@/lib/env";
 import { EventModel } from "@/models/event";
 import { OrganizationModel } from "@/models/organization";
 import { cacheTags } from "@/server/cache-tags";
@@ -8,7 +7,7 @@ import { cacheTags } from "@/server/cache-tags";
 /** Returns the published events value or record to its caller. */
 export async function getPublishedEvents() {
   "use cache";
-  cacheLife(getCacheLifeConfig());
+  cacheLife("hours");
   cacheTag(cacheTags.publishedEvents);
 
   await connectDB();
@@ -17,6 +16,7 @@ export async function getPublishedEvents() {
       "name slug description category date startTime mode venue bannerUrl organizationId",
     )
     .sort({ date: 1, createdAt: -1 })
+    .limit(24)
     .lean();
 
   if (!events.length) return [];
