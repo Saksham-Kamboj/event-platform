@@ -34,6 +34,7 @@ import {
 } from "@/server/actions/ticket-categories";
 import { validateTicketCapacityLimit } from "@/server/services/ticket-category-lifecycle";
 import { EventStepHeader } from "@/components/dashboard/event-step-header";
+import { EventSetupFooter } from "@/components/forms/event-setup-flow";
 
 type TicketCategory = {
   id: string;
@@ -213,6 +214,98 @@ export function TicketCategoryEditor({
         saveError instanceof Error
           ? saveError.message
           : "Could not save the ticket category.";
+      setError(message);
+      toast.error(message);
+    } finally {
+      setPending(null);
+    }
+  }
+
+  /** Validates and saves all existing ticket categories together. */
+  async function saveAllCategories() {
+    setError("");
+    const nextErrors: Record<string, Record<string, string>> = {};
+    const parsedEntries: Array<{
+      id: string;
+      data: ReturnType<typeof ticketCategoryInputSchema.parse>;
+    }> = [];
+
+    for (const category of categories) {
+      const parsed = ticketCategoryInputSchema.safeParse({
+        name: category.name,
+        description: category.description,
+        quantity: category.quantity,
+      });
+      if (!parsed.success) {
+        nextErrors[category.id] = collectFieldErrors(parsed.error.issues);
+        continue;
+      }
+      if (parsed.data.quantity < category.soldCount) {
+        nextErrors[category.id] = {
+          quantity: `Quantity cannot be lower than ${category.soldCount} tickets already sold`,
+        };
+        continue;
+      }
+      const capacityCheck = validateTicketCapacityLimit({
+        maxRegistrations,
+        categories: categories.map((item) => ({
+          id: item.id,
+          quantity: Number.isFinite(Number(item.quantity))
+            ? Number(item.quantity)
+            : 0,
+          isActive: item.isActive,
+        })),
+        categoryId: category.id,
+        quantity: parsed.data.quantity,
+        isActive: category.isActive,
+      });
+      if (!capacityCheck.ok) {
+        nextErrors[category.id] = { quantity: capacityCheck.error };
+        continue;
+      }
+      parsedEntries.push({ id: category.id, data: parsed.data });
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      toast.error("Please review the highlighted ticket fields.");
+      return;
+    }
+
+    setFieldErrors({});
+    setPending("all");
+    try {
+      const updatedMap = new Map<string, TicketCategoryDraft>();
+      for (const entry of parsedEntries) {
+        const result = await saveTicketCategory(
+          eventId,
+          entry.id,
+          entry.data,
+        );
+        if (!result.ok) {
+          setError(result.error);
+          if ("fieldErrors" in result && result.fieldErrors) {
+            setFieldErrors((current) => ({
+              ...current,
+              [entry.id]: result.fieldErrors ?? {},
+            }));
+          }
+          toast.error(result.error);
+          return;
+        }
+        updatedMap.set(entry.id, toDraft(result.data));
+      }
+
+      setupProgress?.completeStep("tickets");
+      setCategories((current) =>
+        current.map((item) => updatedMap.get(item.id) ?? item),
+      );
+      toast.success("Tickets saved");
+    } catch (saveError) {
+      const message =
+        saveError instanceof Error
+          ? saveError.message
+          : "Could not save ticket categories.";
       setError(message);
       toast.error(message);
     } finally {
@@ -500,7 +593,6 @@ export function TicketCategoryEditor({
               ? quantity - category.soldCount
               : null;
           const id = `ticket-category-${category.id}`;
-          const saving = pending === category.id;
           const isLastActive = category.isActive && activeCategoriesCount <= 1;
           const otherActiveCapacity = activeCategories.reduce(
             (sum, item) =>
@@ -722,23 +814,6 @@ export function TicketCategoryEditor({
                       </p>
                     )}
                   </div>
-                  <Button
-                    type="button"
-                    loading={saving}
-                    disabled={pending !== null}
-                    onClick={() =>
-                      saveCategory(
-                        {
-                          name: category.name,
-                          description: category.description,
-                          quantity: category.quantity,
-                        },
-                        category.id,
-                      )
-                    }
-                  >
-                    Save category
-                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -797,6 +872,21 @@ export function TicketCategoryEditor({
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        <EventSetupFooter
+          eventId={eventId}
+          currentStep="tickets"
+          actions={
+            <Button
+              type="button"
+              loading={pending === "all"}
+              disabled={pending !== null || categories.length === 0}
+              onClick={saveAllCategories}
+            >
+              Save tickets
+            </Button>
+          }
+        />
       </div>
     </Dialog>
   );

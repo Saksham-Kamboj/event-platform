@@ -15,7 +15,7 @@ export default async function TicketsPage({
   if (!data) notFound();
 
   return (
-    <EventSetupFlow eventId={eventId} currentStep="tickets">
+    <EventSetupFlow eventId={eventId} currentStep="tickets" hideFooter>
       <div className="mt-4">
         <TicketCategoryEditor
           eventId={data.event.id}

@@ -24,7 +24,7 @@ export default function EventTicketsLoading() {
       </Card>
       <FormCardSkeleton fields={2} columns={2} hasTextarea />
       <FormCardSkeleton fields={2} columns={2} hasTextarea />
-      <SetupFooterSkeleton />
+      <SetupFooterSkeleton withAction />
     </LoadingRegion>
   );
 }
