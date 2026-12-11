@@ -107,6 +107,7 @@ export function LandingSectionFields({
           value={section.data.title}
           required
           maxLength={120}
+          placeholder="Section heading"
           aria-invalid={Boolean(errors[`${dataPath}.title`])}
           aria-describedby={
             errors[`${dataPath}.title`] ? titleErrorId : undefined
@@ -143,6 +144,11 @@ export function LandingSectionFields({
             required={section.type === "venue" && eventMode === "OFFLINE"}
             maxLength={5000}
             rows={4}
+            placeholder={
+              section.type === "venue"
+                ? "Venue address and arrival details"
+                : "Describe this section"
+            }
             aria-invalid={Boolean(errors[`${dataPath}.content`])}
             aria-describedby={
               errors[`${dataPath}.content`] ? contentErrorId : undefined
@@ -178,14 +184,23 @@ export function LandingSectionFields({
 
       {section.type === "venue" && (
         <div className="space-y-2">
-          <Label htmlFor={`section-${section.id}-map`}>
+          <Label
+            htmlFor={`section-${section.id}-map`}
+            required={eventMode === "OFFLINE"}
+          >
             Map or directions URL
+            {eventMode === "OFFLINE" && (
+              <span className="ml-1 text-xs font-normal text-muted-foreground">
+                (required for in-person events)
+              </span>
+            )}
           </Label>
           <Input
             id={`section-${section.id}-map`}
             type="url"
             value={section.data.linkUrl ?? ""}
-            placeholder="https://maps.example.com/..."
+            required={eventMode === "OFFLINE"}
+            placeholder="https://maps.google.com/..."
             aria-invalid={Boolean(errors[`${dataPath}.linkUrl`])}
             aria-describedby={
               errors[`${dataPath}.linkUrl`] ? linkErrorId : undefined
@@ -245,6 +260,7 @@ export function LandingSectionFields({
               value={section.data.content}
               maxLength={5000}
               rows={3}
+              placeholder="Optional message for attendees"
               aria-invalid={Boolean(errors[`${dataPath}.content`])}
               aria-describedby={
                 errors[`${dataPath}.content`] ? contentErrorId : undefined
@@ -275,6 +291,7 @@ export function LandingSectionFields({
                 id={`section-${section.id}-email`}
                 type="email"
                 value={section.data.email ?? ""}
+                placeholder="events@company.com"
                 aria-invalid={Boolean(errors[`${dataPath}.email`])}
                 aria-describedby={
                   errors[`${dataPath}.email`] ? emailErrorId : undefined
@@ -301,6 +318,7 @@ export function LandingSectionFields({
                 id={`section-${section.id}-phone`}
                 type="tel"
                 value={section.data.phone}
+                placeholder="+91 98765 43210"
                 aria-invalid={Boolean(errors[`${dataPath}.phone`])}
                 aria-describedby={
                   errors[`${dataPath}.phone`] ? phoneErrorId : undefined
@@ -359,6 +377,7 @@ export function LandingSectionFields({
                     value={item.title}
                     required
                     maxLength={120}
+                    placeholder={itemLabels.title}
                     aria-invalid={Boolean(errors[`${itemPath}.title`])}
                     aria-describedby={
                       errors[`${itemPath}.title`]
@@ -388,6 +407,7 @@ export function LandingSectionFields({
                     value={item.description}
                     maxLength={2000}
                     rows={2}
+                    placeholder={itemLabels.description}
                     onChange={(event) =>
                       updateItem(
                         itemIndex,
@@ -426,6 +446,7 @@ export function LandingSectionFields({
                         id={`${section.id}-${itemIndex}-link`}
                         type="url"
                         value={item.linkUrl ?? ""}
+                        placeholder="https://example.com"
                         aria-invalid={Boolean(errors[`${itemPath}.linkUrl`])}
                         aria-describedby={
                           errors[`${itemPath}.linkUrl`]

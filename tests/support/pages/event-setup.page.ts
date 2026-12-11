@@ -206,6 +206,10 @@ export class EventSetupPage {
     if (await sectionTextarea.count()) {
       await sectionTextarea.fill(data.venueDetails);
     }
+    const mapInput = this.page.locator('input[id^="section-"][id$="-map"]');
+    if (await mapInput.count()) {
+      await mapInput.fill(data.venueMapUrl);
+    }
     await demoPauses.afterFormFill(this.page);
 
     await this.page.getByRole("button", { name: /save landing page/i }).click();
@@ -267,5 +271,50 @@ export class EventSetupPage {
       throw new Error(`Could not extract slug from href: ${href}`);
     }
     return decodeURIComponent(slugMatch[1]);
+  }
+
+  /** Cancels a published/closed event from /settings. */
+  async cancelEventStep() {
+    await expect(
+      this.page.getByRole("heading", { name: /event settings/i }),
+    ).toBeVisible();
+
+    await this.page.getByRole("button", { name: /^cancel event$/i }).click();
+    const dialog = this.page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: /^cancel event$/i }).click();
+    await expect(this.page.getByText(/event cancelled/i)).toBeVisible({
+      timeout: 20_000,
+    });
+    await demoPauses.afterSuccess(this.page);
+
+    await expect(async () => {
+      await this.page.reload();
+      await expect(
+        this.page.getByRole("heading", { name: /event settings/i }),
+      ).toBeVisible({ timeout: 10_000 });
+      await expect(
+        this.page.getByRole("button", { name: /^delete event$/i }),
+      ).toBeVisible({ timeout: 5_000 });
+    }).toPass({ timeout: 30_000 });
+  }
+
+  /** Deletes a draft/cancelled event with no registrations from /settings. */
+  async deleteEventStep() {
+    await expect(
+      this.page.getByRole("button", { name: /^delete event$/i }),
+    ).toBeVisible({ timeout: 20_000 });
+
+    this.page.once("dialog", (dialog) => {
+      void dialog.accept();
+    });
+    await this.page.getByRole("button", { name: /^delete event$/i }).click();
+    await expect(this.page.getByText(/event deleted/i)).toBeVisible({
+      timeout: 20_000,
+    });
+    await this.page.waitForURL(/\/dashboard\/events\/?$/u, {
+      timeout: 20_000,
+    });
+    await demoPauses.afterSuccess(this.page);
   }
 }

@@ -166,6 +166,7 @@ export function RegistrationFieldCard({
               value={field.label}
               required
               maxLength={100}
+              placeholder="e.g. Company name"
               aria-invalid={Boolean(fieldErrors.label)}
               aria-describedby={fieldErrors.label ? labelErrorId : undefined}
               onChange={(event) =>
@@ -251,6 +252,7 @@ export function RegistrationFieldCard({
               rows={4}
               required
               value={field.options.join("\n")}
+              placeholder={"Option 1\nOption 2\nOption 3"}
               aria-invalid={Boolean(fieldErrors.options)}
               aria-describedby={
                 fieldErrors.options
@@ -294,6 +296,7 @@ export function RegistrationFieldCard({
                 id={`registration-field-${field.key}-min`}
                 type="number"
                 value={field.validation.min ?? ""}
+                placeholder="e.g. 1"
                 aria-invalid={Boolean(fieldErrors["validation.min"])}
                 aria-describedby={
                   (fieldErrors["validation.min"] && minErrorId) ||
@@ -322,6 +325,7 @@ export function RegistrationFieldCard({
                 id={`registration-field-${field.key}-max`}
                 type="number"
                 value={field.validation.max ?? ""}
+                placeholder="e.g. 100"
                 aria-invalid={Boolean(fieldErrors["validation.max"])}
                 aria-describedby={
                   (fieldErrors["validation.max"] && maxErrorId) ||
@@ -362,6 +366,7 @@ export function RegistrationFieldCard({
                 max={5000}
                 step={1}
                 value={field.validation.minLength ?? ""}
+                placeholder="e.g. 2"
                 aria-invalid={Boolean(fieldErrors["validation.minLength"])}
                 aria-describedby={
                   (fieldErrors["validation.minLength"] && minLengthErrorId) ||
@@ -393,6 +398,7 @@ export function RegistrationFieldCard({
                 max={5000}
                 step={1}
                 value={field.validation.maxLength ?? ""}
+                placeholder="e.g. 120"
                 aria-invalid={Boolean(fieldErrors["validation.maxLength"])}
                 aria-describedby={
                   (fieldErrors["validation.maxLength"] && maxLengthErrorId) ||

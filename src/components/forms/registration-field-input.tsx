@@ -180,6 +180,7 @@ function StandardFieldControl({
         minLength={field.validation.minLength}
         maxLength={field.validation.maxLength}
         rows={4}
+        placeholder={`Enter ${field.label.toLowerCase()}`}
         onChange={() => onClearError?.()}
       />
     );
@@ -214,6 +215,15 @@ function StandardFieldControl({
   if (field.type === "phone") inputType = "tel";
   else if (field.type === "number") inputType = "number";
   else if (field.type === "date") inputType = "date";
+
+  let placeholder: string | undefined;
+  if (field.type === "email") placeholder = "you@example.com";
+  else if (field.type === "phone") placeholder = "+91 98765 43210";
+  else if (field.type === "number") placeholder = "0";
+  else if (field.type === "text") {
+    placeholder = `Enter ${field.label.toLowerCase()}`;
+  }
+
   return (
     <Input
       {...commonProps}
@@ -227,6 +237,7 @@ function StandardFieldControl({
       pattern={
         field.type === "phone" ? String.raw`\+?\d[\d\s()\-]{6,23}` : undefined
       }
+      placeholder={placeholder}
       onChange={() => onClearError?.()}
     />
   );

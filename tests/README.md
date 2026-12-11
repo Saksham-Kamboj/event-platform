@@ -5,6 +5,7 @@ Everything for Playwright E2E testing lives inside `tests/` (configured by `play
 ## Structure
 
 - `tests/e2e/complete-demo.spec.ts` — Single continuous 1x-speed E2E journey (`tests/artifacts/videos/complete-demo.webm`) from `/` -> Login as ORG -> Org Dashboard -> Events List -> Create Event -> Media & Window -> Tickets -> Registration Form -> Landing Page Builder -> Final Review -> Publish -> Public Event Page -> Participant Registration -> Participant Verification -> Org Profile view/update -> Logout -> Login as ADMIN -> Admin Overview -> Organizations (deactivate/reactivate) -> Admin Events -> Event takedown.
+- `tests/modules/events.spec.ts` — Create/publish then cancel and delete when there are no registrations (`08-event-cancelled.png`, `09-event-deleted.png`).
 - `tests/modules/admin.spec.ts` — Full admin module: publish an org event, then cover overview, admin profile view/update, organizations access toggle, event takedown, cancelled-event delete, and sidebar navigation (`01-org-event-published.png` … `13-admin-events-sidebar.png`).
 - `tests/modules/organization.spec.ts` / `authentication.spec.ts` — Cover profile view and profile update (with restore for the seeded demo org).
 - `tests/modules/` — Optional module-level specs (video recording disabled so only one final `complete-demo.webm` video is produced).

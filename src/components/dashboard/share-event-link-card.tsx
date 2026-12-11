@@ -102,6 +102,7 @@ export function ShareEventLinkCard({
             aria-label="Full public event URL"
             value={fullUrl}
             readOnly
+            placeholder="https://…"
             className="min-w-0 flex-1 font-mono text-xs"
             onFocus={(event) => event.currentTarget.select()}
           />

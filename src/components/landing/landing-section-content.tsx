@@ -53,6 +53,36 @@ export function getMapEmbedUrl(linkUrl: string, fallbackQuery?: string) {
   return linkUrl;
 }
 
+/** Converts a YouTube (or similar) watch URL into an embeddable iframe URL. */
+export function getVideoEmbedUrl(videoUrl: string) {
+  try {
+    const parsed = new URL(videoUrl);
+    const host = parsed.hostname.toLowerCase().replace(/^www\./u, "");
+
+    if (host === "youtu.be") {
+      const id = parsed.pathname.split("/").filter(Boolean)[0];
+      if (id) return `https://www.youtube.com/embed/${id}`;
+    }
+
+    if (host === "youtube.com" || host === "m.youtube.com") {
+      if (parsed.pathname.startsWith("/embed/")) return videoUrl;
+      const id =
+        parsed.searchParams.get("v") ??
+        parsed.pathname.match(/\/(?:shorts|live)\/([^/?#]+)/u)?.[1];
+      if (id) return `https://www.youtube.com/embed/${id}`;
+    }
+
+    if (host === "vimeo.com") {
+      const id = parsed.pathname.split("/").filter(Boolean)[0];
+      if (id && /^\d+$/u.test(id)) return `https://player.vimeo.com/video/${id}`;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
 /** Renders the section image component. */
 function SectionImage({
   src,
@@ -221,15 +251,25 @@ export function LandingSectionContent({ section }: Readonly<Props>) {
                     />
                   )}
                   {data.linkUrl && (
-                    <div className="aspect-video overflow-hidden rounded-md border border-border bg-muted">
-                      <iframe
-                        title={data.title ? `${data.title} map` : "Venue map"}
-                        src={getMapEmbedUrl(data.linkUrl, data.content)}
-                        className="h-full w-full border-0"
-                        loading="lazy"
-                        referrerPolicy="no-referrer-when-downgrade"
-                        allowFullScreen
-                      />
+                    <div className="space-y-2">
+                      <div className="aspect-video overflow-hidden rounded-md border border-border bg-muted">
+                        <iframe
+                          title={data.title ? `${data.title} map` : "Venue map"}
+                          src={getMapEmbedUrl(data.linkUrl, data.content)}
+                          className="h-full w-full border-0"
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                          allowFullScreen
+                        />
+                      </div>
+                      <Link
+                        href={data.linkUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex text-sm font-semibold text-(--landing-primary) hover:underline"
+                      >
+                        Open in Maps
+                      </Link>
                     </div>
                   )}
                 </div>

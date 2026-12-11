@@ -161,12 +161,22 @@ export function createLandingPageSaveSchema(eventMode: "ONLINE" | "OFFLINE") {
           message: "Add a Venue details section for this in-person event",
           path: ["sections"],
         });
-      } else if (!page.sections[venueIndex].data.content.trim()) {
-        context.addIssue({
-          code: "custom",
-          message: "Enter venue details for this in-person event",
-          path: ["sections", venueIndex, "data", "content"],
-        });
+      } else {
+        const venueData = page.sections[venueIndex].data;
+        if (!venueData.content.trim()) {
+          context.addIssue({
+            code: "custom",
+            message: "Enter venue details for this in-person event",
+            path: ["sections", venueIndex, "data", "content"],
+          });
+        }
+        if (!venueData.linkUrl?.trim()) {
+          context.addIssue({
+            code: "custom",
+            message: "Enter a map or directions URL for this in-person event",
+            path: ["sections", venueIndex, "data", "linkUrl"],
+          });
+        }
       }
     }
   });

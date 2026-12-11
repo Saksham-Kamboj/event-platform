@@ -25,6 +25,7 @@ export type TestEventScenarioData = {
   landingHeadline: string;
   landingSubheading: string;
   venueDetails: string;
+  venueMapUrl: string;
   participant: {
     name: string;
     email: string;
@@ -62,6 +63,8 @@ export function buildTestEventData(prefix = "E2E"): TestEventScenarioData {
     landingHeadline: `${prefix} Innovation Summit`,
     landingSubheading: "Verified end-to-end event landing experience.",
     venueDetails: "India Expo Centre & Mart, Greater Noida, Uttar Pradesh",
+    venueMapUrl:
+      "https://maps.google.com/?q=India+Expo+Centre+%26+Mart+Greater+Noida",
     participant: {
       name: `Aarav Tester ${runId}`,
       email: `participant.${runId.toLowerCase()}@example.com`,

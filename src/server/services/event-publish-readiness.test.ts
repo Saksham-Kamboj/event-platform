@@ -37,6 +37,7 @@ const baseInput = {
         visible: true,
         data: {
           content: "The Gatherly Hall, Bengaluru",
+          linkUrl: "https://maps.google.com/?q=The+Gatherly+Hall+Bengaluru",
         },
       },
     ],
@@ -62,7 +63,7 @@ test("evaluateEventPublishReadiness blocks offline publish without organizer con
   });
 
   assert.equal(result.ready, false);
-  assert.equal(result.missing.length, 3);
+  assert.equal(result.missing.length, 4);
   assert.ok(result.missing.every((item) => item.step === "builder"));
 });
 

@@ -335,6 +335,7 @@ test("landing page save schema enforces required contact and offline venue field
     assert.ok(errors["sections.0.data.email"]);
     assert.ok(errors["sections.0.data.phone"]);
     assert.ok(errors["sections.2.data.content"]);
+    assert.ok(errors["sections.2.data.linkUrl"]);
   }
 
   const onlineWithEmailOnly = {

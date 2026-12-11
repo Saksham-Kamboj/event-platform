@@ -15,7 +15,7 @@ test.describe("Event Management & Publishing Module", () => {
     await cleanupLocalTestRecords({ eventNamePrefixes: createdEventPrefixes });
   });
 
-  test("creates, configures, reviews, and publishes an event end to end", async ({
+  test("creates, publishes, cancels, and deletes an event with no registrations", async ({
     browser,
   }, testInfo) => {
     test.skip(
@@ -94,6 +94,23 @@ test.describe("Event Management & Publishing Module", () => {
           testInfo,
           "event-management",
           "07-public-event-live",
+        );
+
+        // Cancel then delete while there are no registrations.
+        await page.goto(`/dashboard/events/${eventId}/settings`);
+        await setup.cancelEventStep();
+        await captureStepScreenshot(
+          page,
+          testInfo,
+          "event-management",
+          "08-event-cancelled",
+        );
+        await setup.deleteEventStep();
+        await captureStepScreenshot(
+          page,
+          testInfo,
+          "event-management",
+          "09-event-deleted",
         );
       },
     );
