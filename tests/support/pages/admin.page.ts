@@ -6,8 +6,10 @@ export class AdminPage {
   constructor(private readonly page: Page) {}
 
   async expectOverviewLoaded() {
+    // "Gatherly overview" is rendered by CardTitle, which is a <div>, not a
+    // heading element — match it by text like the other card titles below.
     await expect(
-      this.page.getByRole("heading", { name: /gatherly overview/i }),
+      this.page.getByText(/gatherly overview/i),
     ).toBeVisible({ timeout: 20_000 });
     await expect(
       this.page.getByText(/platform registration trend/i),
