@@ -73,7 +73,7 @@ Do not add Redis initially. Next.js's built-in in-memory cache is sufficient for
 
 ## Plan 2 — Change Password from Profile
 
-**Status:** Pending
+**Status:** Complete
 
 ### Goal
 

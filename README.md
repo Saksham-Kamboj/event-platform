@@ -219,7 +219,7 @@ Each document covers one connected user workflow and traces the actual UI, serve
 
 ## Additional implementations
 
-- Password reset with single-use hashed tokens and expiry.
+- Password reset with single-use hashed tokens and expiry (from login and from Profile for `ORG` and `ADMIN` accounts).
 - Organization profile editing and optional logo upload.
 - Private authenticated registration-file delivery, MIME signature checks, total upload limit, and image upload endpoint.
 - Ticket category archive/restore and protections for categories with registrations or the last usable category.

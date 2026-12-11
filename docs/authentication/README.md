@@ -12,7 +12,7 @@ It provides entry and account-management paths while ensuring organization data 
 
 - Organization signup with name, email, phone, password, description, and optional logo.
 - Credentials login/logout with bcrypt password comparison and JWT-backed Auth.js sessions.
-- Forgot/reset password by email when SMTP is configured.
+- Forgot/reset password by email when SMTP is configured, plus password change from Profile for both `ORG` and `ADMIN` accounts via the same reset-link flow.
 - Profile edits for the signed-in account, with optional logo replacement.
 - Organization and administrator dashboard route gating.
 
@@ -20,17 +20,17 @@ Organization users self-register. Platform administrators are seeded from enviro
 
 ## Entry points and dependencies
 
-| Entry                                                                                                                          | Role and purpose                      |
-| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
-| `src/app/(auth)/register/page.tsx`, `src/components/forms/register-form.tsx`                                                   | Signup UI                             |
-| `src/app/(auth)/login/page.tsx`, `src/components/forms/login-form.tsx`                                                         | Shared login UI                       |
-| `src/app/(auth)/forgot-password/page.tsx`, `src/components/forms/forgot-password-form.tsx`                                     | Reset request UI                      |
-| `src/app/(auth)/reset-password/page.tsx`, `src/components/forms/reset-password-form.tsx`                                       | Token completion UI                   |
-| `src/app/(dashboard)/dashboard/profile/page.tsx`, `src/components/forms/profile-form.tsx`                                      | Account profile UI                    |
-| `src/auth.ts`, `src/proxy.ts`, `src/server/authorization-scope.ts`, `src/lib/rbac.ts`                                          | Session setup and route access        |
-| `src/server/actions/auth.ts`, `src/server/actions/password-reset.ts`, `src/server/actions/profile.ts`                          | Mutations                             |
-| `src/server/services/password-reset.ts`, `src/server/uploads/organization-logo.ts`                                             | Token lifecycle and logo storage      |
-| `src/models/organization.ts`, `src/lib/validations/auth.ts`, `src/lib/validations/profile.ts`, `src/lib/validations/errors.ts` | Persistence, schemas and field errors |
+| Entry                                                                                                                                             | Role and purpose                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `src/app/(auth)/register/page.tsx`, `src/components/forms/register-form.tsx`                                                                      | Signup UI                              |
+| `src/app/(auth)/login/page.tsx`, `src/components/forms/login-form.tsx`                                                                            | Shared login UI                        |
+| `src/app/(auth)/forgot-password/page.tsx`, `src/components/forms/forgot-password-form.tsx`                                                        | Reset request UI                       |
+| `src/app/(auth)/reset-password/page.tsx`, `src/components/forms/reset-password-form.tsx`                                                          | Token completion UI                    |
+| `src/app/(dashboard)/dashboard/profile/page.tsx`, `src/components/forms/profile-form.tsx`, `src/components/forms/profile-password-reset-card.tsx` | Account profile and password-change UI |
+| `src/auth.ts`, `src/proxy.ts`, `src/server/authorization-scope.ts`, `src/lib/rbac.ts`                                                             | Session setup and route access         |
+| `src/server/actions/auth.ts`, `src/server/actions/password-reset.ts`, `src/server/actions/profile.ts`                                             | Mutations                              |
+| `src/server/services/password-reset.ts`, `src/server/uploads/organization-logo.ts`                                                                | Token lifecycle and logo storage       |
+| `src/models/organization.ts`, `src/lib/validations/auth.ts`, `src/lib/validations/profile.ts`, `src/lib/validations/errors.ts`                    | Persistence, schemas and field errors  |
 
 Dependencies include MongoDB, Auth.js, bcryptjs, Zod, optional Cloudinary, optional SMTP/Nodemailer, and the shared rate limiter.
 
@@ -67,7 +67,7 @@ The Auth.js Credentials provider in `src/auth.ts` validates the login payload, a
 
 ### Password reset
 
-`requestPasswordReset` uses the same outward response whether an email exists or not. `src/server/services/password-reset.ts` stores only a token hash, enforces a 30-minute lifetime and one-time use, and updates the password on completion. Delivery requires SMTP and uses `AUTH_URL` to construct the link. Rate limits apply to reset requests and completions.
+`requestPasswordReset` uses the same outward response whether an email exists or not. Signed-in `ORG` and `ADMIN` users can also trigger `requestProfilePasswordReset` from Profile, which resolves the authenticated account's registered email and reuses the same rate-limited reset-link flow without introducing OTPs or exposing other accounts. `src/server/services/password-reset.ts` stores only a token hash, enforces a 30-minute lifetime and one-time use, and updates the password on completion. Delivery requires SMTP and uses `AUTH_URL` to construct the link. Rate limits apply to reset requests and completions.
 
 ### Profile updates
 
