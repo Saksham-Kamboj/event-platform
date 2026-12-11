@@ -41,9 +41,6 @@ export function EventContactFields({ values, errors }: Readonly<Props>) {
             id="event-meeting-link-error"
             message={errors.meetingLink}
           />
-          <p className="text-xs text-muted-foreground">
-            Required for online events.
-          </p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="event-organizer" required>

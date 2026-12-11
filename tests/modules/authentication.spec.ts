@@ -80,7 +80,8 @@ test.describe("Authentication Module", () => {
         await profile.updateProfile({
           name: "E2E Auth Organization Updated",
           phone: "+91 98111 22999",
-          description: "Updated profile details from Playwright authentication.",
+          description:
+            "Updated profile details from Playwright authentication.",
         });
         await profile.expectAccountSummary({
           name: "E2E Auth Organization Updated",

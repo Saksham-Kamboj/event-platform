@@ -110,9 +110,9 @@ export class AdminPage {
       await expect(this.page.getByText(/organization accounts/i)).toBeVisible({
         timeout: 10_000,
       });
-      await expect(
-        this.rowFor(orgEmail).getByText(expectedStatus),
-      ).toBeVisible({ timeout: 5_000 });
+      await expect(this.rowFor(orgEmail).getByText(expectedStatus)).toBeVisible(
+        { timeout: 5_000 },
+      );
     }).toPass({ timeout: 30_000 });
     await demoPauses.afterSuccess(this.page);
   }

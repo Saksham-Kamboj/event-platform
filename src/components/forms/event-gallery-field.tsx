@@ -30,11 +30,9 @@ export function EventGalleryField({
 
   return (
     <div className="space-y-3">
-      <Label>Additional event images</Label>
-      <p className="text-xs text-muted-foreground">
-        Upload up to {maxGalleryImages} JPG, PNG or WebP images, 5 MB each (
-        {images.length}/{maxGalleryImages} uploaded).
-      </p>
+      <Label>
+        Additional event images ({images.length}/{maxGalleryImages})
+      </Label>
       {images.length > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {images.map((url, index) => (
@@ -65,7 +63,7 @@ export function EventGalleryField({
       )}
       <CloudinaryImageField
         kind="gallery"
-        label="Upload gallery images"
+        label={`Upload gallery images (JPG/PNG/WebP, max ${maxGalleryImages})`}
         initialUrl=""
         showPreview={false}
         multiple

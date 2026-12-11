@@ -1,87 +1,17 @@
 import Link from "next/link";
 import { PreviewableImage } from "@/components/shared/image-lightbox";
 import { Card, CardContent } from "@/components/ui/card";
+import { getMapEmbedUrl } from "@/lib/media-embeds";
 import {
   landingSectionLabels,
   type LandingSection,
 } from "@/lib/validations/landing-page";
 
+export { getMapEmbedUrl, getVideoEmbedUrl } from "@/lib/media-embeds";
+
 type Props = {
   section: LandingSection;
 };
-
-/** Converts a venue map link into an embeddable iframe URL when possible. */
-export function getMapEmbedUrl(linkUrl: string, fallbackQuery?: string) {
-  try {
-    const parsed = new URL(linkUrl);
-    const host = parsed.hostname.toLowerCase();
-    const isGoogleMaps =
-      host === "maps.google.com" ||
-      (host.endsWith("google.com") && parsed.pathname.startsWith("/maps"));
-
-    if (isGoogleMaps) {
-      if (
-        parsed.pathname.startsWith("/maps/embed") ||
-        parsed.searchParams.get("output") === "embed"
-      ) {
-        return linkUrl;
-      }
-
-      const placeMatch = /\/maps\/place\/([^/]+)/.exec(parsed.pathname);
-      const query =
-        parsed.searchParams.get("q") ??
-        parsed.searchParams.get("query") ??
-        (placeMatch?.[1]
-          ? decodeURIComponent(placeMatch[1].replaceAll("+", " "))
-          : undefined) ??
-        fallbackQuery;
-
-      if (query) {
-        return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
-      }
-    }
-
-    if ((host === "maps.app.goo.gl" || host === "goo.gl") && fallbackQuery) {
-      return `https://maps.google.com/maps?q=${encodeURIComponent(fallbackQuery)}&output=embed`;
-    }
-  } catch {
-    if (fallbackQuery) {
-      return `https://maps.google.com/maps?q=${encodeURIComponent(fallbackQuery)}&output=embed`;
-    }
-  }
-
-  return linkUrl;
-}
-
-/** Converts a YouTube (or similar) watch URL into an embeddable iframe URL. */
-export function getVideoEmbedUrl(videoUrl: string) {
-  try {
-    const parsed = new URL(videoUrl);
-    const host = parsed.hostname.toLowerCase().replace(/^www\./u, "");
-
-    if (host === "youtu.be") {
-      const id = parsed.pathname.split("/").filter(Boolean)[0];
-      if (id) return `https://www.youtube.com/embed/${id}`;
-    }
-
-    if (host === "youtube.com" || host === "m.youtube.com") {
-      if (parsed.pathname.startsWith("/embed/")) return videoUrl;
-      const id =
-        parsed.searchParams.get("v") ??
-        parsed.pathname.match(/\/(?:shorts|live)\/([^/?#]+)/u)?.[1];
-      if (id) return `https://www.youtube.com/embed/${id}`;
-    }
-
-    if (host === "vimeo.com") {
-      const id = parsed.pathname.split("/").filter(Boolean)[0];
-      if (id && /^\d+$/u.test(id)) return `https://player.vimeo.com/video/${id}`;
-    }
-  } catch {
-    return null;
-  }
-
-  return null;
-}
 
 /** Renders the section image component. */
 function SectionImage({

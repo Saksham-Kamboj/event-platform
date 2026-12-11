@@ -191,6 +191,7 @@ export function CloudinaryImageField({
         multiple={multiple}
         disabled={uploading || disabled}
         className="cursor-pointer"
+        title="JPG, PNG or WebP; up to 5 MB"
         aria-invalid={Boolean(fieldError || uploadError)}
         aria-describedby={
           fieldError || uploadError ? `${inputId}-error` : undefined
@@ -206,9 +207,6 @@ export function CloudinaryImageField({
         id={`${inputId}-error`}
         message={fieldError || uploadError}
       />
-      <p className="text-xs text-muted-foreground">
-        JPG, PNG or WebP; up to 5 MB.
-      </p>
       {uploading && (
         <Button type="button" size="sm" variant="outline" loading disabled>
           Uploading…
@@ -230,9 +228,6 @@ export function CloudinaryImageField({
                 caption={label}
               />
             </div>
-            <p className="text-xs text-muted-foreground">
-              Click thumbnail to preview full image.
-            </p>
           </div>
           <Button
             type="button"

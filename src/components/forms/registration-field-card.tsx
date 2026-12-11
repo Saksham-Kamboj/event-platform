@@ -252,12 +252,10 @@ export function RegistrationFieldCard({
               rows={4}
               required
               value={field.options.join("\n")}
-              placeholder={"Option 1\nOption 2\nOption 3"}
+              placeholder={"Option 1\nOption 2\nOption 3 (up to 20)"}
               aria-invalid={Boolean(fieldErrors.options)}
               aria-describedby={
-                fieldErrors.options
-                  ? `${labelId}-options-hint ${optionsErrorId}`
-                  : `${labelId}-options-hint`
+                fieldErrors.options ? optionsErrorId : undefined
               }
               onChange={(event) =>
                 onChange({
@@ -269,12 +267,6 @@ export function RegistrationFieldCard({
                 })
               }
             />
-            <p
-              id={`${labelId}-options-hint`}
-              className="text-xs text-muted-foreground"
-            >
-              Add up to 20 unique options.
-            </p>
             {fieldErrors.options && (
               <p
                 id={optionsErrorId}
@@ -347,11 +339,6 @@ export function RegistrationFieldCard({
               )}
             </div>
           </div>
-        )}
-        {field.type === "file" && (
-          <p className="text-sm text-muted-foreground">
-            PDF, JPG, PNG or WebP. Maximum 5 MB total per registration.
-          </p>
         )}
         {["text", "textarea", "email", "phone"].includes(field.type) && (
           <div className="grid gap-3 sm:grid-cols-2">

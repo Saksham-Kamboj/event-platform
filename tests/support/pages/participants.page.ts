@@ -17,10 +17,9 @@ export class ParticipantsPage {
     const searchInput = this.page.getByPlaceholder(/search participants/i);
     await searchInput.fill(query);
     await demoPauses.afterFormFill(this.page);
-    await this.page.waitForURL(
-      (url) => url.searchParams.get("q") === query,
-      { timeout: 15_000 },
-    );
+    await this.page.waitForURL((url) => url.searchParams.get("q") === query, {
+      timeout: 15_000,
+    });
     await demoPauses.afterFormSubmit(this.page);
   }
 

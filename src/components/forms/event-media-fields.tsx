@@ -44,7 +44,11 @@ export function EventMediaFields({
             max={1_000_000}
             step="1"
             defaultValue={values.maxRegistrations}
-            placeholder="e.g. 200"
+            placeholder={
+              registrationCount > 0
+                ? `At least ${registrationCount} (already registered)`
+                : "e.g. 200 · positive whole number"
+            }
             aria-invalid={Boolean(errors.maxRegistrations)}
             aria-describedby="event-max-error"
           />
@@ -52,17 +56,10 @@ export function EventMediaFields({
             id="event-max-error"
             message={errors.maxRegistrations}
           />
-          <p className="text-xs text-muted-foreground">
-            Required positive whole number for the event-wide registration
-            limit.
-            {registrationCount > 0
-              ? ` Must be at least ${registrationCount} (registrations already received).`
-              : ""}
-          </p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="registration-start" required>
-            Registration opens
+            Registration opens (IST)
           </Label>
           <IstDateTimeInput
             id="registration-start"
@@ -79,7 +76,7 @@ export function EventMediaFields({
         </div>
         <div className="space-y-2">
           <Label htmlFor="registration-end" required>
-            Registration closes
+            Registration closes (IST)
           </Label>
           <IstDateTimeInput
             id="registration-end"
@@ -94,10 +91,6 @@ export function EventMediaFields({
             message={errors.registrationEnd}
           />
         </div>
-        <p className="text-xs text-muted-foreground sm:col-span-2">
-          Registration opening and closing dates and times are required and
-          interpreted in IST. Closing must be after opening.
-        </p>
         <CloudinaryImageField
           kind="banner"
           label="Event banner"
@@ -119,7 +112,7 @@ export function EventMediaFields({
             name="promotionalVideoUrl"
             type="url"
             defaultValue={values.promotionalVideoUrl}
-            placeholder="https://youtube.com/watch?v=..."
+            placeholder="https://youtube.com/watch?v=… or https://youtu.be/…"
             aria-invalid={Boolean(errors.promotionalVideoUrl)}
             aria-describedby="promotional-video-url-error"
           />
@@ -127,9 +120,6 @@ export function EventMediaFields({
             id="promotional-video-url-error"
             message={errors.promotionalVideoUrl}
           />
-          <p className="text-xs text-muted-foreground">
-            Add an optional HTTPS or HTTP link to your event promo.
-          </p>
         </div>
         <div className="space-y-2 sm:col-span-2">
           <EventGalleryField
@@ -141,9 +131,6 @@ export function EventMediaFields({
             message={errors.galleryImages}
           />
         </div>
-        <p className="text-xs text-muted-foreground sm:col-span-2">
-          Images upload securely to the organization&apos;s Cloudinary folder.
-        </p>
       </CardContent>
     </Card>
   );

@@ -13,10 +13,8 @@ import {
   Users,
 } from "lucide-react";
 import { RegistrationForm } from "@/components/forms/registration-form";
-import {
-  getVideoEmbedUrl,
-  LandingSectionContent,
-} from "@/components/landing/landing-section-content";
+import { LandingSectionContent } from "@/components/landing/landing-section-content";
+import { getVideoEmbedUrl } from "@/lib/media-embeds";
 import { PreviewableImage } from "@/components/shared/image-lightbox";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -168,45 +166,6 @@ export function LandingPageRenderer({
         </section>
       )}
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-        {event.promotionalVideoUrl && (
-          <section aria-labelledby="landing-promo-video-title" className="space-y-3">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2
-                id="landing-promo-video-title"
-                className="text-2xl font-bold tracking-tight"
-              >
-                Promotional video
-              </h2>
-              <Link
-                href={event.promotionalVideoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-(--landing-primary) hover:underline"
-              >
-                Watch on YouTube
-                <ExternalLink aria-hidden="true" size={15} />
-              </Link>
-            </div>
-            {videoEmbedUrl ? (
-              <div className="aspect-video overflow-hidden rounded-md border border-border bg-muted">
-                <iframe
-                  title={`${event.name} promotional video`}
-                  src={videoEmbedUrl}
-                  className="h-full w-full border-0"
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                This video link cannot be embedded. Use Watch on YouTube to open
-                it in a new tab.
-              </p>
-            )}
-          </section>
-        )}
         <Card
           aria-labelledby="landing-event-timing-title"
           className="[--card-spacing:--spacing(4)]"
@@ -289,6 +248,48 @@ export function LandingPageRenderer({
                 </div>
               ))}
             </div>
+          </section>
+        )}
+        {event.promotionalVideoUrl && (
+          <section
+            aria-labelledby="landing-promo-video-title"
+            className="space-y-3"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2
+                id="landing-promo-video-title"
+                className="text-2xl font-bold tracking-tight"
+              >
+                Promotional video
+              </h2>
+              <Link
+                href={event.promotionalVideoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-(--landing-primary) hover:underline"
+              >
+                Watch on YouTube
+                <ExternalLink aria-hidden="true" size={15} />
+              </Link>
+            </div>
+            {videoEmbedUrl ? (
+              <div className="aspect-video overflow-hidden rounded-md border border-border bg-muted">
+                <iframe
+                  title={`${event.name} promotional video`}
+                  src={videoEmbedUrl}
+                  className="h-full w-full border-0"
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                This video link cannot be embedded. Use Watch on YouTube to open
+                it in a new tab.
+              </p>
+            )}
           </section>
         )}
       </div>
