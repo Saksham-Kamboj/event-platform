@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import DashboardLoading from "@/app/(dashboard)/dashboard/loading";
 import { AppSidebar } from "@/components/dashboard/app-sidebar";
 import { SiteHeader } from "@/components/dashboard/site-header";
@@ -16,6 +17,7 @@ async function DashboardShell({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await connection();
   const session = await getSession();
   if (!session?.user?.orgId || !isAppRole(session.user.role)) {
     redirect(routes.auth.login);

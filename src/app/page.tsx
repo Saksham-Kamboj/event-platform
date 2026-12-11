@@ -10,15 +10,15 @@ import {
 } from "@/components/landing/published-events";
 import { OrganizationIdentity } from "@/components/dashboard/organization-identity";
 import { Button } from "@/components/ui/button";
-import { auth } from "@/auth";
 import { getRoleHome, isAppRole } from "@/lib/rbac";
 import { routes } from "@/lib/routes";
+import { getSession } from "@/server/authz";
 import { getPublishedEvents } from "@/server/queries/public-events";
 
 /** Renders the session-aware header navigation inside a Suspense boundary. */
 async function HomeNav() {
   await connection();
-  const session = await auth();
+  const session = await getSession();
   const user =
     session?.user?.orgId && isAppRole(session.user.role)
       ? {

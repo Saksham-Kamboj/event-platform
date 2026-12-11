@@ -258,30 +258,30 @@ Full Playwright E2E journey (`pnpm test:e2e:demo`):
 
 Captured into `tests/artifacts/screenshots/complete-demo/` (committed for GitHub README/docs). Re-run `pnpm test:e2e:demo` to refresh.
 
-| Step | Screenshot |
-| --- | --- |
-| Homepage | ![Homepage](tests/artifacts/screenshots/complete-demo/01-homepage.png) |
-| Login | ![Login](tests/artifacts/screenshots/complete-demo/02-login-page.png) |
-| Organization dashboard | ![Organization dashboard](tests/artifacts/screenshots/complete-demo/03-org-dashboard.png) |
-| Events list | ![Events list](tests/artifacts/screenshots/complete-demo/04-events-list.png) |
-| Event created | ![Event created](tests/artifacts/screenshots/complete-demo/05-event-created.png) |
-| Event media | ![Event media](tests/artifacts/screenshots/complete-demo/06-event-media.png) |
-| Tickets | ![Tickets](tests/artifacts/screenshots/complete-demo/07-tickets-configured.png) |
-| Registration form | ![Registration form](tests/artifacts/screenshots/complete-demo/08-registration-form.png) |
-| Landing page | ![Landing page](tests/artifacts/screenshots/complete-demo/09-landing-page.png) |
-| Final review | ![Final review](tests/artifacts/screenshots/complete-demo/10-review-completed.png) |
-| Published | ![Published](tests/artifacts/screenshots/complete-demo/11-event-published.png) |
-| Public event | ![Public event](tests/artifacts/screenshots/complete-demo/12-public-event.png) |
-| Registration confirmed | ![Registration confirmed](tests/artifacts/screenshots/complete-demo/13-participant-registered.png) |
-| Participant verified | ![Participant verified](tests/artifacts/screenshots/complete-demo/14-participant-verified.png) |
-| Organization profile | ![Organization profile](tests/artifacts/screenshots/complete-demo/15-org-profile.png) |
-| Profile updated | ![Profile updated](tests/artifacts/screenshots/complete-demo/16-org-profile-updated.png) |
-| Admin overview | ![Admin overview](tests/artifacts/screenshots/complete-demo/17-admin-overview.png) |
-| Admin organizations | ![Admin organizations](tests/artifacts/screenshots/complete-demo/18-admin-organizations.png) |
+| Step                     | Screenshot                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Homepage                 | ![Homepage](tests/artifacts/screenshots/complete-demo/01-homepage.png)                                 |
+| Login                    | ![Login](tests/artifacts/screenshots/complete-demo/02-login-page.png)                                  |
+| Organization dashboard   | ![Organization dashboard](tests/artifacts/screenshots/complete-demo/03-org-dashboard.png)              |
+| Events list              | ![Events list](tests/artifacts/screenshots/complete-demo/04-events-list.png)                           |
+| Event created            | ![Event created](tests/artifacts/screenshots/complete-demo/05-event-created.png)                       |
+| Event media              | ![Event media](tests/artifacts/screenshots/complete-demo/06-event-media.png)                           |
+| Tickets                  | ![Tickets](tests/artifacts/screenshots/complete-demo/07-tickets-configured.png)                        |
+| Registration form        | ![Registration form](tests/artifacts/screenshots/complete-demo/08-registration-form.png)               |
+| Landing page             | ![Landing page](tests/artifacts/screenshots/complete-demo/09-landing-page.png)                         |
+| Final review             | ![Final review](tests/artifacts/screenshots/complete-demo/10-review-completed.png)                     |
+| Published                | ![Published](tests/artifacts/screenshots/complete-demo/11-event-published.png)                         |
+| Public event             | ![Public event](tests/artifacts/screenshots/complete-demo/12-public-event.png)                         |
+| Registration confirmed   | ![Registration confirmed](tests/artifacts/screenshots/complete-demo/13-participant-registered.png)     |
+| Participant verified     | ![Participant verified](tests/artifacts/screenshots/complete-demo/14-participant-verified.png)         |
+| Organization profile     | ![Organization profile](tests/artifacts/screenshots/complete-demo/15-org-profile.png)                  |
+| Profile updated          | ![Profile updated](tests/artifacts/screenshots/complete-demo/16-org-profile-updated.png)               |
+| Admin overview           | ![Admin overview](tests/artifacts/screenshots/complete-demo/17-admin-overview.png)                     |
+| Admin organizations      | ![Admin organizations](tests/artifacts/screenshots/complete-demo/18-admin-organizations.png)           |
 | Organization deactivated | ![Organization deactivated](tests/artifacts/screenshots/complete-demo/19-organization-deactivated.png) |
 | Organization reactivated | ![Organization reactivated](tests/artifacts/screenshots/complete-demo/20-organization-reactivated.png) |
-| Admin events | ![Admin events](tests/artifacts/screenshots/complete-demo/21-admin-events.png) |
-| Event taken down | ![Event taken down](tests/artifacts/screenshots/complete-demo/22-event-taken-down.png) |
+| Admin events             | ![Admin events](tests/artifacts/screenshots/complete-demo/21-admin-events.png)                         |
+| Event taken down         | ![Event taken down](tests/artifacts/screenshots/complete-demo/22-event-taken-down.png)                 |
 
 ## Conclusion
 

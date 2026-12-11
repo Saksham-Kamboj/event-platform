@@ -81,7 +81,14 @@ export function LandingPageSectionEditor({
   /** Adds a new landing-page section of the selected type. */
   function addSection() {
     if (!selectedType || sections.length >= landingSectionTypes.length) return;
-    onChange([...sections, createDefaultLandingSection(selectedType)]);
+    onChange([
+      ...sections,
+      createDefaultLandingSection(
+        selectedType,
+        "",
+        `${selectedType}-${crypto.randomUUID()}`,
+      ),
+    ]);
     setSelectedType("");
     onAddDialogOpenChange(false);
   }

@@ -15,9 +15,10 @@ export type LandingContactDefaults = {
 export function createDefaultLandingSection(
   type: LandingSectionType,
   content = "",
+  id = `${type}-default`,
 ): LandingSection {
   return {
-    id: `${type}-${crypto.randomUUID()}`,
+    id,
     type,
     visible: true,
     data: {

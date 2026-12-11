@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { EventSetupProgressProvider } from "@/components/dashboard/event-setup-progress-provider";
 import { EventWorkspaceStepBar } from "@/components/dashboard/event-workspace-step-bar";
@@ -12,6 +13,7 @@ async function EventWorkspaceShell({
   children: ReactNode;
   params: Promise<{ eventId: string }>;
 }>) {
+  await connection();
   const { eventId } = await params;
   const progress = await getOwnedEventSetupProgress(eventId);
   if (!progress) notFound();
