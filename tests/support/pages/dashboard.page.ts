@@ -28,7 +28,7 @@ export class DashboardPage {
     await this.page.getByRole("link", { name: /create event/i }).first().click();
     await this.page.waitForURL(/\/dashboard\/events\/new$/u, { timeout: 20_000 });
     await expect(
-      this.page.getByRole("heading", { name: /create event/i }),
+      this.page.getByRole("heading", { name: /create a new event/i }),
     ).toBeVisible();
     await demoPauses.afterNavigation(this.page);
   }

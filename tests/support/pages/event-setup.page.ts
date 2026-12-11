@@ -238,7 +238,7 @@ export class EventSetupPage {
   /** Step 7: Publish the event on /settings and return its public slug. */
   async publishEventStep(): Promise<string> {
     await expect(
-      this.page.getByRole("heading", { name: /publish & settings/i }),
+      this.page.getByRole("heading", { name: /event settings/i }),
     ).toBeVisible();
 
     await this.page.getByRole("button", { name: /^publish event$/i }).click();
