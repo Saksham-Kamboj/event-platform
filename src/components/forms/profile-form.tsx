@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type SubmitEvent } from "react";
+import { useRef, useState, useTransition, type SubmitEvent } from "react";
 import { toast } from "sonner";
 import { Camera, Save } from "lucide-react";
 import { updateAccountProfile } from "@/server/actions/profile";
@@ -32,6 +32,8 @@ type ProfileFormProps = {
 export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [removeLogo, setRemoveLogo] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
 
   /** Handles submit. */
@@ -62,6 +64,8 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
           toast.error(result.error);
           return;
         }
+        setRemoveLogo(false);
+        if (logoInputRef.current) logoInputRef.current.value = "";
         toast.success("Profile updated");
       } catch {
         const message = "Could not save your profile. Please try again.";
@@ -155,10 +159,16 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
           <Field>
             <FieldLabel htmlFor="profile-logo">Logo</FieldLabel>
             <Input
+              ref={logoInputRef}
               id="profile-logo"
               name="logoFile"
               type="file"
               accept="image/jpeg,image/png,image/webp"
+              onChange={(event) => {
+                if (event.currentTarget.files?.length) {
+                  setRemoveLogo(false);
+                }
+              }}
               aria-invalid={Boolean(fieldErrors.logoFile)}
               aria-describedby={
                 fieldErrors.logoFile
@@ -198,7 +208,18 @@ export function ProfileForm({ profile }: Readonly<ProfileFormProps>) {
         </Field>
         {profile.logoUrl && (
           <Field orientation="horizontal" className="items-center">
-            <Checkbox id="profile-remove-logo" name="removeLogo" />
+            <Checkbox
+              id="profile-remove-logo"
+              name="removeLogo"
+              checked={removeLogo}
+              onCheckedChange={(checked) => {
+                const next = checked === true;
+                setRemoveLogo(next);
+                if (next && logoInputRef.current) {
+                  logoInputRef.current.value = "";
+                }
+              }}
+            />
             <FieldLabel htmlFor="profile-remove-logo">
               Remove current logo
             </FieldLabel>
